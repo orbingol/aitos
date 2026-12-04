@@ -33,7 +33,9 @@ The package version comes from the latest git tag (`v1.2.3` becomes `1.2.3`).
 With no tag, setuptools-scm uses `1.0.0`.
 `scripts/container.sh` and `./run-tests.sh` pass that tag into the image, because the backend build cannot see the repository `.git` directory.
 
-Copy `.env.example` to `.env` when running outside Compose. Compose sets `DATABASE_URL`, `UPLOADS_DIR`, `TIKA_URL`, and `OLLAMA_URL` itself.
+Copy `.env.example` to `.env` when running outside Compose.
+That file is a link to the repository root example.
+Compose sets `DATABASE_URL`, `UPLOADS_DIR`, `TIKA_URL`, and `OLLAMA_URL` itself.
 
 `TIKA_ENABLE=false` switches PDF and DOCX uploads to the local pypdf and mammoth extractors.
 
