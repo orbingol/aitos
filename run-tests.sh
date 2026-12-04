@@ -7,6 +7,12 @@ set -euo pipefail
 
 COMPOSE_FILES=(-f docker-compose.yml -f docker-compose.test.yml)
 
+if [[ -z "${SETUPTOOLS_SCM_PRETEND_VERSION:-}" ]]; then
+  tag="$(git describe --tags --abbrev=0 2>/dev/null || true)"
+  tag="${tag#v}"
+  export SETUPTOOLS_SCM_PRETEND_VERSION="${tag:-1.0.0}"
+fi
+
 compose() {
   local runtime="${AITOS_COMPOSE_RUNTIME:-}"
   if [[ -z "$runtime" ]]; then

@@ -5,6 +5,7 @@ from pathlib import Path
 from fastapi.openapi.docs import get_swagger_ui_html
 from fastapi.responses import HTMLResponse, Response
 
+from aitos import __version__
 from aitos.api.routers.base import BaseRouter
 from aitos.utilities.yaml_io import load_yaml
 
@@ -42,4 +43,6 @@ class DocsRouter(BaseRouter):
         return Response(text, media_type="application/yaml")
 
     async def json_spec(self) -> dict:
-        return load_yaml(self._openapi_path)
+        document = load_yaml(self._openapi_path)
+        document["info"]["version"] = __version__
+        return document

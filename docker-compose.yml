@@ -6,6 +6,8 @@ services:
       context: ./backend
       dockerfile: docker/Dockerfile
       target: dev
+      args:
+        SETUPTOOLS_SCM_PRETEND_VERSION: ${SETUPTOOLS_SCM_PRETEND_VERSION:-1.0.0}
     ports:
       - "3000:3000"
     volumes:
@@ -18,6 +20,7 @@ services:
       - backend_data:/app/.data
     environment:
       AITOS_ENV: dev
+      SETUPTOOLS_SCM_PRETEND_VERSION: ${SETUPTOOLS_SCM_PRETEND_VERSION:-1.0.0}
       DATABASE_URL: sqlite+aiosqlite:////app/.data/aitos.db
       UPLOADS_DIR: /app/.data/uploads
       OLLAMA_URL: http://ollama:11434

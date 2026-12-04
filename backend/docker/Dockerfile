@@ -12,6 +12,11 @@ ENV UV_LINK_MODE=copy \
 
 WORKDIR /app
 
+# The image build cannot see the repository git directory. Compose passes the
+# latest tag; 1.0.0 is the setuptools-scm fallback when that tag is absent.
+ARG SETUPTOOLS_SCM_PRETEND_VERSION=1.0.0
+ENV SETUPTOOLS_SCM_PRETEND_VERSION=${SETUPTOOLS_SCM_PRETEND_VERSION}
+
 FROM base AS deps
 
 COPY pyproject.toml uv.lock ./

@@ -1,6 +1,6 @@
 [project]
 name = "aitos-backend"
-version = "1.0.0"
+dynamic = ["version"]
 description = "AiToS API for resume analysis with local Ollama models"
 readme = "README.md"
 requires-python = ">=3.14"
@@ -33,11 +33,14 @@ dev = [
 ]
 
 [build-system]
-requires = ["hatchling"]
-build-backend = "hatchling.build"
+requires = ["setuptools>=77", "setuptools-scm>=8"]
+build-backend = "setuptools.build_meta"
 
-[tool.hatch.build.targets.wheel]
-packages = ["src/aitos"]
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools_scm]
+fallback_version = "1.0.0"
 
 [tool.ruff]
 target-version = "py314"

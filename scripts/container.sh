@@ -7,6 +7,13 @@ set -euo pipefail
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$root"
 
+# setuptools-scm reads this when the image cannot see .git. The latest tag wins; 1.0.0 is the default.
+if [[ -z "${SETUPTOOLS_SCM_PRETEND_VERSION:-}" ]]; then
+  tag="$(git describe --tags --abbrev=0 2>/dev/null || true)"
+  tag="${tag#v}"
+  export SETUPTOOLS_SCM_PRETEND_VERSION="${tag:-1.0.0}"
+fi
+
 usage() {
   cat <<'EOF'
 Usage: scripts/container.sh <command> [args]

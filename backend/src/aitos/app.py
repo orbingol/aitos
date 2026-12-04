@@ -7,6 +7,7 @@ from fastapi import FastAPI
 from fastapi.openapi.utils import get_openapi
 from fastapi.staticfiles import StaticFiles
 
+from aitos import __version__
 from aitos.api.errors import ErrorHandlers
 from aitos.api.routers.analyze import AnalyzeRouter
 from aitos.api.routers.cv import CVRouter
@@ -49,7 +50,7 @@ class AitosApplication:
 
         app = FastAPI(
             title="AiToS API",
-            version="1.0.0",
+            version=__version__,
             docs_url=None,
             redoc_url=None,
             openapi_url=None,

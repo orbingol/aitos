@@ -41,10 +41,13 @@ jobs:
 
       - name: Build the backend dev image
         run: |
+          tag="$(git describe --tags --abbrev=0 2>/dev/null || true)"
+          tag="${tag#v}"
           docker buildx build \
             --file backend/docker/Dockerfile \
             --target dev \
             --tag aitos-backend:dev \
+            --build-arg "SETUPTOOLS_SCM_PRETEND_VERSION=${tag:-1.0.0}" \
             --load \
             --cache-from type=gha,scope=backend-dev \
             --cache-to type=gha,scope=backend-dev,mode=max \
@@ -82,10 +85,13 @@ jobs:
 
       - name: Build the backend dev image
         run: |
+          tag="$(git describe --tags --abbrev=0 2>/dev/null || true)"
+          tag="${tag#v}"
           docker buildx build \
             --file backend/docker/Dockerfile \
             --target dev \
             --tag aitos-backend:dev \
+            --build-arg "SETUPTOOLS_SCM_PRETEND_VERSION=${tag:-1.0.0}" \
             --load \
             --cache-from type=gha,scope=backend-dev \
             --cache-to type=gha,scope=backend-dev,mode=max \
@@ -113,7 +119,15 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Build the runtime image
-        run: docker build --file backend/docker/Dockerfile --target runtime --tag aitos-backend:runtime backend
+        run: |
+          tag="$(git describe --tags --abbrev=0 2>/dev/null || true)"
+          tag="${tag#v}"
+          docker build \
+            --file backend/docker/Dockerfile \
+            --target runtime \
+            --tag aitos-backend:runtime \
+            --build-arg "SETUPTOOLS_SCM_PRETEND_VERSION=${tag:-1.0.0}" \
+            backend
 
   integration:
     needs: [api-contract, backend-unit, backend-image]
