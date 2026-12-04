@@ -1,0 +1,9 @@
+MD013:
+  line_length: 180
+
+# Duplicate section titles are fine when they sit under different parents.
+MD024:
+  siblings_only: true
+
+# Existing tables mix tight separators with spaced cells.
+MD060: false
