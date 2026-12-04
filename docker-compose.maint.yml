@@ -1,7 +1,7 @@
 # Maintenance compose file: runs repository maintenance commands (for example dependency updates) in a Node container.
 services:
   yarn-update:
-    image: node:22-slim
+    image: node:24-slim
     working_dir: /app/frontend
     command: /app/maint/maint-exec-cmd.sh
     volumes:

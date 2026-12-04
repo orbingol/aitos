@@ -1,5 +1,5 @@
 # Frontend development image that runs the Vite app on port 3001.
-FROM node:22-slim
+FROM node:24-slim
 
 WORKDIR /app
 
