@@ -63,12 +63,18 @@ default, with Poppler available as an alternative.
 ./aitos-analyzer.sh --prompt cv-analyzer-qwen.yaml resume.pdf job.txt
 
 # Override model at runtime (without editing prompt file)
-./aitos-analyzer.sh --model qwen3:8b resume.pdf job.txt
-./aitos-analyzer.sh --model qwen3 resume.pdf job.txt
+./aitos-analyzer.sh --model gemma4:e4b resume.pdf job.txt
+./aitos-analyzer.sh --model gemma4:31b resume.pdf job.txt
+./aitos-analyzer.sh --model gemma4 resume.pdf job.txt
+
+# MLX tag. Needs native Ollama on Apple Silicon, not the Linux container.
+./aitos-analyzer.sh --model gemma4:31b-mlx resume.pdf job.txt
 
 # Use remote/containerized services
 ./aitos-analyzer.sh --tika-url http://localhost:9998 --ollama-url http://localhost:11434 resume.pdf job.txt
 ```
+
+Other suggested tags (qwen, inkling, gpt-oss, deepseek) and their MLX variants are listed in `prompts/recommended-models.yaml`.
 
 ### Running with Docker
 
@@ -148,12 +154,18 @@ for each file in a pair are `.pdf`, `.docx`, and `.txt`.
 ./aitos-builder.sh --prompt my-prompt.yaml --story story.txt ./data target_job.txt
 
 # Override model at runtime (without editing prompt file)
-./aitos-builder.sh --model qwen3:8b ./data target_job.txt
-./aitos-builder.sh --model qwen3 ./data target_job.txt
+./aitos-builder.sh --model gemma4:e4b ./data target_job.txt
+./aitos-builder.sh --model gemma4:31b ./data target_job.txt
+./aitos-builder.sh --model gemma4 ./data target_job.txt
+
+# MLX tag. Needs native Ollama on Apple Silicon, not the Linux container.
+./aitos-builder.sh --model gemma4:31b-mlx ./data target_job.txt
 
 # Use remote/containerized services
 ./aitos-builder.sh --tika-url http://localhost:9998 --ollama-url http://localhost:11434 ./data target_job.txt
 ```
+
+The same Gemma 4 tags apply here. Other suggested tags are in `prompts/recommended-models.yaml`.
 
 ### Starting Tika + Ollama for CLI
 

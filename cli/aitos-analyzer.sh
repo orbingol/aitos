@@ -17,7 +17,7 @@
 #  * or check your OS package manager for installation of the above tools
 #
 # Usage:
-#  ./aitos-analyzer.sh [--poppler] [--text-only] [--prompt <prompt.yaml>] <resume.pdf/docx/txt> <job_description.pdf/docx/txt>
+#  ./aitos-analyzer.sh [--poppler] [--text-only] [--prompt <prompt.yaml>] [--model <name[:tag]>] <resume.pdf/docx/txt> <job_description.pdf/docx/txt>
 #
 # Arguments:
 #  <resume.pdf/docx/txt>              Path to resume file (TXT, PDF, or DOCX).
@@ -31,12 +31,18 @@
 #  --tika-url <url>                   Use Apache Tika server URL for extraction (instead of local tika binary).
 #  --ollama-url <url>                 Use Ollama server URL (instead of local ollama binary).
 #
+# Suggested tags for other models (qwen, inkling, gpt-oss, deepseek) are in prompts/recommended-models.yaml.
+# Apple MLX tags are the `apple` entries under `alt`. Use them only with native Ollama on Apple Silicon.
+# With --ollama-url, point it at that server, not the Linux container.
+#
 # Examples:
 #  ./aitos-analyzer.sh resume.pdf job.txt
 #  ./aitos-analyzer.sh --text-only resume.pdf job.pdf
 #  ./aitos-analyzer.sh --prompt cv-analyzer-qwen.yaml resume.pdf job.docx
-#  ./aitos-analyzer.sh --model qwen3:8b resume.pdf job.txt
-#  ./aitos-analyzer.sh --model qwen3 resume.pdf job.txt
+#  ./aitos-analyzer.sh --model gemma4:e4b resume.pdf job.txt
+#  ./aitos-analyzer.sh --model gemma4:31b resume.pdf job.txt
+#  ./aitos-analyzer.sh --model gemma4 resume.pdf job.txt
+#  ./aitos-analyzer.sh --model gemma4:31b-mlx resume.pdf job.txt
 #  ./aitos-analyzer.sh --poppler resume.pdf job.pdf
 #  ./aitos-analyzer.sh --tika-url http://localhost:9998 --ollama-url http://localhost:11434 resume.pdf job.txt
 #
@@ -60,8 +66,10 @@ print_usage() {
 Usage: $0 [--poppler] [--text-only] [--prompt <yaml-file>] [--model <name[:tag]>] <resume.pdf/docx/txt> <job_description.pdf/docx/txt>
 Example: $0 resume.pdf job.txt
 Example with custom prompt: $0 --prompt cv-analyzer-qwen.yaml resume.pdf job.txt
-Example with model override: $0 --model qwen3:8b resume.pdf job.txt
-Example with model override (default latest tag): $0 --model qwen3 resume.pdf job.txt
+Example with model override: $0 --model gemma4:e4b resume.pdf job.txt
+Example with a larger Gemma 4 model: $0 --model gemma4:31b resume.pdf job.txt
+Example with model override (default latest tag): $0 --model gemma4 resume.pdf job.txt
+Example with an MLX model (native Ollama on Apple Silicon): $0 --model gemma4:31b-mlx resume.pdf job.txt
 Example with remote services: $0 --tika-url http://localhost:9998 --ollama-url http://localhost:11434 resume.pdf job.txt
 Default prompt: cv-analyzer-default.yaml
 EOF
@@ -365,7 +373,7 @@ if [ -n "$MODEL_OVERRIDE" ]; then
   fi
 
   if [ -z "$OLLAMA_MODEL_NAME" ]; then
-    echo "❌ --model must include a model name, e.g. qwen3 or qwen3:8b"
+    echo "❌ --model must include a model name, e.g. gemma4 or gemma4:31b"
     exit 1
   fi
 fi
