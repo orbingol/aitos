@@ -72,26 +72,22 @@ For the full feature breakdown, API reference, scoring details, local developmen
 
 ---
 
-## Note From the Author
+## A Note From the Author
 
-Hi there! 👋 This is a small experimental project I hacked together over a weekend to turn a shell script into a web application.
+Hi there! 👋 AiToS started as a weekend experiment: a shell script that grew into a web application for trying resume analysis with local models.
 
-I'm not a web developer by trade, so most of the web app code was generated with GitHub Copilot and refined by me.
-The real work was in validating what Copilot produced and designing the LLM prompts, which I iterated on with a bit of help from ChatGPT.
+The app runs on Linux and macOS. Windows users can try it with Docker Compose through WSL.
 
-The app runs on Linux and should work on macOS. Docker Compose may also work on Windows via WSL, though that's untested.
-
-⚠️ **Important:** This project is not under active development. It was a personal learning exercise — I don't plan to add features,
-fix bugs, or review pull requests. That said, I genuinely enjoyed working with Tailwind CSS and experimenting with Ollama's API.
+⚠️ **Important:** This project is not under active development. I am leaving it in its current form, and I hope you find it useful.
+Building it with Tailwind CSS and Ollama's API was a pleasure.
 
 ### For users
 
-- Outputs are provided as-is for experimentation and learning.
-- Analysis quality is not guaranteed, and suggestions may be incomplete or incorrect.
-- You are fully responsible for reviewing and validating any CV or job application material you submit or generate.
-- This project is not a career advisory service, and the author accepts no responsibility for application outcomes.
+- The scores and suggestions are here for you to experiment with and learn from.
+- Please review anything you plan to send. A result can miss context or get a detail wrong.
+- AiToS is a way to explore how a resume might be read. It is not career advice, and how you use it is up to you.
 
 ### For developers
 
-- This project is shared as-is and is working in its current form.
-- Feel free to fork and adapt it in your own way and at your own pace.
+- What you see here is a working project, shared so you can read it and build on it.
+- Forks are welcome. Adapt it at your own pace and in your own direction.
