@@ -129,6 +129,15 @@ Services and their defaults:
 
 Services communicate over Docker's internal network using their service names.
 
+To use Ollama installed on the host, including MLX tags on Apple Silicon:
+
+```bash
+AITOS_OLLAMA_URL=http://host.docker.internal:11434 AITOS_OLLAMA_MLX=true scripts/container.sh up
+```
+
+`AITOS_OLLAMA_MLX` defaults to false. Leave it false when Ollama runs in the Linux container.
+With it set, the `apple` tag in each entry's `alt` list is suggested in place of `name`.
+
 ---
 
 ## API Reference
@@ -172,7 +181,7 @@ Interactive Swagger UI: <http://localhost:3000> (when the backend is running)
 |---|---|---|
 | `GET` | `/api/ollama/tags` | List available Ollama models |
 | `GET` | `/health` | Database, Tika, and Ollama reachability |
-| `GET` | `/api/ollama/recommended-models` | Models suggested by `prompts/recommended-models.yaml` |
+| `GET` | `/api/ollama/recommended-models` | Models suggested by `prompts/recommended-models.yaml`. With `OLLAMA_MLX=true`, the `apple` alternative replaces `name` |
 | `POST` | `/api/ollama/pull` | Pull a model into Ollama |
 | `DELETE` | `/api/ollama/delete` | Remove a model from Ollama |
 

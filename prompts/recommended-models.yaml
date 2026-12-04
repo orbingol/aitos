@@ -1,6 +1,19 @@
-last_update: 2026-04-10
+last_update: 2026-12-04
 models:
-  - name: gemma4:26b
+  - name: gemma4:e4b
+    alt:
+      - apple: gemma4:e4b-mlx
+  - name: gemma4:31b
+    alt:
+      - apple: gemma4:31b-mlx
+  - name: qwen3.5:35b
+    alt:
+      - apple: qwen3.5:35b-mlx
+  - name: qwen4:35b-a3b
+    alt:
+      - apple: qwen4:35b-a3b-mlx-bf16
+  - name: inkling-2-mini:26b-a5b
+    alt:
+      - apple: inkling-2-mini:26b-a5b-nvfp4
   - name: gpt-oss:20b
-  - name: qwen3.5:27b
   - name: deepseek-r1:14b

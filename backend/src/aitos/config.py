@@ -41,6 +41,7 @@ class Settings(BaseSettings):
     tika_url: str = "http://localhost:9998"
     tika_timeout_ms: int = 10_000
     ollama_url: str = "http://localhost:11434"
+    ollama_mlx: bool = False
     prompts_dir: str = ""
     openapi_path: str = ""
     swagger_ui_version: str = "5.32.2"
