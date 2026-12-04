@@ -78,9 +78,6 @@ Hi there! 👋 AiToS started as a weekend experiment: a shell script that grew i
 
 The app runs on Linux and macOS. Windows users can try it with Docker Compose through WSL.
 
-⚠️ **Important:** This project is not under active development. I am leaving it in its current form, and I hope you find it useful.
-Building it with Tailwind CSS and Ollama's API was a pleasure.
-
 ### For users
 
 - The scores and suggestions are here for you to experiment with and learn from.
