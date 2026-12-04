@@ -28,6 +28,10 @@ def test_prompt_follows_the_base_model_name(model: str, needle: str) -> None:
     assert "{{RESUME}}" not in prompt
 
 
-def test_prompt_template_is_cached() -> None:
-    builder = PromptBuilder(PROMPTS)
-    assert builder.build("gemma3", "a", "b") == builder.build("gemma3", "a", "b")
+def test_prompt_rereads_a_changed_template(tmp_path: Path) -> None:
+    path = tmp_path / "cv-analyzer-default.yaml"
+    path.write_text("prompt: 'Hello {{RESUME}} {{JD}}'\n", encoding="utf-8")
+    builder = PromptBuilder(tmp_path)
+    assert builder.build("gemma3", "R", "J") == "Hello R J"
+    path.write_text("prompt: 'Updated {{RESUME}} {{JD}}'\n", encoding="utf-8")
+    assert builder.build("gemma3", "R", "J") == "Updated R J"

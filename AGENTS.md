@@ -51,7 +51,7 @@ Do not add `QUERY`, `in: querystring`, `itemSchema`, `$self`, or tag `parent` / 
 - `backend/src/aitos/gateways/` — Ollama and Tika
 - `backend/src/aitos/db/` — models, database, repositories
 - `backend/src/aitos/utilities/` — plain functions
-- `backend/prompts/` — YAML prompt templates
+- `prompts/` — YAML prompt templates shared by the backend and the CLI
 - `backend/migrations/` — Alembic
 - `frontend/src/` — React UI and `services/api.js`
 - `cli/` — analyzer and builder scripts

@@ -160,17 +160,20 @@ cat "$SRC" > "$DST"
 EOF
 chmod +x "$MOCK_BIN_DIR/pdftotext"
 
-mkdir -p "$CLI_DIR/prompts"
-cp "$SCRIPT_DIR/test-model.yaml" "$CLI_DIR/prompts/test-model.yaml"
-sed 's/^model: test-model$/model: fail-model/' "$SCRIPT_DIR/test-model.yaml" > "$CLI_DIR/prompts/fail-model.yaml"
+REPO_ROOT="$(cd "$CLI_DIR/.." && pwd)"
+PROMPT_FIXTURES="$TEST_WORK_DIR/prompts"
+mkdir -p "$PROMPT_FIXTURES"
+cp "$REPO_ROOT/prompts/"*.yaml "$PROMPT_FIXTURES/"
+cp "$SCRIPT_DIR/test-model.yaml" "$PROMPT_FIXTURES/test-model.yaml"
+sed 's/^model: test-model$/model: fail-model/' "$SCRIPT_DIR/test-model.yaml" > "$PROMPT_FIXTURES/fail-model.yaml"
 
-cat <<'EOF' > "$CLI_DIR/prompts/invalid-analyzer-model.yaml"
+cat <<'EOF' > "$PROMPT_FIXTURES/invalid-analyzer-model.yaml"
 last_update: "2026-04-06T00:00:00Z"
 prompt: |
   Missing model field for analyzer tests.
 EOF
 
-cat <<'EOF' > "$CLI_DIR/prompts/test-builder.yaml"
+cat <<'EOF' > "$PROMPT_FIXTURES/test-builder.yaml"
 last_update: "2026-04-06T00:00:00Z"
 model: test-builder
 tag: latest
@@ -181,7 +184,7 @@ prompt: |
   Story: {{STORY}}
 EOF
 
-cat <<'EOF' > "$CLI_DIR/prompts/fail-builder.yaml"
+cat <<'EOF' > "$PROMPT_FIXTURES/fail-builder.yaml"
 last_update: "2026-04-06T00:00:00Z"
 model: fail-model
 tag: latest
@@ -192,7 +195,7 @@ prompt: |
   Story: {{STORY}}
 EOF
 
-cat <<'EOF' > "$CLI_DIR/prompts/invalid-builder-model.yaml"
+cat <<'EOF' > "$PROMPT_FIXTURES/invalid-builder-model.yaml"
 last_update: "2026-04-06T00:00:00Z"
 prompt: |
   BUILD INVALID MODEL TEST
@@ -219,12 +222,6 @@ echo "__EXTRACT_FAIL__" >> "$TEST_WORK_DIR/job_extract_fail.pdf"
 cleanup() {
     rm -f "$FIXTURES_DIR"/*.pdf "$FIXTURES_DIR"/*.txt_*
     rm -rf "$MOCK_BIN_DIR" "$TEST_WORK_DIR" "$OUTPUT_DIR"
-    rm -f "$CLI_DIR/prompts/test-model.yaml"
-    rm -f "$CLI_DIR/prompts/fail-model.yaml"
-    rm -f "$CLI_DIR/prompts/invalid-analyzer-model.yaml"
-    rm -f "$CLI_DIR/prompts/test-builder.yaml"
-    rm -f "$CLI_DIR/prompts/fail-builder.yaml"
-    rm -f "$CLI_DIR/prompts/invalid-builder-model.yaml"
     rm -f "$SCRIPT_DIR"/cv_output_*.txt
 }
 trap cleanup EXIT
@@ -237,17 +234,17 @@ assert_contains "Test 1: Analyzer default prompt" "$OUTPUT_DIR/test1.txt" "statu
 assert_contains "Test 1: Analyzer default prompt" "$OUTPUT_DIR/test1.txt" "Parsing clarity"
 
 run_expect_success "Test 2: Analyzer text-only custom prompt" "$OUTPUT_DIR/test2.txt" \
-    "$CLI_DIR/aitos-analyzer.sh" --text-only --prompt test-model.yaml "$FIXTURES_DIR/resume.txt" "$FIXTURES_DIR/job.txt"
+    env AITOS_PROMPTS_DIR="$PROMPT_FIXTURES" "$CLI_DIR/aitos-analyzer.sh" --text-only --prompt test-model.yaml "$FIXTURES_DIR/resume.txt" "$FIXTURES_DIR/job.txt"
 assert_contains "Test 2: Analyzer text-only custom prompt" "$OUTPUT_DIR/test2.txt" "Parsing clarity"
 assert_not_contains "Test 2: Analyzer text-only custom prompt" "$OUTPUT_DIR/test2.txt" "status"
 
 run_expect_success "Test 3: Analyzer absolute prompt path" "$OUTPUT_DIR/test3.txt" \
-    "$CLI_DIR/aitos-analyzer.sh" --prompt "$CLI_DIR/prompts/test-model.yaml" "$FIXTURES_DIR/resume.txt" "$FIXTURES_DIR/job.txt"
+    "$CLI_DIR/aitos-analyzer.sh" --prompt "$PROMPT_FIXTURES/test-model.yaml" "$FIXTURES_DIR/resume.txt" "$FIXTURES_DIR/job.txt"
 assert_contains "Test 3: Analyzer absolute prompt path" "$OUTPUT_DIR/test3.txt" "status"
 
 mkdir -p "$TEST_WORK_DIR/packaged-prompts"
 cp "$SCRIPT_DIR/test-model.yaml" "$TEST_WORK_DIR/packaged-prompts/packaged-analyzer.yaml"
-cp "$CLI_DIR/prompts/test-builder.yaml" "$TEST_WORK_DIR/packaged-prompts/packaged-builder.yaml"
+cp "$PROMPT_FIXTURES/test-builder.yaml" "$TEST_WORK_DIR/packaged-prompts/packaged-builder.yaml"
 
 run_expect_success "Test 3a: Analyzer packaged prompt directory" "$OUTPUT_DIR/test3a.txt" \
     env AITOS_PROMPTS_DIR="$TEST_WORK_DIR/packaged-prompts" "$CLI_DIR/aitos-analyzer.sh" --prompt packaged-analyzer.yaml "$FIXTURES_DIR/resume.txt" "$FIXTURES_DIR/job.txt"
@@ -266,7 +263,7 @@ run_expect_success "Test 3d: Analyzer job description PDF with Poppler" "$OUTPUT
 assert_contains "Test 3d: Analyzer job description PDF with Poppler" "$OUTPUT_DIR/test3d.txt" "status"
 
 run_expect_failure "Test 4: Analyzer ollama failure" "simulated failure" "$OUTPUT_DIR/test4.txt" \
-    "$CLI_DIR/aitos-analyzer.sh" --prompt fail-model.yaml "$FIXTURES_DIR/resume.txt" "$FIXTURES_DIR/job.txt"
+    env AITOS_PROMPTS_DIR="$PROMPT_FIXTURES" "$CLI_DIR/aitos-analyzer.sh" --prompt fail-model.yaml "$FIXTURES_DIR/resume.txt" "$FIXTURES_DIR/job.txt"
 
 run_expect_failure "Test 5: Analyzer missing prompt value" "Missing value for --prompt" "$OUTPUT_DIR/test5.txt" \
     "$CLI_DIR/aitos-analyzer.sh" --prompt
@@ -310,7 +307,7 @@ run_expect_failure "Test 12: Analyzer prompt file not found" "Prompt file not fo
     "$CLI_DIR/aitos-analyzer.sh" --prompt does-not-exist.yaml "$FIXTURES_DIR/resume.txt" "$FIXTURES_DIR/job.txt"
 
 run_expect_failure "Test 13: Analyzer prompt missing model" "Prompt file must define a model" "$OUTPUT_DIR/test13.txt" \
-    "$CLI_DIR/aitos-analyzer.sh" --prompt invalid-analyzer-model.yaml "$FIXTURES_DIR/resume.txt" "$FIXTURES_DIR/job.txt"
+    env AITOS_PROMPTS_DIR="$PROMPT_FIXTURES" "$CLI_DIR/aitos-analyzer.sh" --prompt invalid-analyzer-model.yaml "$FIXTURES_DIR/resume.txt" "$FIXTURES_DIR/job.txt"
 
 echo "Running Test 14: Analyzer plain text should not create extracted files..."
 BASENAME=$(basename "$FIXTURES_DIR/resume.txt")
@@ -321,7 +318,7 @@ pass "Test 14: Analyzer plain text should not create extracted files"
 
 if [ -f "$FIXTURES_DIR/resume.pdf" ]; then
     run_expect_success "Test 15: Analyzer PDF extraction" "$OUTPUT_DIR/test15.txt" \
-        "$CLI_DIR/aitos-analyzer.sh" --text-only --prompt test-model.yaml "$FIXTURES_DIR/resume.pdf" "$FIXTURES_DIR/job.txt"
+        env AITOS_PROMPTS_DIR="$PROMPT_FIXTURES" "$CLI_DIR/aitos-analyzer.sh" --text-only --prompt test-model.yaml "$FIXTURES_DIR/resume.pdf" "$FIXTURES_DIR/job.txt"
     assert_contains "Test 15: Analyzer PDF extraction" "$OUTPUT_DIR/test15.txt" "Parsing clarity"
 fi
 
@@ -339,7 +336,7 @@ assert_contains "Test 17: Builder writes output file" "$LATEST_OUTPUT" "Generate
 pass "Test 17: Builder writes output file"
 
 run_expect_success "Test 18: Builder custom prompt with story" "$OUTPUT_DIR/test18.txt" \
-    "$CLI_DIR/aitos-builder.sh" --prompt test-builder.yaml --story "$TEST_WORK_DIR/builder-story.txt" "$TEST_WORK_DIR/builder-data" "$TEST_WORK_DIR/target-job.txt"
+    env AITOS_PROMPTS_DIR="$PROMPT_FIXTURES" "$CLI_DIR/aitos-builder.sh" --prompt test-builder.yaml --story "$TEST_WORK_DIR/builder-story.txt" "$TEST_WORK_DIR/builder-data" "$TEST_WORK_DIR/target-job.txt"
 assert_contains "Test 18: Builder custom prompt with story" "$OUTPUT_DIR/test18.txt" "Story file loaded"
 
 run_expect_success "Test 18a: Builder packaged prompt directory" "$OUTPUT_DIR/test18a.txt" \
@@ -382,12 +379,12 @@ run_expect_failure "Test 27: Builder prompt file not found" "Prompt file not fou
     "$CLI_DIR/aitos-builder.sh" --prompt does-not-exist.yaml "$TEST_WORK_DIR/builder-data" "$TEST_WORK_DIR/target-job.txt"
 
 run_expect_failure "Test 28: Builder prompt missing model" "'model' field is missing" "$OUTPUT_DIR/test28.txt" \
-    "$CLI_DIR/aitos-builder.sh" --prompt invalid-builder-model.yaml "$TEST_WORK_DIR/builder-data" "$TEST_WORK_DIR/target-job.txt"
+    env AITOS_PROMPTS_DIR="$PROMPT_FIXTURES" "$CLI_DIR/aitos-builder.sh" --prompt invalid-builder-model.yaml "$TEST_WORK_DIR/builder-data" "$TEST_WORK_DIR/target-job.txt"
 
 run_expect_failure "Test 29: Builder target unsupported format" "Unsupported target job format" "$OUTPUT_DIR/test29.txt" \
     "$CLI_DIR/aitos-builder.sh" "$TEST_WORK_DIR/builder-data" "$TEST_WORK_DIR/target.unsupported"
 
 run_expect_failure "Test 30: Builder ollama failure" "simulated failure" "$OUTPUT_DIR/test30.txt" \
-    "$CLI_DIR/aitos-builder.sh" --prompt fail-builder.yaml "$TEST_WORK_DIR/builder-data" "$TEST_WORK_DIR/target-job.txt"
+    env AITOS_PROMPTS_DIR="$PROMPT_FIXTURES" "$CLI_DIR/aitos-builder.sh" --prompt fail-builder.yaml "$TEST_WORK_DIR/builder-data" "$TEST_WORK_DIR/target-job.txt"
 
 echo "All CLI tests completed successfully!"

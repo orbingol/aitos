@@ -53,7 +53,6 @@ aitos/
 ├── backend/
 │   ├── src/aitos/           # FastAPI app, services, gateways, database
 │   ├── migrations/          # Alembic revisions
-│   ├── prompts/             # YAML prompt templates
 │   ├── openapi.yaml         # Published OpenAPI 3.2.0 contract
 │   ├── tests/               # pytest unit, contract, and integration tests
 │   └── docker/              # Backend image and entrypoint
@@ -62,7 +61,8 @@ aitos/
 │   ├── package.json         # Standalone Yarn 4 project
 │   ├── yarn.lock
 │   └── docker/              # Frontend image
-├── cli/                     # Shell tools and their own prompts
+├── prompts/                 # YAML prompt templates shared by the backend and the CLI
+├── cli/                     # Analyzer and builder scripts
 ├── scripts/container.sh     # Docker Compose or opossum
 ├── docker-compose.yml
 └── docker-compose.test.yml
@@ -87,7 +87,9 @@ scripts/container.sh down
 - Ollama: <http://localhost:11434>
 - Tika: <http://localhost:9998>
 
-The backend entrypoint creates the SQLite database and runs `alembic upgrade head`. Source, prompts, migrations, and `openapi.yaml` are bind-mounted, and uvicorn reloads.
+The backend entrypoint creates the SQLite database and runs `alembic upgrade head`.
+Source, the repository `prompts/` directory, migrations, and `openapi.yaml` are bind-mounted, and uvicorn reloads.
+A prompt edit is picked up from that mount, so the backend image does not need a rebuild.
 
 After this repository switched off the Node backend, run `scripts/container.sh down -v` once.
 That drops the leftover `backend_node_modules`, `backend_db`, and `backend_uploads` volumes and the

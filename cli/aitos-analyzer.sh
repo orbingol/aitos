@@ -34,14 +34,14 @@
 # Examples:
 #  ./aitos-analyzer.sh resume.pdf job.txt
 #  ./aitos-analyzer.sh --text-only resume.pdf job.pdf
-#  ./aitos-analyzer.sh --prompt prompts/cv-analyzer-qwen.yaml resume.pdf job.docx
+#  ./aitos-analyzer.sh --prompt cv-analyzer-qwen.yaml resume.pdf job.docx
 #  ./aitos-analyzer.sh --model qwen3:8b resume.pdf job.txt
 #  ./aitos-analyzer.sh --model qwen3 resume.pdf job.txt
 #  ./aitos-analyzer.sh --poppler resume.pdf job.pdf
 #  ./aitos-analyzer.sh --tika-url http://localhost:9998 --ollama-url http://localhost:11434 resume.pdf job.txt
 #
 # Build a container image and run (optional):
-#  * docker build --target analyzer -t aitos-analyzer -f docker/Dockerfile .
+#  * docker build --target analyzer -t aitos-analyzer -f cli/docker/Dockerfile .
 #  * docker run -v $(pwd):/data aitos-analyzer /data/resume.pdf /data/job.txt
 
 set -e
@@ -232,7 +232,15 @@ if [ ! -f "$JD" ]; then
 fi
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
-PROMPTS_DIR="${AITOS_PROMPTS_DIR:-$SCRIPT_DIR/prompts}"
+# A packaged install keeps prompts next to the script. A checkout uses the shared
+# copy at the repository root.
+if [ -n "${AITOS_PROMPTS_DIR:-}" ]; then
+  PROMPTS_DIR="$AITOS_PROMPTS_DIR"
+elif [ -d "$SCRIPT_DIR/prompts" ]; then
+  PROMPTS_DIR="$SCRIPT_DIR/prompts"
+else
+  PROMPTS_DIR="$(cd "$SCRIPT_DIR/.." && pwd)/prompts"
+fi
 RESUME_DIR="$(cd "$(dirname "$RESUME")" && pwd)"
 JD_DIR="$(cd "$(dirname "$JD")" && pwd)"
 TIMESTAMP=$(date +"%Y-%m-%d_%H-%M-%S")

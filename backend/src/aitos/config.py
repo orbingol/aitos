@@ -49,7 +49,13 @@ class Settings(BaseSettings):
     def prompts_path(self) -> Path:
         if self.prompts_dir:
             return Path(self.prompts_dir)
-        return _existing_dir([Path.cwd() / "prompts", _BACKEND_ROOT / "prompts"])
+        return _existing_dir(
+            [
+                Path.cwd() / "prompts",
+                _BACKEND_ROOT / "prompts",
+                _BACKEND_ROOT.parent / "prompts",
+            ]
+        )
 
     @property
     def openapi_file(self) -> Path:

@@ -15,7 +15,6 @@ class PromptBuilder:
 
     def __init__(self, prompts_dir: Path) -> None:
         self._dir = prompts_dir
-        self._cache: dict[str, str] = {}
 
     def build(self, model: str, resume_text: str, jd_text: str) -> str:
         template = self._template(self._file_for(model))
@@ -26,9 +25,6 @@ class PromptBuilder:
         return _PROMPT_FILE_BY_MODEL.get(base_name, _DEFAULT_PROMPT_FILE)
 
     def _template(self, file_name: str) -> str:
-        cached = self._cache.get(file_name)
-        if cached is not None:
-            return cached
         path = self._dir / file_name
         if not path.is_file():
             raise FileNotFoundError(f"Prompt file not found: {path}")
@@ -36,5 +32,4 @@ class PromptBuilder:
         template = parsed.get("prompt")
         if not isinstance(template, str) or not template:
             raise ValueError(f"Prompt file {path} must contain a string 'prompt' field")
-        self._cache[file_name] = template
         return template
