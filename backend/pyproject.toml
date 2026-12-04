@@ -3,7 +3,7 @@ name = "aitos-backend"
 dynamic = ["version"]
 description = "AiToS API for resume analysis with local Ollama models"
 readme = "README.md"
-requires-python = ">=3.14"
+requires-python = ">=3.11"
 dependencies = [
     "aiosqlite>=0.20",
     "alembic>=1.14",
