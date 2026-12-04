@@ -33,7 +33,7 @@ class ServiceContainer:
         self.tika = tika
         self.prompts = PromptBuilder(settings.prompts_path)
         self.parser = ResponseParser()
-        self.catalog = ModelCatalog(settings.prompts_path)
+        self.catalog = ModelCatalog(settings.prompts_path, mlx=settings.ollama_mlx)
         self.extractor = ExtractorService(tika, settings.tika_enable)
         self.health = HealthService(database, tika, ollama)
 

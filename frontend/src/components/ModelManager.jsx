@@ -130,6 +130,14 @@ const ModelManager = () => {
     }
   };
 
+  const suggestedModels = recommendedModels
+    .map((model) => model.name)
+    .filter(Boolean)
+    .slice(0, 3);
+  const modelPlaceholder = suggestedModels.length > 0
+    ? `Enter model name (e.g., ${suggestedModels.join(', ')})`
+    : 'Enter an Ollama model tag';
+
   const formatSize = (bytes) => {
     if (bytes === 0) return '0 Bytes';
     const k = 1024;
@@ -163,7 +171,7 @@ const ModelManager = () => {
                 type="text"
                 value={newModelName}
                 onChange={(e) => setNewModelName(e.target.value)}
-                placeholder="Enter model name (e.g., llama2, codellama, mistral)"
+                placeholder={modelPlaceholder}
                 disabled={isInstalling}
                 className="input-field flex-1"
               />
@@ -207,7 +215,7 @@ const ModelManager = () => {
 
             {(loadingRecommendations || recommendationsError || recommendedModels.length > 0) && (
               <div className="bg-gray-50 rounded-lg p-4">
-                <h4 className="text-sm font-medium text-gray-900 mb-2">Popular Models:</h4>
+                <h4 className="text-sm font-medium text-gray-900 mb-2">Recommended Models:</h4>
                 {loadingRecommendations ? (
                   <p className="text-sm text-gray-500">Loading recommended models...</p>
                 ) : recommendationsError ? (
@@ -321,12 +329,14 @@ const ModelManager = () => {
               <div className="text-4xl mb-4">🤖</div>
               <h3 className="text-lg font-medium text-gray-900 mb-2">No Models Installed</h3>
               <p className="text-gray-500 mb-4">Install your first AI model to get started with CV analysis</p>
-              <button
-                onClick={() => setNewModelName('gemma3:latest')}
-                className="btn-primary"
-              >
-                📦 Install gemma3:latest
-              </button>
+              {recommendedModels[0]?.name && (
+                <button
+                  onClick={() => setNewModelName(recommendedModels[0].name)}
+                  className="btn-primary"
+                >
+                  📦 Install {recommendedModels[0].name}
+                </button>
+              )}
             </div>
           )}
         </div>
@@ -343,7 +353,7 @@ const ModelManager = () => {
               <h4 className="font-medium text-blue-900 mb-2">Installation Notes:</h4>
               <ul className="space-y-1 list-disc list-inside text-blue-800">
                 <li>Model installation can take several minutes depending on size and internet speed</li>
-                <li>Larger models (13B, 30B) provide better analysis quality but require more resources</li>
+                <li>Larger models provide better analysis quality but need more memory and disk space</li>
                 <li>Models are downloaded and stored locally by Ollama</li>
                 <li>You can install multiple models and switch between them for analysis</li>
               </ul>

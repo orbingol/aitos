@@ -130,7 +130,8 @@ async def test_ollama_routes(client: httpx.AsyncClient, fake_ollama: FakeOllamaG
     assert tags.json()["models"][0]["details"]["family"] == "gemma"
 
     recommended = await client.get("/api/ollama/recommended-models")
-    assert any(item["name"] == "gemma4:26b" for item in recommended.json()["models"])
+    assert any(item["name"] == "gemma4:e4b" for item in recommended.json()["models"])
+    assert all("mlx" not in item["name"] for item in recommended.json()["models"])
 
     missing = await client.post("/api/ollama/pull", json={"name": ""})
     assert missing.status_code == 400

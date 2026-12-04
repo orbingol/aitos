@@ -37,6 +37,14 @@ Copy `.env.example` to `.env` when running outside Compose.
 That file is a link to the repository root example.
 Compose sets `DATABASE_URL`, `UPLOADS_DIR`, `TIKA_URL`, and `OLLAMA_URL` itself.
 
+`OLLAMA_MLX=true` returns the `apple` tag from each entry's `alt` list in `prompts/recommended-models.yaml` in place of `name`.
+Set it only when `OLLAMA_URL` points at native Ollama on Apple Silicon.
+Compose reads `AITOS_OLLAMA_URL` and `AITOS_OLLAMA_MLX`, so a root `.env` does not replace the in-network Ollama URL:
+
+```bash
+AITOS_OLLAMA_URL=http://host.docker.internal:11434 AITOS_OLLAMA_MLX=true scripts/container.sh up
+```
+
 `TIKA_ENABLE=false` switches PDF and DOCX uploads to the local pypdf and mammoth extractors.
 
 ## Tests

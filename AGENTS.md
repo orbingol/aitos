@@ -79,4 +79,5 @@ GitHub Actions: [`.github/workflows/tests-app.yml`](.github/workflows/tests-app.
 - `app-bump-versions` — uv lock and Yarn, and the ruff-pre-commit rev
 - `tool-bump-versions` — action SHAs, pre-commit revisions, image tags
 - `tool-commit-changes` — split work into ordered commits on a branch
+- `tool-create-pull-request` — open a draft pull request after pre-commit passes, push follow-up commits when one exists, and leave the merge to the user
 - `tool-dependency-check` — host git, GitHub CLI, and a container runtime
