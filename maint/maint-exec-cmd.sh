@@ -2,7 +2,8 @@
 set -euo pipefail
 
 corepack enable || true
-corepack prepare yarn@4.9.4 --activate
+package_manager="$(node -p "require('./package.json').packageManager")"
+corepack prepare "$package_manager" --activate
 
 MAINT_CMD="${MAINT_CMD:-yarn install}"
 

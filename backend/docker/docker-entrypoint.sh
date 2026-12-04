@@ -1,34 +1,44 @@
-#!/bin/bash
+#!/bin/sh
+set -eu
 
-# Create necessary directories
-echo "Creating necessary directories..."
-mkdir -p tmp/db tmp/uploads
+python3 - <<'PY'
+import os
+import time
+import urllib.request
 
-# Ensure yarn dependencies are properly installed
-echo "Ensuring yarn dependencies are up to date..."
-corepack enable && corepack prepare yarn@stable --activate
-yarn config set nodeLinker node-modules
-yarn install
+uploads = os.environ.get("UPLOADS_DIR", "/app/.data/uploads")
+os.makedirs(uploads, exist_ok=True)
 
-# Wait for Tika server to be available
-echo "Waiting for Tika server to be available..."
-for i in {1..30}; do
-  if curl -sf ${TIKA_URL:-http://tika:9998}/version > /dev/null 2>&1; then
-    echo "Tika server is ready!"
-    break
-  fi
-  echo "Waiting for Tika server... (attempt $i/30)"
-  sleep 2
-done
+database_url = os.environ.get("DATABASE_URL", "")
+marker = ":///"
+if "sqlite" in database_url and marker in database_url:
+    database_path = database_url.split(marker, 1)[1]
+    parent = os.path.dirname(database_path)
+    if parent:
+        os.makedirs(parent, exist_ok=True)
 
-# Run DB migrations
-echo "Running Prisma migrations..."
-if [ ! -d "prisma/migrations" ]; then
-  echo "No migrations directory found. Running db push to sync schema..."
-  yarn prisma db push
+if os.environ.get("AITOS_SKIP_TIKA_WAIT") == "1":
+    print("Skipping the Tika wait.")
+else:
+    tika = os.environ.get("TIKA_URL", "http://tika:9998").rstrip("/") + "/version"
+    for attempt in range(1, 31):
+        try:
+            with urllib.request.urlopen(tika, timeout=2) as response:
+                if response.status == 200:
+                    print("Tika server is ready!")
+                    break
+        except Exception:
+            print(f"Waiting for Tika server... (attempt {attempt}/30)")
+            time.sleep(2)
+    else:
+        print("Tika did not become ready after 30 tries; continuing.")
+PY
+
+if [ "${AITOS_ENV:-}" = "dev" ]; then
+  uv sync --frozen
 else
-  yarn db:deploy
+  uv sync --frozen --no-dev
 fi
 
-# Start backend
-yarn start
+uv run alembic upgrade head
+exec "$@"

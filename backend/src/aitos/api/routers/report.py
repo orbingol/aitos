@@ -1,0 +1,157 @@
+"""Report routes."""
+
+from fastapi import Depends
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from aitos.api.deps import get_container, get_session
+from aitos.api.errors import BadRequestError, NotFoundError
+from aitos.api.presenters import RecordPresenter
+from aitos.api.responses import error_responses
+from aitos.api.routers.base import BaseRouter
+from aitos.api.schemas.generated import (
+    OkResponse,
+    ReanalyzeRequest,
+    ReanalyzeResponse,
+    Report,
+    ReportJobDescription,
+    ReportListItem,
+    ReportResume,
+)
+from aitos.container import ServiceContainer
+from aitos.db.models import Report as ReportRow
+
+
+class ReportRouter(BaseRouter):
+    """List, read, reanalyze, and delete reports."""
+
+    prefix = "/api/report"
+    tags = ["report"]
+
+    def __init__(self) -> None:
+        self._presenter = RecordPresenter()
+        super().__init__()
+
+    def configure(self) -> None:
+        self.add(
+            "",
+            self.list_reports,
+            methods=["GET"],
+            response_model=list[ReportListItem],
+            responses=error_responses(500),
+            summary="List reports",
+            operation_id="listReports",
+        )
+        self.add(
+            "/{id}",
+            self.get_report,
+            methods=["GET"],
+            response_model=Report,
+            responses=error_responses(404, 500),
+            summary="Retrieve a report",
+            operation_id="getReport",
+        )
+        self.add(
+            "/{id}",
+            self.delete_report,
+            methods=["DELETE"],
+            response_model=OkResponse,
+            responses=error_responses(404, 500),
+            summary="Delete a report",
+            operation_id="deleteReport",
+        )
+        self.add(
+            "/{id}/reanalyze",
+            self.reanalyze,
+            methods=["POST"],
+            response_model=ReanalyzeResponse,
+            responses=error_responses(400, 404, 500),
+            summary="Reanalyze a report with another model",
+            operation_id="reanalyzeReport",
+        )
+
+    async def list_reports(
+        self,
+        session: AsyncSession = Depends(get_session),
+        container: ServiceContainer = Depends(get_container),
+    ) -> list[ReportListItem]:
+        reports = await container.reports(session).list_recent()
+        return [self._list_item(report) for report in reports]
+
+    async def get_report(
+        self,
+        id: str,
+        session: AsyncSession = Depends(get_session),
+        container: ServiceContainer = Depends(get_container),
+    ) -> Report:
+        report = await self._require(session, container, id)
+        return Report(
+            id=report.id,
+            model=report.model,
+            json_report=self._presenter.json_object(report.json_report),
+            human_report=report.human_report,
+            created_at=self._presenter.as_utc(report.created_at),
+            updated_at=self._presenter.as_utc(report.updated_at),
+            resume_id=report.resume_id,
+            job_description_id=report.job_description_id,
+            resume=ReportResume(
+                id=report.resume.id,
+                filename=report.resume.filename,
+                content=report.resume.content,
+                created_at=self._presenter.as_utc(report.resume.created_at),
+            ),
+            job_description=ReportJobDescription(
+                id=report.job_description.id,
+                title=report.job_description.title,
+                content=report.job_description.content,
+                created_at=self._presenter.as_utc(report.job_description.created_at),
+            ),
+        )
+
+    async def delete_report(
+        self,
+        id: str,
+        session: AsyncSession = Depends(get_session),
+        container: ServiceContainer = Depends(get_container),
+    ) -> OkResponse:
+        report = await self._require(session, container, id)
+        await container.reports(session).delete(report)
+        return OkResponse(ok=True)
+
+    async def reanalyze(
+        self,
+        id: str,
+        body: ReanalyzeRequest,
+        session: AsyncSession = Depends(get_session),
+        container: ServiceContainer = Depends(get_container),
+    ) -> ReanalyzeResponse:
+        if not body.model:
+            raise BadRequestError("Model is required")
+        report = await container.analysis(session).reanalyze(id, body.model)
+        return ReanalyzeResponse(id=report.id, status="updated")
+
+    async def _require(
+        self,
+        session: AsyncSession,
+        container: ServiceContainer,
+        report_id: str,
+    ) -> ReportRow:
+        report = await container.reports(session).get(report_id)
+        if report is None:
+            raise NotFoundError("Report not found")
+        return report
+
+    def _list_item(self, report: ReportRow) -> ReportListItem:
+        title = report.job_description.title if report.job_description else ""
+        if not title:
+            title = f"JD {report.job_description_id[:8]}..."
+        filename = report.resume.filename if report.resume else ""
+        return ReportListItem(
+            id=report.id,
+            model=report.model,
+            created_at=self._presenter.as_utc(report.created_at),
+            resume_id=report.resume_id,
+            job_description_id=report.job_description_id,
+            cv_filename=filename,
+            jd_title=title,
+            score=self._presenter.overall_score(report.json_report),
+        )

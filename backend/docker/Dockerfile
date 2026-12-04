@@ -1,37 +1,53 @@
-# Backend API image for local/dev container runs with Prisma, Tika integration, and SQLite support.
-FROM node:22-slim
+# Backend API image. The dev target reloads source; the runtime target is the production image.
+FROM python:3.14-slim AS base
 
-# Install dependencies for document processing + build tools
-RUN apt-get update && apt-get install -y \
-  sqlite3 \
-  curl \
-  bash \
-  build-essential \
-  python3 \
-  && rm -rf /var/lib/apt/lists/*
+COPY --from=ghcr.io/astral-sh/uv:latest /uv /uvx /bin/
+
+ENV UV_LINK_MODE=copy \
+    UV_COMPILE_BYTECODE=1 \
+    UV_PYTHON_DOWNLOADS=never \
+    UV_PROJECT_ENVIRONMENT=/app/.venv \
+    PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1
 
 WORKDIR /app
 
-# Enable corepack for yarn
-RUN corepack enable && corepack prepare yarn@stable --activate
+FROM base AS deps
 
-COPY package*.json ./
+COPY pyproject.toml uv.lock ./
+RUN uv sync --frozen --no-dev --no-install-project
 
-# Install dependencies with explicit node-modules mode
-RUN yarn config set nodeLinker node-modules
-RUN yarn install --mode=skip-build
+FROM deps AS dev
 
-# Generate Prisma client for the current platform
-COPY prisma ./prisma/
-RUN yarn prisma generate
-
-COPY src ./src/
-COPY prompts ./prompts/
-COPY openapi.yaml ./
-COPY docker/docker-entrypoint.sh ./docker-entrypoint.sh
-
-RUN chmod +x docker-entrypoint.sh
+RUN uv sync --frozen --no-install-project
+COPY README.md pyproject.toml uv.lock alembic.ini openapi.yaml ./
+COPY src ./src
+COPY prompts ./prompts
+COPY migrations ./migrations
+COPY tests ./tests
+RUN uv sync --frozen
+COPY docker/docker-entrypoint.sh /docker-entrypoint.sh
+RUN chmod +x /docker-entrypoint.sh
 
 EXPOSE 3000
+ENTRYPOINT ["/docker-entrypoint.sh"]
+CMD ["uv", "run", "uvicorn", "aitos.main:app", "--host", "0.0.0.0", "--port", "3000", "--reload"]
 
-ENTRYPOINT ["./docker-entrypoint.sh"]
+FROM deps AS runtime
+
+COPY README.md pyproject.toml uv.lock alembic.ini openapi.yaml ./
+COPY src ./src
+COPY prompts ./prompts
+COPY migrations ./migrations
+RUN uv sync --frozen --no-dev
+COPY docker/docker-entrypoint.sh /docker-entrypoint.sh
+RUN chmod +x /docker-entrypoint.sh \
+    && groupadd --gid 1000 app \
+    && useradd --uid 1000 --gid app --create-home app \
+    && mkdir -p /app/.data \
+    && chown -R app:app /app
+
+USER app
+EXPOSE 3000
+ENTRYPOINT ["/docker-entrypoint.sh"]
+CMD ["uv", "run", "--no-dev", "uvicorn", "aitos.main:app", "--host", "0.0.0.0", "--port", "3000"]

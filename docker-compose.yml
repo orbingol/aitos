@@ -1,26 +1,43 @@
 # Main local development stack: backend API, frontend UI, Tika extractor, and Ollama service.
 services:
   backend:
+    image: aitos-backend:dev
     build:
       context: ./backend
       dockerfile: docker/Dockerfile
+      target: dev
     ports:
       - "3000:3000"
     volumes:
       - ./backend/src:/app/src
       - ./backend/prompts:/app/prompts
-      - ./backend/prisma:/app/prisma
-      - backend_node_modules:/app/node_modules
-      - backend_db:/app/tmp/db
-      - backend_uploads:/app/tmp/uploads
+      - ./backend/migrations:/app/migrations
+      - ./backend/openapi.yaml:/app/openapi.yaml
+      - ./backend/tests:/app/tests
+      - backend_venv:/app/.venv
+      - backend_data:/app/.data
     environment:
-      - DATABASE_URL=file:/app/tmp/db/aitos.db
-      - UPLOADS_DIR=/app/tmp/uploads
-      - OLLAMA_URL=http://ollama:11434
-      - TIKA_URL=http://tika:9998
+      AITOS_ENV: dev
+      DATABASE_URL: sqlite+aiosqlite:////app/.data/aitos.db
+      UPLOADS_DIR: /app/.data/uploads
+      OLLAMA_URL: http://ollama:11434
+      TIKA_URL: http://tika:9998
+      TIKA_ENABLE: "true"
     depends_on:
       - ollama
       - tika
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python3",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:3000/health', timeout=2)",
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 24
+      start_period: 90s
 
   frontend:
     build:
@@ -33,7 +50,8 @@ services:
       - ./frontend/public:/app/public
       - frontend_node_modules:/app/node_modules
     depends_on:
-      - backend
+      backend:
+        condition: service_healthy
     environment:
       - BACKEND_URL=http://backend:3000
 
@@ -51,7 +69,6 @@ services:
 
 volumes:
   ollama_data:
-  backend_node_modules:
+  backend_venv:
+  backend_data:
   frontend_node_modules:
-  backend_db:
-  backend_uploads:

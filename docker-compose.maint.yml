@@ -2,8 +2,8 @@
 services:
   yarn-update:
     image: node:22-slim
-    working_dir: /app
-    command: ./maint/maint-exec-cmd.sh
+    working_dir: /app/frontend
+    command: /app/maint/maint-exec-cmd.sh
     volumes:
       - .:/app
     environment:
