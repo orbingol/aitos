@@ -163,6 +163,7 @@ Thumbs.db
 *.txt
 
 # Cursor / Grok Build
+.cursor
 
 # Local directories
 .examples
