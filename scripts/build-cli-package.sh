@@ -10,7 +10,7 @@ fi
 
 VERSION="$1"
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
-REPO_ROOT="$SCRIPT_DIR"
+REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 DIST_DIR="$REPO_ROOT/dist"
 STAGE_DIR="$(mktemp -d)"
 PACKAGE_DIR="$STAGE_DIR/aitos-cli-${VERSION}"
