@@ -17,13 +17,13 @@ setup, and testing. For a quick overview see [README.md](README.md).
 
 ## Features
 
-### Backend (Node.js + Express + SQLite/Prisma)
+### Backend (Python 3.14 + FastAPI + SQLite)
 
 - Upload and parse resumes in PDF and DOCX format via Apache Tika
 - Create and manage job descriptions
 - AI-powered ATS analysis using Ollama models
 - Comprehensive scoring: keyword matching, formatting safety, parsing clarity
-- RESTful API with OpenAPI documentation (Swagger UI)
+- REST API described by OpenAPI 3.2.0, with Swagger UI served from that file
 - Full CRUD for CVs, job descriptions, and reports
 
 ### Frontend (React + Vite)
@@ -48,74 +48,62 @@ See [cli/README.md](cli/README.md) for full CLI documentation.
 
 ## Project Structure
 
-```
+```text
 aitos/
 ├── backend/
-│   ├── src/
-│   │   ├── controllers/     # Request handlers
-│   │   ├── services/        # Business logic & Ollama integration
-│   │   ├── routes/          # Express route definitions
-│   │   └── utils/           # Database utilities
-│   ├── prisma/              # Database schema
-│   ├── docker/              # Backend Dockerfile and entrypoint
-│   └── package.json
+│   ├── src/aitos/           # FastAPI app, services, gateways, database
+│   ├── migrations/          # Alembic revisions
+│   ├── prompts/             # YAML prompt templates
+│   ├── openapi.yaml         # Published OpenAPI 3.2.0 contract
+│   ├── tests/               # pytest unit, contract, and integration tests
+│   └── docker/              # Backend image and entrypoint
 ├── frontend/
-│   ├── src/
-│   │   ├── components/      # React components
-│   │   ├── services/        # API client layer
-│   │   └── App.jsx
-│   ├── docker/              # Frontend Dockerfile
-│   └── package.json
-├── cli/
-│   ├── aitos-analyzer.sh
-│   ├── aitos-builder.sh
-│   ├── prompts/             # YAML prompt files
-│   ├── docker/              # CLI Dockerfile
-│   └── README.md
+│   ├── src/                 # React components and the API client
+│   ├── package.json         # Standalone Yarn 4 project
+│   ├── yarn.lock
+│   └── docker/              # Frontend image
+├── cli/                     # Shell tools and their own prompts
+├── scripts/container.sh     # Docker Compose or opossum
 ├── docker-compose.yml
-├── docker-compose.test.yml
-└── package.json             # Yarn workspace root
+└── docker-compose.test.yml
 ```
 
 ---
 
 ## Local Development
 
-**Prerequisites:** Node.js 18+, Yarn, Ollama
+Nothing is installed on the host. `scripts/container.sh` uses Docker Compose when `docker compose version` succeeds,
+and [opossum](https://suruseas.github.io/opossum/) otherwise.
+`AITOS_COMPOSE_RUNTIME=docker` or `AITOS_COMPOSE_RUNTIME=opossum` forces one.
 
 ```bash
-# Install dependencies
-yarn install
-
-# Copy and adjust environment
-cp backend/.env.example backend/.env
-
-# Start Ollama and pull models
-ollama serve
-ollama pull gemma3:latest
-
-# Initialise the database
-yarn db:init
-
-# Start both servers in watch mode
-yarn dev
+scripts/container.sh up --build
+scripts/container.sh logs
+scripts/container.sh down
 ```
 
-- Frontend: http://localhost:3001
-- Backend: http://localhost:3000
+- Frontend: <http://localhost:3001>
+- Backend and Swagger UI: <http://localhost:3000>
+- Ollama: <http://localhost:11434>
+- Tika: <http://localhost:9998>
 
-### Useful workspace scripts
+The backend entrypoint creates the SQLite database and runs `alembic upgrade head`. Source, prompts, migrations, and `openapi.yaml` are bind-mounted, and uvicorn reloads.
 
-| Script | What it does |
+After this repository switched off the Node backend, run `scripts/container.sh down -v` once.
+That drops the leftover `backend_node_modules`, `backend_db`, and `backend_uploads` volumes and the
+`frontend_node_modules` volume, which would otherwise hide the frontend image's `yarn install`.
+
+### Commands
+
+| Command | What it does |
 |---|---|
-| `yarn dev` | Start backend and frontend in parallel (watch mode) |
-| `yarn dev:backend` | Backend only |
-| `yarn dev:frontend` | Frontend only |
-| `yarn db:init` | Generate Prisma client and push schema |
-| `yarn docker:up` | Start the full Docker stack |
-| `yarn docker:up:bg` | Same, detached |
-| `yarn docker:down` | Stop and remove containers |
-| `yarn docker:logs` | Tail all container logs |
+| `scripts/container.sh up --build` | Build and start the stack |
+| `scripts/container.sh logs` | Tail service logs |
+| `scripts/container.sh down` | Stop and remove containers |
+| `scripts/container.sh run --rm backend uv run pytest -m "not integration"` | Backend unit tests |
+| `./run-tests.sh` | Full stack with mock Ollama, then backend and frontend coverage |
+| `COMPOSE_PROFILES=tools scripts/container.sh run --rm lint` | pre-commit (ruff, ESLint, markdownlint) |
+| `COMPOSE_PROFILES=tools scripts/container.sh run --rm lint sh -c 'cd /app/frontend && corepack yarn up'` | Update frontend dependencies inside the lint image |
 
 ---
 
@@ -124,26 +112,18 @@ yarn dev
 The recommended way to run AiToS. All services — backend, frontend, Ollama, and Apache Tika — are included.
 
 ```bash
-# Build and start everything
-docker compose up --build
-
-# Detached
-docker compose up -d --build
-
-# Tail logs (optionally filter by service name)
-docker compose logs -f
-
-# Stop and clean up volumes
-docker compose down --volumes
+scripts/container.sh up --build
+scripts/container.sh logs
+scripts/container.sh down -v
 ```
 
 Services and their defaults:
 
 | Service | URL |
 |---|---|
-| Frontend | http://localhost:3001 |
-| Backend API | http://localhost:3000 |
-| Ollama | http://localhost:11434 |
+| Frontend | <http://localhost:3001> |
+| Backend API | <http://localhost:3000> |
+| Ollama | <http://localhost:11434> |
 
 Services communicate over Docker's internal network using their service names.
 
@@ -152,7 +132,7 @@ Services communicate over Docker's internal network using their service names.
 ## API Reference
 
 Full OpenAPI specification: `backend/openapi.yaml`
-Interactive Swagger UI: http://localhost:3000 (when the backend is running)
+Interactive Swagger UI: <http://localhost:3000> (when the backend is running)
 
 ### CV Management
 
@@ -189,7 +169,10 @@ Interactive Swagger UI: http://localhost:3000 (when the backend is running)
 | Method | Path | Description |
 |---|---|---|
 | `GET` | `/api/ollama/tags` | List available Ollama models |
+| `GET` | `/health` | Database, Tika, and Ollama reachability |
+| `GET` | `/api/ollama/recommended-models` | Models suggested by `prompts/recommended-models.yaml` |
 | `POST` | `/api/ollama/pull` | Pull a model into Ollama |
+| `DELETE` | `/api/ollama/delete` | Remove a model from Ollama |
 
 ---
 
@@ -225,28 +208,24 @@ endpoints, runs coverage inside the containers, then tears everything down:
 ./run-tests.sh
 ```
 
-### Backend only (Jest)
+### Backend only (pytest)
 
 ```bash
-cd backend
-yarn test
-yarn test:coverage
+scripts/container.sh run --rm backend uv run pytest -m "not integration"
+scripts/container.sh run --rm backend uv run pytest -m integration
 ```
 
-Uses `NODE_OPTIONS=--experimental-vm-modules` for ESM compatibility. Tests run in-band (`--runInBand`) to avoid
-SQLite concurrency issues.
+Integration tests expect the Tika and Ollama services from the Compose stack. `./run-tests.sh` is the path that provides them.
 
 ### Frontend only (Vitest)
 
 ```bash
-cd frontend
-yarn test
-yarn test:coverage
+scripts/container.sh run --rm frontend yarn test
+scripts/container.sh run --rm frontend yarn test:coverage
 ```
 
 Uses `jsdom` as the test environment. Coverage is collected via V8 and written as text, JSON, and HTML.
 
 ### CI
 
-GitHub Actions runs the `App Tests` workflow on pushes and pull requests that touch the backend, frontend, or
-the Compose / test scripts. The workflow executes `run-tests.sh` and uploads coverage artifacts.
+GitHub Actions runs the web app workflow on pushes and pull requests that touch the backend, frontend, Compose files, or `run-tests.sh`. See `.github/workflows/tests-app.yml`.

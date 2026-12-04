@@ -20,13 +20,23 @@ simulating Applicant Tracking System (ATS) behavior to help job seekers understa
 ### Web Application
 
 ```bash
-docker compose up --build
+scripts/container.sh up --build
 ```
 
-- Frontend: http://localhost:3001
-- Backend API: http://localhost:3000
+`scripts/container.sh` uses Docker Compose when it is available, and opossum otherwise. `AITOS_COMPOSE_RUNTIME=docker` or `AITOS_COMPOSE_RUNTIME=opossum` selects one.
 
-Docker pulls all required services. No local Node.js or Ollama installation needed.
+- Frontend: <http://localhost:3001>
+- Backend API and Swagger UI: <http://localhost:3000>
+
+Docker pulls all required services. No local Node.js, Python, or Ollama installation needed.
+
+If this checkout previously ran the Node backend, remove the old volumes once so they do not shadow the new images:
+
+```bash
+scripts/container.sh down -v
+```
+
+That removes `frontend_node_modules` as well as the leftover `backend_node_modules`, `backend_db`, and `backend_uploads` volumes.
 
 ### CLI Tools
 
