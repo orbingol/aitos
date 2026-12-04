@@ -2,41 +2,142 @@ name: Test Web App
 
 on:
   push:
-    branches: [ main ]
+    branches: [main]
     paths:
       - 'backend/**'
       - 'frontend/**'
       - 'docker-compose.yml'
       - 'docker-compose.test.yml'
       - 'run-tests.sh'
-      - 'yarn.lock'
-      - 'package.json'
-      - '.github/workflows/app-tests.yml'
+      - 'scripts/container.sh'
+      - '.github/workflows/tests-app.yml'
   pull_request:
-    branches: [ main ]
+    branches: [main]
     paths:
       - 'backend/**'
       - 'frontend/**'
       - 'docker-compose.yml'
       - 'docker-compose.test.yml'
       - 'run-tests.sh'
-      - 'yarn.lock'
-      - 'package.json'
-      - '.github/workflows/app-tests.yml'
+      - 'scripts/container.sh'
+      - '.github/workflows/tests-app.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: test-app-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
-  test-app:
+  api-contract:
     runs-on: ubuntu-24.04
     steps:
       - name: Checkout code
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069  # v4.4.1
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
 
-      - name: Start services and run tests
+      - name: Build the backend dev image
+        run: |
+          docker buildx build \
+            --file backend/docker/Dockerfile \
+            --target dev \
+            --tag aitos-backend:dev \
+            --load \
+            --cache-from type=gha,scope=backend-dev \
+            --cache-to type=gha,scope=backend-dev,mode=max \
+            backend
+
+      - name: Regenerate models and compare
+        run: |
+          docker run --rm --entrypoint uv \
+            -v "$PWD/backend/openapi.yaml:/app/openapi.yaml" \
+            -v "$PWD/backend/src:/app/src" \
+            -w /app \
+            aitos-backend:dev \
+            run datamodel-codegen
+          git diff --exit-code backend/src/aitos/api/schemas/generated.py
+
+      - name: Run the spec and contract tests
+        run: |
+          docker run --rm --entrypoint uv \
+            -e DATABASE_URL=sqlite+aiosqlite:////tmp/contract.db \
+            -v "$PWD/backend/src:/app/src" \
+            -v "$PWD/backend/tests:/app/tests" \
+            -v "$PWD/backend/openapi.yaml:/app/openapi.yaml" \
+            -w /app \
+            aitos-backend:dev \
+            run pytest tests/unit/test_openapi_spec.py tests/unit/test_openapi_contract.py
+
+  backend-unit:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - name: Build the backend dev image
+        run: |
+          docker buildx build \
+            --file backend/docker/Dockerfile \
+            --target dev \
+            --tag aitos-backend:dev \
+            --load \
+            --cache-from type=gha,scope=backend-dev \
+            --cache-to type=gha,scope=backend-dev,mode=max \
+            backend
+
+      - name: Run unit tests
+        run: |
+          mkdir -p artifacts/backend
+          docker compose run --rm --no-deps \
+            -e AITOS_SKIP_TIKA_WAIT=1 \
+            -v "$PWD/artifacts/backend:/artifacts" \
+            backend \
+            uv run pytest -m "not integration" --cov=aitos --cov-report=xml:/artifacts/coverage.xml
+
+      - name: Upload unit coverage
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: backend-unit-coverage
+          path: artifacts/backend/coverage.xml
+
+  backend-image:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Build the runtime image
+        run: docker build --file backend/docker/Dockerfile --target runtime --tag aitos-backend:runtime backend
+
+  integration:
+    needs: [api-contract, backend-unit, backend-image]
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - name: Run the test stack
         run: ./run-tests.sh
+
+      - name: Upload coverage
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: integration-coverage
+          path: |
+            artifacts/backend/coverage.xml
+            artifacts/frontend
+          if-no-files-found: warn
 
       - name: Stop services
         if: always()
-        run: docker compose down
+        run: docker compose -f docker-compose.yml -f docker-compose.test.yml down -v
