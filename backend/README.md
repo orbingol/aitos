@@ -12,7 +12,7 @@ SQLAlchemy and Alembic own the SQLite database.
 - `src/aitos/db/` — models, the database class, repositories
 - `src/aitos/utilities/` — shared functions
 - `migrations/` — Alembic revisions
-- `../prompts/` — shared YAML prompt templates, mounted at `/app/prompts`
+- `prompts/` — symlink to the shared templates in `../prompts/`, for a local run. Compose mounts the real directory at `/app/prompts`
 - `tests/` — pytest (`unit` and `integration` markers)
 
 ## Run

@@ -89,7 +89,7 @@ The container reaches Ollama on the host at `http://host.docker.internal:11434`.
 ### Default Prompt
 
 When `--prompt` is not supplied the script loads `cv-analyzer-default.yaml`.
-In this repository the templates live in `prompts/` at the root.
+In this repository the templates live in `prompts/` at the root, and `cli/prompts` is a symlink to that directory.
 A packaged install and the CLI image keep a real `prompts/` directory next to the script.
 Other bundled prompts are `cv-analyzer-qwen.yaml` and `cv-analyzer-gpt-oss.yaml`.
 When `AITOS_PROMPTS_DIR` is set, prompt names are resolved from that directory instead.
