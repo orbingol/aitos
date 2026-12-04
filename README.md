@@ -54,7 +54,7 @@ Then pass `--tika-url` and `--ollama-url` to the CLI scripts.
 
 ### Extended Documentation
 
-For the full feature breakdown, API reference, scoring details, local development setup, and deployment options see [README_DEV.md](README_DEV.md).
+For the full feature breakdown, API reference, scoring details, local development setup, and deployment options see [README.dev.md](README.dev.md).
 
 ## License
 
