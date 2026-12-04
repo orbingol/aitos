@@ -1,0 +1,38 @@
+---
+name: app-manage-database
+description: >-
+  Runs Alembic upgrades, creates a revision, and resets the backend SQLite volume.
+  Use when changing tables, migrating, or wiping local resume and report data.
+---
+
+# Database
+
+From the repository root. The database is SQLite on the `backend_data` volume at `/app/.data/aitos.db`. The entrypoint runs `alembic upgrade head` on start. Leave Alembic off the host.
+
+## Upgrade
+
+```bash
+scripts/container.sh exec backend uv run alembic upgrade head
+```
+
+## New revision
+
+Change `backend/src/aitos/db/models.py`, then generate a revision inside the backend container:
+
+```bash
+scripts/container.sh exec backend uv run alembic revision --autogenerate -m "describe the change"
+```
+
+Read the generated file under `backend/migrations/versions/` before relying on it. Autogenerate misses some renames and constraint changes.
+
+## Reset local data
+
+This deletes stored resumes, job descriptions, and reports:
+
+```bash
+scripts/container.sh stop backend
+docker volume rm aitos_backend_data
+```
+
+With opossum, remove the volume opossum created for `backend_data` (its name is printed by `opossum volume ls`).
+Then start the backend again. The entrypoint creates an empty database and upgrades it.

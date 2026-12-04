@@ -129,7 +129,7 @@ dist
 # yarn v3
 .pnp.*
 **/yarn.lock
-!/yarn.lock
+!/frontend/yarn.lock
 .yarn
 !.yarn/patches
 !.yarn/plugins
@@ -142,12 +142,28 @@ vite.config.js.timestamp-*
 vite.config.ts.timestamp-*
 .vite/
 
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+coverage.xml
+
+# Test artifacts copied out of containers
+artifacts/
+
 # Temporary files
 .DS_Store
 Thumbs.db
 .data/
 *.pdf
 *.txt
+
+# Cursor / Grok Build
+.cursor
 
 # Local directories
 .examples

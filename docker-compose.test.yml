@@ -3,7 +3,6 @@ services:
   backend:
     volumes:
       - ./backend/tests:/app/tests
-      - ./backend/jest.config.js:/app/jest.config.js
 
   ollama:
     build:
@@ -13,7 +12,13 @@ services:
     ports:
       - "11434:11434"
     healthcheck:
-      test: ["CMD", "node", "-e", "require('http').get('http://localhost:11434/api/tags', (r) => { process.exit(r.statusCode === 200 ? 0 : 1); }).on('error', () => process.exit(1));"]
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:11434/api/tags', timeout=2)",
+        ]
       interval: 5s
       timeout: 5s
       retries: 5

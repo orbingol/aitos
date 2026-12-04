@@ -4,10 +4,12 @@ on:
   push:
     paths:
       - "cli/**"
+      - "prompts/**"
       - ".github/workflows/tests-cli-docker.yml"
   pull_request:
     paths:
       - "cli/**"
+      - "prompts/**"
       - ".github/workflows/tests-cli-docker.yml"
 
 jobs:
@@ -32,4 +34,4 @@ jobs:
             --file cli/docker/Dockerfile \
             --target "${{ matrix.target }}" \
             --tag "aitos-${{ matrix.target }}:ci" \
-            cli
+            .

@@ -1,6 +1,7 @@
-# Lightweight mock Ollama server image used by backend integration tests.
-FROM node:18-alpine
+# Lightweight mock Ollama server used by backend integration tests.
+FROM python:3.14-slim
+
 WORKDIR /app
-COPY server.js .
+COPY server.py .
 EXPOSE 11434
-CMD ["node", "server.js"]
+CMD ["python", "server.py"]

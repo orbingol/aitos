@@ -1,58 +1,60 @@
 # AiToS Backend
 
-Node.js REST API for AI-powered resume analysis using Ollama models.
+Python 3.14 REST API for resume analysis with local Ollama models.
+FastAPI serves the HTTP API. Pydantic models are generated from `openapi.yaml` (OpenAPI 3.2.0).
+SQLAlchemy and Alembic own the SQLite database.
 
-## Features
+## Layout
 
-- Resume/CV upload and text extraction (PDF/DOCX)
-- Job description management
-- AI analysis with multiple models (Gemma3, Qwen3, GPT-OSS)
-- Multi-metric ATS compatibility scoring
-- SQLite database with Prisma ORM
-- OpenAPI documentation at `/`
+- `src/aitos/api/` — class-based routers, error handlers, generated schemas
+- `src/aitos/services/` — extraction, prompts, parsing, analysis, health
+- `src/aitos/gateways/` — Ollama and Apache Tika clients
+- `src/aitos/db/` — models, the database class, repositories
+- `src/aitos/utilities/` — shared functions
+- `migrations/` — Alembic revisions
+- `prompts/` — symlink to the shared templates in `../prompts/`, for a local run. Compose mounts the real directory at `/app/prompts`
+- `tests/` — pytest (`unit` and `integration` markers)
 
-## Quick Start
+## Run
+
+From the repository root, with Docker Compose or opossum:
 
 ```bash
-# Install and initialize
-yarn install
-yarn db:init
-
-# Start development server
-yarn dev
+scripts/container.sh up --build backend
 ```
 
-Runs on `http://localhost:3000` with Swagger UI documentation.
+Swagger UI is at <http://localhost:3000/>. The published contract is `openapi.yaml`. FastAPI's own schema is not served.
 
-## Testing
+The container entrypoint waits for Tika, runs `alembic upgrade head`, then starts uvicorn.
 
-- **Jest unit tests**:
-  ```bash
-  yarn test
-  yarn test:coverage
-  ```
-  The scripts set `NODE_OPTIONS=--experimental-vm-modules` so Jest can run under the current ESM build. Use the `backend/tests` folder for fixture-based coverage.
-- **Integrated/coverage run (mock Ollama)**: from the repo root run `./run-tests.sh`, which starts the full Docker stack with `docker-compose.yml` + `docker-compose.test.yml`, waits for healthy backend/OLLAMA endpoints, and runs the backend (`yarn test:coverage`) before continuing with the frontend coverage.
+## Configuration
 
-## Key API Endpoints
+The package version comes from the latest git tag (`v1.2.3` becomes `1.2.3`).
+With no tag, setuptools-scm uses `1.0.0`.
+`scripts/container.sh` and `./run-tests.sh` pass that tag into the image, because the backend build cannot see the repository `.git` directory.
 
-- **CVs**: `POST/GET/PUT/DELETE /api/cv` - Resume management
-- **Job Descriptions**: `POST/GET/PUT/DELETE /api/jd` - Job description management
-- **Analysis**: `POST /api/analyze` - Analyze CV against JD
-- **Reports**: `GET /api/report` - View analysis results
-- **Models**: `GET /api/ollama/tags` - List available AI models
+Copy `.env.example` to `.env` when running outside Compose.
+That file is a link to the repository root example.
+Compose sets `DATABASE_URL`, `UPLOADS_DIR`, `TIKA_URL`, and `OLLAMA_URL` itself.
 
-Complete API documentation available at `http://localhost:3000/`
+`TIKA_ENABLE=false` switches PDF and DOCX uploads to the local pypdf and mammoth extractors.
 
-## Database Models
+## Tests
 
-- **Resume**: ID, filename, content, timestamps
-- **JobDescription**: ID, title, content, timestamps
-- **Report**: ID, model, scores, analysis, timestamps
+Unit tests do not need Tika or Ollama:
 
-## Scoring System
+```bash
+scripts/container.sh run --rm backend uv run pytest -m "not integration"
+```
 
-- **Parsing Clarity** (0-100): Resume structure and ATS readability
-- **Keyword Match** (0-100): Alignment with job requirements
-- **Formatting Safety** (0-100): ATS-friendly formatting
-- **Overall Score** (0-100): AI model's holistic assessment
+The full stack, including integration tests, is `./run-tests.sh` from the repository root.
+
+## Regenerate models
+
+After editing `openapi.yaml`:
+
+```bash
+scripts/container.sh run --rm backend uv run datamodel-codegen
+```
+
+Then run `tests/unit/test_openapi_spec.py` and `tests/unit/test_openapi_contract.py`. Do not edit `src/aitos/api/schemas/generated.py` by hand.

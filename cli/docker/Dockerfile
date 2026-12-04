@@ -1,4 +1,5 @@
-# Multi-stage CLI image that provides shared tooling plus dedicated builder and analyzer entrypoints.
+# Multi-stage CLI image. Build from the repository root so the shared prompts
+# directory is in the context: docker build -f cli/docker/Dockerfile .
 FROM phusion/baseimage:noble-1.0.2 AS base
 
 # Default environment variables
@@ -43,7 +44,7 @@ WORKDIR /app
 
 FROM base AS builder
 
-COPY aitos-builder.sh .
+COPY cli/aitos-builder.sh aitos-builder.sh
 COPY prompts/ ./prompts/
 RUN chmod +x aitos-builder.sh
 
@@ -51,7 +52,7 @@ ENTRYPOINT ["/app/aitos-builder.sh"]
 
 FROM base AS analyzer
 
-COPY aitos-analyzer.sh .
+COPY cli/aitos-analyzer.sh aitos-analyzer.sh
 COPY prompts/ ./prompts/
 RUN chmod +x aitos-analyzer.sh
 

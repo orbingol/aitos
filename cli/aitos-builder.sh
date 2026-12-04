@@ -43,7 +43,7 @@
 #  ./aitos-builder.sh --tika-url http://localhost:9998 --ollama-url http://localhost:11434 ./data target_job.txt
 #
 # Build a container image and run (optional):
-#  * docker build --target builder -t aitos-builder -f docker/Dockerfile .
+#  * docker build --target builder -t aitos-builder -f cli/docker/Dockerfile .
 #  * docker run -v $(pwd):/data aitos-builder /data /data/target_job.txt
 
 set -e
@@ -248,7 +248,15 @@ if [ ! -f "$TARGET_JD" ]; then
 fi
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
-PROMPTS_DIR="${AITOS_PROMPTS_DIR:-$SCRIPT_DIR/prompts}"
+# A packaged install keeps prompts next to the script. A checkout uses the shared
+# copy at the repository root.
+if [ -n "${AITOS_PROMPTS_DIR:-}" ]; then
+  PROMPTS_DIR="$AITOS_PROMPTS_DIR"
+elif [ -d "$SCRIPT_DIR/prompts" ]; then
+  PROMPTS_DIR="$SCRIPT_DIR/prompts"
+else
+  PROMPTS_DIR="$(cd "$SCRIPT_DIR/.." && pwd)/prompts"
+fi
 DATA_DIR="$(cd "$DATA_DIR" && pwd)"
 TIMESTAMP=$(date +"%Y-%m-%d_%H-%M-%S")
 TMP_DIR=$(mktemp -d)

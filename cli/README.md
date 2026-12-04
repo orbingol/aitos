@@ -72,10 +72,10 @@ default, with Poppler available as an alternative.
 
 ### Running with Docker
 
-Build the analyzer image from the shared Dockerfile:
+Build the analyzer image from the repository root:
 
 ```bash
-docker build --target analyzer -t aitos-analyzer -f docker/Dockerfile .
+docker build --target analyzer -t aitos-analyzer -f cli/docker/Dockerfile .
 ```
 
 Run by mounting a local directory to `/data`:
@@ -88,9 +88,11 @@ The container reaches Ollama on the host at `http://host.docker.internal:11434`.
 
 ### Default Prompt
 
-When `--prompt` is not supplied the script loads the bundled `cv-analyzer-default.yaml`. Additional bundled prompts
-are available in the `prompts/` directory (`cv-analyzer-qwen.yaml`, `cv-analyzer-gpt-oss.yaml`). When
-`AITOS_PROMPTS_DIR` is set, bundled prompt names are resolved from that directory instead.
+When `--prompt` is not supplied the script loads `cv-analyzer-default.yaml`.
+In this repository the templates live in `prompts/` at the root, and `cli/prompts` is a symlink to that directory.
+A packaged install and the CLI image keep a real `prompts/` directory next to the script.
+Other bundled prompts are `cv-analyzer-qwen.yaml` and `cv-analyzer-gpt-oss.yaml`.
+When `AITOS_PROMPTS_DIR` is set, prompt names are resolved from that directory instead.
 
 ---
 
@@ -189,10 +191,10 @@ Notes:
 
 ### Running with Docker
 
-Build the builder image from the shared Dockerfile:
+Build the builder image from the repository root:
 
 ```bash
-docker build --target builder -t aitos-builder -f docker/Dockerfile .
+docker build --target builder -t aitos-builder -f cli/docker/Dockerfile .
 ```
 
 Run by mounting a local directory to `/data`:
