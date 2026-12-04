@@ -64,7 +64,7 @@ Then pass `--tika-url` and `--ollama-url` to the CLI scripts.
 
 ### Extended Documentation
 
-For the full feature breakdown, API reference, scoring details, local development setup, and deployment options see [README.dev.md](README.dev.md).
+Development setup, the API, and the web UI are covered in [README.dev.md](README.dev.md).
 
 ## License
 
@@ -77,9 +77,6 @@ For the full feature breakdown, API reference, scoring details, local developmen
 Hi there! 👋 AiToS started as a weekend experiment: a shell script that grew into a web application for trying resume analysis with local models.
 
 The app runs on Linux and macOS. Windows users can try it with Docker Compose through WSL.
-
-⚠️ **Important:** This project is not under active development. I am leaving it in its current form, and I hope you find it useful.
-Building it with Tailwind CSS and Ollama's API was a pleasure.
 
 ### For users
 

@@ -3,6 +3,7 @@
 Python 3.14 REST API for resume analysis with local Ollama models.
 FastAPI serves the HTTP API. Pydantic models are generated from `openapi.yaml` (OpenAPI 3.2.0).
 SQLAlchemy and Alembic own the SQLite database.
+Routes and the scoring fields are in [README.dev.md](README.dev.md).
 
 ## Layout
 
