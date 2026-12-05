@@ -1,19 +1,20 @@
 ---
 name: app-run-tests
 description: >-
-  Runs the AiToS test stack, backend pytest, and frontend Vitest.
+  Runs the AiToS test stack, backend pytest, frontend Vitest, and Playwright.
   Use when running tests, coverage, the mock Ollama stack, or a single pytest marker.
 ---
 
 # Tests
 
-Run from the repository root. Leave pytest, Node, and Yarn off the host.
+Run from the repository root. Leave pytest, Node, and npm off the host.
 
 ## Full stack
 
 `./run-tests.sh` starts Compose with `docker-compose.test.yml`, which replaces Ollama with the Python mock.
-It waits for `/health` and `/api/tags`, runs `uv run pytest --cov=aitos` in the backend,
-then `yarn test:coverage` in the frontend, and tears the stack down.
+It waits for the backend, Ollama, and the frontend healthcheck, runs `uv run pytest --cov=aitos` in the backend,
+then `npm run test:coverage` in the frontend, then the Playwright `e2e` service, and tears the stack down.
+Traces and screenshots from a failed run are in `artifacts/e2e`.
 
 ```bash
 ./run-tests.sh
@@ -35,9 +36,28 @@ scripts/container.sh exec backend uv run pytest -m integration
 
 ## Frontend only
 
+`--no-deps` avoids starting the backend chain.
+The frontend image has to be built first.
+Vitest uses jsdom.
+
 ```bash
-scripts/container.sh run --rm frontend yarn test
-scripts/container.sh run --rm frontend yarn test:coverage
+scripts/container.sh run --rm --no-deps frontend npm run test
+scripts/container.sh run --rm --no-deps frontend npm run test:coverage
 ```
 
-The frontend service has to be built first (`scripts/container.sh up --build frontend` or a previous `up`). Vitest uses jsdom.
+`test:coverage` requires 80% lines and 70% branches on `src/lib` and `src/routes`.
+It excludes `src/lib/components/ui` and `src/lib/api/schema.d.ts`.
+The HTML report is written to `coverage/` in the frontend container.
+`./run-tests.sh` copies that directory to `artifacts/frontend`.
+
+## End-to-end
+
+`./run-tests.sh` runs Playwright with the rest of the stack.
+Against an already running stack:
+
+```bash
+COMPOSE_FILE=docker-compose.dev.yaml:docker-compose.test.yml COMPOSE_PROFILES=e2e scripts/container.sh run --rm e2e
+```
+
+The `e2e` service uses `mcr.microsoft.com/playwright:v1.65.2-noble`, the same version as `@playwright/test`.
+Traces and screenshots are written to `artifacts/e2e`.

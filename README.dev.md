@@ -9,7 +9,7 @@ Nothing is installed on the host. For a product overview see [README.md](README.
 ## Guides
 
 - [Backend development](backend/README.dev.md) — HTTP routes, scoring, and pytest. Configuration and model regeneration are in [backend/README.md](backend/README.md).
-- [Frontend development](frontend/README.dev.md) — screens and components. Run, configuration, tests, and Yarn are in [frontend/README.md](frontend/README.md).
+- [Frontend development](frontend/README.dev.md) — routes and shared components. Run, configuration, tests, and npm are in [frontend/README.md](frontend/README.md).
 - [CLI](cli/README.md) — analyzer and builder scripts
 
 ## Run
@@ -21,6 +21,7 @@ scripts/container.sh down
 ```
 
 - Frontend: <http://localhost:3001>
+- Production frontend: <http://localhost:8080>
 - Backend and Swagger UI: <http://localhost:3000>
 - Ollama: <http://localhost:11434>
 - Tika: <http://localhost:9998>
@@ -29,17 +30,16 @@ The backend entrypoint creates the SQLite database and runs `alembic upgrade hea
 Source, `prompts/`, migrations, and `openapi.yaml` are bind-mounted, and uvicorn reloads, so a prompt edit does not need an image rebuild.
 
 To use Ollama on the host, including MLX tags on Apple Silicon, see [backend/README.md](backend/README.md).
-If this checkout previously ran the Node backend, remove the old volumes once.
-The command and the volume names are in [README.md](README.md).
 
 ## Layout
 
 - `backend/` — FastAPI API
-- `frontend/` — React UI
+- `frontend/` — SvelteKit UI
 - `cli/` — analyzer and builder scripts
 - [prompts/](prompts/) — YAML prompt templates shared by the backend and the CLI. `backend/prompts` and `cli/prompts` are symlinks
 - `scripts/container.sh` — Docker Compose or opossum
-- `docker-compose.yml` — web stack
+- `docker-compose.dev.yaml` — web stack. `scripts/container.sh` loads this when `COMPOSE_FILE` is unset
+- `docker-compose.prod.yaml` — production override. nginx serves the frontend on port 8080
 - `docker-compose.cli.yml` — Tika and Ollama for the CLI
 - `docker-compose.test.yml` — mock Ollama for `./run-tests.sh`
 
@@ -50,7 +50,13 @@ The command and the volume names are in [README.md](README.md).
 | `scripts/container.sh up --build` | Build and start the stack |
 | `scripts/container.sh logs` | Tail service logs |
 | `scripts/container.sh down` | Stop and remove containers |
-| `./run-tests.sh` | Full stack with mock Ollama, then backend and frontend coverage |
+| `COMPOSE_FILE=docker-compose.dev.yaml:docker-compose.prod.yaml scripts/container.sh up --build` | Production stack. Frontend at <http://localhost:8080> |
+| `./run-tests.sh` | Full stack with mock Ollama, then backend coverage, frontend coverage, and Playwright |
 | `COMPOSE_PROFILES=tools scripts/container.sh run --rm lint` | pre-commit (ruff, ESLint, markdownlint) |
+
+`scripts/container.sh` loads `docker-compose.dev.yaml` when `COMPOSE_FILE` is unset.
+Set `COMPOSE_FILE=docker-compose.dev.yaml:docker-compose.prod.yaml` for the production stack.
+Docker Compose and opossum both honor `COMPOSE_FILE`.
+`scripts/container.sh` takes the subcommand first, so do not pass `-f` to the script.
 
 GitHub Actions runs the web app workflow on pushes and pull requests that touch the backend, frontend, Compose files, or `run-tests.sh`. See `.github/workflows/tests-app.yml`.

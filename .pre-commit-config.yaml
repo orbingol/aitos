@@ -1,8 +1,8 @@
 # See https://pre-commit.com for more information
 exclude: |
   (?x)^(
-    frontend/dist/.*|
-    frontend/yarn\.lock|
+    frontend/build/.*|
+    frontend/package-lock\.json|
     backend/uv\.lock|
     docs/assets/.*
   )$
@@ -13,6 +13,8 @@ repos:
       - id: trailing-whitespace
       - id: end-of-file-fixer
       - id: check-yaml
+        # Compose !reset and !override are not PyYAML constructors.
+        exclude: ^docker-compose\.(prod\.yaml|test\.yml)$
       - id: check-toml
   - repo: https://github.com/Lucas-C/pre-commit-hooks
     rev: v1.5.6
@@ -20,7 +22,10 @@ repos:
       - id: forbid-crlf
       - id: remove-crlf
       - id: forbid-tabs
+        # The frontend is formatted with Prettier tabs.
+        exclude: ^frontend/
       - id: remove-tabs
+        exclude: ^frontend/
   - repo: https://github.com/DavidAnson/markdownlint-cli2
     rev: v0.24.2
     hooks:
@@ -40,5 +45,5 @@ repos:
         name: eslint
         language: system
         entry: bash scripts/pre-commit-eslint.sh
-        files: ^frontend/.*\.(js|jsx)$
+        files: ^frontend/.*\.(js|ts|svelte)$
         require_serial: true

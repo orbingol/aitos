@@ -1,14 +1,14 @@
 ---
 name: app-bump-versions
 description: >-
-  Bumps backend Python dependencies with uv and frontend Yarn dependencies.
-  Use when updating pyproject.toml, uv.lock, frontend/package.json, or yarn.lock.
+  Bumps backend Python dependencies with uv and frontend npm dependencies.
+  Use when updating pyproject.toml, uv.lock, frontend/package.json, or package-lock.json.
   Also keeps the ruff-pre-commit rev aligned with the locked ruff version.
 ---
 
 # Bump application versions
 
-From the repository root. Do not commit unless the user asks. Leave uv and Yarn off the host.
+From the repository root. Do not commit unless the user asks. Leave uv and npm off the host.
 
 ## Backend
 
@@ -21,14 +21,23 @@ When the locked `ruff` version changes, set the `astral-sh/ruff-pre-commit` `rev
 
 ## Frontend
 
-The `lint` image is Node 24 and mounts the repository, so Yarn writes `frontend/package.json` and `frontend/yarn.lock` on the host.
-`corepack yarn` uses the `packageManager` field. The service is behind the `tools` profile.
+The `lint` image is Node 24 and mounts the repository, so npm writes `frontend/package.json` and `frontend/package-lock.json` on the host.
+The service is behind the `tools` profile.
 
 ```bash
-COMPOSE_PROFILES=tools scripts/container.sh run --rm lint sh -c 'cd /app/frontend && corepack yarn up'
-COMPOSE_PROFILES=tools scripts/container.sh run --rm lint sh -c 'cd /app/frontend && corepack yarn install'
+COMPOSE_PROFILES=tools scripts/container.sh run --rm lint sh -c 'cd /app/frontend && npm outdated'
+COMPOSE_PROFILES=tools scripts/container.sh run --rm lint sh -c 'cd /app/frontend && npm update'
+COMPOSE_PROFILES=tools scripts/container.sh run --rm lint sh -c 'cd /app/frontend && npm install <pkg>@latest'
 ```
 
-`yarn up` respects the `resolutions` in `frontend/package.json`. Drop a resolution only when `yarn why` shows the package is no longer in the frontend tree.
+`npm update` moves dependencies inside the ranges in `package.json`.
+`npm install <pkg>@latest` is for a major bump.
+Use an npm `overrides` entry only for a security fix.
+Remove it once `npm ls <pkg>` shows it is no longer needed.
 
-Rebuild the frontend image after the lockfile changes, and remove the `frontend_node_modules` volume if it still holds the previous install (`app-start-dev-server`).
+TypeScript stays on 6.x until SvelteKit, `svelte-check`, and `typescript-eslint` accept 7.
+The pinned `openapi-typescript` version lives in the `gen:api` script (`frontend/scripts/gen-api.mjs`), not in `devDependencies`.
+Bump `@playwright/test` and the Playwright image tag in `docker-compose.test.yml` together.
+Do not bump one alone.
+
+Rebuild the frontend image after `package-lock.json` changes (`app-start-dev-server`).

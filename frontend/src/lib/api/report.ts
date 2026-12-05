@@ -1,0 +1,47 @@
+import { request, type FetchFn } from './client';
+import type { components } from './schema';
+
+export type AnalyzeResponse = components['schemas']['AnalyzeResponse'];
+export type ReportListItem = components['schemas']['ReportListItem'];
+export type Report = components['schemas']['Report'];
+export type ReanalyzeResponse = components['schemas']['ReanalyzeResponse'];
+export type OkResponse = components['schemas']['OkResponse'];
+
+export async function analyzeCV(
+	cvId: string,
+	jdId: string,
+	model: string,
+	fetchFn?: FetchFn
+): Promise<AnalyzeResponse> {
+	const body: components['schemas']['AnalyzeRequest'] = { cvId, jdId, model };
+	return request<AnalyzeResponse>(
+		'/analyze',
+		{ method: 'POST', body: JSON.stringify(body) },
+		fetchFn
+	);
+}
+
+export async function listReports(fetchFn?: FetchFn): Promise<ReportListItem[]> {
+	return request<ReportListItem[]>('/report', undefined, fetchFn);
+}
+
+export async function getReport(id: string, fetchFn?: FetchFn): Promise<Report> {
+	return request<Report>(`/report/${encodeURIComponent(id)}`, undefined, fetchFn);
+}
+
+export async function reanalyzeReport(
+	id: string,
+	model: string,
+	fetchFn?: FetchFn
+): Promise<ReanalyzeResponse> {
+	const body: components['schemas']['ReanalyzeRequest'] = { model };
+	return request<ReanalyzeResponse>(
+		`/report/${encodeURIComponent(id)}/reanalyze`,
+		{ method: 'POST', body: JSON.stringify(body) },
+		fetchFn
+	);
+}
+
+export async function deleteReport(id: string, fetchFn?: FetchFn): Promise<OkResponse> {
+	return request<OkResponse>(`/report/${encodeURIComponent(id)}`, { method: 'DELETE' }, fetchFn);
+}

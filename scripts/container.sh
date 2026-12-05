@@ -7,6 +7,11 @@ set -euo pipefail
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$root"
 
+# Compose does not discover docker-compose.dev.yaml by itself.
+if [[ -z "${COMPOSE_FILE:-}" ]]; then
+  export COMPOSE_FILE="docker-compose.dev.yaml"
+fi
+
 # setuptools-scm reads this when the image cannot see .git. The latest tag wins; 1.0.0 is the default.
 if [[ -z "${SETUPTOOLS_SCM_PRETEND_VERSION:-}" ]]; then
   tag="$(git describe --tags --abbrev=0 2>/dev/null || true)"
@@ -28,6 +33,8 @@ Usage: scripts/container.sh <command> [args]
 
 AITOS_COMPOSE_RUNTIME=docker|opossum selects the runtime.
 When unset, docker compose is used if it runs, otherwise opossum.
+COMPOSE_FILE defaults to docker-compose.dev.yaml.
+Production: COMPOSE_FILE=docker-compose.dev.yaml:docker-compose.prod.yaml
 EOF
 }
 

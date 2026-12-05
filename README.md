@@ -28,15 +28,19 @@ scripts/container.sh up --build
 - Frontend: <http://localhost:3001>
 - Backend API and Swagger UI: <http://localhost:3000>
 
+The web UI is a static SvelteKit app.
+Vite serves it in development.
+
 Docker pulls all required services. No local Node.js, Python, or Ollama installation needed.
 
-If this checkout previously ran the Node backend, remove the old volumes once so they do not shadow the new images:
+The production stack serves that UI with nginx:
 
 ```bash
-scripts/container.sh down -v
+COMPOSE_FILE=docker-compose.dev.yaml:docker-compose.prod.yaml scripts/container.sh up --build
 ```
 
-That removes `frontend_node_modules` as well as the leftover `backend_node_modules`, `backend_db`, and `backend_uploads` volumes.
+The production UI is at <http://localhost:8080>.
+Docker Compose and opossum both honor `COMPOSE_FILE`.
 
 ### CLI Tools
 
