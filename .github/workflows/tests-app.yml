@@ -100,7 +100,7 @@ jobs:
       - name: Run unit tests
         run: |
           mkdir -p artifacts/backend
-          docker compose run --rm --no-deps \
+          docker compose -f docker-compose.dev.yaml run --rm --no-deps \
             -e AITOS_SKIP_TIKA_WAIT=1 \
             -v "$PWD/artifacts/backend:/artifacts" \
             backend \
