@@ -37,7 +37,7 @@ services:
     command:
       - sh
       - -c
-      - npm ci && npx playwright test
+      - npm ci && node e2e/fixtures/generate.mjs && npx playwright test
 
 volumes:
   e2e_node_modules:

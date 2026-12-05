@@ -1,8 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { expect, type Page } from '@playwright/test';
+import { writeResumeFixture } from './fixtures/generate.mjs';
 
 export const uploadTimeoutMs = 30_000;
 export const analysisTimeoutMs = 60_000;
@@ -29,9 +28,7 @@ const headings: Record<SectionName, string> = {
 	'How to use': 'How to use'
 };
 
-const resumePdf = readFileSync(
-	path.join(path.dirname(fileURLToPath(import.meta.url)), 'fixtures', 'resume.pdf')
-);
+const resumePdf = readFileSync(writeResumeFixture());
 
 export function uniqueId(): string {
 	return randomUUID().slice(0, 8);

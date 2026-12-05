@@ -83,6 +83,7 @@ The HTML report is written to `coverage/`.
 `npm run check` runs `svelte-kit sync` and `svelte-check`.
 
 Playwright runs in the `e2e` service against the mock-Ollama stack.
+That service writes `e2e/fixtures/resume.pdf` with `e2e/fixtures/generate.mjs` before the tests load.
 `./run-tests.sh` runs that suite with the unit tests.
 Traces and screenshots from a failed run are in `artifacts/e2e`.
 The Playwright image tag matches `@playwright/test` (`mcr.microsoft.com/playwright:v1.65.2-noble`).
