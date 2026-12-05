@@ -188,6 +188,7 @@ jobs:
           docker run --detach \
             --name aitos-frontend-runtime \
             --publish 8080:8080 \
+            --add-host backend:127.0.0.1 \
             --env BACKEND_URL=http://backend:3000 \
             aitos-frontend:runtime
 
@@ -205,6 +206,7 @@ jobs:
           done
           if [[ "$ready" -ne 1 ]]; then
             echo "Frontend runtime did not become ready" >&2
+            docker logs aitos-frontend-runtime >&2 || true
             exit 1
           fi
           page="$(curl --fail --silent --show-error --location http://127.0.0.1:8080/reports/x)"
