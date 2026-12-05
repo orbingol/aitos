@@ -8,7 +8,9 @@ A mutation calls `invalidate` with that resource's key.
 
 ## App shell
 
-`src/routes/+layout.svelte` renders the sidebar, the theme toggle, and the toaster.
+`src/routes/+layout.svelte` renders the sidebar, the page footer, the light and dark toggle, and the toaster.
+The palette control sits at the bottom of the sidebar.
+The choice is stored in the browser.
 `src/routes/+layout.ts` sets `ssr = false`.
 There is no `+page.server.ts` and no SvelteKit server route.
 FastAPI is the only backend.
@@ -40,10 +42,14 @@ FastAPI is the only backend.
   Pull a model, with polling that can be cancelled, or delete one.
   `+page.ts` loads the installed and recommended models.
   The invalidate key is `app:models`.
+- **`/usage`** — how to upload a resume, add a job, install a model, and run an analysis.
+  The page is static. It does not load data.
 
 ## Shared components
 
-- **AppSidebar** — navigation from `src/lib/nav.ts`.
+- **AppSidebar** — navigation from `src/lib/nav.ts`, and the palette control.
+- **AppFooter** — the line at the bottom of each page.
+- **PaletteSelect** — the base color choice.
 - **ScoreBadge** — label for a score.
 - **ScoreRing** — score shown as a ring.
 - **ConfirmDialog** — confirmation before a destructive action. Do not call `confirm()`.
