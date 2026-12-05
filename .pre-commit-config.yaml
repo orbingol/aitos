@@ -3,8 +3,7 @@ exclude: |
   (?x)^(
     frontend/build/.*|
     frontend/package-lock\.json|
-    backend/uv\.lock|
-    docs/assets/.*
+    backend/uv\.lock
   )$
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
