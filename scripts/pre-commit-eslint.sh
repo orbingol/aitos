@@ -21,4 +21,5 @@ if [[ ${#files[@]} -eq 0 ]]; then
   exit 0
 fi
 
-npx eslint --max-warnings 0 "${files[@]}"
+# pre-commit names every matching file, including paths eslint.config.js ignores.
+npx eslint --max-warnings 0 --no-warn-ignored "${files[@]}"
