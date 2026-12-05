@@ -80,9 +80,7 @@ export async function createJob(page: Page, title: string, description: string):
 	await gotoSection(page, 'Manage JD');
 	await page.getByRole('button', { name: 'Create New JD' }).click();
 	const dialog = page.getByRole('dialog');
-	await expect(
-		dialog.getByRole('heading', { name: 'Create New Job Description' })
-	).toBeVisible();
+	await expect(dialog.getByRole('heading', { name: 'Create New Job Description' })).toBeVisible();
 	const submit = dialog.getByRole('button', { name: 'Create JD' });
 	await expect(submit).toBeDisabled();
 	await dialog.getByLabel('Job title').fill(title);
