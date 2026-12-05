@@ -35,17 +35,17 @@ Shell tools live under `cli/`. Edit the source here and run it through container
 - The UI is a static single-page app. `frontend/src/routes/+layout.ts` sets `ssr = false` and `prerender = false`. The adapter fallback is `index.html`.
 - Do not add `+page.server.ts`, `+server.ts`, or server-side rendering. FastAPI is the only backend.
 - Do not add `svelte.config.js`. SvelteKit 3 errors if that file exists.
-  The adapter, the `$lib` alias, and the Vite settings live in `frontend/vite.config.ts`.
-- Kit 3 removed the built-in `$lib` alias. `vite.config.ts` sets `alias: { $lib: 'src/lib' }`.
+  The adapter and the Vite settings live in `frontend/vite.config.ts`.
+- `#lib` is the `src/lib` alias. `frontend/package.json` declares it under `imports`.
 - After changing `backend/openapi.yaml`, run `npm run gen:api`.
   That writes `frontend/src/lib/api/schema.d.ts`.
   `openapi-typescript@7.13.0` runs through `npx`, not as a devDependency.
   OpenAPI 3.2.0 is accepted directly.
 - Add shadcn-svelte components with the CLI (`app-add-ui-component`). Keep edits to `frontend/src/lib/components/ui/` minimal.
-- `components.json` sets the utils alias to `$lib/utils/index`.
+- `components.json` sets the utils alias to `#lib/utils/index`.
   Helpers live in `frontend/src/lib/utils/` next to `index.ts` (`cn` and the `WithElementRef` types).
-  New shadcn imports must use `$lib/utils/index` or `$lib/utils/index.js`.
-  Do not let the CLI write `$lib/utils.js`.
+  New shadcn imports must use `#lib/utils/index` or `#lib/utils/index.js`.
+  Do not let the CLI write `#lib/utils.js`.
 - Use toasts and `ConfirmDialog`. Do not call `alert()` or `confirm()`.
 - TypeScript stays on 6.x until SvelteKit, `svelte-check`, and `typescript-eslint` accept 7.
 - Keep the Playwright image tag equal to `@playwright/test`. Both are 1.65.2 today (`mcr.microsoft.com/playwright:v1.65.2-noble`).

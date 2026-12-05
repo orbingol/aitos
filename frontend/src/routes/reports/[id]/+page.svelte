@@ -6,17 +6,17 @@
 	import FileText from '@lucide/svelte/icons/file-text';
 	import RefreshCw from '@lucide/svelte/icons/refresh-cw';
 	import Trash2 from '@lucide/svelte/icons/trash-2';
-	import { ApiError } from '$lib/api/client';
-	import { deleteReport, reanalyzeReport, type Report } from '$lib/api/report';
-	import ConfirmDialog from '$lib/components/ConfirmDialog.svelte';
-	import PageHeader from '$lib/components/PageHeader.svelte';
-	import ScoreRing from '$lib/components/ScoreRing.svelte';
-	import { Button } from '$lib/components/ui/button';
-	import { Skeleton } from '$lib/components/ui/skeleton';
-	import * as Tabs from '$lib/components/ui/tabs';
-	import { invalidateKeys } from '$lib/nav';
-	import { scoreLabel } from '$lib/utils/score';
-	import { cleanAnalysisContent } from '$lib/utils/textCleaner';
+	import { ApiError } from '#lib/api/client';
+	import { deleteReport, reanalyzeReport, type Report } from '#lib/api/report';
+	import ConfirmDialog from '#lib/components/ConfirmDialog.svelte';
+	import PageHeader from '#lib/components/PageHeader.svelte';
+	import ScoreRing from '#lib/components/ScoreRing.svelte';
+	import { Button } from '#lib/components/ui/button';
+	import { Skeleton } from '#lib/components/ui/skeleton';
+	import * as Tabs from '#lib/components/ui/tabs';
+	import { invalidateKeys } from '#lib/nav';
+	import { scoreLabel } from '#lib/utils/score';
+	import { cleanAnalysisContent } from '#lib/utils/textCleaner';
 	import { toast } from 'svelte-sonner';
 
 	let { data }: { data: { report: Report } } = $props();

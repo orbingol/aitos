@@ -5,17 +5,17 @@
 	import SearchIcon from '@lucide/svelte/icons/search';
 	import Trash2 from '@lucide/svelte/icons/trash-2';
 	import { toast } from 'svelte-sonner';
-	import { ApiError } from '$lib/api/client';
-	import { deleteCV, uploadCV, type CVListItem } from '$lib/api/cv';
-	import ConfirmDialog from '$lib/components/ConfirmDialog.svelte';
-	import EmptyState from '$lib/components/EmptyState.svelte';
-	import PageHeader from '$lib/components/PageHeader.svelte';
-	import { Button } from '$lib/components/ui/button';
-	import { Input } from '$lib/components/ui/input';
-	import { Skeleton } from '$lib/components/ui/skeleton';
-	import { invalidateKeys } from '$lib/nav';
-	import { debounce } from '$lib/utils/debounce';
-	import { matchesSearch } from '$lib/utils/filter';
+	import { ApiError } from '#lib/api/client';
+	import { deleteCV, uploadCV, type CVListItem } from '#lib/api/cv';
+	import ConfirmDialog from '#lib/components/ConfirmDialog.svelte';
+	import EmptyState from '#lib/components/EmptyState.svelte';
+	import PageHeader from '#lib/components/PageHeader.svelte';
+	import { Button } from '#lib/components/ui/button';
+	import { Input } from '#lib/components/ui/input';
+	import { Skeleton } from '#lib/components/ui/skeleton';
+	import { invalidateKeys } from '#lib/nav';
+	import { debounce } from '#lib/utils/debounce';
+	import { matchesSearch } from '#lib/utils/filter';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();

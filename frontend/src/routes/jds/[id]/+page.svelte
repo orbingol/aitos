@@ -1,14 +1,14 @@
 <script lang="ts">
 	import { invalidate } from '$app/navigation';
 	import { toast } from 'svelte-sonner';
-	import { ApiError } from '$lib/api/client';
-	import { updateJD } from '$lib/api/jd';
-	import PageHeader from '$lib/components/PageHeader.svelte';
-	import { Button } from '$lib/components/ui/button';
-	import { Input } from '$lib/components/ui/input';
-	import { Skeleton } from '$lib/components/ui/skeleton';
-	import { Textarea } from '$lib/components/ui/textarea';
-	import { invalidateKeys } from '$lib/nav';
+	import { ApiError } from '#lib/api/client';
+	import { updateJD } from '#lib/api/jd';
+	import PageHeader from '#lib/components/PageHeader.svelte';
+	import { Button } from '#lib/components/ui/button';
+	import { Input } from '#lib/components/ui/input';
+	import { Skeleton } from '#lib/components/ui/skeleton';
+	import { Textarea } from '#lib/components/ui/textarea';
+	import { invalidateKeys } from '#lib/nav';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();

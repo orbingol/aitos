@@ -7,17 +7,17 @@
 	import RefreshCw from '@lucide/svelte/icons/refresh-cw';
 	import Trash2 from '@lucide/svelte/icons/trash-2';
 	import { toast } from 'svelte-sonner';
-	import { ApiError } from '$lib/api/client';
-	import { deleteModel, getModels, pullModel, type OllamaTagsResponse } from '$lib/api/ollama';
-	import ConfirmDialog from '$lib/components/ConfirmDialog.svelte';
-	import EmptyState from '$lib/components/EmptyState.svelte';
-	import PageHeader from '$lib/components/PageHeader.svelte';
-	import { Button } from '$lib/components/ui/button';
-	import { Card, CardContent, CardHeader } from '$lib/components/ui/card';
-	import { Input } from '$lib/components/ui/input';
-	import { Label } from '$lib/components/ui/label';
-	import { invalidateKeys } from '$lib/nav';
-	import { poll } from '$lib/utils/poll';
+	import { ApiError } from '#lib/api/client';
+	import { deleteModel, getModels, pullModel, type OllamaTagsResponse } from '#lib/api/ollama';
+	import ConfirmDialog from '#lib/components/ConfirmDialog.svelte';
+	import EmptyState from '#lib/components/EmptyState.svelte';
+	import PageHeader from '#lib/components/PageHeader.svelte';
+	import { Button } from '#lib/components/ui/button';
+	import { Card, CardContent, CardHeader } from '#lib/components/ui/card';
+	import { Input } from '#lib/components/ui/input';
+	import { Label } from '#lib/components/ui/label';
+	import { invalidateKeys } from '#lib/nav';
+	import { poll } from '#lib/utils/poll';
 	import { formatBytes, formatModified } from './format';
 	import type { ModelsPageData } from './+page';
 

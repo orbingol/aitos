@@ -1,7 +1,7 @@
 <script lang="ts">
-	import { Badge } from '$lib/components/ui/badge';
-	import { cn } from '$lib/utils/index.js';
-	import { scoreLabel, scoreTone, scoreToneClasses } from '$lib/utils/score';
+	import { Badge } from '#lib/components/ui/badge';
+	import { cn } from '#lib/utils/index.js';
+	import { scoreLabel, scoreTone, scoreToneClasses } from '#lib/utils/score';
 
 	let { score }: { score: number | null | undefined } = $props();
 

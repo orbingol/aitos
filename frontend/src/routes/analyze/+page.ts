@@ -1,7 +1,7 @@
-import { listCVs } from '$lib/api/cv';
-import { listJDs } from '$lib/api/jd';
-import { getModels } from '$lib/api/ollama';
-import { invalidateKeys } from '$lib/nav';
+import { listCVs } from '#lib/api/cv';
+import { listJDs } from '#lib/api/jd';
+import { getModels } from '#lib/api/ollama';
+import { invalidateKeys } from '#lib/nav';
 
 export async function load({
 	fetch,

@@ -3,11 +3,11 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/svelte';
 import { tick } from 'svelte';
 import { toast } from 'svelte-sonner';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { ApiError } from '$lib/api/client';
-import { listCVs } from '$lib/api/cv';
-import { listJDs } from '$lib/api/jd';
-import { getModels } from '$lib/api/ollama';
-import { analyzeCV } from '$lib/api/report';
+import { ApiError } from '#lib/api/client';
+import { listCVs } from '#lib/api/cv';
+import { listJDs } from '#lib/api/jd';
+import { getModels } from '#lib/api/ollama';
+import { analyzeCV } from '#lib/api/report';
 import { load } from './+page';
 import AnalyzePage from './+page.svelte';
 
@@ -26,19 +26,19 @@ vi.mock('$app/paths', () => ({
 	}
 }));
 
-vi.mock('$lib/api/cv', () => ({
+vi.mock('#lib/api/cv', () => ({
 	listCVs: vi.fn()
 }));
 
-vi.mock('$lib/api/jd', () => ({
+vi.mock('#lib/api/jd', () => ({
 	listJDs: vi.fn()
 }));
 
-vi.mock('$lib/api/ollama', () => ({
+vi.mock('#lib/api/ollama', () => ({
 	getModels: vi.fn()
 }));
 
-vi.mock('$lib/api/report', () => ({
+vi.mock('#lib/api/report', () => ({
 	analyzeCV: vi.fn(),
 	listReports: vi.fn(),
 	getReport: vi.fn(),

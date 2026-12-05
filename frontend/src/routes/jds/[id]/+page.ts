@@ -1,5 +1,5 @@
-import { getJD } from '$lib/api/jd';
-import { invalidateKeys } from '$lib/nav';
+import { getJD } from '#lib/api/jd';
+import { invalidateKeys } from '#lib/nav';
 import type { PageLoad } from './$types';
 
 export const load: PageLoad = async ({ fetch, params, depends }) => {

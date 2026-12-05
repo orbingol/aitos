@@ -1,10 +1,10 @@
-import type { CVListItem } from '$lib/api/cv';
-import { listCVs } from '$lib/api/cv';
-import type { JDListItem } from '$lib/api/jd';
-import { listJDs } from '$lib/api/jd';
-import type { ReportListItem } from '$lib/api/report';
-import { listReports } from '$lib/api/report';
-import { invalidateKeys } from '$lib/nav';
+import type { CVListItem } from '#lib/api/cv';
+import { listCVs } from '#lib/api/cv';
+import type { JDListItem } from '#lib/api/jd';
+import { listJDs } from '#lib/api/jd';
+import type { ReportListItem } from '#lib/api/report';
+import { listReports } from '#lib/api/report';
+import { invalidateKeys } from '#lib/nav';
 import { cleanup, render, screen } from '@testing-library/svelte';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import Page from './+page.svelte';
@@ -21,15 +21,15 @@ vi.mock('$app/paths', () => ({
 	}
 }));
 
-vi.mock('$lib/api/cv', () => ({
+vi.mock('#lib/api/cv', () => ({
 	listCVs: vi.fn()
 }));
 
-vi.mock('$lib/api/jd', () => ({
+vi.mock('#lib/api/jd', () => ({
 	listJDs: vi.fn()
 }));
 
-vi.mock('$lib/api/report', () => ({
+vi.mock('#lib/api/report', () => ({
 	listReports: vi.fn()
 }));
 

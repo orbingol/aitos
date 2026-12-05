@@ -12,10 +12,10 @@ From the repository root. Leave Node and npm off the host.
 The `lint` image mounts the repository and is behind the `tools` profile.
 The frontend container mounts only `src/` and `static/`, so the CLI has to run in the lint image.
 
-`components.json` already sets the utils alias to `$lib/utils/index`.
+`components.json` already sets the utils alias to `#lib/utils/index`.
 Helpers live in `src/lib/utils/` next to `index.ts` (`cn` and the `WithElementRef` types).
-If the CLI would write `$lib/utils.js`, tell it to use `$lib/utils/index`.
-New imports must use `$lib/utils/index` or `$lib/utils/index.js`.
+If the CLI would write `#lib/utils.js`, tell it to use `#lib/utils/index`.
+New imports must use `#lib/utils/index` or `#lib/utils/index.js`.
 
 ## Add
 

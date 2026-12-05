@@ -1,6 +1,6 @@
 <script lang="ts">
-	import * as Select from '$lib/components/ui/select';
-	import { applyPalette, isPaletteId, palettes, readPalette } from '$lib/theme/palette';
+	import * as Select from '#lib/components/ui/select';
+	import { applyPalette, isPaletteId, palettes, readPalette } from '#lib/theme/palette';
 
 	let value = $state(readPalette());
 

@@ -18,10 +18,6 @@ export default defineConfig({
 	plugins: [
 		tailwindcss(),
 		sveltekit({
-			// SvelteKit 3 removed the built-in $lib alias. shadcn-svelte and this app still import $lib.
-			alias: {
-				$lib: 'src/lib'
-			},
 			compilerOptions: {
 				// Force runes mode for the project, except for libraries. Can be removed in svelte 6.
 				runes: ({ filename }) =>

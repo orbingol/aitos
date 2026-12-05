@@ -8,15 +8,15 @@
 	import Search from '@lucide/svelte/icons/search';
 	import Upload from '@lucide/svelte/icons/upload';
 	import type { Component } from 'svelte';
-	import type { CVListItem } from '$lib/api/cv';
-	import type { JDListItem } from '$lib/api/jd';
-	import type { ReportListItem } from '$lib/api/report';
-	import EmptyState from '$lib/components/EmptyState.svelte';
-	import PageHeader from '$lib/components/PageHeader.svelte';
-	import ScoreBadge from '$lib/components/ScoreBadge.svelte';
-	import { buttonVariants } from '$lib/components/ui/button';
-	import * as Card from '$lib/components/ui/card';
-	import { cn } from '$lib/utils/index.js';
+	import type { CVListItem } from '#lib/api/cv';
+	import type { JDListItem } from '#lib/api/jd';
+	import type { ReportListItem } from '#lib/api/report';
+	import EmptyState from '#lib/components/EmptyState.svelte';
+	import PageHeader from '#lib/components/PageHeader.svelte';
+	import ScoreBadge from '#lib/components/ScoreBadge.svelte';
+	import { buttonVariants } from '#lib/components/ui/button';
+	import * as Card from '#lib/components/ui/card';
+	import { cn } from '#lib/utils/index.js';
 
 	const successScore = 70;
 

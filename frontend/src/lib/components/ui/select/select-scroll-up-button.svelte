@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { Select as SelectPrimitive } from 'bits-ui';
 	import ChevronUpIcon from '@lucide/svelte/icons/chevron-up';
-	import { cn, type WithoutChildrenOrChild } from '$lib/utils/index.js';
+	import { cn, type WithoutChildrenOrChild } from '#lib/utils/index.js';
 
 	let {
 		ref = $bindable(null),

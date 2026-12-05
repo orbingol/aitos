@@ -1,11 +1,11 @@
-import { ApiError } from '$lib/api/client';
+import { ApiError } from '#lib/api/client';
 import {
 	getModels,
 	getRecommendedModels,
 	type OllamaTagsResponse,
 	type RecommendedModelsResponse
-} from '$lib/api/ollama';
-import { invalidateKeys } from '$lib/nav';
+} from '#lib/api/ollama';
+import { invalidateKeys } from '#lib/nav';
 
 export type ModelsPageData = {
 	models: OllamaTagsResponse['models'];

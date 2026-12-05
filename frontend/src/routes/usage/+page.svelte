@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import PageHeader from '$lib/components/PageHeader.svelte';
-	import * as Card from '$lib/components/ui/card';
+	import PageHeader from '#lib/components/PageHeader.svelte';
+	import * as Card from '#lib/components/ui/card';
 	import type { PageProps } from './$types';
 
 	// SvelteKit passes these props to every page. This page does not read them.

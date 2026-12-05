@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/svelte';
 import { tick } from 'svelte';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { ApiError } from '$lib/api/client';
+import { ApiError } from '#lib/api/client';
 import { load } from './+page';
 import Page from './+page.svelte';
 
@@ -13,7 +13,7 @@ const { createJD, listJDs, deleteJD, invalidate, toast } = vi.hoisted(() => ({
 	toast: { success: vi.fn(), error: vi.fn() }
 }));
 
-vi.mock('$lib/api/jd', () => ({
+vi.mock('#lib/api/jd', () => ({
 	createJD,
 	listJDs,
 	deleteJD

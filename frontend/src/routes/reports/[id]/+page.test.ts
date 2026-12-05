@@ -3,8 +3,8 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/svelte';
 import { tick } from 'svelte';
 import { toast } from 'svelte-sonner';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { ApiError } from '$lib/api/client';
-import { deleteReport, getReport, reanalyzeReport, type Report } from '$lib/api/report';
+import { ApiError } from '#lib/api/client';
+import { deleteReport, getReport, reanalyzeReport, type Report } from '#lib/api/report';
 import { load } from './+page';
 import ReportPage from './+page.svelte';
 
@@ -23,7 +23,7 @@ vi.mock('$app/paths', () => ({
 	}
 }));
 
-vi.mock('$lib/api/report', () => ({
+vi.mock('#lib/api/report', () => ({
 	analyzeCV: vi.fn(),
 	listReports: vi.fn(),
 	getReport: vi.fn(),

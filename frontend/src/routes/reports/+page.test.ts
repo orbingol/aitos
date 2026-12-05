@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/svelte';
 import { tick } from 'svelte';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { listReports, type ReportListItem } from '$lib/api/report';
+import { listReports, type ReportListItem } from '#lib/api/report';
 import { load } from './+page';
 import ReportsPage from './+page.svelte';
 
@@ -15,7 +15,7 @@ vi.mock('$app/paths', () => ({
 	}
 }));
 
-vi.mock('$lib/api/report', () => ({
+vi.mock('#lib/api/report', () => ({
 	analyzeCV: vi.fn(),
 	listReports: vi.fn(),
 	getReport: vi.fn(),

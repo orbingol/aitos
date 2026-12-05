@@ -1,5 +1,5 @@
-import { getReport } from '$lib/api/report';
-import { invalidateKeys } from '$lib/nav';
+import { getReport } from '#lib/api/report';
+import { invalidateKeys } from '#lib/nav';
 
 export async function load({
 	fetch,

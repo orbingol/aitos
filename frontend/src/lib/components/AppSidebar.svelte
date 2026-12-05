@@ -1,10 +1,10 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
-	import PaletteSelect from '$lib/components/PaletteSelect.svelte';
-	import * as Sidebar from '$lib/components/ui/sidebar';
-	import { cn } from '$lib/utils/index.js';
-	import { navItems, paths } from '$lib/nav';
+	import PaletteSelect from '#lib/components/PaletteSelect.svelte';
+	import * as Sidebar from '#lib/components/ui/sidebar';
+	import { cn } from '#lib/utils/index.js';
+	import { navItems, paths } from '#lib/nav';
 
 	const pathname = $derived(page.url.pathname);
 

@@ -16,12 +16,12 @@ Routes and shared components are in [README.dev.md](README.dev.md).
 - `src/lib/utils/` — helpers. `index.ts` exports `cn` and the `WithElementRef` types
 - `e2e/` — Playwright specs
 - `docker/` — frontend image
-- `vite.config.ts` — adapter, `$lib` alias, dev server, and Vitest
+- `vite.config.ts` — adapter, dev server, and Vitest
 
 SvelteKit 3 does not use `svelte.config.js`.
 That file is an error.
 The adapter fallback is `index.html`.
-Kit 3 removed the built-in `$lib` alias, so `vite.config.ts` sets `alias: { $lib: 'src/lib' }`.
+`#lib` points at `src/lib` through the `imports` field in `package.json`.
 
 ## Run
 
@@ -122,9 +122,9 @@ See `app-add-ui-component`.
 COMPOSE_PROFILES=tools scripts/container.sh run --rm lint sh -c 'cd /app/frontend && npm ci && npx shadcn-svelte@1.8.2 add <name>'
 ```
 
-`components.json` sets the utils alias to `$lib/utils/index`.
-If the CLI would write `$lib/utils.js`, tell it to use `$lib/utils/index`.
-New imports must use `$lib/utils/index` or `$lib/utils/index.js`.
+`components.json` sets the utils alias to `#lib/utils/index`.
+If the CLI would write `#lib/utils.js`, tell it to use `#lib/utils/index`.
+New imports must use `#lib/utils/index` or `#lib/utils/index.js`.
 
 TypeScript stays on 6.x until SvelteKit, `svelte-check`, and `typescript-eslint` accept 7.
 Keep the Playwright image tag equal to `@playwright/test`.

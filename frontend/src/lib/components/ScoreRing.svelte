@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { scoreLabel, scoreTone, scoreToneClasses } from '$lib/utils/score';
+	import { scoreLabel, scoreTone, scoreToneClasses } from '#lib/utils/score';
 
 	let { score, size = 80 }: { score: number; size?: number } = $props();
 

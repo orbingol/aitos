@@ -1,9 +1,9 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/svelte';
 import { tick } from 'svelte';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { ApiError } from '$lib/api/client';
-import type { OllamaTagsResponse, RecommendedModelsResponse } from '$lib/api/ollama';
-import { invalidateKeys } from '$lib/nav';
+import { ApiError } from '#lib/api/client';
+import type { OllamaTagsResponse, RecommendedModelsResponse } from '#lib/api/ollama';
+import { invalidateKeys } from '#lib/nav';
 import Page from './+page.svelte';
 import { load, type ModelsPageData } from './+page';
 
@@ -25,7 +25,7 @@ const {
 	toastError: vi.fn()
 }));
 
-vi.mock('$lib/api/ollama', () => ({
+vi.mock('#lib/api/ollama', () => ({
 	getModels,
 	getRecommendedModels,
 	pullModel,

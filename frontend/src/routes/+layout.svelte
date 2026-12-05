@@ -2,12 +2,12 @@
 	import Moon from '@lucide/svelte/icons/moon';
 	import Sun from '@lucide/svelte/icons/sun';
 	import { ModeWatcher, mode, toggleMode } from 'mode-watcher';
-	import AppFooter from '$lib/components/AppFooter.svelte';
-	import AppSidebar from '$lib/components/AppSidebar.svelte';
-	import * as Sidebar from '$lib/components/ui/sidebar';
-	import { Toaster } from '$lib/components/ui/sonner';
-	import { buttonVariants } from '$lib/components/ui/button';
-	import { cn } from '$lib/utils/index.js';
+	import AppFooter from '#lib/components/AppFooter.svelte';
+	import AppSidebar from '#lib/components/AppSidebar.svelte';
+	import * as Sidebar from '#lib/components/ui/sidebar';
+	import { Toaster } from '#lib/components/ui/sonner';
+	import { buttonVariants } from '#lib/components/ui/button';
+	import { cn } from '#lib/utils/index.js';
 	import type { LayoutProps } from './$types';
 	import '../app.css';
 
