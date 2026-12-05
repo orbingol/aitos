@@ -10,7 +10,7 @@ description: >-
 
 From the repository root. Do not install anything. Report each tool as present or missing, and give an install suggestion only for what is missing.
 
-Node, Yarn, uv, pre-commit, and Python stay off the host. The skills run those inside containers. Do not suggest installing them.
+Node, npm, uv, pre-commit, and Python stay off the host. The skills run those inside containers. Do not suggest installing them.
 
 ## Check
 

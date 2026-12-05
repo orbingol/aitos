@@ -1,13 +1,13 @@
 ---
 name: app-run-linter
 description: >-
-  Runs pre-commit, ruff, frontend ESLint, and actionlint.
+  Runs pre-commit, ruff, frontend ESLint, svelte-check, and actionlint.
   Use when linting, formatting, or checking GitHub workflows.
 ---
 
 # Lint and format
 
-From the repository root. Leave uv, pre-commit, Node, and Yarn off the host.
+From the repository root. Leave uv, pre-commit, Node, and npm off the host.
 
 ## Pre-commit
 
@@ -23,6 +23,8 @@ Hooks may modify the working tree. Run it a second time to confirm it is clean.
 
 The ruff hook `rev` matches the `ruff` version in `backend/uv.lock`. `app-bump-versions` updates both together.
 
+The frontend ESLint hook covers `.js`, `.ts`, and `.svelte`, and installs dependencies with `npm ci`.
+
 ## Backend ruff
 
 ```bash
@@ -32,11 +34,20 @@ scripts/container.sh run --rm backend uv run ruff format src tests migrations
 
 `backend/pyproject.toml` excludes `src/aitos/api/schemas/generated.py`.
 
-## Frontend ESLint
+## Frontend
+
+`--no-deps` avoids starting the backend chain.
+The frontend image has to be built first.
 
 ```bash
-scripts/container.sh run --rm frontend yarn lint
+scripts/container.sh run --rm --no-deps frontend npm run lint
+scripts/container.sh run --rm --no-deps frontend npm run check
+scripts/container.sh run --rm --no-deps frontend npm run format:check
 ```
+
+`npm run lint` runs ESLint with `--max-warnings 0`.
+`npm run check` runs `svelte-kit sync` and `svelte-check`.
+`npm run format:check` runs Prettier.
 
 ## Workflows
 

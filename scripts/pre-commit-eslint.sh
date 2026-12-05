@@ -5,9 +5,8 @@ set -euo pipefail
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$root/frontend"
 
-# `corepack yarn` honors packageManager. The image's /usr/local/bin/yarn is Yarn 1.
-# Always install so a stale node_modules volume cannot keep an older ESLint plugin.
-corepack yarn install --immutable
+# Install from the lockfile so a stale node_modules volume cannot keep an older plugin.
+npm ci
 
 files=()
 for path in "$@"; do
@@ -22,4 +21,5 @@ if [[ ${#files[@]} -eq 0 ]]; then
   exit 0
 fi
 
-corepack yarn eslint --max-warnings 0 "${files[@]}"
+# pre-commit names every matching file, including paths eslint.config.js ignores.
+npx eslint --max-warnings 0 --no-warn-ignored "${files[@]}"

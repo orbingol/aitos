@@ -1,16 +1,27 @@
 # AiToS Frontend
 
-React 18 web interface for resume analysis, built with Vite and Tailwind CSS.
-The axios client in `src/services/api.js` talks to the backend under `/api`. JSON stays camelCase.
-Screens and components are in [README.dev.md](README.dev.md).
+SvelteKit 3 (Svelte 5) web interface for resume analysis.
+TypeScript ~6.0.3, Vite 8, Tailwind 4, and shadcn-svelte 1.8.2 (vega style, neutral base color, lucide icons).
+Built as a static single-page app.
+The typed `fetch` client in `src/lib/api/` talks to the backend under `/api`.
+JSON stays camelCase.
+Routes and shared components are in [README.dev.md](README.dev.md).
 
 ## Layout
 
-- `src/App.jsx` — current view and the lists of CVs, job descriptions, and reports
-- `src/components/` — one screen per file. See [README.dev.md](README.dev.md)
-- `src/services/api.js` — axios client for CVs, job descriptions, reports, and Ollama
-- `src/utils/textCleaner.js` — cleans model text before it is shown
+- `src/routes/` — pages. `src/routes/+layout.ts` sets `ssr = false` and `prerender = false`
+- `src/lib/api/` — typed client, including generated `schema.d.ts`
+- `src/lib/components/ui/` — shadcn-svelte components, added with the CLI
+- `src/lib/components/` — shared app components
+- `src/lib/utils/` — helpers. `index.ts` exports `cn` and the `WithElementRef` types
+- `e2e/` — Playwright specs
 - `docker/` — frontend image
+- `vite.config.ts` — adapter, dev server, and Vitest
+
+SvelteKit 3 does not use `svelte.config.js`.
+That file is an error.
+The adapter fallback is `index.html`.
+`#lib` points at `src/lib` through the `imports` field in `package.json`.
 
 ## Run
 
@@ -20,38 +31,101 @@ From the repository root, with Docker Compose or opossum:
 scripts/container.sh up --build frontend
 ```
 
-The app is at <http://localhost:3001>.
+The dev app is at <http://localhost:3001>.
 Starting the frontend also starts the backend, because the UI waits until the backend healthcheck passes.
-`src/` and `public/` are bind-mounted. `node_modules` comes from the `frontend_node_modules` volume.
+The frontend service has its own healthcheck on port 3001.
+`src/` and `static/` are bind-mounted.
+`node_modules` comes from the `frontend_npm_modules` volume.
+Dev and build use `node:24-slim`.
+
+Production uses the `docker-compose.prod.yaml` override.
+nginx (`nginxinc/nginx-unprivileged:1.31-alpine`) serves the static build.
+
+```bash
+COMPOSE_FILE=docker-compose.dev.yaml:docker-compose.prod.yaml scripts/container.sh up --build
+```
+
+The production UI is at <http://localhost:8080>.
+Docker Compose and opossum both honor `COMPOSE_FILE`.
+`scripts/container.sh` takes the subcommand first, so do not pass `-f` to the script.
 
 ## Configuration
 
-Vite proxies `/api` to `BACKEND_URL`. The default is `http://localhost:3000`.
+Vite proxies `/api` to `BACKEND_URL`.
+The default is `http://localhost:3000`.
 Compose sets `BACKEND_URL=http://backend:3000`.
-`FRONTEND_PORT` selects the dev server port. The default is 3001.
+`FRONTEND_PORT` selects the dev server port.
+The default is 3001.
+Compose publishes `3001:3001` and does not set `FRONTEND_PORT`.
+`VITE_USE_POLLING=true` makes Vite poll for file changes when the runtime does not send file events.
+Compose passes `VITE_USE_POLLING` through.
+
+The nginx runtime image also reads `BACKEND_URL` and proxies `/api` to it.
 
 ## Tests
 
-Vitest uses jsdom. Specs sit next to the code they cover.
+Vitest uses jsdom.
+Specs sit next to the code they cover.
 The frontend image has to be built first.
 
 ```bash
-scripts/container.sh run --rm frontend yarn test
-scripts/container.sh run --rm frontend yarn test:coverage
+scripts/container.sh run --rm --no-deps frontend npm run test
+scripts/container.sh run --rm --no-deps frontend npm run test:coverage
+scripts/container.sh run --rm --no-deps frontend npm run check
 ```
 
-The full stack, including frontend coverage, is `./run-tests.sh` from the repository root.
+`--no-deps` avoids starting the backend chain.
+`test:coverage` requires 80% lines and 70% branches on `src/lib` and `src/routes`.
+It excludes `src/lib/components/ui` and `src/lib/api/schema.d.ts`.
+The HTML report is written to `coverage/`.
+`./run-tests.sh` copies that directory to `artifacts/frontend`.
+
+`npm run check` runs `svelte-kit sync` and `svelte-check`.
+
+Playwright runs in the `e2e` service against the mock-Ollama stack.
+That service writes `e2e/fixtures/resume.pdf` with `e2e/fixtures/generate.mjs` before the tests load.
+`./run-tests.sh` runs that suite with the unit tests.
+Traces and screenshots from a failed run are in `artifacts/e2e`.
+The Playwright image tag matches `@playwright/test` (`mcr.microsoft.com/playwright:v1.65.2-noble`).
 
 ## Dependencies
 
-`resolutions` in `package.json` pin transitive packages.
-Update them inside the lint image, which is Node 24 and mounts the repository:
+Update packages inside the lint image.
+That image is Node 24 and mounts the repository.
+The service is behind the `tools` profile.
 
 ```bash
-COMPOSE_PROFILES=tools scripts/container.sh run --rm lint sh -c 'cd /app/frontend && corepack yarn up'
-COMPOSE_PROFILES=tools scripts/container.sh run --rm lint sh -c 'cd /app/frontend && corepack yarn install'
+COMPOSE_PROFILES=tools scripts/container.sh run --rm lint sh -c 'cd /app/frontend && npm outdated'
+COMPOSE_PROFILES=tools scripts/container.sh run --rm lint sh -c 'cd /app/frontend && npm update'
 ```
 
-`yarn up` respects `resolutions`. Drop a resolution when `yarn why` shows the package is no longer in the tree.
-Rebuild the frontend image after `yarn.lock` changes.
-If the `frontend_node_modules` volume still holds the previous install, run `scripts/container.sh down -v` once and start again.
+Use an npm `overrides` entry only when a security fix requires a version the tree does not already pull.
+Remove that override once `npm ls <pkg>` shows it is no longer needed.
+Rebuild the frontend image after `package-lock.json` changes.
+If the frontend still runs an old install after a lockfile change, run `scripts/container.sh down -v` and start again.
+
+After `backend/openapi.yaml` changes, regenerate the client types.
+The frontend container does not mount `backend/`, so this runs in the lint image:
+
+```bash
+COMPOSE_PROFILES=tools scripts/container.sh run --rm lint sh -c 'cd /app/frontend && npm ci && npm run gen:api'
+```
+
+`gen:api` runs `npx --yes openapi-typescript@7.13.0`.
+It is not a devDependency.
+OpenAPI 3.2.0 is accepted directly.
+The output is `src/lib/api/schema.d.ts`.
+
+Add a shadcn-svelte component with the CLI.
+See `app-add-ui-component`.
+
+```bash
+COMPOSE_PROFILES=tools scripts/container.sh run --rm lint sh -c 'cd /app/frontend && npm ci && npx shadcn-svelte@1.8.2 add <name>'
+```
+
+`components.json` sets the utils alias to `#lib/utils/index`.
+If the CLI would write `#lib/utils.js`, tell it to use `#lib/utils/index`.
+New imports must use `#lib/utils/index` or `#lib/utils/index.js`.
+
+TypeScript stays on 6.x until SvelteKit, `svelte-check`, and `typescript-eslint` accept 7.
+Keep the Playwright image tag equal to `@playwright/test`.

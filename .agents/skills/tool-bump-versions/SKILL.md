@@ -3,7 +3,7 @@ name: tool-bump-versions
 description: >-
   Bumps pinned versions in GitHub Actions workflows, .pre-commit-config.yaml, and Compose image tags.
   Use when updating action SHAs, pre-commit hook revisions, or Dockerfile and Compose base images.
-  Python and Yarn bumps belong to app-bump-versions.
+  Python and npm bumps belong to app-bump-versions.
 ---
 
 # Bump tool versions
@@ -45,6 +45,13 @@ After autoupdate, if the ruff hook `rev` moved, match it to the `ruff` version f
 
 ## Images
 
-Bump pulled `image:` tags in `docker-compose.yml` and `docker-compose.cli.yml` only when the user asks. Confirm the tag exists before writing it.
+Bump pulled `image:` tags in `docker-compose.dev.yaml`, `docker-compose.prod.yaml`,
+`docker-compose.test.yml`, and `docker-compose.cli.yml` only when the user asks.
+Confirm the tag exists before writing it.
 
-Base images named in Dockerfiles (`python:3.14-slim`, `node:24-slim`, `node:24-bookworm`, `ghcr.io/astral-sh/uv`) stay on those tags unless the request names them.
+Base images named in Dockerfiles (`python:3.14-slim`, `node:24-slim`, `node:24-bookworm`,
+`nginxinc/nginx-unprivileged`, `ghcr.io/astral-sh/uv`) stay on those tags unless the request names them.
+
+The Playwright image in `docker-compose.test.yml` (`mcr.microsoft.com/playwright`) follows the `@playwright/test` version.
+Bump them together with `app-bump-versions`.
+Do not bump one alone.

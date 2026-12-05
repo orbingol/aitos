@@ -1,0 +1,41 @@
+---
+name: app-add-ui-component
+description: >-
+  Adds or updates shadcn-svelte components in the frontend.
+  Use when a page needs a component that is not in src/lib/components/ui/, or when updating those components.
+---
+
+# Add a UI component
+
+From the repository root. Leave Node and npm off the host.
+
+The `lint` image mounts the repository and is behind the `tools` profile.
+The frontend container mounts only `src/` and `static/`, so the CLI has to run in the lint image.
+
+`components.json` already sets the utils alias to `#lib/utils/index`.
+Helpers live in `src/lib/utils/` next to `index.ts` (`cn` and the `WithElementRef` types).
+If the CLI would write `#lib/utils.js`, tell it to use `#lib/utils/index`.
+New imports must use `#lib/utils/index` or `#lib/utils/index.js`.
+
+## Add
+
+```bash
+COMPOSE_PROFILES=tools scripts/container.sh run --rm lint sh -c 'cd /app/frontend && npm ci && npx shadcn-svelte@1.8.2 add <name>'
+```
+
+Replace `<name>` with the component name.
+The CLI version is pinned to shadcn-svelte 1.8.2.
+
+## Afterwards
+
+If `package.json` changed, rebuild the frontend image (`app-start-dev-server`).
+Run the type check and the linter.
+The frontend image has to be built first.
+
+```bash
+scripts/container.sh run --rm --no-deps frontend npm run check
+scripts/container.sh run --rm --no-deps frontend npm run lint
+```
+
+Keep local edits to generated files in `src/lib/components/ui/` minimal, and note them.
+A re-add overwrites those files.
