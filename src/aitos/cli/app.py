@@ -336,6 +336,7 @@ def serve(
 
     try:
         import uvicorn
+
         from aitos.main import app as api_app
     except ImportError:
         typer.echo("Install aitos[server] to run the API.", err=True)

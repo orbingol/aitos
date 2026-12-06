@@ -28,6 +28,7 @@ def _isolate(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
 def test_serve_uses_the_app_object_by_default(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     _isolate(monkeypatch, tmp_path)
     import uvicorn
+
     from aitos.main import app as api_app
 
     calls: dict[str, object] = {}
