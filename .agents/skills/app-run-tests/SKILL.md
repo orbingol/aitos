@@ -25,7 +25,7 @@ Traces and screenshots from a failed run are in `artifacts/e2e`.
 Unit tests use an in-process app, a temporary SQLite database, a fake Ollama gateway, and respx. They do not need the stack:
 
 ```bash
-scripts/container.sh run --rm backend uv run pytest -m "not integration"
+scripts/container.sh run --rm --no-deps -e AITOS_SKIP_TIKA_WAIT=1 backend uv run pytest -m "not integration"
 ```
 
 Integration tests call the Tika and Ollama URLs from the environment. Run them inside the stack from `./run-tests.sh`, or against an already running stack:
@@ -45,8 +45,8 @@ scripts/container.sh run --rm --no-deps frontend npm run test
 scripts/container.sh run --rm --no-deps frontend npm run test:coverage
 ```
 
-`test:coverage` requires 80% lines and 70% branches on `src/lib` and `src/routes`.
-It excludes `src/lib/components/ui` and `src/lib/api/schema.d.ts`.
+`test:coverage` requires 80% lines and 70% branches on `apps/web/src/lib` and `apps/web/src/routes`.
+It excludes `apps/web/src/lib/components/ui` and `apps/web/src/lib/api/schema.d.ts`.
 The HTML report is written to `coverage/` in the frontend container.
 `./run-tests.sh` copies that directory to `artifacts/frontend`.
 

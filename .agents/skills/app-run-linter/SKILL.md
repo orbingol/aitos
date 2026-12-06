@@ -21,7 +21,7 @@ That runs every hook in `.pre-commit-config.yaml`: whitespace, newlines, YAML, T
 markdownlint, ruff, and the frontend ESLint hook.
 Hooks may modify the working tree. Run it a second time to confirm it is clean.
 
-The ruff hook `rev` matches the `ruff` version in `backend/uv.lock`. `app-bump-versions` updates both together.
+The ruff hook `rev` matches the `ruff` version in `uv.lock`. `app-bump-versions` updates both together.
 
 The frontend ESLint hook covers `.js`, `.ts`, and `.svelte`, and installs dependencies with `npm ci`.
 
@@ -32,7 +32,7 @@ scripts/container.sh run --rm backend uv run ruff check src tests migrations
 scripts/container.sh run --rm backend uv run ruff format src tests migrations
 ```
 
-`backend/pyproject.toml` excludes `src/aitos/api/schemas/generated.py`.
+`pyproject.toml` excludes `src/aitos/api/schemas/generated.py`.
 
 ## Frontend
 

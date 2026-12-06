@@ -54,7 +54,6 @@ class Settings(BaseSettings):
             [
                 Path.cwd() / "prompts",
                 _BACKEND_ROOT / "prompts",
-                _BACKEND_ROOT.parent / "prompts",
             ]
         )
 

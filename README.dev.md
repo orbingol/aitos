@@ -10,8 +10,8 @@ For a product overview see [README.md](README.md).
 
 ## Guides
 
-- [Backend development](backend/README.dev.md) — HTTP routes, scoring, and pytest. Configuration and model regeneration are in [backend/README.md](backend/README.md).
-- [Frontend development](frontend/README.dev.md) — routes and shared components. Run, configuration, tests, and npm are in [frontend/README.md](frontend/README.md).
+- [Backend](#backend) — HTTP routes, scoring, and pytest. Configuration is in [Configuration](#configuration). Model regeneration is in [Model regeneration](#model-regeneration).
+- [Frontend development](apps/web/README.dev.md) — routes and shared components. Run, configuration, tests, and npm are in [apps/web/README.md](apps/web/README.md).
 - [CLI](cli/README.md) — analyzer and builder scripts
 
 ## Run
@@ -33,17 +33,20 @@ Vite serves it in development.
 The production override serves that build with nginx.
 
 The backend entrypoint creates the SQLite database and runs `alembic upgrade head`.
-Source, `prompts/`, migrations, and `openapi.yaml` are bind-mounted, and uvicorn reloads, so a prompt edit does not need an image rebuild.
+`src/`, `prompts/`, `migrations/`, `tests/`, and `openapi.yaml` are bind-mounted, and uvicorn reloads, so a prompt edit does not need an image rebuild.
 
-To use Ollama on the host, including MLX tags on Apple Silicon, see [backend/README.md](backend/README.md).
+To use Ollama on the host, including MLX tags on Apple Silicon, see [Configuration](#configuration).
 
 ## Layout
 
-- `backend/` — FastAPI API
-- `frontend/` — SvelteKit UI
+- `src/aitos/` — the FastAPI app and services
+- `migrations/`, `openapi.yaml`, `pyproject.toml`, `uv.lock`
+- `tests/`
+- `apps/web/` — the SvelteKit UI
+- `docker/` — the Dockerfiles, `docker/backend/docker-entrypoint.sh`, and `docker/nginx/nginx.conf`
+- `scripts/` — `scripts/container.sh` and the other repo scripts
+- [prompts/](prompts/) — YAML prompt templates shared by the backend and the CLI. `cli/prompts` is a symlink to it
 - `cli/` — analyzer and builder scripts
-- [prompts/](prompts/) — YAML prompt templates shared by the backend and the CLI. `backend/prompts` and `cli/prompts` are symlinks
-- `scripts/container.sh` — Docker Compose or opossum
 - `docker-compose.dev.yaml` — web stack. `scripts/container.sh` loads this when `COMPOSE_FILE` is unset
 - `docker-compose.prod.yaml` — production override. nginx serves the frontend on port 8080
 - `docker-compose.cli.yml` — Tika and Ollama for the CLI
@@ -67,4 +70,143 @@ That pair is the same as `docker compose -f docker-compose.dev.yaml -f docker-co
 Docker Compose and opossum both honor `COMPOSE_FILE`.
 `scripts/container.sh` takes the subcommand first, so do not pass `-f` to the script.
 
-GitHub Actions runs the web app workflow on pushes and pull requests that touch the backend, frontend, Compose files, or `run-tests.sh`. See `.github/workflows/tests-app.yml`.
+GitHub Actions runs the web app workflow on pushes and pull requests that touch `src/`, `tests/`, `migrations/`, `apps/web/`, `docker/`, Compose files, or `run-tests.sh`. See `.github/workflows/tests-app.yml`.
+
+## Backend
+
+Python 3.14 REST API for resume analysis with local Ollama models.
+FastAPI serves the HTTP API. Pydantic models are generated from `openapi.yaml` (OpenAPI 3.2.0).
+SQLAlchemy and Alembic own the SQLite database.
+
+The published contract is [openapi.yaml](openapi.yaml) (OpenAPI 3.2.0).
+Swagger UI is served from that file at <http://localhost:3000/> when the backend is running.
+FastAPI's own schema is not served.
+
+Commands below run from the repository root.
+
+### Layout
+
+- `src/aitos/api/` — class-based routers, error handlers, generated schemas
+- `src/aitos/services/` — extraction, prompts, parsing, analysis, health
+- `src/aitos/gateways/` — Ollama and Apache Tika clients
+- `src/aitos/db/` — models, the database class, repositories
+- `src/aitos/utilities/` — shared functions
+- `migrations/` — Alembic revisions
+- `prompts/` — shared YAML templates. Compose mounts this directory at `/app/prompts`
+- `tests/` — pytest (`unit` and `integration` markers)
+
+### Run
+
+```bash
+scripts/container.sh up --build backend
+```
+
+Swagger UI is at <http://localhost:3000/>. The published contract is `openapi.yaml`. FastAPI's own schema is not served.
+
+The container entrypoint waits for Tika, runs `alembic upgrade head`, then starts uvicorn.
+
+### CVs
+
+| Method | Path | Description |
+|---|---|---|
+| `POST` | `/api/cv` | Upload a CV (`multipart/form-data`) |
+| `GET` | `/api/cv` | List CVs, newest first, with text previews |
+| `GET` | `/api/cv/{id}` | CV details and the full extracted text |
+| `PUT` | `/api/cv/{id}` | Replace the extracted text |
+| `DELETE` | `/api/cv/{id}` | Delete a CV |
+
+### Job descriptions
+
+| Method | Path | Description |
+|---|---|---|
+| `POST` | `/api/jd` | Create a job description |
+| `GET` | `/api/jd` | List job descriptions with previews |
+| `GET` | `/api/jd/{id}` | Job description details |
+| `PUT` | `/api/jd/{id}` | Update the title and text |
+| `DELETE` | `/api/jd/{id}` | Delete a job description |
+
+### Analysis and reports
+
+| Method | Path | Description |
+|---|---|---|
+| `POST` | `/api/analyze` | Analyze a CV against a job description with a chosen model |
+| `GET` | `/api/report` | List analysis reports |
+| `GET` | `/api/report/{id}` | Report with scores, the human-readable write-up, and the source texts |
+| `POST` | `/api/report/{id}/reanalyze` | Run the analysis again with a different model |
+| `DELETE` | `/api/report/{id}` | Delete a report |
+
+### Models
+
+| Method | Path | Description |
+|---|---|---|
+| `GET` | `/health` | Database, Tika, and Ollama reachability |
+| `GET` | `/api/ollama/tags` | Models installed in Ollama |
+| `GET` | `/api/ollama/recommended-models` | Suggestions from `prompts/recommended-models.yaml`. With `OLLAMA_MLX=true`, the `apple` alternative replaces `name` |
+| `POST` | `/api/ollama/pull` | Pull a model into Ollama |
+| `DELETE` | `/api/ollama/delete` | Remove a model from Ollama |
+
+### Scoring
+
+Each analysis asks the model for five scores from 0 to 100, plus a short qualitative report.
+The weights are written in [prompts/cv-analyzer-default.yaml](prompts/cv-analyzer-default.yaml).
+
+| Score | Description |
+|---|---|
+| `parsing_clarity_score` | How completely an ATS can parse the resume |
+| `keyword_match_score` | Alignment between the resume and the job description |
+| `formatting_safety_score` | Absence of ATS-hostile formatting (tables, columns, graphics) |
+| `overall_score` | The model's own holistic assessment |
+| `weighted_overall_score` | `0.4 × keyword_match + 0.3 × parsing_clarity + 0.3 × formatting_safety` |
+
+Qualitative fields:
+
+- **Top missing keywords** — terms in the job description that are absent from the resume
+- **Technical questions** — job-specific questions the candidate could expect or ask
+- **Cultural questions** — culture and values questions drawn from the job description
+- **Summary** — one or two sentences
+
+### Tests
+
+Unit tests use an in-process app and do not need Tika or Ollama:
+
+```bash
+scripts/container.sh run --rm --no-deps -e AITOS_SKIP_TIKA_WAIT=1 backend uv run pytest -m "not integration"
+```
+
+The full stack, including integration tests, is `./run-tests.sh` from the repository root.
+Against a stack that is already running:
+
+```bash
+scripts/container.sh exec backend uv run pytest -m integration
+```
+
+`tests/unit/test_openapi_spec.py` and `tests/unit/test_openapi_contract.py` check the contract. Run them after regenerating models, as described in [Model regeneration](#model-regeneration).
+
+## Configuration
+
+The package version comes from the latest git tag (`v1.2.3` becomes `1.2.3`).
+With no tag, setuptools-scm uses `1.0.0`.
+`scripts/container.sh` and `./run-tests.sh` pass that tag into the image, because the backend build cannot see the repository `.git` directory.
+
+Copy `.env.example` to `.env` when running the API outside Compose, and to `.env` in `apps/web/` when running Vite outside Compose.
+Compose sets `DATABASE_URL`, `UPLOADS_DIR`, `TIKA_URL`, and `OLLAMA_URL` itself.
+
+`OLLAMA_MLX=true` returns the `apple` tag from each entry's `alt` list in `prompts/recommended-models.yaml` in place of `name`.
+Set it only when `OLLAMA_URL` points at native Ollama on Apple Silicon.
+Compose reads `AITOS_OLLAMA_URL` and `AITOS_OLLAMA_MLX`, so a root `.env` does not replace the in-network Ollama URL:
+
+```bash
+AITOS_OLLAMA_URL=http://host.docker.internal:11434 AITOS_OLLAMA_MLX=true scripts/container.sh up
+```
+
+`TIKA_ENABLE=false` switches PDF and DOCX uploads to the local pypdf and mammoth extractors.
+
+## Model regeneration
+
+After editing `openapi.yaml`:
+
+```bash
+scripts/container.sh run --rm backend uv run datamodel-codegen
+```
+
+Then run `tests/unit/test_openapi_spec.py` and `tests/unit/test_openapi_contract.py`. Do not edit `src/aitos/api/schemas/generated.py` by hand.

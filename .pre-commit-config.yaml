@@ -1,9 +1,9 @@
 # See https://pre-commit.com for more information
 exclude: |
   (?x)^(
-    frontend/build/.*|
-    frontend/package-lock\.json|
-    backend/uv\.lock
+    apps/web/build/.*|
+    apps/web/package-lock\.json|
+    uv\.lock
   )$
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
@@ -22,27 +22,27 @@ repos:
       - id: remove-crlf
       - id: forbid-tabs
         # The frontend is formatted with Prettier tabs.
-        exclude: ^frontend/
+        exclude: ^apps/web/
       - id: remove-tabs
-        exclude: ^frontend/
+        exclude: ^apps/web/
   - repo: https://github.com/DavidAnson/markdownlint-cli2
     rev: v0.24.2
     hooks:
       - id: markdownlint-cli2
   - repo: https://github.com/astral-sh/ruff-pre-commit
-    # Keep this rev on the ruff version in backend/uv.lock (dependency-group dev).
+    # Keep this rev on the ruff version in uv.lock (dependency-group dev).
     rev: v0.17.6
     hooks:
       - id: ruff-check
         args: [--fix]
-        files: ^backend/
+        files: ^(src|tests|migrations)/
       - id: ruff-format
-        files: ^backend/
+        files: ^(src|tests|migrations)/
   - repo: local
     hooks:
       - id: eslint
         name: eslint
         language: system
         entry: bash scripts/pre-commit-eslint.sh
-        files: ^frontend/.*\.(js|ts|svelte)$
+        files: ^apps/web/.*\.(js|ts|svelte)$
         require_serial: true

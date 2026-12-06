@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# ESLint for the frontend. pre-commit passes paths from the repository root.
+# ESLint for apps/web. pre-commit passes paths from the repository root.
 set -euo pipefail
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-cd "$root/frontend"
+cd "$root/apps/web"
 
 # Install from the lockfile so a stale node_modules volume cannot keep an older plugin.
 npm ci
@@ -11,8 +11,8 @@ npm ci
 files=()
 for path in "$@"; do
   case "$path" in
-    "$root"/frontend/*) files+=("${path#"$root"/frontend/}") ;;
-    frontend/*) files+=("${path#frontend/}") ;;
+    "$root"/apps/web/*) files+=("${path#"$root"/apps/web/}") ;;
+    apps/web/*) files+=("${path#apps/web/}") ;;
     *) files+=("$path") ;;
   esac
 done

@@ -15,7 +15,7 @@ Routes and shared components are in [README.dev.md](README.dev.md).
 - `src/lib/components/` — shared app components
 - `src/lib/utils/` — helpers. `index.ts` exports `cn` and the `WithElementRef` types
 - `e2e/` — Playwright specs
-- `docker/` — frontend image
+- `docker/Dockerfile.web` — web image, in the repository `docker/` directory. nginx config is `docker/nginx/nginx.conf`
 - `vite.config.ts` — adapter, dev server, and Vitest
 
 SvelteKit 3 does not use `svelte.config.js`.
@@ -35,7 +35,7 @@ The dev app is at <http://localhost:3001>.
 Starting the frontend also starts the backend, because the UI waits until the backend healthcheck passes.
 The frontend service has its own healthcheck on port 3001.
 `src/` and `static/` are bind-mounted.
-`node_modules` comes from the `frontend_npm_modules` volume.
+`node_modules` comes from the `web_node_modules` volume.
 Dev and build use `node:24-slim`.
 
 Production uses the `docker-compose.prod.yaml` override.
@@ -95,20 +95,20 @@ That image is Node 24 and mounts the repository.
 The service is behind the `tools` profile.
 
 ```bash
-COMPOSE_PROFILES=tools scripts/container.sh run --rm lint sh -c 'cd /app/frontend && npm outdated'
-COMPOSE_PROFILES=tools scripts/container.sh run --rm lint sh -c 'cd /app/frontend && npm update'
+COMPOSE_PROFILES=tools scripts/container.sh run --rm lint sh -c 'cd /app/apps/web && npm outdated'
+COMPOSE_PROFILES=tools scripts/container.sh run --rm lint sh -c 'cd /app/apps/web && npm update'
 ```
 
 Use an npm `overrides` entry only when a security fix requires a version the tree does not already pull.
 Remove that override once `npm ls <pkg>` shows it is no longer needed.
 Rebuild the frontend image after `package-lock.json` changes.
-If the frontend still runs an old install after a lockfile change, run `scripts/container.sh down -v` and start again.
+If the frontend still runs an old install after a lockfile change, run `scripts/container.sh down -v` and start again. That removes the `web_node_modules` volume.
 
-After `backend/openapi.yaml` changes, regenerate the client types.
-The frontend container does not mount `backend/`, so this runs in the lint image:
+After `openapi.yaml` at the repository root changes, regenerate the client types.
+The frontend container does not mount the repository root, so this runs in the lint image:
 
 ```bash
-COMPOSE_PROFILES=tools scripts/container.sh run --rm lint sh -c 'cd /app/frontend && npm ci && npm run gen:api'
+COMPOSE_PROFILES=tools scripts/container.sh run --rm lint sh -c 'cd /app/apps/web && npm ci && npm run gen:api'
 ```
 
 `gen:api` runs `npx --yes openapi-typescript@7.13.0`.
@@ -120,7 +120,7 @@ Add a shadcn-svelte component with the CLI.
 See `app-add-ui-component`.
 
 ```bash
-COMPOSE_PROFILES=tools scripts/container.sh run --rm lint sh -c 'cd /app/frontend && npm ci && npx shadcn-svelte@1.8.2 add <name>'
+COMPOSE_PROFILES=tools scripts/container.sh run --rm lint sh -c 'cd /app/apps/web && npm ci && npx shadcn-svelte@1.8.2 add <name>'
 ```
 
 `components.json` sets the utils alias to `#lib/utils/index`.

@@ -5,7 +5,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const specPath = join(root, '../backend/openapi.yaml');
+const specPath = join(root, '../../openapi.yaml');
 const outPath = join(root, 'src/lib/api/schema.d.ts');
 
 mkdirSync(dirname(outPath), { recursive: true });

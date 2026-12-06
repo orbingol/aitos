@@ -20,10 +20,10 @@ Shell tools live under `cli/`. Edit the source here and run it through container
 
 ## Stack
 
-- Backend: Python 3.14, FastAPI, Pydantic, SQLAlchemy 2, Alembic, uv. The published contract is `backend/openapi.yaml` (OpenAPI 3.2.0). Generated models are `backend/src/aitos/api/schemas/generated.py`.
-- Frontend: SvelteKit 3 (Svelte 5), TypeScript ~6.0.3, Vite 8, Tailwind 4, shadcn-svelte 1.8.2 (vega style, neutral base color, lucide icons), npm (`package-lock.json`).
+- Backend: Python 3.14, FastAPI, Pydantic, SQLAlchemy 2, Alembic, uv. The published contract is `openapi.yaml` (OpenAPI 3.2.0). Generated models are `src/aitos/api/schemas/generated.py`.
+- Frontend: SvelteKit 3 (Svelte 5), TypeScript ~6.0.3, Vite 8, Tailwind 4, shadcn-svelte 1.8.2 (vega style, neutral base color, lucide icons), npm (`apps/web/package-lock.json`).
   Static single-page app through `@sveltejs/adapter-static`.
-  Types are generated from `backend/openapi.yaml` into `frontend/src/lib/api/schema.d.ts`.
+  Types are generated from `openapi.yaml` into `apps/web/src/lib/api/schema.d.ts`.
   JSON stays camelCase.
 - Images: `python:3.14-slim` for the API, `node:24-slim` for the frontend dev and build stages,
   and `node:24-bookworm` for the lint image.
@@ -32,18 +32,18 @@ Shell tools live under `cli/`. Edit the source here and run it through container
 
 ## Frontend
 
-- The UI is a static single-page app. `frontend/src/routes/+layout.ts` sets `ssr = false` and `prerender = false`. The adapter fallback is `index.html`.
+- The UI is a static single-page app. `apps/web/src/routes/+layout.ts` sets `ssr = false` and `prerender = false`. The adapter fallback is `index.html`.
 - Do not add `+page.server.ts`, `+server.ts`, or server-side rendering. FastAPI is the only backend.
 - Do not add `svelte.config.js`. SvelteKit 3 errors if that file exists.
-  The adapter and the Vite settings live in `frontend/vite.config.ts`.
-- `#lib` is the `src/lib` alias. `frontend/package.json` declares it under `imports`.
-- After changing `backend/openapi.yaml`, run `npm run gen:api`.
-  That writes `frontend/src/lib/api/schema.d.ts`.
+  The adapter and the Vite settings live in `apps/web/vite.config.ts`.
+- `#lib` is the alias for `apps/web/src/lib`. `apps/web/package.json` declares it under `imports`.
+- After changing `openapi.yaml`, run `npm run gen:api`.
+  That writes `apps/web/src/lib/api/schema.d.ts`.
   `openapi-typescript@7.13.0` runs through `npx`, not as a devDependency.
   OpenAPI 3.2.0 is accepted directly.
-- Add shadcn-svelte components with the CLI (`app-add-ui-component`). Keep edits to `frontend/src/lib/components/ui/` minimal.
-- `components.json` sets the utils alias to `#lib/utils/index`.
-  Helpers live in `frontend/src/lib/utils/` next to `index.ts` (`cn` and the `WithElementRef` types).
+- Add shadcn-svelte components with the CLI (`app-add-ui-component`). Keep edits to `apps/web/src/lib/components/ui/` minimal.
+- `apps/web/components.json` sets the utils alias to `#lib/utils/index`.
+  Helpers live in `apps/web/src/lib/utils/` next to `index.ts` (`cn` and the `WithElementRef` types).
   New shadcn imports must use `#lib/utils/index` or `#lib/utils/index.js`.
   Do not let the CLI write `#lib/utils.js`.
 - Use toasts and `ConfirmDialog`. Do not call `alert()` or `confirm()`.
@@ -70,23 +70,23 @@ The `lint` service is behind the `tools` profile. Enable it with `COMPOSE_PROFIL
 Docker Compose and opossum both honor `COMPOSE_FILE`.
 `scripts/container.sh` takes the subcommand first, so do not pass `-f` to the script.
 
-Swagger UI is served from `backend/openapi.yaml`.
+Swagger UI is served from `openapi.yaml`.
 It uses the 3.2 features Swagger UI renders (`info.summary`, tag `summary` and `description`).
 Do not add `QUERY`, `in: querystring`, `itemSchema`, `$self`, or tag `parent` / `kind`.
 
 ## Surfaces
 
-- `backend/src/aitos/api/` — routers, errors, generated schemas
-- `backend/src/aitos/services/` — extraction, prompts, analysis, health
-- `backend/src/aitos/gateways/` — Ollama and Tika
-- `backend/src/aitos/db/` — models, database, repositories
-- `backend/src/aitos/utilities/` — plain functions
-- `prompts/` — YAML prompt templates shared by the backend and the CLI. `backend/prompts` and `cli/prompts` are symlinks to it
-- `backend/migrations/` — Alembic
-- `frontend/src/routes/` — SvelteKit pages
-- `frontend/src/lib/` — API client, shared components, and utilities
-- `frontend/e2e/` — Playwright specs
-- `frontend/docker/` — Dockerfile targets and `nginx.conf`
+- `src/aitos/api/` — routers, errors, generated schemas
+- `src/aitos/services/` — extraction, prompts, analysis, health
+- `src/aitos/gateways/` — Ollama and Tika
+- `src/aitos/db/` — models, database, repositories
+- `src/aitos/utilities/` — plain functions
+- `prompts/` — YAML prompt templates shared by the backend and the CLI. `cli/prompts` is a symlink to it
+- `migrations/` — Alembic
+- `apps/web/src/routes/` — SvelteKit pages
+- `apps/web/src/lib/` — API client, shared components, and utilities
+- `apps/web/e2e/` — Playwright specs
+- `docker/` — the Dockerfiles, `docker/backend/docker-entrypoint.sh`, and `docker/nginx/nginx.conf`
 - `cli/` — analyzer and builder scripts
 - `docker-compose.dev.yaml` — web stack. `scripts/container.sh` loads this when `COMPOSE_FILE` is unset
 - `docker-compose.prod.yaml` — production override
@@ -95,7 +95,7 @@ Do not add `QUERY`, `in: querystring`, `itemSchema`, `$self`, or tag `parent` / 
 
 ## Verification
 
-- Backend unit tests: `scripts/container.sh run --rm backend uv run pytest -m "not integration"`
+- Backend unit tests: `scripts/container.sh run --rm --no-deps -e AITOS_SKIP_TIKA_WAIT=1 backend uv run pytest -m "not integration"`
 - Frontend: `scripts/container.sh run --rm --no-deps frontend npm run check`, `npm run lint`, and `npm run test:coverage`
 - Full stack, including Playwright: `./run-tests.sh`
 - Lint: `COMPOSE_PROFILES=tools scripts/container.sh run --rm lint` (a second run should be clean)
