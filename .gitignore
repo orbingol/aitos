@@ -154,5 +154,9 @@ Thumbs.db
 # Cursor / Grok Build
 .cursor
 
-# Local directories
-.examples
+# Local directories. Sample CVs and job descriptions under .examples/data are tracked.
+.examples/*
+!.examples/data/
+!.examples/data/*.docx
+!.examples/data/*.pdf
+!.examples/data/*.txt
