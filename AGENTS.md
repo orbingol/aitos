@@ -20,8 +20,11 @@ Shell tools live under `cli/`. Edit the source here and run it through container
 
 ## Stack
 
-- Backend: Python 3.14, FastAPI, Pydantic, SQLAlchemy 2, Alembic, uv. The published contract is `openapi.yaml` (OpenAPI 3.2.0).
+- Backend: Python 3.12+ (`requires-python >=3.12`; images use 3.14; CI tests 3.12 to 3.15), FastAPI, Pydantic, SQLAlchemy 2, Alembic, uv.
+  The published contract is `openapi.yaml` (OpenAPI 3.2.0).
   Generated models are `src/aitos/api/schemas/generated.py`.
+- Packaging: the base dependencies are the services. The `[server]` extra holds FastAPI, SQLAlchemy, Alembic, aiosqlite, uvicorn, and python-multipart.
+  The images install `--extra server`. Prompts are package data in `src/aitos/prompts`.
 - Frontend: SvelteKit 3 (Svelte 5), TypeScript ~6.0.3, Vite 8, Tailwind 4, shadcn-svelte 1.8.2 (vega style, neutral base color, lucide icons), npm (`apps/web/package-lock.json`).
   Static single-page app through `@sveltejs/adapter-static`.
   Types are generated from `openapi.yaml` into `apps/web/src/lib/api/schema.d.ts`.
@@ -92,11 +95,11 @@ The spec is served at `/api/openapi.json` and `/api/openapi.yaml`.
 ## Surfaces
 
 - `src/aitos/api/` — routers, errors, generated schemas
-- `src/aitos/services/` — extraction, prompts, analysis, health
+- `src/aitos/services/` — extraction, prompts, analysis, health, `errors.py`, `analyzer.py`, and `builder.py`
 - `src/aitos/gateways/` — Ollama and Tika
 - `src/aitos/db/` — models, database, repositories
 - `src/aitos/utilities/` — plain functions
-- `prompts/` — YAML prompt templates shared by the backend and the CLI. `cli/prompts` is a symlink to it
+- `src/aitos/prompts/` holds the YAML prompt templates, shared by the backend and the CLI, and `cli/prompts` is a symlink to it
 - `migrations/` — Alembic
 - `apps/web/src/routes/` — SvelteKit pages
 - `apps/web/src/lib/` — API client, shared components, and utilities
@@ -110,12 +113,26 @@ The spec is served at `/api/openapi.json` and `/api/openapi.yaml`.
 
 ## Verification
 
-- Backend unit tests:
+- Backend unit tests. They include the import-boundaries test: `tests/unit/test_import_boundaries.py` imports the service and gateway
+  modules and asserts that FastAPI, SQLAlchemy, Alembic, and Starlette stay out of `sys.modules`.
 
   ```bash
   export COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml
   scripts/container.sh run --rm --no-deps -e AITOS_SKIP_TIKA_WAIT=1 \
     backend uv run pytest -m "not integration"
+  ```
+
+- Python matrix (V9). For each `v` in 3.12, 3.13, 3.14, and 3.15, run the unit tests in a clean uv image.
+  If that image tag is missing, use `python:$v-slim` and install uv inside the container. The four versions can run in parallel.
+
+  ```bash
+  container run --rm -v "$PWD:/src" -w /src \
+    -e UV_PROJECT_ENVIRONMENT=/tmp/venv \
+    -e SETUPTOOLS_SCM_PRETEND_VERSION=0.0.0 \
+    -e AITOS_SKIP_TIKA_WAIT=1 \
+    ghcr.io/astral-sh/uv:python$v-bookworm-slim \
+    uv run --frozen --extra server --python $v \
+    pytest -m "not integration" -p no:cacheprovider
   ```
 
 - Frontend:
@@ -136,16 +153,17 @@ The spec is served at `/api/openapi.json` and `/api/openapi.yaml`.
   Swagger is at <http://localhost:3000/api/docs>.
 
 GitHub Actions: [`.github/workflows/tests-app.yml`](.github/workflows/tests-app.yml) and [`.github/workflows/pre-commit.yml`](.github/workflows/pre-commit.yml).
+The `python-matrix` job in `tests-app.yml` runs the unit tests on Python 3.12, 3.13, 3.14, and 3.15.
 
 ## Skills
 
 - `app-start-dev-server` — start, logs, stop, and rebuild after a lockfile change
-- `app-run-tests` — `scripts/run-tests.sh`, pytest markers, frontend Vitest, and Playwright
+- `app-run-tests` — `scripts/run-tests.sh`, pytest markers, frontend Vitest, Playwright, and the Python 3.12 to 3.15 matrix
 - `app-run-linter` — pre-commit, ruff, ESLint, actionlint
 - `app-manage-database` — Alembic upgrade, a new revision, resetting the data volume
-- `app-regenerate-api-models` — edit the OpenAPI 3.2 contract, regenerate Pydantic models, and run `gen:api`
+- `app-regenerate-api-models` — edit the OpenAPI 3.2 contract, regenerate Pydantic models for Python 3.12, and run `gen:api`
 - `app-start-cli-services` — Tika and Ollama for the shell tools
-- `app-bump-versions` — uv lock and npm, and the ruff-pre-commit rev
+- `app-bump-versions` — uv lock and npm, the ruff-pre-commit rev, and where a new dependency goes
 - `app-add-ui-component` — add or update shadcn-svelte components
 - `tool-bump-versions` — action SHAs, pre-commit revisions, and image tags, including nginx and Playwright
 - `tool-commit-changes` — split work into ordered commits on a branch

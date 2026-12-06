@@ -4,6 +4,7 @@ description: >-
   Bumps backend Python dependencies with uv and frontend npm dependencies.
   Use when updating pyproject.toml, uv.lock, apps/web/package.json, or apps/web/package-lock.json.
   Also keeps the ruff-pre-commit rev aligned with the locked ruff version.
+  Base dependencies must stay usable without the API stack. API-only packages go in the [server] extra.
 ---
 
 # Bump application versions
@@ -11,6 +12,11 @@ description: >-
 From the repository root. Do not commit unless the user asks. Leave uv and npm off the host.
 
 ## Backend
+
+A new base dependency must be safe to import without the API stack.
+API-only packages go in the `[server]` extra: FastAPI, uvicorn, SQLAlchemy, aiosqlite, Alembic, and python-multipart.
+`tests/unit/test_import_boundaries.py` enforces that split.
+`uv lock --upgrade` is unchanged.
 
 ```bash
 COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml scripts/container.sh run --rm backend uv lock --upgrade

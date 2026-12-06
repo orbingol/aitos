@@ -2,12 +2,12 @@
 name: app-run-tests
 description: >-
   Runs the AiToS test stack, backend pytest, frontend Vitest, and Playwright.
-  Use when running tests, coverage, the mock Ollama stack, or a single pytest marker.
+  Use when running tests, coverage, the mock Ollama stack, a single pytest marker, or the Python 3.12 to 3.15 matrix.
 ---
 
 # Tests
 
-Run from the repository root. Leave pytest, Node, and npm off the host.
+Run from the repository root. Leave pytest, Node, npm, and uv off the host.
 
 ## Full stack
 
@@ -29,11 +29,33 @@ Unit tests use an in-process app, a temporary SQLite database, a fake Ollama gat
 COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml scripts/container.sh run --rm --no-deps -e AITOS_SKIP_TIKA_WAIT=1 backend uv run pytest -m "not integration"
 ```
 
+`tests/unit/test_import_boundaries.py` runs with those unit tests.
+It imports the service and gateway modules and asserts that FastAPI, SQLAlchemy, Alembic, and Starlette are not loaded.
+
 Integration tests call the Tika and Ollama URLs from the environment. Run them inside the stack from `scripts/run-tests.sh`, or against an already running stack:
 
 ```bash
 COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml scripts/container.sh exec backend uv run pytest -m integration
 ```
+
+## Python matrix
+
+GitHub Actions job `python-matrix` in `.github/workflows/tests-app.yml` runs the same unit tests on Python 3.12, 3.13, 3.14, and 3.15.
+The job uses `uv run --frozen --extra server pytest -m "not integration"` with `AITOS_SKIP_TIKA_WAIT=1`.
+
+On this machine, for each `v` in 3.12, 3.13, 3.14, and 3.15:
+
+```bash
+container run --rm -v "$PWD:/src" -w /src \
+  -e UV_PROJECT_ENVIRONMENT=/tmp/venv \
+  -e SETUPTOOLS_SCM_PRETEND_VERSION=0.0.0 \
+  -e AITOS_SKIP_TIKA_WAIT=1 \
+  ghcr.io/astral-sh/uv:python$v-bookworm-slim \
+  uv run --frozen --extra server --python $v \
+  pytest -m "not integration" -p no:cacheprovider
+```
+
+If that image tag is missing, use `python:$v-slim` and install uv inside the container. The four versions can run in parallel.
 
 ## Frontend only
 
