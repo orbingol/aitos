@@ -28,7 +28,7 @@ docker compose up --build -d
 Everything is served on <http://localhost:8080>: the UI, the API under `/api`, and Swagger UI at <http://localhost:8080/api/docs>. No other port is published.
 
 Docker pulls the images.
-Node.js, Python, and Ollama run in those containers.
+Node.js 26 LTS, Python 3.12, and Ollama run in those containers.
 
 ### CLI Tools
 

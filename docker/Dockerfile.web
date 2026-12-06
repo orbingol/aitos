@@ -2,7 +2,7 @@
 #   container build -f docker/Dockerfile.web --target dev .
 # The dev target reloads source with Vite. The runtime target serves the
 # static build with unprivileged nginx. Compose builds the dev target.
-FROM node:24-slim AS deps
+FROM node:26-slim AS deps
 
 WORKDIR /app
 

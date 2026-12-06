@@ -5,7 +5,7 @@ The web app and the CLI run from containers.
 `AITOS_COMPOSE_RUNTIME=docker` or `AITOS_COMPOSE_RUNTIME=opossum` forces one.
 
 Nothing is installed on the host.
-Node.js, Python, and Ollama run in containers.
+Node.js 26 LTS, Python 3.12, and Ollama run in containers.
 Without `COMPOSE_FILE`, both runtimes use `docker-compose.yml` (production).
 Dev commands set `COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml`.
 For a product overview see [README.md](README.md).
@@ -103,8 +103,8 @@ See `.github/workflows/tests-app.yml`.
 
 ## Backend
 
-Python 3.14 REST API for resume analysis with local Ollama models.
-The package requires Python 3.12 or newer (`requires-python >=3.12`). Images use 3.14. CI tests 3.12, 3.13, 3.14, and 3.15.
+Python 3.12 REST API for resume analysis with local Ollama models.
+The package requires Python 3.12 or newer (`requires-python >=3.12`). Images use 3.12. CI tests 3.12, 3.13, 3.14, and 3.15.
 FastAPI serves the HTTP API. Pydantic models are generated from `openapi.yaml` (OpenAPI 3.2.0).
 SQLAlchemy and Alembic own the SQLite database.
 
