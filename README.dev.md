@@ -103,8 +103,8 @@ See `.github/workflows/tests-app.yml`.
 
 ## Backend
 
-Python 3.14 REST API for resume analysis with local Ollama models.
-The package requires Python 3.12 or newer (`requires-python >=3.12`). Images use 3.14. CI tests 3.12, 3.13, 3.14, and 3.15.
+Python 3.12 REST API for resume analysis with local Ollama models.
+The package requires Python 3.12 or newer (`requires-python >=3.12`). Images use 3.12. CI tests 3.12, 3.13, 3.14, and 3.15.
 FastAPI serves the HTTP API. Pydantic models are generated from `openapi.yaml` (OpenAPI 3.2.0).
 SQLAlchemy and Alembic own the SQLite database.
 

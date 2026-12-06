@@ -15,7 +15,7 @@ permissions:
 
 jobs:
   release-cli:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     outputs:
       version: ${{ steps.version.outputs.version }}
       tag_name: ${{ steps.version.outputs.tag_name }}
@@ -62,7 +62,7 @@ jobs:
   upload-release-assets:
     if: github.event_name == 'release'
     needs: release-cli
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     steps:
       - name: Download workflow artifact
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2

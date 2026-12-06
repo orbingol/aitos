@@ -20,7 +20,7 @@ Shell tools live under `cli/`. Edit the source here and run it through container
 
 ## Stack
 
-- Backend: Python 3.12+ (`requires-python >=3.12`; images use 3.14; CI tests 3.12 to 3.15), FastAPI, Pydantic, SQLAlchemy 2, Alembic, uv.
+- Backend: Python 3.12+ (`requires-python >=3.12`; images use 3.12; CI tests 3.12 to 3.15), FastAPI, Pydantic, SQLAlchemy 2, Alembic, uv.
   The published contract is `openapi.yaml` (OpenAPI 3.2.0).
   Generated models are `src/aitos/api/schemas/generated.py`.
 - Packaging: the base dependencies are the services. The `[server]` extra holds FastAPI, SQLAlchemy, Alembic, aiosqlite, uvicorn, and python-multipart.
@@ -29,7 +29,7 @@ Shell tools live under `cli/`. Edit the source here and run it through container
   Static single-page app through `@sveltejs/adapter-static`.
   Types are generated from `openapi.yaml` into `apps/web/src/lib/api/schema.d.ts`.
   JSON stays camelCase.
-- Images: `python:3.14-slim` for the API, `node:24-slim` for the frontend dev and build stages,
+- Images: `python:3.12-slim` for the API, `node:24-slim` for the frontend dev and build stages,
   and `node:24-bookworm` for the lint image.
   `nginxinc/nginx-unprivileged:1.31-alpine` serves the frontend runtime.
   `mcr.microsoft.com/playwright:v1.65.2-noble` runs end-to-end tests.
