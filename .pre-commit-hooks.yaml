@@ -1,7 +1,12 @@
+# Resolve every Compose file with docker compose config inside docker:29.10.1-cli.
+# The lint image has no Docker CLI, so the script skips there. GitHub Actions runs it.
 - id: compose-config
   name: docker compose config
   description: Resolve the Compose files with the official Docker image.
+  # Repo-local script. It runs the official image when the Docker CLI exists.
   entry: scripts/pre-commit-compose-config.sh
   language: script
+  # Run when a Compose file changes. pre-commit --all-files still selects them.
   files: ^docker-compose.*\.ya?ml$
+  # The script checks every set. Filenames would be extra arguments to compose config.
   pass_filenames: false
