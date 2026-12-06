@@ -93,7 +93,7 @@ services:
   ollama:
     image: ollama/ollama:latest
     volumes:
-      - ollama_data:/root/.ollama
+      - ${OLLAMA_MODELS_PATH:-ollama_data}:/root/.ollama
     healthcheck:
       test: ["CMD-SHELL", "ollama list >/dev/null 2>&1 || exit 1"]
       interval: 5s
@@ -118,6 +118,47 @@ services:
       - |
         git config --global --add safe.directory /app
         uvx pre-commit run --all-files
+
+  # aitos CLI. Kept behind the tools profile so `up` does not start it.
+  cli:
+    profiles: [tools]
+    image: aitos-backend:runtime
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.backend
+      target: runtime
+      args:
+        SETUPTOOLS_SCM_PRETEND_VERSION: ${SETUPTOOLS_SCM_PRETEND_VERSION:-1.0.0}
+    entrypoint: ["aitos"]
+    working_dir: /data
+    volumes:
+      - ${AITOS_CLI_DATA:-./.examples/data}:/data
+    environment:
+      TIKA_URL: http://tika:9998
+      OLLAMA_URL: ${AITOS_OLLAMA_URL:-http://ollama:11434}
+    depends_on:
+      tika:
+        condition: service_healthy
+      ollama:
+        condition: service_started
+
+  # One-shot model prefetch. Kept behind the init profile so `up` does not start it.
+  ollama-init:
+    image: ollama/ollama:latest
+    profiles: [init]
+    environment:
+      - OLLAMA_HOST=http://ollama:11434
+      - OLLAMA_INIT_MODELS
+    depends_on:
+      ollama:
+        condition: service_healthy
+    command: >
+      sh -lc 'set -e;
+      MODELS="$${OLLAMA_INIT_MODELS:-gemma4:31b}";
+      for model in $${MODELS}; do
+        echo "Pulling model: $${model}";
+        ollama pull "$${model}";
+      done'
 
 volumes:
   ollama_data:

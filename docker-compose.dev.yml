@@ -15,6 +15,14 @@ services:
     environment:
       AITOS_ENV: dev
 
+  # Dev CLI uses the working tree. The data volume still comes from the base file.
+  cli:
+    image: aitos-backend:dev
+    build:
+      target: dev
+    volumes:
+      - ./src:/app/src
+
   tika:
     ports:
       - "9998:9998"
