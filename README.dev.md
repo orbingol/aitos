@@ -36,7 +36,8 @@ Vite serves it in development.
 Production serves that build with nginx on port 8080.
 
 The backend entrypoint creates the SQLite database and runs `alembic upgrade head`.
-`src/`, `prompts/`, `migrations/`, `tests/`, and `openapi.yaml` are bind-mounted, and uvicorn reloads, so a prompt edit does not need an image rebuild.
+`src/`, `migrations/`, `tests/`, and `openapi.yaml` are bind-mounted, and uvicorn reloads.
+Prompt templates in `src/aitos/prompts/` are inside the `src/` mount, so an edit does not need an image rebuild.
 
 To use Ollama on the host, including MLX tags on Apple Silicon, see [Configuration](#configuration).
 
@@ -48,7 +49,7 @@ To use Ollama on the host, including MLX tags on Apple Silicon, see [Configurati
 - `apps/web/` — the SvelteKit UI
 - `docker/` — the Dockerfiles, `docker/backend/docker-entrypoint.sh`, and `docker/nginx/nginx.conf`
 - `scripts/` — `scripts/container.sh`, `scripts/run-tests.sh`, and `scripts/pre-commit-eslint.sh`
-- [prompts/](prompts/) — YAML prompt templates shared by the backend and the CLI. `cli/prompts` is a symlink to it
+- [src/aitos/prompts/](src/aitos/prompts/) — YAML prompt templates shared by the backend and the CLI. `cli/prompts` is a symlink to it
 - `cli/` — analyzer and builder scripts
 - `docker-compose.yml` — production base, found without `COMPOSE_FILE`. nginx serves the UI on port 8080
 - `docker-compose.dev.yml` — dev override
@@ -65,6 +66,7 @@ To use Ollama on the host, including MLX tags on Apple Silicon, see [Configurati
 | `COMPOSE_FILE=docker-compose.yml scripts/container.sh up --build` | Production stack. Everything on <http://localhost:8080>; only port 8080 is published |
 | `scripts/run-tests.sh` | Mock Ollama, coverage, and Playwright as project `aitos-test`. Dev volumes survive |
 | Backend unit tests | The dev-set command is in the block under this table |
+| Python matrix (V9) | Unit tests on Python 3.12, 3.13, 3.14, and 3.15. The command is in the block under this table |
 | `scripts/container.sh runtime` | Print `docker` or `opossum` |
 | `COMPOSE_PROFILES=tools scripts/container.sh run --rm lint` | pre-commit (ruff, ESLint, markdownlint) |
 
@@ -72,6 +74,19 @@ To use Ollama on the host, including MLX tags on Apple Silicon, see [Configurati
 export COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml
 scripts/container.sh run --rm --no-deps -e AITOS_SKIP_TIKA_WAIT=1 \
   backend uv run pytest -m "not integration"
+```
+
+Python matrix (V9). For each `v` in 3.12, 3.13, 3.14, and 3.15, run the unit tests in a clean uv image.
+If that image tag is missing, use `python:$v-slim` and install uv inside the container. The four versions can run in parallel.
+
+```bash
+container run --rm -v "$PWD:/src" -w /src \
+  -e UV_PROJECT_ENVIRONMENT=/tmp/venv \
+  -e SETUPTOOLS_SCM_PRETEND_VERSION=0.0.0 \
+  -e AITOS_SKIP_TIKA_WAIT=1 \
+  ghcr.io/astral-sh/uv:python$v-bookworm-slim \
+  uv run --frozen --extra server --python $v \
+  pytest -m "not integration" -p no:cacheprovider
 ```
 
 Without `COMPOSE_FILE`, both runtimes use `docker-compose.yml` (production).
@@ -83,11 +98,13 @@ Docker Compose and opossum both honor `COMPOSE_FILE`.
 `scripts/container.sh` takes the subcommand first, so do not pass `-f` to the script.
 
 GitHub Actions runs the web app workflow on pushes and pull requests that touch `src/`, `tests/`, `migrations/`, `apps/web/`, `docker/`, Compose files, or `scripts/run-tests.sh`.
+The `python-matrix` job installs the `[server]` extra and runs the unit tests on Python 3.12, 3.13, 3.14, and 3.15.
 See `.github/workflows/tests-app.yml`.
 
 ## Backend
 
 Python 3.14 REST API for resume analysis with local Ollama models.
+The package requires Python 3.12 or newer (`requires-python >=3.12`). Images use 3.14. CI tests 3.12, 3.13, 3.14, and 3.15.
 FastAPI serves the HTTP API. Pydantic models are generated from `openapi.yaml` (OpenAPI 3.2.0).
 SQLAlchemy and Alembic own the SQLite database.
 
@@ -100,12 +117,12 @@ Commands below run from the repository root.
 ### Layout
 
 - `src/aitos/api/` — class-based routers, error handlers, generated schemas
-- `src/aitos/services/` — extraction, prompts, parsing, analysis, health
+- `src/aitos/services/` — extraction, prompts, parsing, analysis, health, `errors.py`, `analyzer.py`, and `builder.py`
 - `src/aitos/gateways/` — Ollama and Apache Tika clients
 - `src/aitos/db/` — models, the database class, repositories
 - `src/aitos/utilities/` — shared functions
 - `migrations/` — Alembic revisions
-- `prompts/` — shared YAML templates. Compose mounts this directory at `/app/prompts`
+- `src/aitos/prompts/` — shared YAML templates inside the `src/` mount. `cli/prompts` is a symlink to it
 - `tests/` — pytest (`unit` and `integration` markers)
 
 ### Run
@@ -156,14 +173,14 @@ The container entrypoint waits for Tika, runs `alembic upgrade head`, then start
 |---|---|---|
 | `GET` | `/health` | Database, Tika, and Ollama reachability |
 | `GET` | `/api/ollama/tags` | Models installed in Ollama |
-| `GET` | `/api/ollama/recommended-models` | Suggestions from `prompts/recommended-models.yaml`. With `OLLAMA_MLX=true`, the `apple` alternative replaces `name` |
+| `GET` | `/api/ollama/recommended-models` | Suggestions from `src/aitos/prompts/recommended-models.yaml`. With `OLLAMA_MLX=true`, the `apple` alternative replaces `name` |
 | `POST` | `/api/ollama/pull` | Pull a model into Ollama |
 | `DELETE` | `/api/ollama/delete` | Remove a model from Ollama |
 
 ### Scoring
 
 Each analysis asks the model for five scores from 0 to 100, plus a short qualitative report.
-The weights are written in [prompts/cv-analyzer-default.yaml](prompts/cv-analyzer-default.yaml).
+The weights are written in [src/aitos/prompts/cv-analyzer-default.yaml](src/aitos/prompts/cv-analyzer-default.yaml).
 
 | Score | Description |
 |---|---|
@@ -207,7 +224,7 @@ With no tag, setuptools-scm uses `1.0.0`.
 Copy `.env.example` to `.env` when running the API outside Compose, and to `.env` in `apps/web/` when running Vite outside Compose.
 Compose sets `DATABASE_URL`, `UPLOADS_DIR`, `TIKA_URL`, and `OLLAMA_URL` itself.
 
-`OLLAMA_MLX=true` returns the `apple` tag from each entry's `alt` list in `prompts/recommended-models.yaml` in place of `name`.
+`OLLAMA_MLX=true` returns the `apple` tag from each entry's `alt` list in `src/aitos/prompts/recommended-models.yaml` in place of `name`.
 Set it only when `OLLAMA_URL` points at native Ollama on Apple Silicon.
 Compose reads `AITOS_OLLAMA_URL` and `AITOS_OLLAMA_MLX`, so a root `.env` does not replace the in-network Ollama URL:
 

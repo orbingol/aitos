@@ -3,6 +3,7 @@ name: app-regenerate-api-models
 description: >-
   Regenerates Pydantic models from openapi.yaml, regenerates the frontend API types, and runs the spec and contract tests.
   Use when editing the API contract, adding a field, or changing a response.
+  The datamodel-codegen target is Python 3.12.
 ---
 
 # Regenerate API models
@@ -30,6 +31,7 @@ COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml scripts/container.sh run 
 ```
 
 The flags live in `[tool.datamodel-codegen]` in `pyproject.toml`.
+`target-python-version` is `3.12`.
 
 ## Frontend types
 

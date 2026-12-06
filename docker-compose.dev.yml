@@ -8,7 +8,6 @@ services:
       - "3000:3000"
     volumes:
       - ./src:/app/src
-      - ./prompts:/app/prompts
       - ./migrations:/app/migrations
       - ./openapi.yaml:/app/openapi.yaml
       - ./tests:/app/tests

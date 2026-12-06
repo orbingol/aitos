@@ -45,7 +45,7 @@ WORKDIR /app
 FROM base AS builder
 
 COPY cli/aitos-builder.sh aitos-builder.sh
-COPY prompts/ ./prompts/
+COPY src/aitos/prompts/ ./prompts/
 RUN chmod +x aitos-builder.sh
 
 ENTRYPOINT ["/app/aitos-builder.sh"]
@@ -53,7 +53,7 @@ ENTRYPOINT ["/app/aitos-builder.sh"]
 FROM base AS analyzer
 
 COPY cli/aitos-analyzer.sh aitos-analyzer.sh
-COPY prompts/ ./prompts/
+COPY src/aitos/prompts/ ./prompts/
 RUN chmod +x aitos-analyzer.sh
 
 ENTRYPOINT ["/app/aitos-analyzer.sh"]

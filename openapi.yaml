@@ -5,7 +5,6 @@ info:
   version: 1.0.0
 servers:
   - url: /
-    description: Same origin (port 3000 in dev, nginx on 8080 in production)
 tags:
   - name: health
     summary: Health

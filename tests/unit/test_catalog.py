@@ -8,7 +8,7 @@ from aitos.services.catalog import ModelCatalog
 
 pytestmark = pytest.mark.unit
 
-_PROMPTS = Path(__file__).resolve().parents[2] / "prompts"
+_PROMPTS = Path(__file__).resolve().parents[2] / "src" / "aitos" / "prompts"
 
 
 def test_catalog_reads_the_shipped_file() -> None:

@@ -47,6 +47,7 @@ Commit generated files with the change that produced them.
 `apps/web/src/lib/api/schema.d.ts` belongs with `openapi.yaml`.
 shadcn files in `apps/web/src/lib/components/ui/` belong with the component add.
 `uv.lock` belongs with `pyproject.toml`.
+Prompt edits live in `src/aitos/prompts/`. `cli/prompts` is a symlink to that directory, so commit the templates there once.
 
 Leave secrets out (`.env`, credentials, keys). Warn the user if they asked to commit those files.
 Leave `.cursor/` untracked. A formatting-only pass from pre-commit (newlines, trailing whitespace, markdownlint, tabs in `cli/*.sh`) is its own commit, separate from the migration.

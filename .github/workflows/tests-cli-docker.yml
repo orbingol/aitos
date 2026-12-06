@@ -4,12 +4,12 @@ on:
   push:
     paths:
       - "cli/**"
-      - "prompts/**"
+      - "src/aitos/prompts/**"
       - ".github/workflows/tests-cli-docker.yml"
   pull_request:
     paths:
       - "cli/**"
-      - "prompts/**"
+      - "src/aitos/prompts/**"
       - ".github/workflows/tests-cli-docker.yml"
 
 jobs:

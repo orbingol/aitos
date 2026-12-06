@@ -8,15 +8,14 @@ from aitos.db.models import Report
 from aitos.db.repositories.job_descriptions import JobDescriptionRepository
 from aitos.db.repositories.reports import ReportRepository
 from aitos.db.repositories.resumes import ResumeRepository
-from aitos.gateways.ollama import OllamaClient
-from aitos.services.parser import ResponseParser
+from aitos.services.analyzer import Analyzer
 from aitos.services.prompts import PromptBuilder
 
 logger = logging.getLogger(__name__)
 
 
 class AnalysisService:
-    """Build a prompt, call Ollama, and persist the parsed report."""
+    """Build a prompt, ask the analyzer, and persist the parsed report."""
 
     def __init__(
         self,
@@ -24,15 +23,13 @@ class AnalysisService:
         jobs: JobDescriptionRepository,
         reports: ReportRepository,
         prompts: PromptBuilder,
-        parser: ResponseParser,
-        ollama: OllamaClient,
+        analyzer: Analyzer,
     ) -> None:
         self._resumes = resumes
         self._jobs = jobs
         self._reports = reports
         self._prompts = prompts
-        self._parser = parser
-        self._ollama = ollama
+        self._analyzer = analyzer
 
     async def analyze(self, cv_id: str, jd_id: str, model: str) -> Report:
         logger.info("analyze called with cv_id=%s jd_id=%s model=%s", cv_id, jd_id, model)
@@ -73,14 +70,13 @@ class AnalysisService:
         existing: Report | None,
     ) -> Report:
         prompt = self._prompts.build(model, resume_text, job_text)
-        raw = await self._ollama.generate(model, prompt)
-        payload, human = self._parser.split(raw)
-        encoded = json.dumps(payload)
+        result = await self._analyzer.run(model, prompt)
+        encoded = json.dumps(result.payload)
         if existing is None:
             return await self._reports.create(
                 model=model,
                 json_report=encoded,
-                human_report=human,
+                human_report=result.human,
                 resume_id=resume_id,
                 job_description_id=job_id,
             )
@@ -88,5 +84,5 @@ class AnalysisService:
             existing,
             model=model,
             json_report=encoded,
-            human_report=human,
+            human_report=result.human,
         )

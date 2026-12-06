@@ -11,7 +11,7 @@ on:
       - 'alembic.ini'
       - 'pyproject.toml'
       - 'uv.lock'
-      - 'prompts/**'
+      - 'src/aitos/prompts/**'
       - 'apps/web/**'
       - 'docker/**'
       - 'docker-compose.yml'
@@ -30,7 +30,7 @@ on:
       - 'alembic.ini'
       - 'pyproject.toml'
       - 'uv.lock'
-      - 'prompts/**'
+      - 'src/aitos/prompts/**'
       - 'apps/web/**'
       - 'docker/**'
       - 'docker-compose.yml'
@@ -129,6 +129,28 @@ jobs:
         with:
           name: backend-unit-coverage
           path: artifacts/coverage/coverage.xml
+
+  python-matrix:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.12", "3.13", "3.14", "3.15"]
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: ${{ matrix.python }}
+          # Default cache saves need actions: write. This workflow grants contents: read only.
+          enable-cache: false
+
+      - name: Run unit tests
+        env:
+          AITOS_SKIP_TIKA_WAIT: "1"
+        run: uv run --frozen --extra server pytest -m "not integration"
 
   backend-image:
     runs-on: ubuntu-24.04

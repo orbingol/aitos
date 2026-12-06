@@ -7,7 +7,16 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
+from aitos.services.errors import (
+    EmptyTextError,
+    ExtractionFailedError,
+    InputFileError,
+    UnsupportedFileError,
+)
+
 logger = logging.getLogger(__name__)
+
+_CLIENT_EXTRACTION_ERRORS = (UnsupportedFileError, EmptyTextError, InputFileError)
 
 
 class AppError(Exception):
@@ -38,12 +47,27 @@ class ErrorHandlers:
 
     def register(self, app: FastAPI) -> None:
         app.add_exception_handler(AppError, self.app_error)
+        for error_type in _CLIENT_EXTRACTION_ERRORS:
+            app.add_exception_handler(error_type, self.extraction_rejected)
+        app.add_exception_handler(ExtractionFailedError, self.extraction_failed)
         app.add_exception_handler(RequestValidationError, self.validation_error)
         app.add_exception_handler(StarletteHTTPException, self.http_error)
         app.add_exception_handler(Exception, self.unhandled_error)
 
     async def app_error(self, request: Request, exc: AppError) -> JSONResponse:
         return JSONResponse({"error": exc.message}, status_code=exc.status_code)
+
+    async def extraction_rejected(self, request: Request, exc: Exception) -> JSONResponse:
+        return JSONResponse({"error": str(exc)}, status_code=400)
+
+    async def extraction_failed(self, request: Request, exc: ExtractionFailedError) -> JSONResponse:
+        logger.error(
+            "Extraction failed on %s %s",
+            request.method,
+            request.url.path,
+            exc_info=exc,
+        )
+        return JSONResponse({"error": str(exc)}, status_code=502)
 
     async def validation_error(self, request: Request, exc: RequestValidationError) -> JSONResponse:
         return JSONResponse({"error": _validation_message(exc)}, status_code=400)

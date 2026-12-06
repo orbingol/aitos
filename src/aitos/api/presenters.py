@@ -26,5 +26,5 @@ class RecordPresenter:
         score = self.json_object(raw).get("overall_score") or 0
         try:
             return float(score)
-        except TypeError, ValueError:
+        except (TypeError, ValueError):
             return 0.0

@@ -10,6 +10,7 @@ from aitos.db.repositories.resumes import ResumeRepository
 from aitos.gateways.ollama import OllamaClient
 from aitos.gateways.tika import TikaClient
 from aitos.services.analysis import AnalysisService
+from aitos.services.analyzer import Analyzer
 from aitos.services.catalog import ModelCatalog
 from aitos.services.extractor import ExtractorService
 from aitos.services.health import HealthService
@@ -33,8 +34,9 @@ class ServiceContainer:
         self.tika = tika
         self.prompts = PromptBuilder(settings.prompts_path)
         self.parser = ResponseParser()
+        self.analyzer = Analyzer(ollama, self.parser)
         self.catalog = ModelCatalog(settings.prompts_path, mlx=settings.ollama_mlx)
-        self.extractor = ExtractorService(tika, settings.tika_enable)
+        self.extractor = ExtractorService(tika, "tika" if settings.tika_enable else "local")
         self.health = HealthService(database, tika, ollama)
 
     def resumes(self, session: AsyncSession) -> ResumeRepository:
@@ -52,8 +54,7 @@ class ServiceContainer:
             jobs=self.jobs(session),
             reports=self.reports(session),
             prompts=self.prompts,
-            parser=self.parser,
-            ollama=self.ollama,
+            analyzer=self.analyzer,
         )
 
     async def shutdown(self) -> None:

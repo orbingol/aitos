@@ -23,7 +23,7 @@ mkdir -p "$PACKAGE_DIR" "$DIST_DIR"
 
 cp "$REPO_ROOT/cli/aitos-analyzer.sh" "$PACKAGE_DIR/"
 cp "$REPO_ROOT/cli/aitos-builder.sh" "$PACKAGE_DIR/"
-cp -R "$REPO_ROOT/prompts" "$PACKAGE_DIR/"
+cp -R "$REPO_ROOT/src/aitos/prompts" "$PACKAGE_DIR/"
 cp "$REPO_ROOT/cli/README.md" "$PACKAGE_DIR/"
 cp "$REPO_ROOT/LICENSE" "$PACKAGE_DIR/"
 

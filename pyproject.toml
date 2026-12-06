@@ -7,19 +7,29 @@ name = "aitos"
 dynamic = ["version"]
 description = "AiToS API for resume analysis with local Ollama models"
 readme = "README.md"
-requires-python = ">=3.11"
+requires-python = ">=3.12"
+classifiers = [
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
+]
 dependencies = [
-    "aiosqlite>=0.20",
-    "alembic>=1.14",
-    "fastapi>=0.115",
     "httpx>=0.28",
     "mammoth>=1.8",
     "ollama>=0.4",
     "pydantic>=2.10",
     "pydantic-settings>=2.6",
     "pypdf>=5.1",
-    "python-multipart>=0.0.18",
     "pyyaml>=6.0",
+]
+
+[project.optional-dependencies]
+server = [
+    "aiosqlite>=0.20",
+    "alembic>=1.14",
+    "fastapi>=0.115",
+    "python-multipart>=0.0.18",
     "sqlalchemy[asyncio]>=2.0.36",
     "uvicorn[standard]>=0.32",
 ]
@@ -39,11 +49,14 @@ dev = [
 [tool.setuptools.packages.find]
 where = ["src"]
 
+[tool.setuptools.package-data]
+aitos = ["prompts/*.yaml"]
+
 [tool.setuptools_scm]
 fallback_version = "1.0.0"
 
 [tool.ruff]
-target-version = "py314"
+target-version = "py312"
 line-length = 120
 src = ["src", "tests"]
 exclude = ["src/aitos/api/schemas/generated.py"]
@@ -83,7 +96,7 @@ schema-version = "3.2"
 output = "src/aitos/api/schemas/generated.py"
 output-model-type = "pydantic_v2.BaseModel"
 snake-case-field = true
-target-python-version = "3.14"
+target-python-version = "3.12"
 use-annotated = true
 allow-population-by-field-name = true
 base-class = "aitos.api.schemas.base.APIModel"
