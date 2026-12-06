@@ -131,6 +131,7 @@ vite.config.ts.timestamp-*
 # Python
 __pycache__/
 *.py[cod]
+*.egg-info/
 .venv/
 .pytest_cache/
 .ruff_cache/
@@ -145,6 +146,8 @@ artifacts/
 .DS_Store
 Thumbs.db
 .data/
+*.db
+*.db-journal
 *.pdf
 *.txt
 

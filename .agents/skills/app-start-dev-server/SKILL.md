@@ -35,13 +35,13 @@ scripts/container.sh logs
 
 ## Rebuild
 
-After `backend/uv.lock` or `frontend/package-lock.json` changes:
+After `uv.lock` or `apps/web/package-lock.json` changes:
 
 ```bash
 scripts/container.sh up --build
 ```
 
-If the frontend still runs an old install after a lockfile change, run `scripts/container.sh down -v` and start again.
+If the frontend still runs an old install after a lockfile change, run `scripts/container.sh down -v` and start again. That removes the `web_node_modules` volume.
 
 ## Production stack
 

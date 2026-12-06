@@ -17,13 +17,13 @@ scripts/container.sh exec backend uv run alembic upgrade head
 
 ## New revision
 
-Change `backend/src/aitos/db/models.py`, then generate a revision inside the backend container:
+Change `src/aitos/db/models.py`, then generate a revision inside the backend container:
 
 ```bash
 scripts/container.sh exec backend uv run alembic revision --autogenerate -m "describe the change"
 ```
 
-Read the generated file under `backend/migrations/versions/` before relying on it. Autogenerate misses some renames and constraint changes.
+Read the generated file under `migrations/versions/` before relying on it. Autogenerate misses some renames and constraint changes.
 
 ## Reset local data
 

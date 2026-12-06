@@ -1,17 +1,17 @@
 ---
 name: app-regenerate-api-models
 description: >-
-  Regenerates Pydantic models from backend/openapi.yaml, regenerates the frontend API types, and runs the spec and contract tests.
+  Regenerates Pydantic models from openapi.yaml, regenerates the frontend API types, and runs the spec and contract tests.
   Use when editing the API contract, adding a field, or changing a response.
 ---
 
 # Regenerate API models
 
-From the repository root. Do not edit `backend/src/aitos/api/schemas/generated.py` by hand.
+From the repository root. Do not edit `src/aitos/api/schemas/generated.py` by hand.
 
 ## Edit the contract
 
-`backend/openapi.yaml` is OpenAPI 3.2.0. Stay within what Swagger UI renders:
+`openapi.yaml` is OpenAPI 3.2.0. Stay within what Swagger UI renders:
 
 - `info.summary`
 - tags with `summary` and `description`
@@ -28,29 +28,29 @@ JSON field names stay camelCase. The generator writes snake_case Python fields w
 scripts/container.sh run --rm backend uv run datamodel-codegen
 ```
 
-The flags live in `[tool.datamodel-codegen]` in `backend/pyproject.toml`.
+The flags live in `[tool.datamodel-codegen]` in `pyproject.toml`.
 
 ## Frontend types
 
-The frontend container does not mount `backend/`.
+The frontend container does not mount the repository root.
 Run this in the lint image, which mounts the repository:
 
 ```bash
-COMPOSE_PROFILES=tools scripts/container.sh run --rm lint sh -c 'cd /app/frontend && npm ci && npm run gen:api'
+COMPOSE_PROFILES=tools scripts/container.sh run --rm lint sh -c 'cd /app/apps/web && npm ci && npm run gen:api'
 ```
 
-`npm run gen:api` runs `npx --yes openapi-typescript@7.13.0` and writes `frontend/src/lib/api/schema.d.ts`.
+`npm run gen:api` runs `npx --yes openapi-typescript@7.13.0` and writes `apps/web/src/lib/api/schema.d.ts`.
 OpenAPI 3.2.0 is accepted directly.
 
 Then run the type check so errors from the contract change show up.
 The frontend image has to be built first.
-`src/` is bind-mounted, so the new `schema.d.ts` is visible without a rebuild.
+The frontend service bind-mounts `apps/web/src` at `/app/src`, so the new `schema.d.ts` is visible without a rebuild.
 
 ```bash
 scripts/container.sh run --rm --no-deps frontend npm run check
 ```
 
-Commit `schema.d.ts` with the contract change.
+Commit `apps/web/src/lib/api/schema.d.ts` with the contract change.
 
 ## Check
 

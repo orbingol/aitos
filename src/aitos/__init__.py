@@ -6,7 +6,7 @@ from importlib.metadata import PackageNotFoundError, version
 def package_version() -> str:
     """Return the installed version, or 1.0.0 when git has no release tag."""
     try:
-        return version("aitos-backend")
+        return version("aitos")
     except PackageNotFoundError:
         return "1.0.0"
 

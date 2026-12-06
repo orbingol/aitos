@@ -4,7 +4,7 @@ const baseURL = process.env.E2E_BASE_URL ?? 'http://frontend:3001';
 
 export default defineConfig({
 	testDir: 'e2e',
-	// Relative to this file (frontend/), so the host sees frontend/artifacts/e2e.
+	// Relative to this file (apps/web/), so the host sees apps/web/artifacts/e2e.
 	outputDir: 'artifacts/e2e',
 	fullyParallel: false,
 	workers: 1,

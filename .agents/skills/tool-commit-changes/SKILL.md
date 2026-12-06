@@ -43,9 +43,10 @@ The last commit must match the saved final file (`diff -q`).
 Do not use `git add -i`, `git rebase -i`, or other interactive git commands.
 
 Commit generated files with the change that produced them.
-`frontend/package-lock.json` belongs with `frontend/package.json`.
-`frontend/src/lib/api/schema.d.ts` belongs with `backend/openapi.yaml`.
-shadcn files in `frontend/src/lib/components/ui/` belong with the component add.
+`apps/web/package-lock.json` belongs with `apps/web/package.json`.
+`apps/web/src/lib/api/schema.d.ts` belongs with `openapi.yaml`.
+shadcn files in `apps/web/src/lib/components/ui/` belong with the component add.
+`uv.lock` belongs with `pyproject.toml`.
 
 Leave secrets out (`.env`, credentials, keys). Warn the user if they asked to commit those files.
 Leave `.cursor/` untracked. A formatting-only pass from pre-commit (newlines, trailing whitespace, markdownlint, tabs in `cli/*.sh`) is its own commit, separate from the migration.

@@ -41,7 +41,7 @@ File: [`.pre-commit-config.yaml`](../../../.pre-commit-config.yaml).
 COMPOSE_PROFILES=tools scripts/container.sh run --rm lint uvx pre-commit autoupdate
 ```
 
-After autoupdate, if the ruff hook `rev` moved, match it to the `ruff` version from `app-bump-versions`. Do not leave the hook ahead of `backend/uv.lock`.
+After autoupdate, if the ruff hook `rev` moved, match it to the `ruff` version from `app-bump-versions`. Do not leave the hook ahead of `uv.lock`.
 
 ## Images
 
@@ -49,7 +49,7 @@ Bump pulled `image:` tags in `docker-compose.dev.yaml`, `docker-compose.prod.yam
 `docker-compose.test.yml`, and `docker-compose.cli.yml` only when the user asks.
 Confirm the tag exists before writing it.
 
-Base images named in Dockerfiles (`python:3.14-slim`, `node:24-slim`, `node:24-bookworm`,
+Base images named in `docker/Dockerfile.backend`, `docker/Dockerfile.web`, and `docker/Dockerfile.lint` (`python:3.14-slim`, `node:24-slim`, `node:24-bookworm`,
 `nginxinc/nginx-unprivileged`, `ghcr.io/astral-sh/uv`) stay on those tags unless the request names them.
 
 The Playwright image in `docker-compose.test.yml` (`mcr.microsoft.com/playwright`) follows the `@playwright/test` version.

@@ -20,7 +20,7 @@ wheels = [
 ]
 
 [[package]]
-name = "aitos-backend"
+name = "aitos"
 source = { editable = "." }
 dependencies = [
     { name = "aiosqlite" },

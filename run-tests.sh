@@ -75,14 +75,14 @@ compose exec backend uv run pytest --cov=aitos --cov-report=term --cov-report=xm
 echo "Running frontend tests with coverage..."
 compose exec frontend npm run test:coverage
 
-mkdir -p artifacts/backend artifacts/frontend
-compose cp backend:/app/coverage.xml artifacts/backend/coverage.xml
+mkdir -p artifacts/coverage artifacts/frontend
+compose cp backend:/app/coverage.xml artifacts/coverage/coverage.xml
 compose cp frontend:/app/coverage artifacts/frontend
 
 copy_e2e_artifacts() {
   mkdir -p artifacts/e2e
-  if [[ -d frontend/artifacts/e2e ]]; then
-    cp -R frontend/artifacts/e2e/. artifacts/e2e/
+  if [[ -d apps/web/artifacts/e2e ]]; then
+    cp -R apps/web/artifacts/e2e/. artifacts/e2e/
     return 0
   fi
   return 1
@@ -104,7 +104,7 @@ if [[ "${AITOS_COMPOSE_RUNTIME:-}" == "docker" ]] || { [[ -z "${AITOS_COMPOSE_RU
 else
   compose --profile e2e run --rm e2e || e2e_status=$?
   if [[ "$e2e_status" -ne 0 ]]; then
-    copy_e2e_artifacts || echo "Could not copy artifacts/e2e from frontend/artifacts/e2e." >&2
+    copy_e2e_artifacts || echo "Could not copy artifacts/e2e from apps/web/artifacts/e2e." >&2
   fi
 fi
 if [[ "$e2e_status" -ne 0 ]]; then
