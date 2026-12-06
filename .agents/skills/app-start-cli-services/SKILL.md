@@ -1,58 +1,86 @@
 ---
 name: app-start-cli-services
 description: >-
-  Starts Apache Tika and Ollama for the CLI tools, including the optional model prefetch.
-  Use when running aitos-analyzer.sh or aitos-builder.sh, or when pulling models for those scripts.
+  Starts Tika and Ollama and runs the aitos CLI in the cli compose service, including the model prefetch.
+  Use when running aitos analyze or aitos build, or when pulling models for the CLI.
 ---
 
 # CLI services
 
-From the repository root. These commands use `docker-compose.cli.yml` only. `scripts/container.sh` always loads the main Compose file, so call the runtime directly.
+From the repository root. Use `scripts/container.sh`. Leave the wheel off the host.
 
-`docker-compose.cli.yml` is unchanged by the Python backend. It starts Tika on port 9998 and Ollama on port 11434.
+The `cli` service is profile `tools` in `docker-compose.yml`. Entrypoint is `aitos`. Working directory is `/data`.
+The volume is `${AITOS_CLI_DATA:-./.examples/data}`.
+It sets `TIKA_URL` to `http://tika:9998` and `OLLAMA_URL` from `AITOS_OLLAMA_URL` (default `http://ollama:11434`).
+It depends on Tika (healthy) and Ollama (started). It publishes no ports.
+Without `COMPOSE_FILE` the image is `aitos-backend:runtime`.
+`COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml` uses `aitos-backend:dev` and mounts `./src`.
+Production still publishes only port 8080.
+
+End users run `aitos setup` on their own machine. The agent never installs the wheel or runs `aitos setup` on the host.
 
 ## Start
 
-Docker Compose:
+Production images, for the runtime `cli` service:
 
 ```bash
-docker compose -f docker-compose.cli.yml up -d
+COMPOSE_FILE=docker-compose.yml scripts/container.sh up tika ollama
 ```
 
-opossum:
+Working tree:
 
 ```bash
-opossum -f docker-compose.cli.yml up
+COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml scripts/container.sh up tika ollama
 ```
 
-Pass `--tika-url http://localhost:9998` and `--ollama-url http://localhost:11434` to the scripts in `cli/`.
+## Run the CLI
+
+`AITOS_CLI_DATA` is the host directory mounted at `/data`. The default is `./.examples/data`.
+Samples in that directory include `cv1.docx` and `job2.txt`.
+
+Runtime image:
+
+```bash
+AITOS_CLI_DATA=./.examples/data COMPOSE_PROFILES=tools scripts/container.sh run --rm cli analyze cv1.docx job2.txt
+```
+
+```bash
+COMPOSE_PROFILES=tools scripts/container.sh run --rm cli build . job2.txt
+```
+
+Working tree:
+
+```bash
+COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml COMPOSE_PROFILES=tools scripts/container.sh run --rm cli analyze cv1.docx job2.txt
+```
+
+```bash
+COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml COMPOSE_PROFILES=tools scripts/container.sh run --rm cli build . job2.txt
+```
+
+`run` starts Tika and Ollama when they are not already up.
 
 ## Prefetch models
 
-The `ollama-init` service is behind the `init` profile. Replace the model list as needed.
+`ollama-init` is profile `init` on `docker-compose.yml`. `OLLAMA_INIT_MODELS` is a space-separated model list.
+When it is unset, the service pulls `gemma4:31b`.
 
 ```bash
-OLLAMA_INIT_MODELS="gemma4:31b" docker compose -f docker-compose.cli.yml --profile init up ollama-init
+COMPOSE_PROFILES=init OLLAMA_INIT_MODELS="gemma4:31b" scripts/container.sh up ollama-init
 ```
+
+## Model store
+
+The base `ollama` service mounts `${OLLAMA_MODELS_PATH:-ollama_data}` at `/root/.ollama`.
 
 ```bash
-OLLAMA_INIT_MODELS="gemma4:31b" opossum -f docker-compose.cli.yml --profile init up ollama-init
+OLLAMA_MODELS_PATH="$HOME/.ollama" COMPOSE_FILE=docker-compose.yml scripts/container.sh up ollama
 ```
 
-## Reuse a local model store
-
-```bash
-OLLAMA_MODELS_PATH="$HOME/.ollama" docker compose -f docker-compose.cli.yml up -d
-```
-
-The same variable works with opossum. The container and a host Ollama then share that directory.
+The dev set publishes Ollama on port 11434. Set the same variable with `COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml`.
 
 ## Stop
 
 ```bash
-docker compose -f docker-compose.cli.yml down
-```
-
-```bash
-opossum -f docker-compose.cli.yml down
+COMPOSE_FILE=docker-compose.yml scripts/container.sh stop tika ollama
 ```
