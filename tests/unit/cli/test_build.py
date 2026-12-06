@@ -1,4 +1,4 @@
-"""Builder command cases ported from cli/tests/test_runner.sh."""
+"""Builder command cases ported from the bash CLI runner."""
 
 import shutil
 from dataclasses import dataclass

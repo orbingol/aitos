@@ -1,4 +1,4 @@
-"""Analyzer command cases ported from cli/tests/test_runner.sh."""
+"""Analyzer command cases ported from the bash CLI runner."""
 
 import shutil
 import zipfile
