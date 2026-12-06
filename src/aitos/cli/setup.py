@@ -1,0 +1,244 @@
+"""Check Ollama and Tika and write the CLI user env file."""
+
+import asyncio
+import threading
+from collections.abc import Coroutine
+from pathlib import Path
+
+import typer
+
+from aitos.cli.paths import config_dir, data_dir, user_env_file
+from aitos.cli.settings import load_cli_settings
+from aitos.config import Settings
+from aitos.gateways.ollama import OllamaGateway
+from aitos.gateways.tika import TikaClient
+from aitos.services.catalog import ModelCatalog
+from aitos.services.errors import PromptError
+from aitos.services.prompts import load_prompt
+
+_PULL_SIZE_WARNING = "The download can be several gigabytes."
+
+
+def setup_command(check: bool = False, yes: bool = False, models: list[str] | None = None) -> None:
+    """Write the user env file, then check Ollama and Tika.
+
+    ``check`` prints status and changes nothing. It exits 1 when Ollama is
+    unreachable. ``yes`` accepts every confirmation. ``models`` limits which
+    missing models are pulled.
+    """
+
+    typer.echo(f"Config directory: {config_dir()}")
+    typer.echo(f"Data directory: {data_dir()}")
+    settings = load_cli_settings()
+    _offer_env_file(settings, check=check, yes=yes)
+    ollama_up = _run_async(_prepare_ollama(settings, check=check, yes=yes, models=models))
+    _run_async(_prepare_tika(settings))
+    if check and not ollama_up:
+        raise typer.Exit(1)
+
+
+def build_ollama_gateway(base_url: str) -> OllamaGateway:
+    """Return the Ollama gateway for ``base_url``."""
+
+    return OllamaGateway(base_url)
+
+
+def build_tika_client(base_url: str, timeout_ms: int) -> TikaClient:
+    """Return the Tika client for ``base_url``."""
+
+    return TikaClient(base_url, timeout_ms)
+
+
+def _run_async[T](coro: Coroutine[object, object, T]) -> T:
+    """Run ``coro`` to completion.
+
+    A private thread is used when this thread already has a running loop, which
+    happens under pytest-asyncio. ``asyncio.run`` would refuse in that case.
+    """
+
+    try:
+        asyncio.get_running_loop()
+    except RuntimeError:
+        return asyncio.run(coro)
+    return _run_in_thread(coro)
+
+
+def _run_in_thread[T](coro: Coroutine[object, object, T]) -> T:
+    outcome: list[T | BaseException] = []
+
+    def run() -> None:
+        try:
+            outcome.append(asyncio.run(coro))
+        except BaseException as exc:
+            outcome.append(exc)
+
+    thread = threading.Thread(target=run)
+    thread.start()
+    thread.join()
+    if not outcome:
+        raise RuntimeError("setup task did not finish")
+    result = outcome[0]
+    if isinstance(result, BaseException):
+        raise result
+    return result
+
+
+def _offer_env_file(settings: Settings, *, check: bool, yes: bool) -> None:
+    path = user_env_file()
+    if check:
+        if path.is_file():
+            typer.echo(f"User env file: {path}")
+        else:
+            typer.echo(f"User env file is absent: {path}")
+        return
+    if path.is_file():
+        message = f"Overwrite {path} with OLLAMA_URL and TIKA_URL?"
+    else:
+        message = f"Write {path} with OLLAMA_URL and TIKA_URL?"
+    if not _confirmed(yes, message):
+        typer.echo(f"Skipped {path}.")
+        return
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(_env_text(settings), encoding="utf-8")
+    typer.echo(f"Wrote {path}.")
+
+
+def _env_text(settings: Settings) -> str:
+    return f"OLLAMA_URL={settings.ollama_url}\nTIKA_URL={settings.tika_url}\n"
+
+
+def _confirmed(yes: bool, message: str) -> bool:
+    if yes:
+        return True
+    return typer.confirm(message)
+
+
+async def _prepare_ollama(
+    settings: Settings,
+    *,
+    check: bool,
+    yes: bool,
+    models: list[str] | None,
+) -> bool:
+    gateway = build_ollama_gateway(settings.ollama_url)
+    try:
+        if not await gateway.healthy():
+            _echo_ollama_down(settings.ollama_url)
+            return False
+        typer.echo(f"Ollama is reachable at {settings.ollama_url}.")
+        installed = _installed_names(await gateway.list_models())
+        available = _collect_models(settings.prompts_path, mlx=settings.ollama_mlx)
+        _echo_unknown_models(available, models)
+        for name in _select_models(available, models):
+            await _pull_if_missing(gateway, name, installed, check=check, yes=yes)
+        return True
+    finally:
+        await gateway.aclose()
+
+
+def _echo_ollama_down(base_url: str) -> None:
+    typer.echo(f"Ollama is not reachable at {base_url}.")
+    typer.echo("Install Ollama:")
+    typer.echo("Ollama.app or brew install ollama")
+    typer.echo("https://ollama.com/download/linux")
+    typer.echo("docker run -d -p 11434:11434 -v ollama:/root/.ollama ollama/ollama")
+
+
+def _collect_models(prompts_dir: Path, *, mlx: bool) -> list[str]:
+    """Return unique model tags from prompt files, then the model catalog.
+
+    Prompt files are read in name order. Files that are not prompts, including
+    the catalog, are skipped. A name already collected is not repeated.
+    """
+
+    names: list[str] = []
+    seen: set[str] = set()
+
+    def add(name: str) -> None:
+        if not name or name in seen:
+            return
+        seen.add(name)
+        names.append(name)
+
+    if prompts_dir.is_dir():
+        for path in sorted(prompts_dir.glob("*.yaml")):
+            try:
+                model_name = load_prompt(path).full_model
+            except PromptError:
+                continue
+            add(model_name)
+    for entry in ModelCatalog(prompts_dir, mlx=mlx).recommended():
+        add(entry["name"])
+    return names
+
+
+def _select_models(available: list[str], requested: list[str] | None) -> list[str]:
+    if requested is None:
+        return available
+    known = set(available)
+    selected: list[str] = []
+    seen: set[str] = set()
+    for name in requested:
+        cleaned = name.strip()
+        if not cleaned or cleaned in seen or cleaned not in known:
+            continue
+        seen.add(cleaned)
+        selected.append(cleaned)
+    return selected
+
+
+def _echo_unknown_models(available: list[str], requested: list[str] | None) -> None:
+    if requested is None:
+        return
+    known = set(available)
+    seen: set[str] = set()
+    for name in requested:
+        cleaned = name.strip()
+        if not cleaned or cleaned in known or cleaned in seen:
+            continue
+        seen.add(cleaned)
+        typer.echo(f"{cleaned} is not listed in the prompts or the model catalog.")
+
+
+def _installed_names(models: list[dict[str, object]]) -> set[str]:
+    names: set[str] = set()
+    for model in models:
+        name = model.get("name")
+        if isinstance(name, str) and name:
+            names.add(name)
+    return names
+
+
+async def _pull_if_missing(
+    gateway: OllamaGateway,
+    name: str,
+    installed: set[str],
+    *,
+    check: bool,
+    yes: bool,
+) -> None:
+    if name in installed:
+        typer.echo(f"{name} is installed.")
+        return
+    typer.echo(f"{name} is not installed. {_PULL_SIZE_WARNING}")
+    if check:
+        return
+    if not _confirmed(yes, f"Pull {name}? {_PULL_SIZE_WARNING}"):
+        typer.echo(f"Skipped pulling {name}.")
+        return
+    await gateway.pull(name)
+    typer.echo(f"Pulled {name}.")
+
+
+async def _prepare_tika(settings: Settings) -> None:
+    client = build_tika_client(settings.tika_url, settings.tika_timeout_ms)
+    try:
+        reachable = await client.healthy()
+    finally:
+        await client.aclose()
+    if reachable:
+        typer.echo(f"Tika is reachable at {settings.tika_url}.")
+        return
+    typer.echo(f"Tika is not reachable at {settings.tika_url}.")
+    typer.echo("Tika is optional. --extractor auto falls back to the local reader.")
+    typer.echo("docker run -d -p 9998:9998 apache/tika:latest-full")
