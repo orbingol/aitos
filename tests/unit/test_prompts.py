@@ -8,7 +8,7 @@ from aitos.services.prompts import PromptBuilder
 
 pytestmark = pytest.mark.unit
 
-PROMPTS = Path(__file__).resolve().parents[2] / "prompts"
+PROMPTS = Path(__file__).resolve().parents[2] / "src" / "aitos" / "prompts"
 
 
 @pytest.mark.parametrize(

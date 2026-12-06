@@ -263,7 +263,7 @@ if [ -n "${AITOS_PROMPTS_DIR:-}" ]; then
 elif [ -d "$SCRIPT_DIR/prompts" ]; then
   PROMPTS_DIR="$SCRIPT_DIR/prompts"
 else
-  PROMPTS_DIR="$(cd "$SCRIPT_DIR/.." && pwd)/prompts"
+  PROMPTS_DIR="$(cd "$SCRIPT_DIR/.." && pwd)/src/aitos/prompts"
 fi
 DATA_DIR="$(cd "$DATA_DIR" && pwd)"
 TIMESTAMP=$(date +"%Y-%m-%d_%H-%M-%S")

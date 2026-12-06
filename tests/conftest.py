@@ -74,7 +74,7 @@ async def client(
         tika_url="http://tika.test",
         tika_timeout_ms=1000,
         ollama_url="http://ollama.test",
-        prompts_dir=str(BACKEND_ROOT / "prompts"),
+        prompts_dir=str(BACKEND_ROOT / "src" / "aitos" / "prompts"),
         openapi_path=str(BACKEND_ROOT / "openapi.yaml"),
     )
     app = AitosApplication(settings, ollama=fake_ollama).build()

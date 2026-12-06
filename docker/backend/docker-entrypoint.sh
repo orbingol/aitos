@@ -35,9 +35,9 @@ else:
 PY
 
 if [ "${AITOS_ENV:-}" = "dev" ]; then
-  uv sync --frozen
+  uv sync --frozen --extra server
 else
-  uv sync --frozen --no-dev
+  uv sync --frozen --no-dev --extra server
 fi
 
 uv run alembic upgrade head

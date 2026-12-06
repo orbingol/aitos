@@ -1,17 +1,12 @@
 """Runtime settings loaded from the environment."""
 
+from importlib.resources import files
 from pathlib import Path
 
+from pydantic import AliasChoices, Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 _BACKEND_ROOT = Path(__file__).resolve().parents[2]
-
-
-def _existing_dir(candidates: list[Path]) -> Path:
-    for candidate in candidates:
-        if candidate.is_dir():
-            return candidate
-    return candidates[0]
 
 
 def _existing_file(candidates: list[Path]) -> Path:
@@ -42,7 +37,10 @@ class Settings(BaseSettings):
     tika_timeout_ms: int = 10_000
     ollama_url: str = "http://localhost:11434"
     ollama_mlx: bool = False
-    prompts_dir: str = ""
+    prompts_dir: str = Field(
+        default="",
+        validation_alias=AliasChoices("AITOS_PROMPTS_DIR", "PROMPTS_DIR"),
+    )
     openapi_path: str = ""
     swagger_ui_version: str = "5.32.2"
 
@@ -50,12 +48,7 @@ class Settings(BaseSettings):
     def prompts_path(self) -> Path:
         if self.prompts_dir:
             return Path(self.prompts_dir)
-        return _existing_dir(
-            [
-                Path.cwd() / "prompts",
-                _BACKEND_ROOT / "prompts",
-            ]
-        )
+        return Path(str(files("aitos").joinpath("prompts")))
 
     @property
     def openapi_file(self) -> Path:

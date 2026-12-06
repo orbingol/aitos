@@ -26,7 +26,7 @@ class Resume(Base):
     filename: Mapped[str] = mapped_column(String, nullable=False)
     content: Mapped[str] = mapped_column(Text, nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=_utcnow)
-    reports: Mapped[list[Report]] = relationship(back_populates="resume", cascade="all, delete-orphan")
+    reports: Mapped[list["Report"]] = relationship(back_populates="resume", cascade="all, delete-orphan")
 
 
 class JobDescription(Base):
@@ -38,7 +38,7 @@ class JobDescription(Base):
     title: Mapped[str] = mapped_column(String, nullable=False, default="")
     content: Mapped[str] = mapped_column(Text, nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=_utcnow)
-    reports: Mapped[list[Report]] = relationship(
+    reports: Mapped[list["Report"]] = relationship(
         back_populates="job_description",
         cascade="all, delete-orphan",
     )

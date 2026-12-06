@@ -247,7 +247,7 @@ if [ -n "${AITOS_PROMPTS_DIR:-}" ]; then
 elif [ -d "$SCRIPT_DIR/prompts" ]; then
   PROMPTS_DIR="$SCRIPT_DIR/prompts"
 else
-  PROMPTS_DIR="$(cd "$SCRIPT_DIR/.." && pwd)/prompts"
+  PROMPTS_DIR="$(cd "$SCRIPT_DIR/.." && pwd)/src/aitos/prompts"
 fi
 RESUME_DIR="$(cd "$(dirname "$RESUME")" && pwd)"
 JD_DIR="$(cd "$(dirname "$JD")" && pwd)"

@@ -163,7 +163,7 @@ chmod +x "$MOCK_BIN_DIR/pdftotext"
 REPO_ROOT="$(cd "$CLI_DIR/.." && pwd)"
 PROMPT_FIXTURES="$TEST_WORK_DIR/prompts"
 mkdir -p "$PROMPT_FIXTURES"
-cp "$REPO_ROOT/prompts/"*.yaml "$PROMPT_FIXTURES/"
+cp "$REPO_ROOT/src/aitos/prompts/"*.yaml "$PROMPT_FIXTURES/"
 cp "$SCRIPT_DIR/test-model.yaml" "$PROMPT_FIXTURES/test-model.yaml"
 sed 's/^model: test-model$/model: fail-model/' "$SCRIPT_DIR/test-model.yaml" > "$PROMPT_FIXTURES/fail-model.yaml"
 
