@@ -50,7 +50,7 @@ Bump pulled `image:` tags in `docker-compose.yml`, `docker-compose.dev.yml`,
 The Tika and Ollama images are in `docker-compose.yml`.
 Confirm the tag exists before writing it.
 
-Base images named in `docker/Dockerfile.backend`, `docker/Dockerfile.web`, and `docker/Dockerfile.lint` (`python:3.12-slim`, `node:24-slim`, `node:24-bookworm`,
+Base images named in `docker/Dockerfile.backend`, `docker/Dockerfile.web`, and `docker/Dockerfile.lint` (`python:3.12-slim`, `node:26-slim`, `node:26-bookworm`,
 `nginxinc/nginx-unprivileged`, `ghcr.io/astral-sh/uv`) stay on those tags unless the request names them.
 
 The Playwright image in `docker-compose.test.yml` (`mcr.microsoft.com/playwright`) follows the `@playwright/test` version.

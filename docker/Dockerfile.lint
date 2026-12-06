@@ -1,5 +1,5 @@
 # Image for pre-commit. Build from the repository root.
-FROM node:24-bookworm
+FROM node:26-bookworm
 
 RUN apt-get update -qq \
     && apt-get install -y -qq --no-install-recommends ca-certificates git \

@@ -5,7 +5,7 @@ The web app and the CLI run from containers.
 `AITOS_COMPOSE_RUNTIME=docker` or `AITOS_COMPOSE_RUNTIME=opossum` forces one.
 
 Nothing is installed on the host.
-Node.js, Python, and Ollama run in containers.
+Node.js 26 LTS, Python 3.12, and Ollama run in containers.
 Without `COMPOSE_FILE`, both runtimes use `docker-compose.yml` (production).
 Dev commands set `COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml`.
 For a product overview see [README.md](README.md).

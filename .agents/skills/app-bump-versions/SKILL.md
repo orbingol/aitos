@@ -27,7 +27,7 @@ When the locked `ruff` version changes, set the `astral-sh/ruff-pre-commit` `rev
 
 ## Frontend
 
-The `lint` image is Node 24 and mounts the repository, so npm writes `apps/web/package.json` and `apps/web/package-lock.json` on the host.
+The `lint` image is Node 26 and mounts the repository, so npm writes `apps/web/package.json` and `apps/web/package-lock.json` on the host.
 The service is behind the `tools` profile.
 
 ```bash

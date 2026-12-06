@@ -29,8 +29,8 @@ Shell tools live under `cli/`. Edit the source here and run it through container
   Static single-page app through `@sveltejs/adapter-static`.
   Types are generated from `openapi.yaml` into `apps/web/src/lib/api/schema.d.ts`.
   JSON stays camelCase.
-- Images: `python:3.12-slim` for the API, `node:24-slim` for the frontend dev and build stages,
-  and `node:24-bookworm` for the lint image.
+- Images: `python:3.12-slim` for the API, `node:26-slim` for the frontend dev and build stages,
+  and `node:26-bookworm` for the lint image.
   `nginxinc/nginx-unprivileged:1.31-alpine` serves the frontend runtime.
   `mcr.microsoft.com/playwright:v1.65.2-noble` runs end-to-end tests.
 

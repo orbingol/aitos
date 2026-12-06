@@ -36,7 +36,7 @@ Starting the frontend also starts the backend, because the UI waits until the ba
 The frontend service has its own healthcheck on port 3001.
 `src/` and `static/` are bind-mounted.
 `node_modules` comes from the `web_node_modules` volume.
-Dev and build use `node:24-slim`.
+Dev and build use `node:26-slim`.
 
 Production is the `docker-compose.yml` base.
 nginx (`nginxinc/nginx-unprivileged:1.31-alpine`) serves the UI and proxies `/api` (including `/api/docs`) on port 8080.
@@ -91,7 +91,7 @@ The Playwright image tag matches `@playwright/test` (`mcr.microsoft.com/playwrig
 ## Dependencies
 
 Update packages inside the lint image.
-That image is Node 24 and mounts the repository.
+That image is Node 26 and mounts the repository.
 The service is behind the `tools` profile.
 
 ```bash
