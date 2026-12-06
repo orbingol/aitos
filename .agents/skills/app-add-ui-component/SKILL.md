@@ -33,8 +33,8 @@ Run the type check and the linter.
 The frontend image has to be built first.
 
 ```bash
-scripts/container.sh run --rm --no-deps frontend npm run check
-scripts/container.sh run --rm --no-deps frontend npm run lint
+COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml scripts/container.sh run --rm --no-deps frontend npm run check
+COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml scripts/container.sh run --rm --no-deps frontend npm run lint
 ```
 
 Keep local edits to generated files in `apps/web/src/lib/components/ui/` minimal, and note them.

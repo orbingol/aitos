@@ -45,8 +45,9 @@ After autoupdate, if the ruff hook `rev` moved, match it to the `ruff` version f
 
 ## Images
 
-Bump pulled `image:` tags in `docker-compose.dev.yaml`, `docker-compose.prod.yaml`,
+Bump pulled `image:` tags in `docker-compose.yml`, `docker-compose.dev.yml`,
 `docker-compose.test.yml`, and `docker-compose.cli.yml` only when the user asks.
+The Tika and Ollama images are in `docker-compose.yml`.
 Confirm the tag exists before writing it.
 
 Base images named in `docker/Dockerfile.backend`, `docker/Dockerfile.web`, and `docker/Dockerfile.lint` (`python:3.14-slim`, `node:24-slim`, `node:24-bookworm`,

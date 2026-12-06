@@ -12,10 +12,14 @@ Run from the repository root. Use `scripts/container.sh` only. Leave Node, npm, 
 ## Start
 
 ```bash
-scripts/container.sh up --build
+COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml scripts/container.sh up --build
 ```
 
-The script loads `docker-compose.dev.yaml` when `COMPOSE_FILE` is unset.
+Without `COMPOSE_FILE`, both runtimes use `docker-compose.yml` (production).
+Dev is `COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml`: backend on port 3000, the Vite frontend on 3001, Tika on 9998, and Ollama on 11434.
+Production is `COMPOSE_FILE=docker-compose.yml` and publishes only port 8080.
+`scripts/run-tests.sh` layers `docker-compose.test.yml` on the dev set as project `aitos-test`.
+`lint` needs no prefix. It is defined in `docker-compose.yml`.
 The frontend waits until the backend healthcheck passes.
 The frontend service has its own healthcheck on port 3001.
 
@@ -23,14 +27,14 @@ Set `VITE_USE_POLLING=true` when the runtime does not deliver file events, so Vi
 Compose passes `VITE_USE_POLLING` through.
 
 - Frontend: <http://localhost:3001>
-- Backend and Swagger UI: <http://localhost:3000/>
+- Backend and Swagger UI: <http://localhost:3000/api/docs> (`/` redirects there)
 - Ollama: <http://localhost:11434>
 - Tika: <http://localhost:9998>
 
 Logs:
 
 ```bash
-scripts/container.sh logs
+COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml scripts/container.sh logs
 ```
 
 ## Rebuild
@@ -38,24 +42,31 @@ scripts/container.sh logs
 After `uv.lock` or `apps/web/package-lock.json` changes:
 
 ```bash
-scripts/container.sh up --build
+COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml scripts/container.sh up --build
 ```
 
-If the frontend still runs an old install after a lockfile change, run `scripts/container.sh down -v` and start again. That removes the `web_node_modules` volume.
+If the frontend still runs an old install after a lockfile change, run this and start again.
+That removes the `web_node_modules` volume.
+
+```bash
+COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml scripts/container.sh down -v
+```
 
 ## Production stack
 
 ```bash
-COMPOSE_FILE=docker-compose.dev.yaml:docker-compose.prod.yaml scripts/container.sh up --build
+COMPOSE_FILE=docker-compose.yml scripts/container.sh up --build
 ```
 
-The frontend is at <http://localhost:8080>.
-nginx serves the static build and proxies `/api`.
+Everything is on <http://localhost:8080> (the UI, `/api`, and `/api/docs`). No other port is published.
+Pull models with `COMPOSE_FILE=docker-compose.yml scripts/container.sh exec ollama ollama pull <model>`.
 `scripts/container.sh` takes the subcommand first, so set `COMPOSE_FILE` instead of passing `-f`.
 Docker Compose and opossum both honor `COMPOSE_FILE`.
 
 ## Stop
 
+Stops the dev set.
+
 ```bash
-scripts/container.sh down
+COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml scripts/container.sh down
 ```

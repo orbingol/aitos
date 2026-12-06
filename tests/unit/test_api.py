@@ -150,11 +150,19 @@ async def test_ollama_routes(client: httpx.AsyncClient, fake_ollama: FakeOllamaG
 
 @pytest.mark.asyncio
 async def test_swagger_ui_uses_the_checked_in_spec(client: httpx.AsyncClient) -> None:
-    page = await client.get("/")
+    page = await client.get("/api/docs")
     assert page.status_code == 200
     assert "swagger-ui" in page.text
     assert "swagger-ui-dist@5.32.2" in page.text
-    spec = await client.get("/openapi.json")
+    assert "/api/openapi.json" in page.text
+    spec = await client.get("/api/openapi.json")
     assert spec.status_code == 200
     assert spec.json()["openapi"] == "3.2.0"
     assert spec.json()["info"]["summary"]
+
+
+@pytest.mark.asyncio
+async def test_root_redirects_to_api_docs(client: httpx.AsyncClient) -> None:
+    response = await client.get("/")
+    assert response.status_code == 307
+    assert response.headers["location"] == "/api/docs"

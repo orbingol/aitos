@@ -6,6 +6,8 @@ The web app and the CLI run from containers.
 
 Nothing is installed on the host.
 Node.js, Python, and Ollama run in containers.
+Without `COMPOSE_FILE`, both runtimes use `docker-compose.yml` (production).
+Dev commands set `COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml`.
 For a product overview see [README.md](README.md).
 
 ## Guides
@@ -17,20 +19,21 @@ For a product overview see [README.md](README.md).
 ## Run
 
 ```bash
+export COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml
 scripts/container.sh up --build
 scripts/container.sh logs
 scripts/container.sh down
 ```
 
 - Frontend: <http://localhost:3001>
-- Production frontend: <http://localhost:8080>
-- Backend and Swagger UI: <http://localhost:3000>
+- Backend and Swagger UI: <http://localhost:3000/api/docs> (`/` redirects there). The spec is at `/api/openapi.json` and `/api/openapi.yaml`.
 - Ollama: <http://localhost:11434>
 - Tika: <http://localhost:9998>
+- Production (single entry point): <http://localhost:8080>, with Swagger at `/api/docs`; only port 8080 is published
 
 The web UI is a static SvelteKit app.
 Vite serves it in development.
-The production override serves that build with nginx.
+Production serves that build with nginx on port 8080.
 
 The backend entrypoint creates the SQLite database and runs `alembic upgrade head`.
 `src/`, `prompts/`, `migrations/`, `tests/`, and `openapi.yaml` are bind-mounted, and uvicorn reloads, so a prompt edit does not need an image rebuild.
@@ -44,33 +47,43 @@ To use Ollama on the host, including MLX tags on Apple Silicon, see [Configurati
 - `tests/`
 - `apps/web/` — the SvelteKit UI
 - `docker/` — the Dockerfiles, `docker/backend/docker-entrypoint.sh`, and `docker/nginx/nginx.conf`
-- `scripts/` — `scripts/container.sh` and the other repo scripts
+- `scripts/` — `scripts/container.sh`, `scripts/run-tests.sh`, and `scripts/pre-commit-eslint.sh`
 - [prompts/](prompts/) — YAML prompt templates shared by the backend and the CLI. `cli/prompts` is a symlink to it
 - `cli/` — analyzer and builder scripts
-- `docker-compose.dev.yaml` — web stack. `scripts/container.sh` loads this when `COMPOSE_FILE` is unset
-- `docker-compose.prod.yaml` — production override. nginx serves the frontend on port 8080
+- `docker-compose.yml` — production base, found without `COMPOSE_FILE`. nginx serves the UI on port 8080
+- `docker-compose.dev.yml` — dev override
 - `docker-compose.cli.yml` — Tika and Ollama for the CLI
-- `docker-compose.test.yml` — mock Ollama for `./run-tests.sh`
+- `docker-compose.test.yml` — mock Ollama and Playwright on top of dev, for `scripts/run-tests.sh`
 
 ## Commands
 
 | Command | What it does |
 |---|---|
-| `scripts/container.sh up --build` | Build and start the stack |
-| `scripts/container.sh logs` | Tail service logs |
-| `scripts/container.sh down` | Stop and remove containers |
-| `COMPOSE_FILE=docker-compose.dev.yaml:docker-compose.prod.yaml scripts/container.sh up --build` | Production stack. Frontend at <http://localhost:8080> |
-| `./run-tests.sh` | Full stack with mock Ollama, then backend coverage, frontend coverage, and Playwright |
+| `COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml scripts/container.sh up --build` | Build and start the dev stack |
+| `COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml scripts/container.sh logs` | Tail service logs |
+| `COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml scripts/container.sh down` | Stop and remove containers |
+| `COMPOSE_FILE=docker-compose.yml scripts/container.sh up --build` | Production stack. Everything on <http://localhost:8080>; only port 8080 is published |
+| `scripts/run-tests.sh` | Mock Ollama, coverage, and Playwright as project `aitos-test`. Dev volumes survive |
+| Backend unit tests | The dev-set command is in the block under this table |
+| `scripts/container.sh runtime` | Print `docker` or `opossum` |
 | `COMPOSE_PROFILES=tools scripts/container.sh run --rm lint` | pre-commit (ruff, ESLint, markdownlint) |
 
-`scripts/container.sh` loads `docker-compose.dev.yaml` when `COMPOSE_FILE` is unset.
-Set `COMPOSE_FILE=docker-compose.dev.yaml:docker-compose.prod.yaml` for the production stack.
-That pair is the same as `docker compose -f docker-compose.dev.yaml -f docker-compose.prod.yaml`.
-`scripts/container.sh up` runs `docker compose up -d`.
+```bash
+export COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml
+scripts/container.sh run --rm --no-deps -e AITOS_SKIP_TIKA_WAIT=1 \
+  backend uv run pytest -m "not integration"
+```
+
+Without `COMPOSE_FILE`, both runtimes use `docker-compose.yml` (production).
+Dev is `COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml`.
+The test set is `COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml:docker-compose.test.yml` with `COMPOSE_PROJECT_NAME=aitos-test`. Only `scripts/run-tests.sh` uses that set.
+You can put the dev `COMPOSE_FILE` line in a local `.env`; see `.env.example`.
+The `up` subcommand starts the stack detached, the same as `docker compose up -d`.
 Docker Compose and opossum both honor `COMPOSE_FILE`.
 `scripts/container.sh` takes the subcommand first, so do not pass `-f` to the script.
 
-GitHub Actions runs the web app workflow on pushes and pull requests that touch `src/`, `tests/`, `migrations/`, `apps/web/`, `docker/`, Compose files, or `run-tests.sh`. See `.github/workflows/tests-app.yml`.
+GitHub Actions runs the web app workflow on pushes and pull requests that touch `src/`, `tests/`, `migrations/`, `apps/web/`, `docker/`, Compose files, or `scripts/run-tests.sh`.
+See `.github/workflows/tests-app.yml`.
 
 ## Backend
 
@@ -79,7 +92,7 @@ FastAPI serves the HTTP API. Pydantic models are generated from `openapi.yaml` (
 SQLAlchemy and Alembic own the SQLite database.
 
 The published contract is [openapi.yaml](openapi.yaml) (OpenAPI 3.2.0).
-Swagger UI is served from that file at <http://localhost:3000/> when the backend is running.
+Swagger UI is served from that file at <http://localhost:3000/api/docs> when the backend is running. `/` redirects there.
 FastAPI's own schema is not served.
 
 Commands below run from the repository root.
@@ -98,10 +111,12 @@ Commands below run from the repository root.
 ### Run
 
 ```bash
-scripts/container.sh up --build backend
+COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml scripts/container.sh up --build backend
 ```
 
-Swagger UI is at <http://localhost:3000/>. The published contract is `openapi.yaml`. FastAPI's own schema is not served.
+Swagger UI is at <http://localhost:3000/api/docs> (`/` redirects there).
+The published contract is `openapi.yaml`. FastAPI's own schema is not served.
+The spec is at `/api/openapi.json` and `/api/openapi.yaml`.
 
 The container entrypoint waits for Tika, runs `alembic upgrade head`, then starts uvicorn.
 
@@ -170,23 +185,24 @@ Qualitative fields:
 Unit tests use an in-process app and do not need Tika or Ollama:
 
 ```bash
-scripts/container.sh run --rm --no-deps -e AITOS_SKIP_TIKA_WAIT=1 backend uv run pytest -m "not integration"
+COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml scripts/container.sh run --rm --no-deps -e AITOS_SKIP_TIKA_WAIT=1 backend uv run pytest -m "not integration"
 ```
 
-The full stack, including integration tests, is `./run-tests.sh` from the repository root.
+The full stack, including integration tests, is `scripts/run-tests.sh` from the repository root.
 Against a stack that is already running:
 
 ```bash
-scripts/container.sh exec backend uv run pytest -m integration
+COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml scripts/container.sh exec backend uv run pytest -m integration
 ```
 
-`tests/unit/test_openapi_spec.py` and `tests/unit/test_openapi_contract.py` check the contract. Run them after regenerating models, as described in [Model regeneration](#model-regeneration).
+`tests/unit/test_openapi_spec.py` and `tests/unit/test_openapi_contract.py` check the contract.
+Run them after regenerating models, as described in [Model regeneration](#model-regeneration).
 
 ## Configuration
 
 The package version comes from the latest git tag (`v1.2.3` becomes `1.2.3`).
 With no tag, setuptools-scm uses `1.0.0`.
-`scripts/container.sh` and `./run-tests.sh` pass that tag into the image, because the backend build cannot see the repository `.git` directory.
+`scripts/container.sh` and `scripts/run-tests.sh` pass that tag into the image, because the backend build cannot see the repository `.git` directory.
 
 Copy `.env.example` to `.env` when running the API outside Compose, and to `.env` in `apps/web/` when running Vite outside Compose.
 Compose sets `DATABASE_URL`, `UPLOADS_DIR`, `TIKA_URL`, and `OLLAMA_URL` itself.
@@ -196,7 +212,7 @@ Set it only when `OLLAMA_URL` points at native Ollama on Apple Silicon.
 Compose reads `AITOS_OLLAMA_URL` and `AITOS_OLLAMA_MLX`, so a root `.env` does not replace the in-network Ollama URL:
 
 ```bash
-AITOS_OLLAMA_URL=http://host.docker.internal:11434 AITOS_OLLAMA_MLX=true scripts/container.sh up
+AITOS_OLLAMA_URL=http://host.docker.internal:11434 AITOS_OLLAMA_MLX=true COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml scripts/container.sh up
 ```
 
 `TIKA_ENABLE=false` switches PDF and DOCX uploads to the local pypdf and mammoth extractors.
@@ -206,7 +222,7 @@ AITOS_OLLAMA_URL=http://host.docker.internal:11434 AITOS_OLLAMA_MLX=true scripts
 After editing `openapi.yaml`:
 
 ```bash
-scripts/container.sh run --rm backend uv run datamodel-codegen
+COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml scripts/container.sh run --rm backend uv run datamodel-codegen
 ```
 
 Then run `tests/unit/test_openapi_spec.py` and `tests/unit/test_openapi_contract.py`. Do not edit `src/aitos/api/schemas/generated.py` by hand.

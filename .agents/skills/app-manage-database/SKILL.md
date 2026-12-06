@@ -7,12 +7,13 @@ description: >-
 
 # Database
 
-From the repository root. The database is SQLite on the `backend_data` volume at `/app/.data/aitos.db`. The entrypoint runs `alembic upgrade head` on start. Leave Alembic off the host.
+From the repository root. The database is SQLite on the `backend_data` volume at `/app/.data/aitos.db`.
+The entrypoint runs `alembic upgrade head` on start. Leave Alembic off the host.
 
 ## Upgrade
 
 ```bash
-scripts/container.sh exec backend uv run alembic upgrade head
+COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml scripts/container.sh exec backend uv run alembic upgrade head
 ```
 
 ## New revision
@@ -20,7 +21,7 @@ scripts/container.sh exec backend uv run alembic upgrade head
 Change `src/aitos/db/models.py`, then generate a revision inside the backend container:
 
 ```bash
-scripts/container.sh exec backend uv run alembic revision --autogenerate -m "describe the change"
+COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml scripts/container.sh exec backend uv run alembic revision --autogenerate -m "describe the change"
 ```
 
 Read the generated file under `migrations/versions/` before relying on it. Autogenerate misses some renames and constraint changes.
@@ -30,7 +31,7 @@ Read the generated file under `migrations/versions/` before relying on it. Autog
 This deletes stored resumes, job descriptions, and reports:
 
 ```bash
-scripts/container.sh stop backend
+COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml scripts/container.sh stop backend
 docker volume rm aitos_backend_data
 ```
 

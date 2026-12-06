@@ -20,14 +20,12 @@ simulating Applicant Tracking System (ATS) behavior to help job seekers understa
 Build and start the production stack:
 
 ```bash
-docker compose -f docker-compose.dev.yaml -f docker-compose.prod.yaml up --build -d
+docker compose up --build -d
 ```
 
-`docker-compose.dev.yaml` defines the services.
-`docker-compose.prod.yaml` serves the UI with nginx.
+`COMPOSE_FILE=docker-compose.yml scripts/container.sh up --build` starts the same stack.
 
-- UI: <http://localhost:8080>
-- API and Swagger UI: <http://localhost:3000>
+Everything is served on <http://localhost:8080>: the UI, the API under `/api`, and Swagger UI at <http://localhost:8080/api/docs>. No other port is published.
 
 Docker pulls the images.
 Node.js, Python, and Ollama run in those containers.
@@ -55,10 +53,6 @@ OLLAMA_MODELS_PATH="$HOME/.ollama" docker compose -f docker-compose.cli.yml up -
 ```
 
 Then pass `--tika-url` and `--ollama-url` to the CLI scripts.
-
-### Extended Documentation
-
-Development setup, the API, and the web UI are covered in [README.dev.md](README.dev.md).
 
 ## License
 

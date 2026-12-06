@@ -28,8 +28,8 @@ The frontend ESLint hook covers `.js`, `.ts`, and `.svelte`, and installs depend
 ## Backend ruff
 
 ```bash
-scripts/container.sh run --rm backend uv run ruff check src tests migrations
-scripts/container.sh run --rm backend uv run ruff format src tests migrations
+COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml scripts/container.sh run --rm backend uv run ruff check src tests migrations
+COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml scripts/container.sh run --rm backend uv run ruff format src tests migrations
 ```
 
 `pyproject.toml` excludes `src/aitos/api/schemas/generated.py`.
@@ -40,9 +40,9 @@ scripts/container.sh run --rm backend uv run ruff format src tests migrations
 The frontend image has to be built first.
 
 ```bash
-scripts/container.sh run --rm --no-deps frontend npm run lint
-scripts/container.sh run --rm --no-deps frontend npm run check
-scripts/container.sh run --rm --no-deps frontend npm run format:check
+COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml scripts/container.sh run --rm --no-deps frontend npm run lint
+COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml scripts/container.sh run --rm --no-deps frontend npm run check
+COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml scripts/container.sh run --rm --no-deps frontend npm run format:check
 ```
 
 `npm run lint` runs ESLint with `--max-warnings 0`.

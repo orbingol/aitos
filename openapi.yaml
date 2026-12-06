@@ -4,7 +4,8 @@ info:
   summary: Score resumes against job descriptions with local Ollama models.
   version: 1.0.0
 servers:
-  - url: http://localhost:3000
+  - url: /
+    description: Same origin (port 3000 in dev, nginx on 8080 in production)
 tags:
   - name: health
     summary: Health

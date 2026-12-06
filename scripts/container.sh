@@ -2,15 +2,13 @@
 # Dispatch compose commands to Docker Compose or opossum.
 # AITOS_COMPOSE_RUNTIME=docker|opossum overrides detection.
 # When unset, docker compose wins if `docker compose version` succeeds; otherwise opossum.
+# Both runtimes discover docker-compose.yml (production).
+# Dev: COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml
+# Tests: scripts/run-tests.sh
 set -euo pipefail
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$root"
-
-# Compose does not discover docker-compose.dev.yaml by itself.
-if [[ -z "${COMPOSE_FILE:-}" ]]; then
-  export COMPOSE_FILE="docker-compose.dev.yaml"
-fi
 
 # setuptools-scm reads this when the image cannot see .git. The latest tag wins; 1.0.0 is the default.
 if [[ -z "${SETUPTOOLS_SCM_PRETEND_VERSION:-}" ]]; then
@@ -30,11 +28,15 @@ Usage: scripts/container.sh <command> [args]
   stop [args...]
   down [args...]
   exec [args...]
+  cp [args...]
+  config [args...]
+  runtime                                    print docker or opossum
 
 AITOS_COMPOSE_RUNTIME=docker|opossum selects the runtime.
 When unset, docker compose is used if it runs, otherwise opossum.
-COMPOSE_FILE defaults to docker-compose.dev.yaml.
-Production: COMPOSE_FILE=docker-compose.dev.yaml:docker-compose.prod.yaml
+Both runtimes discover docker-compose.yml (production).
+Dev: COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml
+Tests: scripts/run-tests.sh
 EOF
 }
 
@@ -129,7 +131,10 @@ main() {
   RUNTIME="$(select_runtime)"
   case "$cmd" in
     up) cmd_up "$@" ;;
-    run | logs | ps | stop | down | exec) cmd_pass "$cmd" "$@" ;;
+    run | logs | ps | stop | down | exec | cp | config) cmd_pass "$cmd" "$@" ;;
+    runtime)
+      printf '%s\n' "$RUNTIME"
+      ;;
     *)
       echo "Unknown command: $cmd" >&2
       usage >&2

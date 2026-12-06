@@ -1,25 +1,25 @@
-# Main local development stack: backend API, frontend UI, Tika extractor, and Ollama service.
+# Compose sets:
+#   production: COMPOSE_FILE=docker-compose.yml, or no COMPOSE_FILE.
+#     Publishes only 8080.
+#   dev: COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml
+#     Publishes backend 3000, frontend 3001, tika 9998, and ollama 11434.
+#   test: COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml:docker-compose.test.yml
+#     COMPOSE_PROJECT_NAME=aitos-test. Only scripts/run-tests.sh uses this set.
+name: aitos
+
 services:
   backend:
-    image: aitos-backend:dev
+    image: aitos-backend:runtime
     build:
       context: .
       dockerfile: docker/Dockerfile.backend
-      target: dev
+      target: runtime
       args:
         SETUPTOOLS_SCM_PRETEND_VERSION: ${SETUPTOOLS_SCM_PRETEND_VERSION:-1.0.0}
-    ports:
-      - "3000:3000"
     volumes:
-      - ./src:/app/src
-      - ./prompts:/app/prompts
-      - ./migrations:/app/migrations
-      - ./openapi.yaml:/app/openapi.yaml
-      - ./tests:/app/tests
-      - backend_venv:/app/.venv
       - backend_data:/app/.data
     environment:
-      AITOS_ENV: dev
+      AITOS_ENV: prod
       SETUPTOOLS_SCM_PRETEND_VERSION: ${SETUPTOOLS_SCM_PRETEND_VERSION:-1.0.0}
       DATABASE_URL: sqlite+aiosqlite:////app/.data/aitos.db
       UPLOADS_DIR: /app/.data/uploads
@@ -46,40 +46,33 @@ services:
       start_period: 90s
 
   frontend:
-    image: aitos-frontend:dev
+    image: aitos-frontend:runtime
     build:
       context: .
       dockerfile: docker/Dockerfile.web
-      target: dev
+      target: runtime
     ports:
-      - "3001:3001"
-    volumes:
-      - ./apps/web/src:/app/src
-      - ./apps/web/static:/app/static
-      - web_node_modules:/app/node_modules
-    depends_on:
-      backend:
-        condition: service_healthy
+      - "8080:8080"
     environment:
-      - BACKEND_URL=http://backend:3000
-      - VITE_USE_POLLING=${VITE_USE_POLLING:-}
+      BACKEND_URL: http://backend:3000
     healthcheck:
       test:
         [
           "CMD",
-          "node",
-          "-e",
-          "fetch('http://127.0.0.1:3001').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))",
+          "curl",
+          "-fsS",
+          "http://127.0.0.1:8080/healthz",
         ]
       interval: 5s
       timeout: 5s
       retries: 24
-      start_period: 30s
+      start_period: 10s
+    depends_on:
+      backend:
+        condition: service_healthy
 
   tika:
     image: apache/tika:latest-full
-    ports:
-      - "9998:9998"
     healthcheck:
       test:
         [
@@ -99,8 +92,6 @@ services:
 
   ollama:
     image: ollama/ollama:latest
-    ports:
-      - "11434:11434"
     volumes:
       - ollama_data:/root/.ollama
     healthcheck:
@@ -130,9 +121,7 @@ services:
 
 volumes:
   ollama_data:
-  backend_venv:
   backend_data:
-  web_node_modules:
   lint_precommit:
   lint_uv:
   lint_web_node_modules:

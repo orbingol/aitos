@@ -17,6 +17,7 @@ From the repository root. Do not edit `src/aitos/api/schemas/generated.py` by ha
 - tags with `summary` and `description`
 
 Do not add `QUERY`, `in: querystring`, `itemSchema`, `$self`, or tag `parent` / `kind`.
+Keep `servers` relative (`/`), so Swagger works on both ports.
 FastAPI still emits 3.1.0. The contract test compares paths, methods, status codes, and component schemas,
 and it ignores the version field, tags, and descriptions.
 
@@ -25,7 +26,7 @@ JSON field names stay camelCase. The generator writes snake_case Python fields w
 ## Generate
 
 ```bash
-scripts/container.sh run --rm backend uv run datamodel-codegen
+COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml scripts/container.sh run --rm backend uv run datamodel-codegen
 ```
 
 The flags live in `[tool.datamodel-codegen]` in `pyproject.toml`.
@@ -47,7 +48,7 @@ The frontend image has to be built first.
 The frontend service bind-mounts `apps/web/src` at `/app/src`, so the new `schema.d.ts` is visible without a rebuild.
 
 ```bash
-scripts/container.sh run --rm --no-deps frontend npm run check
+COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml scripts/container.sh run --rm --no-deps frontend npm run check
 ```
 
 Commit `apps/web/src/lib/api/schema.d.ts` with the contract change.
@@ -55,7 +56,7 @@ Commit `apps/web/src/lib/api/schema.d.ts` with the contract change.
 ## Check
 
 ```bash
-scripts/container.sh run --rm backend uv run pytest tests/unit/test_openapi_spec.py tests/unit/test_openapi_contract.py
+COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml scripts/container.sh run --rm backend uv run pytest tests/unit/test_openapi_spec.py tests/unit/test_openapi_contract.py
 ```
 
 `openapi-spec-validator` validates the file as OpenAPI 3.2. The contract test fails when the FastAPI routes drift from the spec.
