@@ -54,5 +54,6 @@ Base images named in `docker/Dockerfile.backend`, `docker/Dockerfile.web`, and `
 `nginxinc/nginx-unprivileged`, `ghcr.io/astral-sh/uv`) stay on those tags unless the request names them.
 
 The Playwright image in `docker-compose.test.yml` (`mcr.microsoft.com/playwright`) follows the `@playwright/test` version.
+The Compose pre-commit hook uses `docker:29.10.1-cli` in `scripts/pre-commit-compose-config.sh`.
 Bump them together with `app-bump-versions`.
 Do not bump one alone.

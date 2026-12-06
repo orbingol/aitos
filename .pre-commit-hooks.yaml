@@ -1,0 +1,7 @@
+- id: compose-config
+  name: docker compose config
+  description: Resolve the Compose files with the official Docker image.
+  entry: scripts/pre-commit-compose-config.sh
+  language: script
+  files: ^docker-compose.*\.ya?ml$
+  pass_filenames: false

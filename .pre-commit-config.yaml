@@ -13,7 +13,7 @@ repos:
       - id: end-of-file-fixer
       - id: check-yaml
         # Compose !reset and !override are not PyYAML constructors.
-        # scripts/check-compose-yaml.py parses those files instead.
+        # compose-config resolves those files with the official Docker image.
         exclude: ^docker-compose\.(dev\.yml|test\.yml)$
       - id: check-toml
   - repo: https://github.com/Lucas-C/pre-commit-hooks
@@ -41,13 +41,12 @@ repos:
         files: ^(src|tests|migrations)/
   - repo: local
     hooks:
-      - id: compose-yaml
-        name: compose yaml
-        language: python
-        entry: python scripts/check-compose-yaml.py
-        additional_dependencies: ["pyyaml"]
-        files: ^docker-compose\..*\.ya?ml$
-        require_serial: true
+      - id: compose-config
+        name: docker compose config
+        language: script
+        entry: scripts/pre-commit-compose-config.sh
+        files: ^docker-compose.*\.ya?ml$
+        pass_filenames: false
       - id: eslint
         name: eslint
         language: system

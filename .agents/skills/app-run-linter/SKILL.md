@@ -19,6 +19,8 @@ COMPOSE_PROFILES=tools scripts/container.sh run --rm lint
 
 That runs every hook in `.pre-commit-config.yaml`: whitespace, newlines, YAML, TOML, CRLF, tabs,
 markdownlint, ruff, and the frontend ESLint hook.
+The Compose hook resolves the compose files with `docker:29.10.1-cli`.
+The lint image has no Docker CLI, so that hook skips there. GitHub Actions runs it.
 Hooks may modify the working tree. Run it a second time to confirm it is clean.
 
 The ruff hook `rev` matches the `ruff` version in `uv.lock`. `app-bump-versions` updates both together.
