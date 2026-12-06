@@ -1,0 +1,53 @@
+# Dev override. Use with COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml.
+services:
+  backend:
+    image: aitos-backend:dev
+    build:
+      target: dev
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./src:/app/src
+      - ./prompts:/app/prompts
+      - ./migrations:/app/migrations
+      - ./openapi.yaml:/app/openapi.yaml
+      - ./tests:/app/tests
+      - backend_venv:/app/.venv
+    environment:
+      AITOS_ENV: dev
+
+  tika:
+    ports:
+      - "9998:9998"
+
+  ollama:
+    ports:
+      - "11434:11434"
+
+  frontend:
+    image: aitos-frontend:dev
+    build:
+      target: dev
+    ports: !override ["3001:3001"]
+    volumes:
+      - ./apps/web/src:/app/src
+      - ./apps/web/static:/app/static
+      - web_node_modules:/app/node_modules
+    environment:
+      VITE_USE_POLLING: ${VITE_USE_POLLING:-}
+    healthcheck: !override
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3001').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))",
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 24
+      start_period: 30s
+
+volumes:
+  backend_venv:
+  web_node_modules:

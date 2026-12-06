@@ -45,13 +45,15 @@ After autoupdate, if the ruff hook `rev` moved, match it to the `ruff` version f
 
 ## Images
 
-Bump pulled `image:` tags in `docker-compose.dev.yaml`, `docker-compose.prod.yaml`,
+Bump pulled `image:` tags in `docker-compose.yml`, `docker-compose.dev.yml`,
 `docker-compose.test.yml`, and `docker-compose.cli.yml` only when the user asks.
+The Tika and Ollama images are in `docker-compose.yml`.
 Confirm the tag exists before writing it.
 
 Base images named in `docker/Dockerfile.backend`, `docker/Dockerfile.web`, and `docker/Dockerfile.lint` (`python:3.14-slim`, `node:24-slim`, `node:24-bookworm`,
 `nginxinc/nginx-unprivileged`, `ghcr.io/astral-sh/uv`) stay on those tags unless the request names them.
 
 The Playwright image in `docker-compose.test.yml` (`mcr.microsoft.com/playwright`) follows the `@playwright/test` version.
+The Compose pre-commit hook uses `docker:29.10.1-cli` in `scripts/pre-commit-compose-config.sh`.
 Bump them together with `app-bump-versions`.
 Do not bump one alone.

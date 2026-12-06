@@ -1,6 +1,6 @@
-# Test override compose file: swaps Ollama with the local mock service,
-# and (profile e2e) runs Playwright against the dev frontend.
-# Backend tests are already mounted by docker-compose.dev.yaml.
+# Test override. Layers on the dev set: swaps Ollama with the local mock
+# service, and (profile e2e) runs Playwright against the dev frontend.
+# Backend tests are already mounted by the dev set.
 services:
   ollama:
     build:

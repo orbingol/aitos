@@ -9,37 +9,57 @@ repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v6.0.0
     hooks:
+      # Strip trailing whitespace.
       - id: trailing-whitespace
+      # End each file with a newline.
       - id: end-of-file-fixer
+      # Parse YAML. Dev and test Compose files use tags PyYAML does not know.
       - id: check-yaml
         # Compose !reset and !override are not PyYAML constructors.
-        exclude: ^docker-compose\.(prod\.yaml|test\.yml)$
+        # compose-config resolves those files with the official Docker image.
+        exclude: ^docker-compose\.(dev\.yml|test\.yml)$
+      # Parse TOML, including pyproject.toml.
       - id: check-toml
   - repo: https://github.com/Lucas-C/pre-commit-hooks
     rev: v1.5.6
     hooks:
+      # Reject CRLF line endings.
       - id: forbid-crlf
+      # Rewrite CRLF line endings as LF.
       - id: remove-crlf
+      # Reject tab indentation. The SvelteKit app is formatted with Prettier tabs.
       - id: forbid-tabs
-        # The frontend is formatted with Prettier tabs.
         exclude: ^apps/web/
+      # Rewrite tabs as spaces. The SvelteKit app is formatted with Prettier tabs.
       - id: remove-tabs
         exclude: ^apps/web/
   - repo: https://github.com/DavidAnson/markdownlint-cli2
     rev: v0.24.2
     hooks:
+      # Lint Markdown. Rules live in .markdownlint.yaml.
       - id: markdownlint-cli2
   - repo: https://github.com/astral-sh/ruff-pre-commit
     # Keep this rev on the ruff version in uv.lock (dependency-group dev).
     rev: v0.17.6
     hooks:
+      # Lint Python under src, tests, and migrations, and apply safe fixes.
       - id: ruff-check
         args: [--fix]
         files: ^(src|tests|migrations)/
+      # Format Python under src, tests, and migrations.
       - id: ruff-format
         files: ^(src|tests|migrations)/
   - repo: local
     hooks:
+      # docker compose config in docker:29.10.1-cli. Skips when the Docker CLI is absent.
+      - id: compose-config
+        name: docker compose config
+        language: script
+        entry: scripts/pre-commit-compose-config.sh
+        files: ^docker-compose.*\.ya?ml$
+        # Filenames would be appended to `compose config`, so the script checks every set.
+        pass_filenames: false
+      # Lint apps/web. The script runs npm ci, so it must not overlap another npm hook.
       - id: eslint
         name: eslint
         language: system

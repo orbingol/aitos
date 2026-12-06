@@ -19,6 +19,8 @@ COMPOSE_PROFILES=tools scripts/container.sh run --rm lint
 
 That runs every hook in `.pre-commit-config.yaml`: whitespace, newlines, YAML, TOML, CRLF, tabs,
 markdownlint, ruff, and the frontend ESLint hook.
+The Compose hook resolves the compose files with `docker:29.10.1-cli`.
+The lint image has no Docker CLI, so that hook skips there. GitHub Actions runs it.
 Hooks may modify the working tree. Run it a second time to confirm it is clean.
 
 The ruff hook `rev` matches the `ruff` version in `uv.lock`. `app-bump-versions` updates both together.
@@ -28,8 +30,8 @@ The frontend ESLint hook covers `.js`, `.ts`, and `.svelte`, and installs depend
 ## Backend ruff
 
 ```bash
-scripts/container.sh run --rm backend uv run ruff check src tests migrations
-scripts/container.sh run --rm backend uv run ruff format src tests migrations
+COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml scripts/container.sh run --rm backend uv run ruff check src tests migrations
+COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml scripts/container.sh run --rm backend uv run ruff format src tests migrations
 ```
 
 `pyproject.toml` excludes `src/aitos/api/schemas/generated.py`.
@@ -40,9 +42,9 @@ scripts/container.sh run --rm backend uv run ruff format src tests migrations
 The frontend image has to be built first.
 
 ```bash
-scripts/container.sh run --rm --no-deps frontend npm run lint
-scripts/container.sh run --rm --no-deps frontend npm run check
-scripts/container.sh run --rm --no-deps frontend npm run format:check
+COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml scripts/container.sh run --rm --no-deps frontend npm run lint
+COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml scripts/container.sh run --rm --no-deps frontend npm run check
+COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml scripts/container.sh run --rm --no-deps frontend npm run format:check
 ```
 
 `npm run lint` runs ESLint with `--max-warnings 0`.

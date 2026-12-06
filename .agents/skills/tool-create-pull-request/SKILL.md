@@ -65,7 +65,7 @@ If a new commit was created, read `git log --format='%h %s' origin/HEAD..HEAD` a
 Run the full test suite only when the user asks for it, and only after pre-commit has passed:
 
 ```bash
-./run-tests.sh
+scripts/run-tests.sh
 ```
 
 If the tests fail, tell the user. Do not fix anything. Do not open the pull request or push.
@@ -134,7 +134,7 @@ Describe the whole pull request, not only the newest commits. Leave the title un
 
 ## Create
 
-When no pull request exists for this branch, open the draft only after pre-commit has passed, and after `./run-tests.sh` has passed when the user asked for tests.
+When no pull request exists for this branch, open the draft only after pre-commit has passed, and after `scripts/run-tests.sh` has passed when the user asked for tests.
 
 Push the feature branch, then open the draft:
 

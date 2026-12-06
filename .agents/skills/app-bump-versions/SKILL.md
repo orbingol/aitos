@@ -13,8 +13,8 @@ From the repository root. Do not commit unless the user asks. Leave uv and npm o
 ## Backend
 
 ```bash
-scripts/container.sh run --rm backend uv lock --upgrade
-scripts/container.sh run --rm --no-deps -e AITOS_SKIP_TIKA_WAIT=1 backend uv run pytest -m "not integration"
+COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml scripts/container.sh run --rm backend uv lock --upgrade
+COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml scripts/container.sh run --rm --no-deps -e AITOS_SKIP_TIKA_WAIT=1 backend uv run pytest -m "not integration"
 ```
 
 When the locked `ruff` version changes, set the `astral-sh/ruff-pre-commit` `rev` in `.pre-commit-config.yaml` to `v` plus that version (for example `v0.17.6`).

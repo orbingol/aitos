@@ -20,7 +20,8 @@ Shell tools live under `cli/`. Edit the source here and run it through container
 
 ## Stack
 
-- Backend: Python 3.14, FastAPI, Pydantic, SQLAlchemy 2, Alembic, uv. The published contract is `openapi.yaml` (OpenAPI 3.2.0). Generated models are `src/aitos/api/schemas/generated.py`.
+- Backend: Python 3.14, FastAPI, Pydantic, SQLAlchemy 2, Alembic, uv. The published contract is `openapi.yaml` (OpenAPI 3.2.0).
+  Generated models are `src/aitos/api/schemas/generated.py`.
 - Frontend: SvelteKit 3 (Svelte 5), TypeScript ~6.0.3, Vite 8, Tailwind 4, shadcn-svelte 1.8.2 (vega style, neutral base color, lucide icons), npm (`apps/web/package-lock.json`).
   Static single-page app through `@sveltejs/adapter-static`.
   Types are generated from `openapi.yaml` into `apps/web/src/lib/api/schema.d.ts`.
@@ -57,15 +58,27 @@ Leave Node, npm, uv, Python, and pre-commit uninstalled on the host.
 
 `AITOS_COMPOSE_RUNTIME=docker` or `AITOS_COMPOSE_RUNTIME=opossum` selects the runtime. When unset, the script uses `docker compose` if it runs, otherwise opossum.
 
+Without `COMPOSE_FILE`, both runtimes use `docker-compose.yml` (production).
+Dev is `COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml`.
+That set publishes the backend on 3000, the Vite frontend on 3001, Tika on 9998, and Ollama on 11434.
+`lint` stays under the `tools` profile and needs no prefix.
+Production is `COMPOSE_FILE=docker-compose.yml`, or no `COMPOSE_FILE` at all. It publishes only port 8080.
+Tests are `COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml:docker-compose.test.yml` with `COMPOSE_PROJECT_NAME=aitos-test`. Only `scripts/run-tests.sh` uses that set.
+
+`scripts/container.sh` commands: `up` (`--build`, `--foreground`), `run`, `logs`, `ps`, `stop`, `down`, `exec`, `cp`, `config`, and `runtime` (prints `docker` or `opossum`).
+
 The `lint` service is behind the `tools` profile. Enable it with `COMPOSE_PROFILES=tools`.
 
 ## Preview
 
+Dev set (`COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml`):
+
 - Frontend: <http://localhost:3001>
-- Production frontend: <http://localhost:8080> with `COMPOSE_FILE=docker-compose.dev.yaml:docker-compose.prod.yaml scripts/container.sh up --build`
-- Backend and Swagger UI: <http://localhost:3000/>
+- Backend and Swagger UI: <http://localhost:3000/api/docs> (`/` redirects there). The frontend proxies the same page at <http://localhost:3001/api/docs>.
 - Ollama: <http://localhost:11434>
 - Tika: <http://localhost:9998>
+
+`COMPOSE_FILE=docker-compose.yml scripts/container.sh up --build` serves everything on <http://localhost:8080>, with Swagger at `/api/docs`; no other port is published.
 
 Docker Compose and opossum both honor `COMPOSE_FILE`.
 `scripts/container.sh` takes the subcommand first, so do not pass `-f` to the script.
@@ -73,6 +86,8 @@ Docker Compose and opossum both honor `COMPOSE_FILE`.
 Swagger UI is served from `openapi.yaml`.
 It uses the 3.2 features Swagger UI renders (`info.summary`, tag `summary` and `description`).
 Do not add `QUERY`, `in: querystring`, `itemSchema`, `$self`, or tag `parent` / `kind`.
+Keep `servers` relative (`/`) in `openapi.yaml`, so Swagger works on both ports.
+The spec is served at `/api/openapi.json` and `/api/openapi.yaml`.
 
 ## Surfaces
 
@@ -88,28 +103,44 @@ Do not add `QUERY`, `in: querystring`, `itemSchema`, `$self`, or tag `parent` / 
 - `apps/web/e2e/` — Playwright specs
 - `docker/` — the Dockerfiles, `docker/backend/docker-entrypoint.sh`, and `docker/nginx/nginx.conf`
 - `cli/` — analyzer and builder scripts
-- `docker-compose.dev.yaml` — web stack. `scripts/container.sh` loads this when `COMPOSE_FILE` is unset
-- `docker-compose.prod.yaml` — production override
-- `docker-compose.test.yml` — mock Ollama and the Playwright service
+- `docker-compose.yml` — production base, found without `COMPOSE_FILE`; also `lint`
+- `docker-compose.dev.yml` — dev override
+- `docker-compose.test.yml` — mock Ollama and Playwright on top of dev
 - `docker-compose.cli.yml` — Tika and Ollama for the CLI
 
 ## Verification
 
-- Backend unit tests: `scripts/container.sh run --rm --no-deps -e AITOS_SKIP_TIKA_WAIT=1 backend uv run pytest -m "not integration"`
-- Frontend: `scripts/container.sh run --rm --no-deps frontend npm run check`, `npm run lint`, and `npm run test:coverage`
-- Full stack, including Playwright: `./run-tests.sh`
+- Backend unit tests:
+
+  ```bash
+  export COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml
+  scripts/container.sh run --rm --no-deps -e AITOS_SKIP_TIKA_WAIT=1 \
+    backend uv run pytest -m "not integration"
+  ```
+
+- Frontend:
+
+  ```bash
+  export COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml
+  scripts/container.sh run --rm --no-deps frontend \
+    sh -c 'npm run check && npm run lint && npm run format:check && npm run test:coverage'
+  ```
+
+- Full stack, including Playwright: `scripts/run-tests.sh` (separate `aitos-test` project)
 - Lint: `COMPOSE_PROFILES=tools scripts/container.sh run --rm lint` (a second run should be clean)
 - Workflows: `actionlint` in a container, as described in `app-run-linter`
-- Production smoke: `COMPOSE_FILE=docker-compose.dev.yaml:docker-compose.prod.yaml scripts/container.sh up --build`.
+- Production smoke: `COMPOSE_FILE=docker-compose.yml scripts/container.sh up --build`.
   Open <http://localhost:8080>, reload a deep link, and run one analysis.
-- UI: <http://localhost:3001> can upload a CV, create a job description, analyze, open a report, toggle dark mode, and reload a direct link. Swagger is at <http://localhost:3000/>
+  Open <http://localhost:8080/api/docs>.
+- UI: <http://localhost:3001> can upload a CV, create a job description, analyze, open a report, toggle dark mode, and reload a direct link.
+  Swagger is at <http://localhost:3000/api/docs>.
 
 GitHub Actions: [`.github/workflows/tests-app.yml`](.github/workflows/tests-app.yml) and [`.github/workflows/pre-commit.yml`](.github/workflows/pre-commit.yml).
 
 ## Skills
 
 - `app-start-dev-server` — start, logs, stop, and rebuild after a lockfile change
-- `app-run-tests` — `run-tests.sh`, pytest markers, frontend Vitest, and Playwright
+- `app-run-tests` — `scripts/run-tests.sh`, pytest markers, frontend Vitest, and Playwright
 - `app-run-linter` — pre-commit, ruff, ESLint, actionlint
 - `app-manage-database` — Alembic upgrade, a new revision, resetting the data volume
 - `app-regenerate-api-models` — edit the OpenAPI 3.2 contract, regenerate Pydantic models, and run `gen:api`
