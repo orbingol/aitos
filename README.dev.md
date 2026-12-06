@@ -4,7 +4,9 @@ The web app and the CLI run from containers.
 `scripts/container.sh` uses Docker Compose when `docker compose version` succeeds, and [opossum](https://suruseas.github.io/opossum/) otherwise.
 `AITOS_COMPOSE_RUNTIME=docker` or `AITOS_COMPOSE_RUNTIME=opossum` forces one.
 
-Nothing is installed on the host. For a product overview see [README.md](README.md).
+Nothing is installed on the host.
+Node.js, Python, and Ollama run in containers.
+For a product overview see [README.md](README.md).
 
 ## Guides
 
@@ -25,6 +27,10 @@ scripts/container.sh down
 - Backend and Swagger UI: <http://localhost:3000>
 - Ollama: <http://localhost:11434>
 - Tika: <http://localhost:9998>
+
+The web UI is a static SvelteKit app.
+Vite serves it in development.
+The production override serves that build with nginx.
 
 The backend entrypoint creates the SQLite database and runs `alembic upgrade head`.
 Source, `prompts/`, migrations, and `openapi.yaml` are bind-mounted, and uvicorn reloads, so a prompt edit does not need an image rebuild.
@@ -56,6 +62,8 @@ To use Ollama on the host, including MLX tags on Apple Silicon, see [backend/REA
 
 `scripts/container.sh` loads `docker-compose.dev.yaml` when `COMPOSE_FILE` is unset.
 Set `COMPOSE_FILE=docker-compose.dev.yaml:docker-compose.prod.yaml` for the production stack.
+That pair is the same as `docker compose -f docker-compose.dev.yaml -f docker-compose.prod.yaml`.
+`scripts/container.sh up` runs `docker compose up -d`.
 Docker Compose and opossum both honor `COMPOSE_FILE`.
 `scripts/container.sh` takes the subcommand first, so do not pass `-f` to the script.
 
