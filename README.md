@@ -62,7 +62,7 @@ Development setup, the API, and the web UI are covered in [README.dev.md](README
 
 ## License
 
-[MIT License](LICENSE)
+[MIT](LICENSE)
 
 ---
 
