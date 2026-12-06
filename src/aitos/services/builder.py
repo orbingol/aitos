@@ -137,11 +137,5 @@ def _first_file(directory: Path, stem: str, extensions: tuple[str, ...]) -> Path
 def _render_examples(sections: list[tuple[int, str, str]]) -> str:
     blocks: list[str] = []
     for index, cv_text, job_text in sections:
-        blocks.append(
-            f"\n=== EXAMPLE {index} ===\n\n"
-            f"-- CV {index} --\n"
-            f"{cv_text}\n\n"
-            f"-- JOB {index} --\n"
-            f"{job_text}\n\n"
-        )
+        blocks.append(f"\n=== EXAMPLE {index} ===\n\n-- CV {index} --\n{cv_text}\n\n-- JOB {index} --\n{job_text}\n\n")
     return "".join(blocks)
