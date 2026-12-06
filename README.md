@@ -17,28 +17,20 @@ simulating Applicant Tracking System (ATS) behavior to help job seekers understa
 
 ### Web Application
 
-```bash
-scripts/container.sh up --build
-```
-
-`scripts/container.sh` uses Docker Compose when it is available, and opossum otherwise. `AITOS_COMPOSE_RUNTIME=docker` or `AITOS_COMPOSE_RUNTIME=opossum` selects one.
-
-- Frontend: <http://localhost:3001>
-- Backend API and Swagger UI: <http://localhost:3000>
-
-The web UI is a static SvelteKit app.
-Vite serves it in development.
-
-Docker pulls all required services. No local Node.js, Python, or Ollama installation needed.
-
-The production stack serves that UI with nginx:
+Build and start the production stack:
 
 ```bash
-COMPOSE_FILE=docker-compose.dev.yaml:docker-compose.prod.yaml scripts/container.sh up --build
+docker compose -f docker-compose.dev.yaml -f docker-compose.prod.yaml up --build -d
 ```
 
-The production UI is at <http://localhost:8080>.
-Docker Compose and opossum both honor `COMPOSE_FILE`.
+`docker-compose.dev.yaml` defines the services.
+`docker-compose.prod.yaml` serves the UI with nginx.
+
+- UI: <http://localhost:8080>
+- API and Swagger UI: <http://localhost:3000>
+
+Docker pulls the images.
+Node.js, Python, and Ollama run in those containers.
 
 ### CLI Tools
 
@@ -70,7 +62,7 @@ Development setup, the API, and the web UI are covered in [README.dev.md](README
 
 ## License
 
-[MIT License](LICENSE)
+[MIT](LICENSE)
 
 ---
 
