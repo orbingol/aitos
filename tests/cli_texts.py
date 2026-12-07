@@ -7,11 +7,7 @@ directory instead of reading tracked files.
 from pathlib import Path
 
 RESUME_TEXT = (
-    "John Doe\n"
-    "Software Engineer\n"
-    "Experience: 5 years of Python and Java development.\n"
-    "Skills: Python, Java, Docker, Kubernetes, AWS.\n"
-    "Education: BS in Computer Science.\n"
+    "John Doe\nSoftware Engineer\nExperience: 5 years of Python and Java development.\nSkills: Python, Java, Docker, Kubernetes, AWS.\nEducation: BS in Computer Science.\n"
 )
 
 JOB_TEXT = (
