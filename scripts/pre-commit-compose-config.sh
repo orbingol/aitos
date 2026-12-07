@@ -28,4 +28,3 @@ config() {
 config -f docker-compose.yml
 config -f docker-compose.yml -f docker-compose.dev.yml
 config -f docker-compose.yml -f docker-compose.dev.yml -f docker-compose.test.yml --profile e2e
-config -f docker-compose.cli.yml

@@ -4,7 +4,8 @@ description: >-
   Bumps backend Python dependencies with uv and frontend npm dependencies.
   Use when updating pyproject.toml, uv.lock, apps/web/package.json, or apps/web/package-lock.json.
   Also keeps the ruff-pre-commit rev aligned with the locked ruff version.
-  Base dependencies must stay usable without the API stack. API-only packages go in the [server] extra.
+  Base dependencies must stay usable without the API stack. Typer stays in the base dependencies.
+  API-only packages go in the [server] extra.
 ---
 
 # Bump application versions
@@ -14,6 +15,7 @@ From the repository root. Do not commit unless the user asks. Leave uv and npm o
 ## Backend
 
 A new base dependency must be safe to import without the API stack.
+Typer is a base dependency. The console script is `aitos`. Do not move Typer into the `[server]` extra.
 API-only packages go in the `[server]` extra: FastAPI, uvicorn, SQLAlchemy, aiosqlite, Alembic, and python-multipart.
 `tests/unit/test_import_boundaries.py` enforces that split.
 `uv lock --upgrade` is unchanged.

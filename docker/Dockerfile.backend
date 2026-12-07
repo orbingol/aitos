@@ -10,6 +10,7 @@ ENV UV_LINK_MODE=copy \
     UV_COMPILE_BYTECODE=1 \
     UV_PYTHON_DOWNLOADS=never \
     UV_PROJECT_ENVIRONMENT=/app/.venv \
+    PATH="/app/.venv/bin:${PATH}" \
     PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1
 
@@ -38,7 +39,7 @@ RUN chmod +x /docker-entrypoint.sh
 
 EXPOSE 3000
 ENTRYPOINT ["/docker-entrypoint.sh"]
-CMD ["uv", "run", "uvicorn", "aitos.main:app", "--host", "0.0.0.0", "--port", "3000", "--reload"]
+CMD ["uv", "run", "aitos", "serve", "--host", "0.0.0.0", "--port", "3000", "--reload"]
 
 FROM deps AS runtime
 
@@ -56,4 +57,4 @@ RUN chmod +x /docker-entrypoint.sh \
 USER app
 EXPOSE 3000
 ENTRYPOINT ["/docker-entrypoint.sh"]
-CMD ["uv", "run", "--no-dev", "uvicorn", "aitos.main:app", "--host", "0.0.0.0", "--port", "3000"]
+CMD ["uv", "run", "--no-dev", "aitos", "serve", "--host", "0.0.0.0", "--port", "3000"]

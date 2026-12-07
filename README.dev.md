@@ -1,6 +1,8 @@
 # AiToS - Development
 
 The web app and the CLI run from containers.
+End users install the wheel. See [Install](README.md#install).
+Developers never install the wheel or run `aitos setup` on the host.
 `scripts/container.sh` uses Docker Compose when `docker compose version` succeeds, and [opossum](https://suruseas.github.io/opossum/) otherwise.
 `AITOS_COMPOSE_RUNTIME=docker` or `AITOS_COMPOSE_RUNTIME=opossum` forces one.
 
@@ -14,7 +16,7 @@ For a product overview see [README.md](README.md).
 
 - [Backend](#backend) — HTTP routes, scoring, and pytest. Configuration is in [Configuration](#configuration). Model regeneration is in [Model regeneration](#model-regeneration).
 - [Frontend development](apps/web/README.dev.md) — routes and shared components. Run, configuration, tests, and npm are in [apps/web/README.md](apps/web/README.md).
-- [CLI](cli/README.md) — analyzer and builder scripts
+- [CLI development](#cli-development) — the `aitos` command, the `cli` service, and the wheel
 
 ## Run
 
@@ -36,7 +38,9 @@ Vite serves it in development.
 Production serves that build with nginx on port 8080.
 
 The backend entrypoint creates the SQLite database and runs `alembic upgrade head`.
-`src/`, `migrations/`, `tests/`, and `openapi.yaml` are bind-mounted, and uvicorn reloads.
+`src/`, `migrations/`, `tests/`, and `openapi.yaml` are bind-mounted.
+Development runs `uv run aitos serve --host 0.0.0.0 --port 3000 --reload`.
+The runtime image runs `uv run --no-dev aitos serve --host 0.0.0.0 --port 3000`.
 Prompt templates in `src/aitos/prompts/` are inside the `src/` mount, so an edit does not need an image rebuild.
 
 To use Ollama on the host, including MLX tags on Apple Silicon, see [Configuration](#configuration).
@@ -44,17 +48,18 @@ To use Ollama on the host, including MLX tags on Apple Silicon, see [Configurati
 ## Layout
 
 - `src/aitos/` — the FastAPI app and services
+- `src/aitos/cli/` — the `aitos` command (analyze, build, setup, serve)
 - `migrations/`, `openapi.yaml`, `pyproject.toml`, `uv.lock`
-- `tests/`
+- `tests/` — pytest, including `tests/unit/cli/`
+- `.examples/data/` — sample resumes and job descriptions
 - `apps/web/` — the SvelteKit UI
 - `docker/` — the Dockerfiles, `docker/backend/docker-entrypoint.sh`, and `docker/nginx/nginx.conf`
 - `scripts/` — `scripts/container.sh`, `scripts/run-tests.sh`, and `scripts/pre-commit-eslint.sh`
-- [src/aitos/prompts/](src/aitos/prompts/) — YAML prompt templates shared by the backend and the CLI. `cli/prompts` is a symlink to it
-- `cli/` — analyzer and builder scripts
-- `docker-compose.yml` — production base, found without `COMPOSE_FILE`. nginx serves the UI on port 8080
-- `docker-compose.dev.yml` — dev override
-- `docker-compose.cli.yml` — Tika and Ollama for the CLI
+- [src/aitos/prompts/](src/aitos/prompts/) — YAML prompt templates shared by the backend and the CLI
+- `docker-compose.yml` — production base, found without `COMPOSE_FILE`. nginx serves the UI on port 8080. Also `lint`, `cli` (profile `tools`), and `ollama-init` (profile `init`)
+- `docker-compose.dev.yml` — dev override. The `cli` service uses `aitos-backend:dev` and mounts `./src`
 - `docker-compose.test.yml` — mock Ollama and Playwright on top of dev, for `scripts/run-tests.sh`
+- `.github/workflows/release.yml` — wheel and sdist on a published GitHub release
 
 ## Commands
 
@@ -69,6 +74,9 @@ To use Ollama on the host, including MLX tags on Apple Silicon, see [Configurati
 | Python matrix (V9) | Unit tests on Python 3.12, 3.13, 3.14, and 3.15. The command is in the block under this table |
 | `scripts/container.sh runtime` | Print `docker` or `opossum` |
 | `COMPOSE_PROFILES=tools scripts/container.sh run --rm lint` | pre-commit (ruff, ESLint, markdownlint) |
+| `COMPOSE_PROFILES=tools scripts/container.sh run --rm cli analyze <resume> <job>` | Runtime-image CLI. Set `AITOS_CLI_DATA` (default `./.examples/data`) |
+| `COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml COMPOSE_PROFILES=tools scripts/container.sh run --rm cli analyze <resume> <job>` | Dev-tree CLI |
+| `COMPOSE_PROFILES=init OLLAMA_INIT_MODELS="..." scripts/container.sh up ollama-init` | Pull models into the base Ollama volume |
 
 ```bash
 export COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml
@@ -99,7 +107,31 @@ Docker Compose and opossum both honor `COMPOSE_FILE`.
 
 GitHub Actions runs the web app workflow on pushes and pull requests that touch `src/`, `tests/`, `migrations/`, `apps/web/`, `docker/`, Compose files, or `scripts/run-tests.sh`.
 The `python-matrix` job installs the `[server]` extra and runs the unit tests on Python 3.12, 3.13, 3.14, and 3.15.
-See `.github/workflows/tests-app.yml`.
+The `wheel` job builds with `SETUPTOOLS_SCM_PRETEND_VERSION=0.0.0` and smoke-tests `python:3.12-slim` and `python:3.15-slim`.
+It checks `aitos --version`, `aitos analyze --help`, the prompts resource, that `import fastapi` fails, and that `aitos setup --check` exits non-zero and mentions Ollama.
+`.github/workflows/release.yml` builds the wheel and sdist with `uv` and uploads the wheel, the sdist, and `SHA256SUMS` on a published release.
+`workflow_dispatch` takes a `version` input and does not upload.
+See `.github/workflows/tests-app.yml` and `.github/workflows/release.yml`.
+
+## CLI development
+
+The command lives in `src/aitos/cli/`.
+Commands are `analyze`, `build`, `setup`, `serve`, and `--version`.
+Config is `$AITOS_HOME/config`, then `$XDG_CONFIG_HOME/aitos`, then `~/.config/aitos`.
+Data is `$AITOS_HOME/data`, then `$XDG_DATA_HOME/aitos`, then `~/.local/share/aitos`.
+Settings load `aitos.env` from the config directory, then `.env` in the working directory. Later files win. Environment variables win over both.
+
+The Compose service `cli` (profile `tools`) sets the entrypoint to `aitos` and the working directory to `/data`.
+The volume is `${AITOS_CLI_DATA:-./.examples/data}`.
+Without `COMPOSE_FILE` the image is `aitos-backend:runtime`.
+With `COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml` the image is `aitos-backend:dev` and `./src` is mounted.
+The service publishes no ports. Production still publishes only port 8080.
+`ollama-init` (profile `init`) pulls the models in `OLLAMA_INIT_MODELS`.
+The `ollama` service mounts `${OLLAMA_MODELS_PATH:-ollama_data}` at `/root/.ollama`.
+
+Unit tests are in `tests/unit/cli/`. Fixtures are in `tests/fixtures/cli/`. Samples are in `.examples/data/`.
+Build and smoke-test the wheel with `app-release-cli-wheel`.
+Do not install the wheel or run `aitos setup` on the host. End-user install and setup are in [README.md](README.md#install).
 
 ## Backend
 
@@ -122,7 +154,7 @@ Commands below run from the repository root.
 - `src/aitos/db/` — models, the database class, repositories
 - `src/aitos/utilities/` — shared functions
 - `migrations/` — Alembic revisions
-- `src/aitos/prompts/` — shared YAML templates inside the `src/` mount. `cli/prompts` is a symlink to it
+- `src/aitos/prompts/` — shared YAML templates inside the `src/` mount
 - `tests/` — pytest (`unit` and `integration` markers)
 
 ### Run
@@ -135,7 +167,9 @@ Swagger UI is at <http://localhost:3000/api/docs> (`/` redirects there).
 The published contract is `openapi.yaml`. FastAPI's own schema is not served.
 The spec is at `/api/openapi.json` and `/api/openapi.yaml`.
 
-The container entrypoint waits for Tika, runs `alembic upgrade head`, then starts uvicorn.
+The container entrypoint waits for Tika, runs `alembic upgrade head`, then starts `aitos serve`.
+Development runs `uv run aitos serve --host 0.0.0.0 --port 3000 --reload`.
+The runtime image runs `uv run --no-dev aitos serve --host 0.0.0.0 --port 3000`.
 
 ### CVs
 
