@@ -322,7 +322,7 @@ describe('models page', () => {
 	it('shows a Cloud badge on a remote model without renaming its heading', () => {
 		renderPage({ models: [installedModel('gemma3:cloud', { remote: true })] });
 
-		expect(screen.getByRole('heading', { name: 'gemma3:cloud', exact: true })).toBeTruthy();
+		expect(screen.getByRole('heading', { name: /^gemma3:cloud$/ })).toBeTruthy();
 		expect(screen.getByText('Cloud')).toBeTruthy();
 		expect(screen.getByRole('button', { name: 'Delete gemma3:cloud' })).toBeTruthy();
 	});
@@ -346,7 +346,7 @@ describe('models page', () => {
 		});
 
 		expect(screen.getByRole('heading', { name: 'OpenAI-compatible' })).toBeTruthy();
-		expect(screen.getByRole('heading', { name: 'mock-compat', exact: true })).toBeTruthy();
+		expect(screen.getByRole('heading', { name: /^mock-compat$/ })).toBeTruthy();
 		expect(screen.getByText('Cloud')).toBeTruthy();
 		expect(screen.queryByRole('button', { name: 'Install' })).toBeNull();
 		expect(screen.queryByRole('button', { name: 'Delete mock-compat' })).toBeNull();

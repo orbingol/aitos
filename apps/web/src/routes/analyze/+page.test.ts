@@ -277,11 +277,11 @@ describe('Start a New Analysis page', () => {
 
 		expect(await screen.findByText('OpenAI-compatible')).toBeTruthy();
 		expect(screen.getByText('Ollama')).toBeTruthy();
-		const local = screen.getByRole('option', { name: 'gemma3:latest', exact: true });
+		const local = screen.getByRole('option', { name: /^gemma3:latest$/ });
 		expect(local.textContent).not.toContain('Cloud');
-		const cloud = screen.getByRole('option', { name: 'gemma3:cloud', exact: true });
+		const cloud = screen.getByRole('option', { name: /^gemma3:cloud$/ });
 		expect(cloud.textContent).toContain('Cloud');
-		const compatOption = screen.getByRole('option', { name: 'mock-compat', exact: true });
+		const compatOption = screen.getByRole('option', { name: /^mock-compat$/ });
 		expect(compatOption.textContent).toContain('Cloud');
 	});
 
