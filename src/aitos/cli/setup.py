@@ -122,10 +122,7 @@ def _offer_env_file(settings: Settings, *, check: bool, yes: bool) -> None:
         else:
             typer.echo(f"User env file is absent: {path}")
         return
-    if path.is_file():
-        message = f"Overwrite {path} with OLLAMA_URL and TIKA_URL?"
-    else:
-        message = f"Write {path} with OLLAMA_URL and TIKA_URL?"
+    message = f"Overwrite {path} with OLLAMA_URL and TIKA_URL?" if path.is_file() else f"Write {path} with OLLAMA_URL and TIKA_URL?"
     if not _confirmed(yes, message):
         typer.echo(f"Skipped {path}.")
         return
