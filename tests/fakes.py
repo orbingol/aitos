@@ -33,6 +33,7 @@ class FakeOllamaGateway:
                     "parameter_size": "4B",
                     "parent_model": "",
                 },
+                "remote": False,
             }
         ]
 

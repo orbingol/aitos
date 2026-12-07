@@ -75,8 +75,10 @@ replacing any values already in the environment.
    scripts/run-tests.sh
 
 It layers ``docker-compose.test.yml`` on the dev set as project ``aitos-test``.
-That file replaces Ollama with the mock in ``tests/mock_ollama``. The script
-waits for the backend, the mock, and the frontend, then runs:
+That file replaces Ollama with the mock in ``tests/mock_ollama`` and adds
+``mock-openai`` from ``tests/mock_openai``. The backend's
+``OPENAI_COMPAT_URL`` points at ``http://mock-openai:8000``. The script
+waits for the backend, the mocks, and the frontend, then runs:
 
 - ``uv run pytest --cov=aitos`` in the backend, with no marker filter.
   Integration tests call the mock. Unit tests keep their in-process fakes.

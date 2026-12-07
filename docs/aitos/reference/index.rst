@@ -3,16 +3,6 @@
 API reference
 =============
 
-You open one page per layer: services, gateways, the HTTP API, the
-database, the CLI package, and the core modules. Each page links to the
-guide that explains how you use that layer.
-
-.. toctree::
-   :maxdepth: 1
-
-   services
-   gateways
-   api
-   db
-   cli
-   core
+You open one page per layer. Each page links to the guide that explains
+how you use that layer. The pages are :doc:`services`, :doc:`gateways`,
+:doc:`api`, :doc:`db`, :doc:`cli`, and :doc:`core`.

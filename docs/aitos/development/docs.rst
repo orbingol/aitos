@@ -6,6 +6,11 @@ Agents serve it with the dev ``docs`` service. Both paths use Sphinx. The
 source pages are ``docs/aitos/``. ``docs/conf.py`` and ``docs/Makefile`` sit
 next to that directory.
 
+Autodoc imports the service, API, and database modules. Those imports need
+the ``server`` extra, so you sync with ``uv sync --all-extras`` before the
+first build. Without that extra, Sphinx prints a traceback for every module
+it cannot import.
+
 Build
 -----
 

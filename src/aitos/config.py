@@ -2,9 +2,9 @@
 
 The API builds ``Settings`` in ``main`` before constructing the application.
 The CLI builds its own ``Settings`` for analyze, generate, and setup. Those
-objects choose the database, the upload directory, and the Tika and Ollama
-servers. ``sync_database_url`` gives Alembic a synchronous URL for the same
-database.
+objects choose the database, the upload directory, the Tika and Ollama
+servers, and an optional OpenAI-compatible provider. ``sync_database_url``
+gives Alembic a synchronous URL for the same database.
 """
 
 from importlib.resources import files
@@ -75,6 +75,18 @@ class Settings(BaseSettings):
         ollama_mlx: When true, recommended models use the Apple Silicon tag
             from ``recommended-models.yaml``. Use this only when ``ollama_url``
             points at native Ollama on Apple Silicon.
+        openai_compat_url: Base URL of an OpenAI-compatible server. Empty
+            disables that provider. ``OPENAI_COMPAT_URL`` overrides it.
+        openai_compat_label: Name shown for that provider.
+            ``OPENAI_COMPAT_LABEL`` overrides it.
+        openai_compat_remote: When true, that provider runs off this machine.
+            ``OPENAI_COMPAT_REMOTE`` overrides it.
+        openai_compat_api_key_file: File whose contents are the API key. Empty
+            sends no key. The file is read once when the provider registry is
+            built. ``OPENAI_COMPAT_API_KEY_FILE`` overrides it.
+        llm_timeout_s: How long one provider request may run, in seconds.
+            This applies to Ollama and to the OpenAI-compatible provider.
+            ``LLM_TIMEOUT_S`` overrides it.
         prompts_dir: Directory that overrides the packaged prompt templates.
             Empty uses the templates in ``aitos.prompts``. Read from
             ``AITOS_PROMPTS_DIR`` or ``PROMPTS_DIR``.
@@ -100,6 +112,11 @@ class Settings(BaseSettings):
     tika_timeout_ms: int = 10_000
     ollama_url: str = "http://localhost:11434"
     ollama_mlx: bool = False
+    openai_compat_url: str = ""
+    openai_compat_label: str = "OpenAI-compatible"
+    openai_compat_remote: bool = True
+    openai_compat_api_key_file: str = ""
+    llm_timeout_s: float = 600
     prompts_dir: str = Field(
         default="",
         validation_alias=AliasChoices("AITOS_PROMPTS_DIR", "PROMPTS_DIR"),

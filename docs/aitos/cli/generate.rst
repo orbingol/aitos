@@ -4,8 +4,9 @@
 ==================
 
 You write one tailored CV from example resume and job pairs plus a target
-job. The command extracts those files, fills the builder prompt, and saves
-the model's plain text.
+job. The command extracts those files, fills the builder prompt, and asks
+the selected provider. The default provider is Ollama. The model's plain
+text is saved.
 
 .. code-block:: bash
 
@@ -108,7 +109,8 @@ The default prompt is ``cv-builder-default.yaml``. It names ``gemma4:31b``
 and asks for a plain-text CV that follows your examples, stays inside the
 material you supplied, and avoids tables, columns, and graphics.
 ``--prompt`` and ``--model`` work as they do for :doc:`analyze`: a bare
-model name becomes ``<name>:latest``.
+model name becomes ``<name>:latest``. ``--provider`` chooses the provider
+id and defaults to ``ollama``. An unknown id exits 1.
 
 ``--story`` is optional. Omit it and the prompt's story section is empty.
 ``--extractor``, ``--poppler``, ``--tika-url``, and ``--ollama-url`` match
@@ -119,6 +121,7 @@ model name becomes ``<name>:latest``.
    aitos generate ./pairs target.txt --story story.txt
    aitos generate ./pairs target.txt --output tailored.txt --extractor local
    aitos generate ./pairs target.txt --model gemma4:e4b
+   aitos generate ./pairs target.txt --provider ollama --model gemma4:e4b
 
 .. note::
 

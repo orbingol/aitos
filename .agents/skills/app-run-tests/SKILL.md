@@ -12,7 +12,11 @@ Run from the repository root. Leave pytest, Node, npm, and uv off the host.
 
 ## Full stack
 
-`scripts/run-tests.sh` layers `docker-compose.test.yml` on the dev set. The test file replaces Ollama with the Python mock.
+`scripts/run-tests.sh` layers `docker-compose.test.yml` on the dev set.
+The test file replaces Ollama with the Python mock and adds `mock-openai` from `tests/mock_openai`.
+The backend's `OPENAI_COMPAT_URL` is `http://mock-openai:8000`.
+The mock serves `GET /v1/models` and `POST /v1/chat/completions` with the same canned report as `tests/mock_ollama`.
+`mock_ollama` also lists `gemma3:cloud`.
 It runs as compose project `aitos-test`, so `down -v` leaves the dev volumes alone. The first run takes longer.
 It waits for the backend, Ollama, and the frontend healthcheck, runs `uv run pytest --cov=aitos` in the backend,
 then `npm run test:coverage` in the frontend, then the Playwright `e2e` service, and tears the stack down.

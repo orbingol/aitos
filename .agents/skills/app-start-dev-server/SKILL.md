@@ -34,6 +34,20 @@ The runtime image runs `uv run --no-default-groups aitos serve --host 0.0.0.0 --
 Prompt edits under `src/aitos/prompts/` reload through the `src/` mount, so they do not need an image rebuild.
 The dev `docs` service (`aitos-docs:dev`) reloads the Sphinx guide. See `app-build-docs`.
 
+`docker-compose.yml` includes `docker-compose.config.yml`.
+That file sets `OPENAI_COMPAT_*` and `LLM_TIMEOUT_S` on the backend.
+The URL is empty unless you edit it, so the OpenAI-compatible provider stays off.
+The API key is a commented Compose secret. Uncomment it only when the key file exists.
+See `docs/aitos/guide/providers.rst`.
+
+Ollama Cloud uses the local daemon. With the stack running:
+
+```bash
+COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml scripts/container.sh exec ollama ollama signin
+```
+
+`uv run poe ollama-signin` is the same command. `down -v` deletes `ollama_data` and signs the container out.
+
 Set `VITE_USE_POLLING=true` when the runtime does not deliver file events, so Vite reloads on edits.
 Compose passes `VITE_USE_POLLING` through.
 

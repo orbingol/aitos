@@ -18,6 +18,7 @@ SERVICE_MODULES = (
     "aitos.services.extractor",
     "aitos.services.prompts",
     "aitos.services.errors",
+    "aitos.services.providers",
     "aitos.gateways",
     "aitos.gateways.ollama",
     "aitos.gateways.tika",

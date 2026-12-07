@@ -146,6 +146,7 @@ artifacts/
 .DS_Store
 Thumbs.db
 .data/
+.secrets/
 *.db
 *.db-journal
 *.pdf

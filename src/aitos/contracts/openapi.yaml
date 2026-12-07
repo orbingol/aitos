@@ -24,6 +24,9 @@ tags:
   - name: ollama
     summary: Models
     description: List, install, and remove Ollama models.
+  - name: providers
+    summary: Providers
+    description: List configured model providers and the models each one exposes.
 paths:
   /health:
     get:
@@ -248,6 +251,8 @@ paths:
                 $ref: "#/components/schemas/AnalyzeResponse"
         "400":
           $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
         "500":
           $ref: "#/components/responses/InternalError"
 
@@ -405,6 +410,98 @@ paths:
         "500":
           $ref: "#/components/responses/InternalError"
 
+  /api/providers:
+    get:
+      tags: [providers]
+      operationId: listProviders
+      summary: List configured providers
+      responses:
+        "200":
+          description: Providers this server can call. The list never includes a key or a URL.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProvidersResponse"
+        "500":
+          $ref: "#/components/responses/InternalError"
+
+  /api/providers/{id}/models:
+    parameters:
+      - $ref: "#/components/parameters/ResourceId"
+    get:
+      tags: [providers]
+      operationId: listProviderModels
+      summary: List models for one provider
+      responses:
+        "200":
+          description: Models the provider exposes.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProviderModelsResponse"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "500":
+          $ref: "#/components/responses/InternalError"
+
+  /api/providers/{id}/pull:
+    parameters:
+      - $ref: "#/components/parameters/ResourceId"
+    post:
+      tags: [providers]
+      operationId: pullProviderModel
+      summary: Install a model on one provider
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ModelNameRequest"
+      responses:
+        "200":
+          description: The model finished installing.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ModelPullResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "500":
+          $ref: "#/components/responses/InternalError"
+
+  /api/providers/{id}/delete:
+    parameters:
+      - $ref: "#/components/parameters/ResourceId"
+    delete:
+      tags: [providers]
+      operationId: deleteProviderModel
+      summary: Delete a model from one provider
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ModelNameRequest"
+      responses:
+        "200":
+          description: The model was deleted.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ModelDeleteResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "500":
+          $ref: "#/components/responses/InternalError"
+
 components:
   parameters:
     ResourceId:
@@ -422,6 +519,12 @@ components:
             $ref: "#/components/schemas/ErrorResponse"
     NotFound:
       description: No record exists for the given id.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+    Conflict:
+      description: This provider cannot pull or delete models.
       content:
         application/json:
           schema:
@@ -455,6 +558,11 @@ components:
           type: boolean
         ollama:
           type: boolean
+        providers:
+          type: object
+          additionalProperties:
+            type: boolean
+          description: Reachability of each configured provider. A failing optional provider does not fail this check.
     CVUploadRequest:
       type: object
       required: [file]
@@ -556,6 +664,10 @@ components:
           type: string
         model:
           type: string
+        provider:
+          type: string
+          default: ollama
+          description: Provider that runs the model. Defaults to ollama.
     AnalyzeResponse:
       type: object
       required: [reportId]
@@ -564,11 +676,13 @@ components:
           type: string
     ReportListItem:
       type: object
-      required: [id, model, createdAt, resumeId, jobDescriptionId, cvFilename, jdTitle, score]
+      required: [id, model, provider, createdAt, resumeId, jobDescriptionId, cvFilename, jdTitle, score]
       properties:
         id:
           type: string
         model:
+          type: string
+        provider:
           type: string
         createdAt:
           type: string
@@ -614,6 +728,7 @@ components:
       required:
         - id
         - model
+        - provider
         - jsonReport
         - humanReport
         - createdAt
@@ -626,6 +741,8 @@ components:
         id:
           type: string
         model:
+          type: string
+        provider:
           type: string
         jsonReport:
           type: object
@@ -652,6 +769,10 @@ components:
       properties:
         model:
           type: string
+        provider:
+          type: string
+          default: ollama
+          description: Provider that runs the model. Defaults to ollama.
     ReanalyzeResponse:
       type: object
       required: [id, status]
@@ -684,6 +805,9 @@ components:
           format: date-time
         details:
           $ref: "#/components/schemas/ModelDetails"
+        remote:
+          type: boolean
+          description: True when the model runs off this machine, such as an Ollama Cloud tag.
     OllamaTagsResponse:
       type: object
       required: [models]
@@ -730,3 +854,51 @@ components:
           type: boolean
         message:
           type: string
+    Provider:
+      type: object
+      required: [id, label, kind, remote, canPull, canDelete, healthy]
+      properties:
+        id:
+          type: string
+        label:
+          type: string
+        kind:
+          type: string
+          enum: [ollama, openai-compatible]
+        remote:
+          type: boolean
+        canPull:
+          type: boolean
+        canDelete:
+          type: boolean
+        healthy:
+          type: boolean
+    ProvidersResponse:
+      type: object
+      required: [providers]
+      properties:
+        providers:
+          type: array
+          items:
+            $ref: "#/components/schemas/Provider"
+    ProviderModel:
+      type: object
+      required: [name, remote]
+      properties:
+        name:
+          type: string
+        remote:
+          type: boolean
+        size:
+          type: integer
+        modifiedAt:
+          type: string
+          format: date-time
+    ProviderModelsResponse:
+      type: object
+      required: [models]
+      properties:
+        models:
+          type: array
+          items:
+            $ref: "#/components/schemas/ProviderModel"

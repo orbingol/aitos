@@ -45,13 +45,13 @@ def test_create_makes_the_schema_and_check_reports_it(monkeypatch: pytest.Monkey
     current = _invoke("db", "check")
 
     assert created.exit_code == 0
-    assert "Database schema is current (0001_initial)." in created.stdout
+    assert "Database schema is current (0002_report_provider)." in created.stdout
     assert current.exit_code == 0
     assert current.stdout == created.stdout
     with sqlite3.connect(database) as connection:
         revision = connection.execute("select version_num from alembic_version").fetchone()
         tables = {row[0] for row in connection.execute("select name from sqlite_master where type = 'table'")}
-    assert revision == ("0001_initial",)
+    assert revision == ("0002_report_provider",)
     assert {"resumes", "job_descriptions", "reports"} <= tables
 
 
@@ -138,7 +138,7 @@ def test_upgrade_migrates_an_outdated_schema(monkeypatch: pytest.MonkeyPatch, tm
 
     assert stale.exit_code == 1
     assert "is at 0000_old" in stale.stderr
-    assert "expect 0001_initial" in stale.stderr
+    assert "expect 0002_report_provider" in stale.stderr
     assert migrated.exit_code == 1
     assert "Database upgrade failed:" in migrated.stderr
     assert "0000_old" in migrated.stderr

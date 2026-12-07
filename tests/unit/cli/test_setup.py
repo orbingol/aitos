@@ -31,6 +31,11 @@ _SETTINGS_ENV = (
     "TIKA_ENABLE",
     "OLLAMA_URL",
     "OLLAMA_MLX",
+    "OPENAI_COMPAT_URL",
+    "OPENAI_COMPAT_LABEL",
+    "OPENAI_COMPAT_REMOTE",
+    "OPENAI_COMPAT_API_KEY_FILE",
+    "LLM_TIMEOUT_S",
     "AITOS_PROMPTS_DIR",
     "PROMPTS_DIR",
 )
@@ -287,6 +292,128 @@ def test_tika_down_prints_optional_fallback(
     assert tika.checked
     assert tika.closed
     assert ollama.pulled == []
+    assert not user_env_file().exists()
+
+
+class _ProviderInfo:
+    def __init__(self, provider_id: str, label: str) -> None:
+        self.id = provider_id
+        self.label = label
+        self.kind = provider_id
+        self.remote = provider_id != "ollama"
+        self.can_pull = provider_id == "ollama"
+        self.can_delete = provider_id == "ollama"
+
+
+class _ReachableProvider:
+    def __init__(self, provider_id: str, label: str, *, up: bool) -> None:
+        self.info = _ProviderInfo(provider_id, label)
+        self.up = up
+        self.healthy_calls = 0
+        self.closed = False
+
+    async def healthy(self) -> bool:
+        self.healthy_calls += 1
+        return self.up
+
+    async def generate(self, model: str, prompt: str) -> str:
+        return ""
+
+    async def list_models(self) -> list[dict[str, str]]:
+        return []
+
+    async def aclose(self) -> None:
+        self.closed = True
+
+
+class _FakeRegistry:
+    def __init__(self, providers: list[_ReachableProvider]) -> None:
+        self._providers = providers
+        self.seen_client: object | None = None
+
+    def get(self, provider_id: str) -> _ReachableProvider:
+        for provider in self._providers:
+            if provider.info.id == provider_id:
+                return provider
+        raise AssertionError(provider_id)
+
+    def all(self) -> list[_ReachableProvider]:
+        return list(self._providers)
+
+    @property
+    def default(self) -> _ReachableProvider:
+        return self._providers[0]
+
+
+def test_setup_output_never_prints_the_api_key(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    _isolate(tmp_path, monkeypatch)
+    ollama, tika = _patch_clients(monkeypatch, ollama_up=True)
+    _forbid_confirm(monkeypatch)
+    secret = "sk-test-DoNotPrint-91c4"
+    key_file = tmp_path / "secrets" / "openai_compat_api_key"
+    key_file.parent.mkdir()
+    key_file.write_text(f"  {secret}\n", encoding="utf-8")
+    monkeypatch.setenv("OPENAI_COMPAT_URL", "http://compat.example/v1")
+    monkeypatch.setenv("OPENAI_COMPAT_LABEL", "Lab LLM")
+    monkeypatch.setenv("OPENAI_COMPAT_API_KEY_FILE", str(key_file))
+    monkeypatch.setenv("OPENAI_API_KEY", secret)
+    listed = _ReachableProvider("ollama", "Ollama", up=True)
+    compat = _ReachableProvider("openai-compatible", "Lab LLM", up=False)
+    registry = _FakeRegistry([listed, compat])
+
+    def registry_factory(settings: object, client: object) -> _FakeRegistry:
+        registry.seen_client = client
+        return registry
+
+    monkeypatch.setattr(setup, "build_registry", registry_factory)
+
+    setup.setup_command(yes=True)
+
+    text = _output(capsys)
+    assert secret not in text
+    assert "Traceback" not in text
+    assert key_file.read_text(encoding="utf-8").strip() == secret
+    assert user_env_file().read_text(encoding="utf-8") == _DEFAULT_ENV
+    assert secret not in user_env_file().read_text(encoding="utf-8")
+    assert "Ollama is reachable" in text
+    assert "Provider ollama (Ollama): reachable." in text
+    assert "Provider openai-compatible (Lab LLM): not reachable. URL: http://compat.example/v1." in text
+    assert f"OpenAI-compatible API key file: {key_file}" in text
+    assert ollama.healthy_calls == 1
+    assert listed.healthy_calls == 0
+    assert compat.healthy_calls == 1
+    assert compat.closed
+    assert ollama.closed
+    assert tika.checked
+    assert registry.seen_client is ollama
+    assert not (config_dir() / "secrets" / "openai_compat_api_key").exists()
+
+
+def test_setup_suggests_a_key_path_without_creating_it(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    _isolate(tmp_path, monkeypatch)
+    _patch_clients(monkeypatch, ollama_up=True)
+    _forbid_confirm(monkeypatch)
+    monkeypatch.setenv("OPENAI_COMPAT_URL", "http://compat.example/v1")
+    monkeypatch.delenv("OPENAI_COMPAT_API_KEY_FILE", raising=False)
+    compat = _ReachableProvider("openai-compatible", "OpenAI-compatible", up=False)
+    registry = _FakeRegistry([_ReachableProvider("ollama", "Ollama", up=True), compat])
+    monkeypatch.setattr(setup, "build_registry", lambda _settings, _client: registry)
+
+    setup.setup_command(check=True)
+
+    text = _output(capsys)
+    hint = "A suggested path is $XDG_CONFIG_HOME/aitos/secrets/openai_compat_api_key, or under AITOS_HOME."
+    assert hint in text
+    assert compat.healthy_calls == 1
+    assert not (config_dir() / "secrets").exists()
     assert not user_env_file().exists()
 
 

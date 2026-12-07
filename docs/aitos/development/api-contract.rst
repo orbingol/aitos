@@ -2,7 +2,7 @@ API contract
 ============
 
 You edit ``contracts/openapi.yaml``, then regenerate the Python models and the
-TypeScript types. ``uv run poe api-models`` is the source form of the Python
+TypeScript types. ``uv run poe generate-models`` is the source form of the Python
 step. Agents run ``datamodel-codegen`` in the dev backend container. You do
 not edit ``src/aitos/api/schemas/generated.py`` by hand.
 
@@ -45,7 +45,7 @@ Python models
 
 .. code-block:: bash
 
-   uv run poe api-models
+   uv run poe generate-models
 
 That runs ``datamodel-codegen``. The flags live in
 ``[tool.datamodel-codegen]`` in ``pyproject.toml``: input ``contracts/openapi.yaml``,
