@@ -71,11 +71,11 @@ repos:
           - medium
           - --min-confidence
           - medium
-      # Offline. The release workflow is held to the pedantic persona.
+      # Offline. Both publishing workflows are held to the pedantic persona.
       - id: zizmor
-        alias: zizmor-release
-        name: zizmor (release)
-        files: ^\.github/workflows/release-wheel\.yml$
+        alias: zizmor-publish
+        name: zizmor (publish)
+        files: ^\.github/workflows/publish-(wheel|docs)\.yml$
         args:
           - --no-progress
           - --offline

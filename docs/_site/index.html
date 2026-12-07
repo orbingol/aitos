@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>AiToS documentation</title>
+    <link rel="stylesheet" href="versions.css">
+  </head>
+  <body>
+    <header class="topbar">
+      <p class="brand">AiToS</p>
+      <button type="button" class="theme-toggle" id="theme-toggle" data-theme="auto" aria-label="Theme auto">
+        <svg class="icon icon-sun" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"></circle>
+          <path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M4.8 4.8l1.8 1.8M17.4 17.4l1.8 1.8M19.2 4.8l-1.8 1.8M6.6 17.4l-1.8 1.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path>
+        </svg>
+        <svg class="icon icon-moon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M15.5 3.5a8.5 8.5 0 1 0 5 14.5A8.8 8.8 0 0 1 15.5 3.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path>
+        </svg>
+        <svg class="icon icon-auto" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.8"></circle>
+          <path d="M12 4a8 8 0 0 0 0 16z" fill="currentColor"></path>
+        </svg>
+      </button>
+    </header>
+    <main>
+      <h1>AiToS documentation</h1>
+      <p class="subtitle">$latest_tag</p>
+      <div class="actions">
+$latest_button
+$dev_button
+      </div>
+      <section class="releases" aria-labelledby="releases-heading">
+        <h2 id="releases-heading">All releases</h2>
+$version_list
+      </section>
+    </main>
+    <footer class="footer">
+      <a href="https://github.com/orbingol/aitos">github.com/orbingol/aitos</a>
+    </footer>
+    <script>
+      (function () {
+        var order = ["auto", "light", "dark"];
+        var button = document.getElementById("theme-toggle");
+        function apply(theme) {
+          if (order.indexOf(theme) < 0) theme = "auto";
+          document.body.dataset.theme = theme;
+          button.dataset.theme = theme;
+          button.setAttribute("aria-label", "Theme " + theme);
+        }
+        var saved = "auto";
+        try { saved = localStorage.getItem("theme") || "auto"; } catch (err) { saved = "auto"; }
+        apply(saved);
+        button.addEventListener("click", function () {
+          var current = document.body.dataset.theme || "auto";
+          var next = order[(order.indexOf(current) + 1) % order.length];
+          try { localStorage.setItem("theme", next); } catch (err) { /* keep the click working */ }
+          apply(next);
+        });
+      })();
+    </script>
+  </body>
+</html>

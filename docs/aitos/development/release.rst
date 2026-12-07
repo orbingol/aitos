@@ -94,7 +94,7 @@ Publish
 -------
 
 You publish a GitHub release when you want a tag's artifacts attached to it.
-:repo:`.github/workflows/release-wheel.yml` runs on that ``published`` release, on
+:repo:`.github/workflows/publish-wheel.yml` runs on that ``published`` release, on
 ``ubuntu-26.04``. It checks out with ``fetch-depth: 0`` so setuptools-scm can
 see the tag, and it does not persist git credentials. It installs uv and runs
 ``uv build``. It writes ``SHA256SUMS`` in ``dist/`` and uploads every file
@@ -105,6 +105,10 @@ The job token has ``contents: write`` for that upload.
 job exports that value as ``SETUPTOOLS_SCM_PRETEND_VERSION``, builds the same
 artifacts, and skips the upload. The upload step is limited to
 ``github.event_name == 'release'``.
+
+A published release also runs :repo:`.github/workflows/publish-docs.yml`.
+That workflow publishes ``docs/vX.Y.Z`` for the tag and refreshes
+``docs/latest`` from the highest stable version. See :doc:`docs`.
 
 A published wheel is what a machine that runs the CLI installs. This checkout
 stays on ``uv run poe`` and the container commands in :doc:`uv-and-poe`.

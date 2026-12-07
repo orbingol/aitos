@@ -92,6 +92,53 @@ dev images. The container form is:
 
 ``docs/_build/`` is gitignored. You do not commit the HTML.
 
+Publish
+-------
+
+:repo:`.github/workflows/publish-docs.yml` publishes this guide to GitHub
+Pages. A push to ``main`` publishes ``/docs/dev``. A published release
+publishes ``/docs/vX.Y.Z`` and refreshes ``/docs/latest``. ``workflow_dispatch``
+takes an optional ``tag`` input, such as ``v2.1.0``, and rebuilds that tag.
+An empty ``tag`` publishes ``dev`` from the default branch.
+
+The site lives on the ``gh-pages`` branch. Actions deploys a snapshot of that
+branch. Older version directories stay. Nothing in the workflow deletes them.
+
+.. code-block:: text
+
+   /index.html            redirects to docs/
+   /.nojekyll
+   /docs/index.html       version picker
+   /docs/versions.css
+   /docs/dev/             last build of the default branch
+   /docs/latest/          copy of the highest stable vX.Y.Z
+   /docs/vX.Y.Z/          one directory per tag
+
+Sphinx reads the version from the installed package. setuptools-scm sets that
+version from the git tag, so a tag ``v2.1.0`` shows ``AiToS 2.1.0`` in the
+HTML title. A dev build shows a local version such as ``AiToS 2.0.3.dev8+g5054030``.
+The workflow checks out with ``fetch-depth: 0`` so the tags are present.
+A stable tag build fails when the package version does not match the tag
+without its leading ``v``.
+
+``scripts/build_docs_site.py`` writes the version picker. Its page assets are
+``docs/_site/``, outside the Sphinx source directory, so the HTML build leaves
+them alone. ``docs/latest`` is a copy of the highest stable ``vX.Y.Z``
+directory. With no stable tag, that directory is absent and the picker says
+"No releases yet."
+
+GitHub needs two settings before the first deploy. The workflow does not
+change them:
+
+- Settings, Pages, Source: GitHub Actions.
+- Settings, Environments, ``github-pages``, Deployment branches and tags:
+  allow ``main`` and the tag pattern ``v*``. A release deploy is rejected
+  without that.
+
+Tags created before this workflow do not contain ``docs/conf.py``. The first
+``docs/vX.Y.Z`` and ``docs/latest`` appear with the next release. Until then
+the index shows only ``dev``.
+
 Add a page
 ----------
 

@@ -3,7 +3,8 @@ name: app-build-docs
 description: >-
   Builds the Sphinx guide through the V11 container command, serves it with the docs service
   on port 3002, and covers production /docs/, adding a page, and the Google docstring rules.
-  Use when building the docs, serving them, adding a page under docs/aitos/, or writing a docstring.
+  Use when building the docs, serving them, adding a page under docs/aitos/, writing a docstring,
+  or publishing the versioned site.
 ---
 
 # Documentation
@@ -16,6 +17,7 @@ People working from source may use `uv run poe`; see `docs/aitos/development/uv-
 
 V11 builds the HTML in `ghcr.io/astral-sh/uv:python3.14-bookworm`. That tag ships `make`.
 `SPHINXOPTS=-W --keep-going` matches `.github/workflows/build-docs.yml`.
+`.github/workflows/publish-docs.yml` publishes that HTML. See Publish below.
 The container runs `uv sync --frozen --all-extras`, then `uv run poe docs` (`make clean html` in `docs/`).
 
 ```bash
@@ -57,6 +59,26 @@ COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml scripts/container.sh buil
 
 People working from source may run `uv run poe docs-serve`. Agents serve the guide with the Compose service.
 Both default to port 3002, so run only one.
+
+## Publish
+
+`.github/workflows/publish-docs.yml` publishes the guide to GitHub Pages.
+A push to `main` updates `/docs/dev`. A published release adds `/docs/vX.Y.Z`
+and refreshes `/docs/latest`. `workflow_dispatch` takes an optional `tag`
+and rebuilds that tag; an empty tag publishes `dev` from the default branch.
+The site is a `gh-pages` branch. Older versions stay.
+
+The version in the HTML title comes from setuptools-scm. `docs/conf.py` sets
+`html_title` to `AiToS {release}`. A tag build shows `AiToS 2.1.0`. A dev
+build shows a local version such as `AiToS 2.0.3.dev8+g5054030`. The publish
+and build workflows check out with `fetch-depth: 0`.
+
+Page assets for the version picker live in `docs/_site/`.
+`scripts/build_docs_site.py` renders the index and copies the newest stable
+tag to `docs/latest`.
+
+GitHub Pages source is GitHub Actions. The `github-pages` environment allows
+deploys from `main` and tags matching `v*`.
 
 ## Add a page
 

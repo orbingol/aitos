@@ -82,7 +82,8 @@ entrypoint runs Alembic on start. You add a revision in the backend container.
 Documentation
 ~~~~~~~~~~~~~
 
-:doc:`docs` builds and serves this Sphinx site, adds a page, and states the
+:doc:`docs` builds and serves this Sphinx site, publishes it with
+``.github/workflows/publish-docs.yml``, adds a page, and states the
 Google docstring rules the API reference renders.
 
 Agent notes
@@ -95,5 +96,5 @@ Release
 ~~~~~~~
 
 :doc:`release` builds the wheel in a container and follows
-``.github/workflows/release-wheel.yml``. You keep the wheel off the agent machine.
+``.github/workflows/publish-wheel.yml``. You keep the wheel off the agent machine.
 The smoke test installs it inside a Python image.

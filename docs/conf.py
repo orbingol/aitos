@@ -24,7 +24,7 @@ copyright = f"{date.today().year}. {author}"
 try:
     release = pkg_version("aitos")
 except PackageNotFoundError:
-    release = "1.0.0"
+    release = "0.0.0.dev0"
 version = ".".join(release.split(".")[:2])
 
 # -- General configuration ---------------------------------------------------
@@ -95,7 +95,7 @@ copybutton_line_continuation_character = "\\"
 # -- Options for HTML output -------------------------------------------------
 # Override with ``make html SPHINX_THEME=alabaster`` (theme package must be installed).
 html_theme = os.environ.get("SPHINX_THEME", "furo")
-html_title = "AiToS"
+html_title = f"AiToS {release}"
 html_short_title = "AiToS"
 html_static_path = ["_static"]
 

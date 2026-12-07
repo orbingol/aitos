@@ -1,4 +1,4 @@
-name: Release
+name: Publish Wheel
 
 on:
   release:
@@ -14,7 +14,7 @@ permissions: {}
 
 # A second release for the same ref waits. Cancelling would interrupt the upload.
 concurrency:
-  group: release-${{ github.ref }}
+  group: publish-wheel-${{ github.ref }}
   cancel-in-progress: false # zizmor: ignore[concurrency-limits] a release upload must run to completion
 
 jobs:

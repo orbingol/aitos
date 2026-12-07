@@ -74,13 +74,13 @@ docker run --rm -v "$PWD:/repo" -w /repo rhysd/actionlint:1.7.12
 Use a pinned `rhysd/actionlint` tag. opossum cannot run that one-off image; use Docker or Apple `container` for this check.
 Workflow files are `.github/workflows/tests-webapp.yml`, `.github/workflows/build-package.yml`,
 `.github/workflows/tests-wheel.yml`, `.github/workflows/pre-commit.yml`,
-`.github/workflows/build-docs.yml`, `.github/workflows/release-wheel.yml`,
-and `.github/workflows/zizmor.yml`.
+`.github/workflows/build-docs.yml`, `.github/workflows/publish-wheel.yml`,
+`.github/workflows/publish-docs.yml`, and `.github/workflows/zizmor.yml`.
 
 ## zizmor
 
 The pre-commit hooks run zizmor offline. One fails on medium severity and medium confidence or higher.
-The other uses the pedantic persona and only reads `.github/workflows/release-wheel.yml`.
+The other uses the pedantic persona and reads `.github/workflows/publish-wheel.yml` and `.github/workflows/publish-docs.yml`.
 `.github/zizmor.yml` requires a commit SHA for every action.
 `.github/workflows/zizmor.yml` runs the online audits and uploads SARIF to the Security tab. It does not fail on findings.
 A pull request from a fork cannot upload, because that token has no `security-events: write`.
@@ -94,7 +94,8 @@ docker run --rm -v "$PWD:/repo" -w /repo ghcr.io/zizmorcore/zizmor:1.33.1 --offl
 
 ```bash
 docker run --rm -v "$PWD:/repo" -w /repo ghcr.io/zizmorcore/zizmor:1.33.1 \
-  --offline --persona pedantic .github/workflows/release-wheel.yml
+  --offline --persona pedantic \
+  .github/workflows/publish-wheel.yml .github/workflows/publish-docs.yml
 ```
 
 Pass `GH_TOKEN` for the online audits. Do not print the token.
