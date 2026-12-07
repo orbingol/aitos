@@ -34,7 +34,11 @@ The runtime image runs `uv run --no-default-groups aitos serve --host 0.0.0.0 --
 Prompt edits under `src/aitos/prompts/` reload through the `src/` mount, so they do not need an image rebuild.
 The dev `docs` service (`aitos-docs:dev`) reloads the Sphinx guide. See `app-build-docs`.
 
-`docker-compose.yml` includes `docker-compose.config.yml`. That file sets `OPENAI_COMPAT_*` and `LLM_TIMEOUT_S` on the backend. The URL is empty unless you edit it, so the OpenAI-compatible provider stays off. The API key is a commented Compose secret. Uncomment it only when the key file exists. See `docs/aitos/guide/providers.rst`.
+`docker-compose.yml` includes `docker-compose.config.yml`.
+That file sets `OPENAI_COMPAT_*` and `LLM_TIMEOUT_S` on the backend.
+The URL is empty unless you edit it, so the OpenAI-compatible provider stays off.
+The API key is a commented Compose secret. Uncomment it only when the key file exists.
+See `docs/aitos/guide/providers.rst`.
 
 Ollama Cloud uses the local daemon. With the stack running:
 

@@ -24,7 +24,11 @@ and it ignores the version field, tags, and descriptions.
 
 JSON field names stay camelCase. The generator writes snake_case Python fields with aliases.
 
-Provider schemas are `Provider`, `ProvidersResponse`, `ProviderModel`, and `ProviderModelsResponse`. `AnalyzeRequest` and `ReanalyzeRequest` take an optional `provider` (default `ollama`). `Report` and `ReportListItem` require `provider`. `OllamaModel` has an optional `remote`. `HealthStatus` has an optional `providers` map. `POST /api/providers/{id}/pull` and `DELETE /api/providers/{id}/delete` reuse `ModelNameRequest`, `ModelPullResponse`, and `ModelDeleteResponse`, and they document 409.
+Provider schemas are `Provider`, `ProvidersResponse`, `ProviderModel`, and `ProviderModelsResponse`.
+`AnalyzeRequest` and `ReanalyzeRequest` take an optional `provider` (default `ollama`).
+`Report` and `ReportListItem` require `provider`.
+`OllamaModel` has an optional `remote`. `HealthStatus` has an optional `providers` map.
+`POST /api/providers/{id}/pull` and `DELETE /api/providers/{id}/delete` reuse `ModelNameRequest`, `ModelPullResponse`, and `ModelDeleteResponse`, and they document 409.
 
 ## Generate
 

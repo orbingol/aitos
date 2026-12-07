@@ -27,7 +27,8 @@ COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml scripts/container.sh exec
 Read the generated file under `src/aitos/migrations/versions/` before relying on it. Autogenerate misses some renames and constraint changes.
 The same revisions are packaged with the wheel. `aitos db create` makes a database outside Compose, and `aitos db upgrade` applies a later revision.
 
-`reports.provider` is a non-null string. The server default is `ollama`, so rows from before `0002_report_provider` read as `ollama`. A new revision that touches `reports` should keep that column.
+`reports.provider` is a non-null string. The server default is `ollama`, so rows from before `0002_report_provider` read as `ollama`.
+A new revision that touches `reports` should keep that column.
 
 ## Reset local data
 

@@ -82,9 +82,12 @@ The dev set publishes Ollama on port 11434. Set the same variable with `COMPOSE_
 
 `aitos analyze` and `aitos generate` take `--provider`. The default id is `ollama`. An unknown id exits non-zero.
 
-The CLI reads `OPENAI_COMPAT_URL`, `OPENAI_COMPAT_LABEL`, `OPENAI_COMPAT_REMOTE`, and `OPENAI_COMPAT_API_KEY_FILE` from `aitos.env`. The key is a file path. A suggested path is `$XDG_CONFIG_HOME/aitos/secrets/openai_compat_api_key`, or under `AITOS_HOME`. `aitos setup` prints each provider and that path. It does not print the key.
+The CLI reads `OPENAI_COMPAT_URL`, `OPENAI_COMPAT_LABEL`, `OPENAI_COMPAT_REMOTE`, and `OPENAI_COMPAT_API_KEY_FILE` from `aitos.env`.
+The key is a file path. A suggested path is `$XDG_CONFIG_HOME/aitos/secrets/openai_compat_api_key`, or under `AITOS_HOME`.
+`aitos setup` prints each provider and that path. It does not print the key.
 
-Compose settings for the API live in `docker-compose.config.yml`, which `docker-compose.yml` includes. The `cli` service does not receive those variables. Put them in `aitos.env` for the CLI.
+Compose settings for the API live in `docker-compose.config.yml`, which `docker-compose.yml` includes.
+The `cli` service does not receive those variables. Put them in `aitos.env` for the CLI.
 
 Ollama Cloud sign-in, with the stack already running:
 
