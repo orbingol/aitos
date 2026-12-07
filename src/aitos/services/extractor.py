@@ -2,7 +2,7 @@
 
 CV upload calls ``ExtractorService`` before the resume text is stored. The CLI
 uses the same reader for a resume, a job description, and the files in a
-tailored-CV build. ``.txt`` files are decoded as UTF-8. PDF and DOCX go to
+tailored CV. ``.txt`` files are decoded as UTF-8. PDF and DOCX go to
 Tika or to pypdf and mammoth, depending on the mode.
 """
 
