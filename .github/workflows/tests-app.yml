@@ -227,7 +227,9 @@ jobs:
             --name aitos-frontend-runtime \
             --publish 8080:8080 \
             --add-host backend:127.0.0.1 \
+            --add-host docs:127.0.0.1 \
             --env BACKEND_URL=http://backend:3000 \
+            --env DOCS_URL=http://docs:3002 \
             aitos-frontend:runtime
 
       - name: Check health and a deep link
