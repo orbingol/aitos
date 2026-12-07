@@ -84,7 +84,9 @@ Commands
 --------
 
 - :doc:`analyze` scores one resume against one job description. It prints a
-  JSON object, then a narrative. ``--text-only`` prints the narrative alone.
+  JSON object, then a narrative, and writes that report to
+  ``ats_report_<YYYY-mm-dd_HH-MM-SS>.txt`` in the working directory.
+  ``--text-only`` keeps the narrative alone. ``--output`` replaces the path.
 - :doc:`generate` reads numbered ``cvN`` and ``jobN`` pairs and writes a
   tailored CV. The default file is
   ``cv_output_<YYYY-mm-dd_HH-MM-SS>.txt`` in the working directory.
