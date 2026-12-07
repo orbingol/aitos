@@ -60,10 +60,6 @@ web_modules/
 # Output of 'npm pack'
 *.tgz
 
-# dotenv environment variable files
-.env
-.env.*
-
 # parcel-bundler cache (https://parceljs.org/)
 .cache
 .parcel-cache
@@ -154,11 +150,9 @@ Thumbs.db
 # Sphinx build output
 docs/_build/
 
-# Cursor / Grok Build
-.cursor
-
-# Local agent notes (template AGENTS.local.md-example is tracked)
+# Local files and directories
+.cursor/*
+.examples/*
 AGENTS.local.md
-
-# Local directories
-.examples
+.env
+.env.*
