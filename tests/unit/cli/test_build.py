@@ -1,5 +1,6 @@
 """Builder command cases ported from the bash CLI runner."""
 
+import re
 import shutil
 from dataclasses import dataclass
 from datetime import datetime
@@ -100,6 +101,12 @@ def _builder_yaml(model: str) -> str:
 
 def _run(*args: str):
     return _RUNNER.invoke(app, list(args))
+
+
+def _plain(text: str) -> str:
+    """Drop ANSI color so help assertions see the flag names."""
+
+    return re.sub(r"\x1b\[[0-9;]*[A-Za-z]", "", text)
 
 
 def _pair_dir(work: Path) -> tuple[Path, Path]:
@@ -242,11 +249,12 @@ def test_22_builder_missing_args() -> None:
 def test_22a_builder_help() -> None:
     result = _run("build", "--help")
 
+    help_text = _plain(result.stdout)
     assert result.exit_code == 0
-    assert "Usage" in result.stdout
-    assert "--story" in result.stdout
-    assert "{data_dir}" in result.stdout
-    assert "{target_job}" in result.stdout
+    assert "Usage" in help_text
+    assert "--story" in help_text
+    assert "{data_dir}" in help_text
+    assert "{target_job}" in help_text
 
 
 def test_22b_builder_version() -> None:

@@ -1,6 +1,7 @@
 """Serve command and setup flag wiring."""
 
 import builtins
+import re
 from pathlib import Path
 
 import pytest
@@ -16,6 +17,12 @@ _INSTALL = "Install aitos[server] to run the API."
 
 def _run(*args: str):
     return _RUNNER.invoke(app, list(args))
+
+
+def _plain(text: str) -> str:
+    """Drop ANSI color so help assertions see the flag names."""
+
+    return re.sub(r"\x1b\[[0-9;]*[A-Za-z]", "", text)
 
 
 def _isolate(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
@@ -106,9 +113,10 @@ def test_serve_without_the_server_extra_exits_with_the_install_message(monkeypat
 def test_serve_help() -> None:
     result = _run("serve", "--help")
 
+    help_text = _plain(result.stdout)
     assert result.exit_code == 0
-    assert "Usage" in result.stdout
-    assert "--reload" in result.stdout
+    assert "Usage" in help_text
+    assert "--reload" in help_text
 
 
 def test_setup_delegates_to_setup_command(monkeypatch: pytest.MonkeyPatch) -> None:

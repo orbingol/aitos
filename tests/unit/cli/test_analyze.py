@@ -1,5 +1,6 @@
 """Analyzer command cases ported from the bash CLI runner."""
 
+import re
 import shutil
 import zipfile
 from dataclasses import dataclass
@@ -155,6 +156,12 @@ def _write_blank_pdf(path: Path) -> None:
 
 def _run(*args: str):
     return _RUNNER.invoke(app, list(args))
+
+
+def _plain(text: str) -> str:
+    """Drop ANSI color so help assertions see the flag names."""
+
+    return re.sub(r"\x1b\[[0-9;]*[A-Za-z]", "", text)
 
 
 @pytest.fixture
@@ -334,11 +341,12 @@ def test_07_analyzer_missing_args() -> None:
 def test_07a_analyzer_help() -> None:
     result = _run("analyze", "--help")
 
+    help_text = _plain(result.stdout)
     assert result.exit_code == 0
-    assert "Usage" in result.stdout
-    assert "--text-only" in result.stdout
-    assert "{resume}" in result.stdout
-    assert "{job}" in result.stdout
+    assert "Usage" in help_text
+    assert "--text-only" in help_text
+    assert "{resume}" in help_text
+    assert "{job}" in help_text
 
 
 def test_07b_analyzer_version() -> None:
