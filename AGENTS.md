@@ -106,7 +106,8 @@ COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml COMPOSE_PROFILES=tools sc
 
 Config lookup is `$AITOS_HOME/config`, then `$XDG_CONFIG_HOME/aitos`, then `~/.config/aitos`.
 Data lookup is `$AITOS_HOME/data`, then `$XDG_DATA_HOME/aitos`, then `~/.local/share/aitos`.
-The user env file is `aitos.env` in the config directory, then `.env` in the working directory.
+The user env file is `aitos.env` in the config directory. `.env.example` is the tracked template.
+A `.env` in the working directory overrides `aitos.env`. That file is gitignored.
 Later files win. Environment variables win over both.
 
 ## Preview
@@ -141,7 +142,6 @@ The spec is served at `/api/openapi.json` and `/api/openapi.yaml`.
 - `src/aitos/prompts/` holds the YAML prompt templates, shared by the backend and the CLI
 - `src/aitos/cli/` — analyze, generate, config, setup, db, serve
 - `tests/unit/cli/` — CLI unit tests. They write resume and job text from `tests/cli_texts.py`
-- `.examples/data/` — sample resumes and job descriptions
 - `.github/workflows/release-wheel.yml` — wheel and sdist on a published GitHub release
 - `.github/workflows/zizmor.yml` — zizmor SARIF upload to the Security tab
 - `.github/zizmor.yml` — hash-pin policy for every action
