@@ -15,37 +15,35 @@ simulating Applicant Tracking System (ATS) behavior to help job seekers understa
 
 ## Quick Start
 
-Install Docker with the Compose plugin, and open a terminal in this repository.
-Make sure port 8080 is free.
+Install Docker with the Compose plugin, then open a terminal in this repository.
+Make sure port 8080 is free before you start.
 
 ```bash
 docker compose up --build -d
 docker compose --profile init run --rm ollama-init
 ```
 
-Open <http://localhost:8080>.
-The API and Swagger UI are under `/api`.
-The guide is at <http://localhost:8080/docs/>.
-Nothing else is published.
+When that finishes, open <http://localhost:8080>.
+The API reference is at <http://localhost:8080/api/docs>, and the documentation is at `/docs`.
+Those are the only addresses this stack opens.
 
-The model pull is large.
-A smaller tag is enough to try the app:
+The model pull might be large, and the download might take a while.
+A smaller model is enough if you just want to try the app:
 
 ```bash
 OLLAMA_INIT_MODELS="gemma4:e4b" docker compose --profile init run --rm ollama-init
 ```
 
-Score a resume. Point `AITOS_CLI_DATA` at the folder that holds the files:
+To score a resume from the terminal, point `AITOS_CLI_DATA` at the folder that holds your files:
 
 ```bash
 AITOS_CLI_DATA=./my-files docker compose run --rm cli analyze my_cv.docx job_desc.txt
 ```
 
-Stop the stack with `docker compose down`.
-`docker compose down -v` also deletes saved resumes, reports, and models.
+When you are done, `docker compose down` stops the stack.
+`docker compose down -v` also deletes saved resumes, reports, and models, so use it when you want to start fresh.
 
-CLI details are in [README.project.md](README.project.md).
-Flags, setup, and how a run is stored are in the guide.
+See the documentation for flags, exit codes, and configuration directives.
 
 ## Good to Know
 
