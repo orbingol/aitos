@@ -5,7 +5,17 @@ name: Build docs
 on:
   push:
     branches:
-      - "**"
+      - main
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "docs/**"
+      - "src/**"
+      - "pyproject.toml"
+      - "uv.lock"
+      - ".poe_tasks.toml"
+      - ".github/workflows/build-docs.yml"
   workflow_dispatch:
 
 permissions:

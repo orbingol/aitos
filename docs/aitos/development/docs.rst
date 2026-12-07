@@ -27,9 +27,12 @@ to Furo. You can switch it when the theme package is already installed:
 
    make -C docs html SPHINX_THEME=alabaster
 
-:repo:`.github/workflows/build-docs.yml` is the strict build. It runs on every
-push and on ``workflow_dispatch``, on ``ubuntu-26.04``. The job syncs and
-builds with warnings as errors:
+:repo:`.github/workflows/build-docs.yml` is the strict build. Every push
+to ``main`` runs it, and so does ``workflow_dispatch``. A pull request into
+``main`` runs it when the pull request changes ``docs/``, ``src/``,
+``pyproject.toml``, ``uv.lock``, ``.poe_tasks.toml``, or the workflow file.
+The runner is ``ubuntu-26.04``. The job syncs and builds with warnings as
+errors:
 
 .. code-block:: bash
 
