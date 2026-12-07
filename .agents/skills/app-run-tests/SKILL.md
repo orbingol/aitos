@@ -15,7 +15,8 @@ Run from the repository root. Leave pytest, Node, npm, and uv off the host.
 `scripts/run-tests.sh` layers `docker-compose.test.yml` on the dev set.
 The test file replaces Ollama with the Python mock and adds `mock-openai` from `tests/mock_openai`.
 The backend's `OPENAI_COMPAT_URL` is `http://mock-openai:8000`.
-Before `up`, the script writes a random dummy key to `.secrets/ci_openai_compat_api_key` (mode 600) and appends `docker-compose.test-secret.yml`, which mounts that file at `/run/secrets/openai_compat_api_key`.
+Before `up`, the script writes a random dummy key to `.secrets/ci_openai_compat_api_key` (mode 600).
+`docker-compose.test.yml` mounts that file at `/run/secrets/openai_compat_api_key`.
 After the health checks it confirms the key is absent from `/health`, `/api/providers`, the backend logs, and the container environment, then deletes the key file on the way out.
 `docker-compose.config.yml` keeps a real key commented.
 The mock serves `GET /v1/models` and `POST /v1/chat/completions` with the same canned report as `tests/mock_ollama`.

@@ -27,7 +27,8 @@ Production is `docker compose up --build -d` and publishes only <http://localhos
 That file holds the OpenAI-compatible settings.
 The URL is empty unless you edit it, and the API key stays a commented Compose secret.
 The test file `docker-compose.test.yml` adds `mock-openai` from `tests/mock_openai` and points `OPENAI_COMPAT_URL` at it.
-`scripts/run-tests.sh` writes a dummy key and layers `docker-compose.test-secret.yml` so the test stack can check that the key stays out of the API, the logs, and the container environment.
+`scripts/run-tests.sh` writes a dummy key before `up`.
+`docker-compose.test.yml` mounts it so the test stack can check that the key stays out of the API, the logs, and the container environment.
 `uv run poe ollama-signin` signs the running `ollama` service in to Ollama Cloud.
 
 The dev API process is `uv run aitos serve --host 0.0.0.0 --port 3000 --reload`.

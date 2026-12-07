@@ -6,7 +6,7 @@ set -euo pipefail
 
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 
-export COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml:docker-compose.test.yml:docker-compose.test-secret.yml
+export COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml:docker-compose.test.yml
 export COMPOSE_PROJECT_NAME=aitos-test
 
 provider_key=""

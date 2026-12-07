@@ -81,8 +81,8 @@ That file replaces Ollama with the mock in ``tests/mock_ollama`` and adds
 ``mock-openai`` from ``tests/mock_openai``. The backend's
 ``OPENAI_COMPAT_URL`` points at ``http://mock-openai:8000``. Before
 ``up``, the script writes a random dummy key to
-``.secrets/ci_openai_compat_api_key`` with mode 600 and appends
-:repo:`docker-compose.test-secret.yml`. That file mounts the key at
+``.secrets/ci_openai_compat_api_key`` with mode 600.
+:repo:`docker-compose.test.yml` mounts the key at
 ``/run/secrets/openai_compat_api_key``. After the health checks, the
 script confirms the key is absent from ``/health``, ``/api/providers``,
 the backend logs, and the container environment. The key file is removed

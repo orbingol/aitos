@@ -2,6 +2,12 @@
 # service, points the backend at mock-openai, and (profile e2e) runs
 # Playwright against the dev frontend.
 # Backend tests are already mounted by the dev set.
+#
+# scripts/run-tests.sh writes .secrets/ci_openai_compat_api_key (mode 600)
+# before up and removes it on the way out. That path is gitignored.
+# `config` succeeds when the file is missing. `up` of backend does not.
+# docker-compose.config.yml keeps a real key commented, so a dev or
+# production up does not require a key file.
 services:
   ollama:
     build:
@@ -42,6 +48,9 @@ services:
     environment:
       OPENAI_COMPAT_URL: http://mock-openai:8000
       OPENAI_COMPAT_REMOTE: "true"
+      OPENAI_COMPAT_API_KEY_FILE: /run/secrets/openai_compat_api_key
+    secrets:
+      - openai_compat_api_key
     depends_on:
       mock-openai:
         condition: service_healthy
@@ -66,3 +75,7 @@ services:
 
 volumes:
   e2e_node_modules:
+
+secrets:
+  openai_compat_api_key:
+    file: ./.secrets/ci_openai_compat_api_key

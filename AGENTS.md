@@ -85,7 +85,7 @@ Commands for the backend, the frontend, and end-to-end tests set `COMPOSE_FILE`.
 The dev docs service is part of the dev set, so commands that start the dev stack keep the dev prefix.
 Production is `COMPOSE_FILE=docker-compose.yml`, or no `COMPOSE_FILE` at all. It publishes only port 8080.
 Tests are `COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml:docker-compose.test.yml` with `COMPOSE_PROJECT_NAME=aitos-test`. Only `scripts/run-tests.sh` uses that set.
-The script also appends `docker-compose.test-secret.yml` after writing a dummy key.
+Before `up`, that script writes a dummy key. `docker-compose.test.yml` mounts it for the provider-key check.
 
 `scripts/container.sh` commands: `up` (`--build`, `--foreground`), `run`, `logs`, `ps`, `stop`, `down`, `exec`, `cp`, `config`, and `runtime` (prints `docker` or `opossum`).
 
@@ -156,7 +156,7 @@ The spec is served at `/api/openapi.json` and `/api/openapi.yaml`.
 - `docker-compose.yml` — production base, found without `COMPOSE_FILE`; also `lint`, `cli` (profile `tools`), and `ollama-init` (profile `init`)
 - `docker-compose.dev.yml` — dev override
 - `docker-compose.config.yml` — OpenAI-compatible settings included by `docker-compose.yml`. The API key stays a commented secret
-- `docker-compose.test.yml` — mock Ollama, `tests/mock_openai/`, and Playwright on top of dev. `docker-compose.test-secret.yml` is the dummy key `scripts/run-tests.sh` appends
+- `docker-compose.test.yml` — mock Ollama, `tests/mock_openai/`, Playwright, and the dummy-key mount `scripts/run-tests.sh` writes
 
 ## Verification
 
