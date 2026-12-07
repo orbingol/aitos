@@ -23,10 +23,12 @@ jobs:
           path: dist
 
       - name: Install the wheel and smoke test the CLI
+        env:
+          PYTHON_VERSION: ${{ matrix.python }}
         run: |
           docker run --rm --interactive \
             --volume "$PWD/dist:/src/dist:ro" \
-            "python:${{ matrix.python }}-slim" \
+            "python:${PYTHON_VERSION}-slim" \
             sh -s <<'EOF'
           set -eu
           pip install /src/dist/aitos-*.whl
