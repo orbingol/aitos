@@ -1,0 +1,178 @@
+Prompts and models
+==================
+
+You see which YAML file is sent to the model, how ``model`` and ``tag``
+become a name, and how the recommended list changes on Apple Silicon.
+
+The default analyzer prompt names ``gemma4`` and ``31b``. Pull that tag
+before you rely on it (:doc:`../intro/getting-started`):
+
+.. code-block:: bash
+
+   docker compose --profile init run --rm ollama-init
+
+The packaged templates sit next to
+:repo:`src/aitos/prompts/cv-analyzer-default.yaml`. They ship inside the
+wheel as package data. A file looks like this:
+
+.. code-block:: yaml
+
+   model: gemma4
+   tag: 31b
+   prompt: |
+     Resume text:
+     {{RESUME}}
+
+     Job description:
+     {{JD}}
+
+``model`` is required. ``tag`` defaults to ``latest`` when it is missing or
+blank. The name sent to Ollama is ``model:tag``, so the file above is
+``gemma4:31b``. ``prompt`` is required and is kept as written, including the
+trailing newline of the block scalar. ``last_update`` is a stamp for people
+editing the file. The loader ignores it.
+
+``{{RESUME}}`` and ``{{JD}}`` are replaced with the two texts. The builder
+prompt uses ``{{EXAMPLES}}``, ``{{STORY}}``, and ``{{TARGET_JD}}``. Unknown
+placeholders are left as they are.
+
+Packaged files
+--------------
+
+``cv-analyzer-default.yaml``
+   Analyzer prompt. ``model`` is ``gemma4``, ``tag`` is ``31b``. This is the
+   CLI default and the web default for every model whose name does not start
+   with ``gpt-oss``.
+
+``cv-analyzer-gpt-oss.yaml``
+   Analyzer prompt. ``model`` is ``gpt-oss``, ``tag`` is ``latest``. The web
+   app selects this file when the model name, before any colon, is
+   ``gpt-oss``.
+
+``cv-analyzer-qwen.yaml``
+   Analyzer prompt. ``model`` is ``qwen3``, ``tag`` is ``latest``. The web
+   app never selects this file. The CLI uses it when you pass ``--prompt``.
+
+``cv-builder-default.yaml``
+   Builder prompt for ``aitos build``. ``model`` is ``gemma4``, ``tag`` is
+   ``31b``. Placeholders are ``{{EXAMPLES}}``, ``{{STORY}}``, and
+   ``{{TARGET_JD}}``.
+
+``recommended-models.yaml``
+   The catalog of tags to offer. It is not a prompt. Files that fail to load
+   as prompts are skipped, and this file is one of them.
+
+The web app and the CLI choose files differently.
+
+The web app looks at the model you picked in **New Analysis**. ``gpt-oss``
+and ``gpt-oss:20b`` use the gpt-oss prompt. Every other name uses the default
+analyzer prompt. The model string you picked is what Ollama runs. The
+``model`` field inside the YAML is not substituted in.
+
+The CLI always starts from ``cv-analyzer-default.yaml`` for ``analyze``, and
+from ``cv-builder-default.yaml`` for ``build``, until you pass ``--prompt``.
+``--prompt`` may be an absolute path, a path relative to the working
+directory, or a file name inside the prompts directory. ``--model`` overrides
+the name that is sent to Ollama. A value that already contains a tag is kept.
+A bare name becomes that name plus ``:latest``. Omit ``--model`` to use
+``model:tag`` from the file.
+
+The next command uses the qwen prompt text and still runs ``gemma4:31b``,
+which is the tag the default setup pulls:
+
+.. code-block:: bash
+
+   docker compose run --rm cli analyze cv1.docx job2.txt \
+     --prompt cv-analyzer-qwen.yaml --model gemma4:31b
+
+``AITOS_PROMPTS_DIR`` (alias ``PROMPTS_DIR``) replaces the packaged directory
+for both the API and the CLI. Leave it empty to keep the files in the
+package.
+
+Recommended models
+------------------
+
+:repo:`src/aitos/prompts/recommended-models.yaml` lists tags the UI can
+offer. Each entry has a ``name``. An optional ``alt`` list can hold an
+``apple`` tag. The current names are:
+
+- ``gemma4:e4b``, apple ``gemma4:e4b-mlx``
+- ``gemma4:31b``, apple ``gemma4:31b-mlx``
+- ``qwen3.5:35b``, apple ``qwen3.5:35b-mlx``
+- ``qwen4:35b-a3b``, apple ``qwen4:35b-a3b-mlx-bf16``
+- ``inkling-2-mini:26b-a5b``, apple ``inkling-2-mini:26b-a5b-nvfp4``
+- ``gpt-oss:20b``
+- ``deepseek-r1:14b``
+
+**Manage AI Models** shows those names as buttons. Choosing one fills the
+install field. **Install** pulls that tag into Ollama. **Delete** removes it
+from Ollama. The buttons do not pull anything until you install.
+
+``aitos setup`` collects ``model:tag`` from each prompt file, in file-name
+order, then adds catalog names that are not already in the list. It asks
+before each pull. Limit it with ``--model``. See :doc:`../intro/cli-quickstart`.
+
+MLX
+---
+
+``OLLAMA_MLX=true`` replaces each catalog ``name`` with its ``apple`` tag
+when one exists. Entries without an ``apple`` tag keep ``name``. The web
+recommended list and ``aitos setup`` both follow that switch. Other keys in
+``alt`` are unused.
+
+Set this only when ``OLLAMA_URL`` points at Ollama on Apple Silicon. MLX
+tags do not run in the Linux container this stack ships. The bundled
+``ollama`` service is that Linux container.
+
+With Docker
+-----------
+
+Compose does not pass a root ``.env`` value named ``OLLAMA_MLX`` into the
+API. It reads ``AITOS_OLLAMA_URL`` and ``AITOS_OLLAMA_MLX``. Point the API at
+Ollama on the host, and turn the Apple tags on, with:
+
+.. code-block:: bash
+
+   AITOS_OLLAMA_URL=http://host.docker.internal:11434 \
+     AITOS_OLLAMA_MLX=true \
+     docker compose up -d
+
+Docker Desktop resolves ``host.docker.internal``. If that name does not
+resolve, use an address the container can reach. The bundled ``ollama``
+service can still start, because the API declares a dependency on it. The
+API calls the URL you set.
+
+Pull a smaller or different tag with the init service:
+
+.. code-block:: bash
+
+   OLLAMA_INIT_MODELS="gemma4:e4b" docker compose --profile init run --rm ollama-init
+
+``OLLAMA_INIT_MODELS`` is a space-separated list. The default is
+``gemma4:31b``.
+
+From source with uv and poe
+---------------------------
+
+The same variables work in front of the poe tasks:
+
+.. code-block:: bash
+
+   AITOS_OLLAMA_URL=http://host.docker.internal:11434 \
+     AITOS_OLLAMA_MLX=true \
+     uv run poe up --prod
+   uv run poe setup-ollama --models "gemma4:e4b"
+
+``uv run poe setup-ollama`` is the init pull. ``--models`` sets
+``OLLAMA_INIT_MODELS`` for that run.
+
+.. warning::
+
+   ``gemma4:31b`` is about 20 GB. Several other recommended tags are large
+   as well. Pull one tag you intend to run, and keep enough disk and memory
+   for it.
+
+.. seealso::
+
+   Every setting, including ``OLLAMA_URL``: :doc:`configuration`.
+   The first pull: :doc:`../intro/getting-started`.

@@ -1,0 +1,147 @@
+Linting
+=======
+
+You run the hooks with ``uv run poe lint`` when you work from source. Agents
+run the ``lint`` service. That service is the same container the poe task
+starts. A second run should be clean, because the hooks may rewrite files.
+
+Pre-commit
+----------
+
+``uv run poe lint`` and ``uv run poe pre-commit`` are the same task.
+``pre-commit`` is an alias.
+
+.. code-block:: bash
+
+   uv run poe lint
+
+.. code-block:: bash
+
+   COMPOSE_PROFILES=tools scripts/container.sh run --rm lint
+
+You leave ``COMPOSE_FILE`` unset. The ``lint`` service is profile ``tools``
+on ``docker-compose.yml``, and a normal ``up`` does not start it. The image
+mounts the repository at ``/app`` and runs ``uvx pre-commit run --all-files``.
+
+.. important::
+
+   Run the lint service again after it rewrites files. The second run is the
+   one that should finish with no changes.
+
+The hooks in ``.pre-commit-config.yaml`` are:
+
+- trailing whitespace, a final newline, YAML, and TOML
+- CRLF rejected and rewritten as LF
+- tabs rejected and rewritten as spaces, except under ``apps/web/`` and in
+  ``docs/Makefile`` (Make recipes need tabs, and the SvelteKit app uses tabs)
+- markdownlint
+- doc8 on ``docs/aitos/**/*.rst`` with ``--max-line-length 120``
+- ruff check ``--fix`` and ruff format on ``src/``, ``tests/``, and
+  ``migrations/``
+- ``docker compose config``, which skips inside the lint image because that
+  image has no Docker CLI (GitHub Actions runs it)
+- ESLint for ``apps/web`` through ``scripts/pre-commit-eslint.sh``
+
+``check-yaml`` skips ``docker-compose.dev.yml`` and ``docker-compose.test.yml``
+because those files use Compose tags PyYAML does not know. The ruff hook
+revision matches the ``ruff`` version locked for the ``dev`` group.
+
+:repo:`.github/workflows/pre-commit.yml` runs ``uvx pre-commit run --all-files``
+on ``ubuntu-26.04``, with Node.js 26 and uv. That is the CI form of the same
+hooks.
+
+Ruff and the ``D`` rules
+------------------------
+
+``uv run poe format`` rewrites Python on the host. It runs ``ruff format`` and
+then ``ruff check --fix`` on ``src``, ``tests``, and ``migrations``.
+
+.. code-block:: bash
+
+   uv run poe format
+
+Agents run ruff in the dev backend container. The dev file installs the
+``dev`` group, which is where ruff lives, and it bind-mounts the tree the
+formatter writes.
+
+.. code-block:: bash
+
+   COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml \
+     scripts/container.sh run --rm backend \
+     uv run ruff check src tests migrations
+
+.. code-block:: bash
+
+   COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml \
+     scripts/container.sh run --rm backend \
+     uv run ruff format src tests migrations
+
+Ruff selects ``E``, ``F``, ``I``, ``UP``, ``B``, ``SIM``, and ``D``. The line
+length is 120. ``[tool.ruff.lint.pydocstyle] convention`` is ``google``.
+
+``D`` is the docstring gate described in :doc:`docs`. Two ignores matter while
+you edit:
+
+- ``D107`` is ignored. You document ``__init__`` arguments on the class.
+- ``tests/**`` and ``migrations/**`` ignore ``D``.
+- ``src/aitos/api/schemas/generated.py`` is in the ruff exclude list. You
+  regenerate that file. You do not hand-edit it. See :doc:`api-contract`.
+
+``B008`` is also ignored, because FastAPI declares dependencies with
+``Depends()`` and ``File()`` in parameter defaults.
+
+doc8
+----
+
+doc8 lints the Sphinx pages under ``docs/aitos/``. The limit is 180 characters,
+the same as ruff and ``[tool.doc8]`` in ``pyproject.toml``. The pre-commit hook
+passes ``--max-line-length 180`` and matches ``.rst`` files under
+``docs/aitos/``.
+
+A page that fails doc8 fails ``uv run poe lint``. You wrap the line. The
+sample in a ``.. code-block::`` is the command itself.
+
+Frontend and workflows
+----------------------
+
+The ESLint hook covers ``.js``, ``.ts``, and ``.svelte``. You can also run the
+frontend scripts on their own. There is no poe task for them. ``--no-deps``
+skips the backend. The frontend image has to exist already.
+
+.. code-block:: bash
+
+   COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml \
+     scripts/container.sh run --rm --no-deps frontend npm run lint
+
+.. code-block:: bash
+
+   COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml \
+     scripts/container.sh run --rm --no-deps frontend npm run check
+
+.. code-block:: bash
+
+   COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml \
+     scripts/container.sh run --rm --no-deps frontend npm run format:check
+
+``npm run lint`` is ESLint with ``--max-warnings 0``. ``npm run check`` is
+``svelte-kit sync`` and ``svelte-check``. ``npm run format:check`` is Prettier.
+
+Workflow files are checked with actionlint. opossum does not run this one-off
+image. You use Docker or Apple ``container``:
+
+.. code-block:: bash
+
+   docker run --rm -v "$PWD:/repo" -w /repo rhysd/actionlint:1.7.12
+
+The workflows are :repo:`.github/workflows/tests-app.yml`,
+:repo:`.github/workflows/pre-commit.yml`,
+:repo:`.github/workflows/release.yml`, and
+:repo:`.github/workflows/build-docs.yml`.
+
+.. seealso::
+
+   :doc:`docs`
+      The Google docstring shape that ruff ``D`` enforces, and the doc8 limit.
+
+   :doc:`testing`
+      Pytest in the same dev backend container.

@@ -1,24 +1,59 @@
 AiToS
 =====
 
-User guide and API reference.
+You start the app, run an analysis, and read how a request moves from the
+browser to a local model. The command reference, the Python modules, and
+the development notes are here too.
 
 .. toctree::
    :maxdepth: 2
    :caption: Introduction
 
+   intro/getting-started
+   intro/first-analysis
+   intro/cli-quickstart
+
 .. toctree::
    :maxdepth: 2
    :caption: Guide
+
+   guide/how-it-works
+   guide/extraction
+   guide/prompts-and-models
+   guide/configuration
+   guide/data-and-storage
+   guide/rest-api
 
 .. toctree::
    :maxdepth: 2
    :caption: CLI reference
 
+   cli/aitos
+   cli/analyze
+   cli/build
+   cli/setup
+   cli/serve
+
 .. toctree::
    :maxdepth: 2
    :caption: API reference
 
+   reference/services
+   reference/gateways
+   reference/api
+   reference/db
+   reference/cli
+   reference/core
+
 .. toctree::
    :maxdepth: 2
    :caption: Development
+
+   development/uv-and-poe
+   development/docker
+   development/testing
+   development/linting
+   development/api-contract
+   development/database
+   development/docs
+   development/release

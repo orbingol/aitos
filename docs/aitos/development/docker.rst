@@ -1,0 +1,199 @@
+Containers
+==========
+
+You start AiToS with ``uv run poe up`` when you work from source. Agents run
+the same stacks through ``scripts/container.sh``. Production publishes only
+port 8080. The dev stack publishes 3000, 3001, 3002, 9998, and 11434.
+
+From source
+-----------
+
+Dev is the default. Production is ``--prod``.
+
+.. code-block:: bash
+
+   uv run poe up
+   uv run poe logs --follow
+   uv run poe down
+
+.. code-block:: bash
+
+   uv run poe up --prod --build
+   uv run poe down --prod
+
+``up`` is detached. ``--build`` rebuilds images before they start. ``logs``
+takes a service name, and ``--follow`` streams. ``down --volumes`` removes
+named volumes.
+
+.. code-block:: bash
+
+   uv run poe setup-ollama
+   uv run poe cli analyze cv1.docx job1.pdf
+
+``setup-ollama`` sets ``COMPOSE_PROFILES=init`` and leaves ``COMPOSE_FILE``
+alone. ``cli`` does the same with profile ``tools``. Extra arguments are
+passed to ``aitos``.
+
+In a container
+--------------
+
+``scripts/container.sh`` changes to the repository root, then dispatches to
+Docker Compose or opossum. The subcommand comes first. ``COMPOSE_FILE``
+selects the files for both runtimes.
+
+.. code-block:: bash
+
+   COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml \
+     scripts/container.sh up --build
+   COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml \
+     scripts/container.sh logs --follow
+   COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml \
+     scripts/container.sh down
+
+.. code-block:: bash
+
+   COMPOSE_FILE=docker-compose.yml scripts/container.sh up --build
+   COMPOSE_FILE=docker-compose.yml scripts/container.sh down
+
+``up`` starts detached, the same as ``docker compose up -d``. Add
+``--foreground`` to stay attached. The script also accepts ``run``, ``logs``,
+``ps``, ``stop``, ``down``, ``exec``, ``cp``, ``config``, ``build``, and
+``runtime``.
+
+Profiles omit ``COMPOSE_FILE``. They read ``docker-compose.yml``.
+
+.. code-block:: bash
+
+   COMPOSE_PROFILES=tools scripts/container.sh run --rm lint
+   COMPOSE_PROFILES=tools scripts/container.sh run --rm cli analyze cv1.docx job1.pdf
+   COMPOSE_PROFILES=init scripts/container.sh run --rm ollama-init
+
+The dev CLI image mounts ``./src``. You export the dev ``COMPOSE_FILE`` and
+still set the ``tools`` profile:
+
+.. code-block:: bash
+
+   COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml \
+     COMPOSE_PROFILES=tools \
+     scripts/container.sh run --rm cli analyze cv1.docx job1.pdf
+
+``AITOS_CLI_DATA`` is the host directory mounted at ``/data``. When it is
+unset, Compose uses the named volume ``cli_data``.
+
+Which file is which
+-------------------
+
+The Compose project name is ``aitos`` in both sets, so you stop one stack
+before you start the other. ``scripts/run-tests.sh`` uses a third set and the
+project name ``aitos-test``. See :doc:`testing`.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 22 28 50
+
+   * - Set
+     - ``COMPOSE_FILE``
+     - What you open
+   * - Production
+     - ``docker-compose.yml``, or unset
+     - http://localhost:8080 only
+   * - Dev
+     - ``docker-compose.yml:docker-compose.dev.yml``
+     - Ports 3000, 3001, 3002, 9998, and 11434
+   * - Test
+     - The dev pair plus ``docker-compose.test.yml``
+     - Project ``aitos-test``. Only ``scripts/run-tests.sh``
+
+Production services
+~~~~~~~~~~~~~~~~~~~
+
+``frontend`` publishes ``8080:8080``. nginx serves the UI at ``/``, proxies
+the ``/api`` prefix to the backend, and proxies the ``/docs`` prefix to the
+docs container. A request to /docs returns 301 to /docs/. The docs service only exposes
+3002. Backend, Tika, and Ollama publish nothing.
+
+http://localhost:8080/api/docs is Swagger UI. http://localhost:8080/docs/ is
+this guide. The frontend waits until the docs container has started, because
+nginx resolves that upstream at startup.
+
+Dev services
+~~~~~~~~~~~~
+
+.. list-table::
+   :header-rows: 1
+   :widths: 18 16 66
+
+   * - Service
+     - Host port
+     - Role
+   * - ``backend``
+     - 3000
+     - API. Swagger at http://localhost:3000/api/docs
+   * - ``frontend``
+     - 3001
+     - Vite. It proxies ``/api`` to the backend.
+   * - ``docs``
+     - 3002
+     - Sphinx with live reload. See :doc:`docs`.
+   * - ``tika``
+     - 9998
+     - Apache Tika
+   * - ``ollama``
+     - 11434
+     - Model runtime
+
+Starting the dev frontend also starts ``docs``. The base ``depends_on`` stays
+in place, and Vite proxies ``/api`` only, so the guide stays on port 3002.
+
+The dev backend image is ``aitos-backend:dev``. It bind-mounts ``src/``,
+``migrations/``, ``openapi.yaml``, and ``tests/``. Its command is
+``uv run aitos serve --host 0.0.0.0 --port 3000 --reload``. The runtime image
+runs ``uv run --no-default-groups aitos serve --host 0.0.0.0 --port 3000``
+with no ``--reload``. Production leaves port 3000 unpublished.
+
+The entrypoint waits for Tika, syncs dependencies, runs ``alembic upgrade
+head``, and then starts the server. ``AITOS_SKIP_TIKA_WAIT=1`` skips the wait.
+See :doc:`database`.
+
+Profiles
+--------
+
+``lint`` and ``cli`` are profile ``tools``. ``ollama-init`` is profile
+``init``. A plain ``up`` does not start them.
+
+``ollama-init`` pulls each name in ``OLLAMA_INIT_MODELS``. When that variable
+is empty, the service pulls ``gemma4:31b``. Models land in the ``ollama``
+volume (``OLLAMA_MODELS_PATH``, default ``ollama_data``).
+
+.. warning::
+
+   ``gemma4:31b`` is about 20 GB. ``uv run poe down --volumes`` deletes named
+   volumes, including ``backend_data`` (resumes, job descriptions, and reports)
+   and ``ollama_data`` (pulled models).
+
+Opossum
+-------
+
+When ``AITOS_COMPOSE_RUNTIME`` is unset, the script uses Docker Compose if
+``docker compose version`` succeeds, and `opossum <https://suruseas.github.io/opossum/>`_
+otherwise.
+
+.. code-block:: bash
+
+   scripts/container.sh runtime
+   AITOS_COMPOSE_RUNTIME=docker scripts/container.sh runtime
+   AITOS_COMPOSE_RUNTIME=opossum scripts/container.sh runtime
+
+``AITOS_COMPOSE_RUNTIME`` must be ``docker`` or ``opossum``. The script exports
+``SETUPTOOLS_SCM_PRETEND_VERSION`` from the latest git tag when you have not
+set it, because the image build cannot see ``.git``. With no tag, the value
+is ``1.0.0``. A tag ``v1.2.3`` becomes ``1.2.3``.
+
+You can put the dev ``COMPOSE_FILE`` assignment in a ``.env`` file in the
+repository root. A variable you export in the shell wins over that file, and
+the poe tasks that set ``COMPOSE_FILE`` win over both.
+
+.. seealso::
+
+   :doc:`uv-and-poe`
+      The ``up``, ``down``, ``logs``, ``cli``, and ``setup-ollama`` tasks.

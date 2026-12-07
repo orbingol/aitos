@@ -1,0 +1,173 @@
+Configuration
+=============
+
+You set every runtime value as an environment variable, and you see which
+file the CLI reads before the environment. Compose sets the variables the
+web stack actually uses.
+
+A working ``.env`` in the directory where you start the API can hold:
+
+.. code-block:: bash
+
+   OLLAMA_URL=http://localhost:11434
+   TIKA_URL=http://localhost:9998
+   TIKA_ENABLE=true
+
+Those names are the :repo:`src/aitos/config.py` fields in upper snake case.
+Unknown keys are ignored. :repo:`.env.example` lists the same names.
+
+Settings
+--------
+
+.. list-table::
+   :header-rows: 1
+   :widths: 32 36 32
+
+   * - Variable
+     - Default
+     - What it sets
+   * - ``BACKEND_PORT``
+     - ``3000``
+     - Loaded into settings. ``aitos serve --port`` also defaults to 3000.
+       Compose listens on 3000 inside the network and does not publish that
+       port.
+   * - ``DATABASE_URL``
+     - ``sqlite+aiosqlite:///./.data/aitos.db``
+     - SQLite database. Compose sets
+       ``sqlite+aiosqlite:////app/.data/aitos.db`` on the volume.
+   * - ``UPLOADS_DIR``
+     - ``./.data/uploads``
+     - Original CV files. Compose sets ``/app/.data/uploads``.
+   * - ``TIKA_ENABLE``
+     - ``true``
+     - ``true`` sends PDF and Word uploads to Tika. ``false`` uses the local
+       readers. The API does not fall back while this is true.
+   * - ``TIKA_URL``
+     - ``http://localhost:9998``
+     - Tika base URL. Compose sets ``http://tika:9998``.
+   * - ``TIKA_TIMEOUT_MS``
+     - ``10000``
+     - How long one Tika call may take, in milliseconds.
+   * - ``OLLAMA_URL``
+     - ``http://localhost:11434``
+     - Ollama base URL. Compose sets ``http://ollama:11434`` unless
+       ``AITOS_OLLAMA_URL`` is set.
+   * - ``OLLAMA_MLX``
+     - ``false``
+     - ``true`` uses the ``apple`` tag from the model catalog. Set it only
+       when ``OLLAMA_URL`` is Ollama on Apple Silicon. Compose reads
+       ``AITOS_OLLAMA_MLX``.
+   * - ``AITOS_PROMPTS_DIR``
+     - empty
+     - Prompt directory. ``PROMPTS_DIR`` is an alias. Empty uses the
+       templates packaged with ``aitos``.
+   * - ``OPENAPI_PATH``
+     - empty
+     - Path to ``openapi.yaml``. Empty uses ``./openapi.yaml`` when that
+       file exists, otherwise the copy two directories above ``config.py``
+       (the repository root in a source checkout).
+   * - ``SWAGGER_UI_VERSION``
+     - ``5.32.2``
+     - Swagger UI release loaded by the API docs page.
+
+Booleans accept ``true`` and ``false``.
+
+``aitos analyze`` and ``aitos build`` accept ``--tika-url`` and
+``--ollama-url``. Those override ``TIKA_URL`` and ``OLLAMA_URL`` for that
+command. ``--port`` on ``aitos serve`` is the listen port. It is not
+``BACKEND_PORT``.
+
+With Docker
+-----------
+
+The backend service in :repo:`docker-compose.yml` sets ``DATABASE_URL``,
+``UPLOADS_DIR``, ``TIKA_URL``, ``TIKA_ENABLE``, ``OLLAMA_URL``, and
+``OLLAMA_MLX``. A root ``.env`` is used for Compose interpolation. It does
+not replace those assignments. ``OLLAMA_URL=...`` in that file does not
+change the API. Set ``AITOS_OLLAMA_URL`` instead. The same split applies to
+``OLLAMA_MLX`` and ``AITOS_OLLAMA_MLX``.
+
+.. code-block:: bash
+
+   AITOS_OLLAMA_URL=http://host.docker.internal:11434 \
+     AITOS_OLLAMA_MLX=true \
+     docker compose up -d
+
+``TIKA_URL`` inside the API container stays ``http://tika:9998``.
+
+These Compose variables are not settings fields. They still change what the
+stack does:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 34 66
+
+   * - Variable
+     - What it sets
+   * - ``AITOS_OLLAMA_URL``
+     - Value of ``OLLAMA_URL`` in the API and the ``cli`` service. Default
+       ``http://ollama:11434``.
+   * - ``AITOS_OLLAMA_MLX``
+     - Value of ``OLLAMA_MLX`` in the API. Default ``false``.
+   * - ``AITOS_CLI_DATA``
+     - Host directory mounted at ``/data`` for ``cli``. When unset, Compose
+       uses the named volume ``cli_data``.
+   * - ``OLLAMA_INIT_MODELS``
+     - Space-separated tags for ``ollama-init``. Default ``gemma4:31b``.
+   * - ``OLLAMA_MODELS_PATH``
+     - Host path or named volume mounted at ``/root/.ollama``. Default volume
+       ``ollama_data``.
+
+From source with uv and poe
+---------------------------
+
+``uv run poe up --prod`` starts that same Compose file, so the table above
+is how you configure it. Put ``AITOS_OLLAMA_URL`` and ``AITOS_OLLAMA_MLX``
+in the environment of the poe command, or in the root ``.env``, the same way
+as the Docker section.
+
+.. code-block:: bash
+
+   AITOS_OLLAMA_URL=http://host.docker.internal:11434 \
+     AITOS_OLLAMA_MLX=true \
+     uv run poe up --prod
+
+The CLI env file
+----------------
+
+``aitos analyze``, ``aitos build``, and ``aitos setup`` load settings in
+this order. Later sources win:
+
+1. ``aitos.env`` in the config directory.
+2. ``.env`` in the working directory.
+3. The process environment.
+
+``aitos serve`` does not read ``aitos.env``. It reads ``.env`` in the
+working directory, then the process environment. The API image is started
+with the Compose environment, which wins over a file inside the container.
+
+``aitos setup`` can write ``aitos.env``. The file it writes contains
+``OLLAMA_URL`` and ``TIKA_URL`` only. Add other keys yourself. Setup asks
+before it overwrites an existing file.
+
+Config directory, first match:
+
+- ``$AITOS_HOME/config`` when ``AITOS_HOME`` is set
+- ``$XDG_CONFIG_HOME/aitos`` when ``XDG_CONFIG_HOME`` is set
+- ``~/.config/aitos``
+
+``aitos.env`` is ``<config directory>/aitos.env``.
+
+Data directory, first match. Setup prints it. ``analyze`` does not write
+reports there:
+
+- ``$AITOS_HOME/data`` when ``AITOS_HOME`` is set
+- ``$XDG_DATA_HOME/aitos`` when ``XDG_DATA_HOME`` is set
+- ``~/.local/share/aitos``
+
+An empty variable is treated as unset. ``~`` in either value is expanded.
+
+.. seealso::
+
+   What those directories and volumes hold: :doc:`data-and-storage`.
+   Model tags and ``OLLAMA_MLX``: :doc:`prompts-and-models`.
