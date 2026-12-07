@@ -136,7 +136,7 @@ The spec is served at `/api/openapi.json` and `/api/openapi.yaml`.
 - `src/aitos/db/` — models, database, repositories
 - `src/aitos/utilities/` — plain functions
 - `src/aitos/prompts/` holds the YAML prompt templates, shared by the backend and the CLI
-- `src/aitos/cli/` — analyze, generate, setup, serve
+- `src/aitos/cli/` — analyze, generate, config, setup, db, serve
 - `tests/unit/cli/` — CLI unit tests
 - `tests/fixtures/cli/` — CLI fixtures
 - `.examples/data/` — sample resumes and job descriptions

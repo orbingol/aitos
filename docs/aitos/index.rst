@@ -38,6 +38,7 @@ the development notes are here too.
    cli/analyze
    cli/generate
    cli/setup
+   cli/config
    cli/db
    cli/serve
 

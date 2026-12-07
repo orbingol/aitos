@@ -15,6 +15,12 @@ Write a tailored CV from `cvN` and `jobN` pairs in a directory:
 aitos generate . job_desc.txt
 ```
 
+Show the directories and URLs the CLI will use:
+
+```bash
+aitos config
+```
+
 Check Ollama and Tika, and write the CLI env file:
 
 ```bash

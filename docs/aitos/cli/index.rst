@@ -10,8 +10,9 @@ Tika, and start the HTTP API. This page is how you invoke the command. The
 flag lists on :doc:`aitos` are generated from the Typer app in
 :repo:`src/aitos/cli/app.py`.
 
-The commands are :doc:`analyze`, :doc:`generate`, :doc:`setup`, :doc:`db`, and
-:doc:`serve`. ``aitos --version`` prints the installed version and exits 0.
+The commands are :doc:`analyze`, :doc:`generate`, :doc:`setup`, :doc:`config`,
+:doc:`db`, and :doc:`serve`. ``aitos --version`` prints the installed version
+and exits 0.
 ``aitos --help`` lists the commands. Shell completion is turned off.
 
 A successful command exits 0. A handled error exits 1. A usage error (a
@@ -92,6 +93,9 @@ Commands
   ``cv_output_<YYYY-mm-dd_HH-MM-SS>.txt`` in the working directory.
 - :doc:`setup` prints the config and data directories, offers to write
   ``aitos.env``, and checks Ollama and Tika. ``--check`` changes nothing.
+- :doc:`config` prints the settings :doc:`analyze`, :doc:`generate`, and
+  :doc:`setup` will use. It does not contact Ollama or Tika, and it does
+  not write a file. ``show`` is the same command.
 - :doc:`db` creates and migrates the API database. ``upgrade`` does both
   the first create and a later schema change. ``check`` reports a missing
   or outdated database and does not create the file.

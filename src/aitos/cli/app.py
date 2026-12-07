@@ -3,7 +3,7 @@
 ``analyze`` reads a resume and a job description, asks Ollama for a score, and
 writes the report in the working directory. ``generate`` reads example pairs
 and writes a tailored CV. ``setup`` checks Ollama and Tika and writes the user
-env file. ``db`` creates
+env file. ``config`` prints the settings those commands use. ``db`` creates
 and migrates the API database. ``serve`` runs the HTTP API when the server
 extra is installed and the database schema is current.
 """
@@ -41,7 +41,9 @@ from aitos.services.prompts import (
 )
 
 app = typer.Typer(add_completion=False, pretty_exceptions_enable=False)
+config_app = typer.Typer(add_completion=False, pretty_exceptions_enable=False, invoke_without_command=True)
 db_app = typer.Typer(add_completion=False, pretty_exceptions_enable=False)
+app.add_typer(config_app, name="config")
 app.add_typer(db_app, name="db")
 
 _SERVER_INSTALL = "The API dependencies are not installed. Install them with: pip install 'aitos[server]'"
@@ -90,7 +92,8 @@ def _root(
 
     ``analyze`` scores one resume against one job and writes the report in the
     working directory. ``generate`` writes a tailored CV from example pairs.
-    ``setup`` checks Ollama and Tika and writes the user config. ``db`` creates
+    ``setup`` checks Ollama and Tika and writes the user config. ``config``
+    prints the settings those commands use. ``db`` creates
     and migrates the API database. ``serve`` runs the HTTP API once that schema
     is current.
     """
@@ -465,6 +468,53 @@ def setup(
     and changes nothing, and exits 1 when Ollama is unreachable.
     """
     setup_command(check=check, yes=yes, models=model)
+
+
+def _print_config() -> None:
+    """Print the settings ``analyze``, ``generate``, and ``setup`` will use."""
+    from aitos.cli.paths import config_dir, data_dir, user_env_file
+
+    settings = load_cli_settings()
+    env_file = user_env_file()
+    state = "present" if env_file.is_file() else "absent"
+    lines = (
+        f"Config directory: {config_dir()}",
+        f"User env file: {env_file} ({state})",
+        f"Data directory: {data_dir()}",
+        f"Database URL: {settings.database_url}",
+        f"Uploads directory: {settings.uploads_path}",
+        f"Tika URL: {settings.tika_url}",
+        f"Tika enabled: {str(settings.tika_enable).lower()}",
+        f"Ollama URL: {settings.ollama_url}",
+        f"Prompts directory: {settings.prompts_path}",
+        f"OpenAPI file: {settings.openapi_file}",
+        "analyze, generate, and setup read these values. serve and db do not read aitos.env.",
+    )
+    for line in lines:
+        typer.echo(line)
+
+
+@config_app.callback()
+def _config(ctx: typer.Context) -> None:
+    """Show the settings ``analyze``, ``generate``, and ``setup`` will use.
+
+    ``show`` prints the resolved directories and URLs. It does not contact
+    Ollama or Tika, and it does not write ``aitos.env``. With no subcommand,
+    ``aitos config`` does the same thing.
+    """
+    if ctx.invoked_subcommand is None:
+        _print_config()
+
+
+@config_app.command()
+def show() -> None:
+    """Print the resolved settings and change nothing.
+
+    Reads ``aitos.env``, then ``.env`` in the working directory, then the
+    process environment. Later sources win. Exits 0. ``serve`` and ``db``
+    do not read ``aitos.env``.
+    """
+    _print_config()
 
 
 @db_app.callback()
