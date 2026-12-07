@@ -1,0 +1,1200 @@
+<!doctype html>
+<html class="no-js" lang="en" data-content_root="../">
+  <head><meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="index" title="Index" href="../genindex.html"><link rel="search" title="Search" href="../search.html"><link rel="next" title="CLI package" href="cli.html"><link rel="prev" title="HTTP API" href="api.html">
+
+    <!-- Generated with Sphinx 9.2.0 and Furo 2025.12.19 -->
+        <title>Database - AiToS 2.0.3.dev13+gee26e4753</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=d111a655" />
+    <link rel="stylesheet" type="text/css" href="../_static/styles/furo.css?v=7bdb33bb" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinxcontrib_typer.css" />
+    <link rel="stylesheet" type="text/css" href="../_static/styles/furo-extensions.css?v=8dab3a3b" />
+    
+    
+
+
+<style>
+  body {
+    --color-code-background: #f2f2f2;
+  --color-code-foreground: #1e1e1e;
+  
+  }
+  @media not print {
+    body[data-theme="dark"] {
+      --color-code-background: #202020;
+  --color-code-foreground: #d0d0d0;
+  
+    }
+    @media (prefers-color-scheme: dark) {
+      body:not([data-theme="light"]) {
+        --color-code-background: #202020;
+  --color-code-foreground: #d0d0d0;
+  
+      }
+    }
+  }
+</style></head>
+  <body>
+    
+    <script>
+      document.body.dataset.theme = localStorage.getItem("theme") || "auto";
+    </script>
+    
+
+<svg xmlns="http://www.w3.org/2000/svg" style="display: none;">
+  <symbol id="svg-toc" viewBox="0 0 24 24">
+    <title>Contents</title>
+    <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 1024 1024">
+      <path d="M408 442h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8zm-8 204c0 4.4 3.6 8 8 8h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56zm504-486H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zm0 632H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zM115.4 518.9L271.7 642c5.8 4.6 14.4.5 14.4-6.9V388.9c0-7.4-8.5-11.5-14.4-6.9L115.4 505.1a8.74 8.74 0 0 0 0 13.8z"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-menu" viewBox="0 0 24 24">
+    <title>Menu</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-menu">
+      <line x1="3" y1="12" x2="21" y2="12"></line>
+      <line x1="3" y1="6" x2="21" y2="6"></line>
+      <line x1="3" y1="18" x2="21" y2="18"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-arrow-right" viewBox="0 0 24 24">
+    <title>Expand</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-chevron-right">
+      <polyline points="9 18 15 12 9 6"></polyline>
+    </svg>
+  </symbol>
+  <symbol id="svg-sun" viewBox="0 0 24 24">
+    <title>Light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="feather-sun">
+      <circle cx="12" cy="12" r="5"></circle>
+      <line x1="12" y1="1" x2="12" y2="3"></line>
+      <line x1="12" y1="21" x2="12" y2="23"></line>
+      <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+      <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+      <line x1="1" y1="12" x2="3" y2="12"></line>
+      <line x1="21" y1="12" x2="23" y2="12"></line>
+      <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+      <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon" viewBox="0 0 24 24">
+    <title>Dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-moon">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z" />
+    </svg>
+  </symbol>
+  <symbol id="svg-sun-with-moon" viewBox="0 0 24 24">
+    <title>Auto light/dark, in light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path style="opacity: 50%" d="M 5.411 14.504 C 5.471 14.504 5.532 14.504 5.591 14.504 C 3.639 16.319 4.383 19.569 6.931 20.352 C 7.693 20.586 8.512 20.551 9.25 20.252 C 8.023 23.207 4.056 23.725 2.11 21.184 C 0.166 18.642 1.702 14.949 4.874 14.536 C 5.051 14.512 5.231 14.5 5.411 14.5 L 5.411 14.504 Z"/>
+      <line x1="14.5" y1="3.25" x2="14.5" y2="1.25"/>
+      <line x1="14.5" y1="15.85" x2="14.5" y2="17.85"/>
+      <line x1="10.044" y1="5.094" x2="8.63" y2="3.68"/>
+      <line x1="19" y1="14.05" x2="20.414" y2="15.464"/>
+      <line x1="8.2" y1="9.55" x2="6.2" y2="9.55"/>
+      <line x1="20.8" y1="9.55" x2="22.8" y2="9.55"/>
+      <line x1="10.044" y1="14.006" x2="8.63" y2="15.42"/>
+      <line x1="19" y1="5.05" x2="20.414" y2="3.636"/>
+      <circle cx="14.5" cy="9.55" r="3.6"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon-with-sun" viewBox="0 0 24 24">
+    <title>Auto light/dark, in dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path d="M 8.282 7.007 C 8.385 7.007 8.494 7.007 8.595 7.007 C 5.18 10.184 6.481 15.869 10.942 17.24 C 12.275 17.648 13.706 17.589 15 17.066 C 12.851 22.236 5.91 23.143 2.505 18.696 C -0.897 14.249 1.791 7.786 7.342 7.063 C 7.652 7.021 7.965 7 8.282 7 L 8.282 7.007 Z"/>
+      <line style="opacity: 50%" x1="18" y1="3.705" x2="18" y2="2.5"/>
+      <line style="opacity: 50%" x1="18" y1="11.295" x2="18" y2="12.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="4.816" x2="14.464" y2="3.964"/>
+      <line style="opacity: 50%" x1="20.711" y1="10.212" x2="21.563" y2="11.063"/>
+      <line style="opacity: 50%" x1="14.205" y1="7.5" x2="13.001" y2="7.5"/>
+      <line style="opacity: 50%" x1="21.795" y1="7.5" x2="23" y2="7.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="10.184" x2="14.464" y2="11.036"/>
+      <line style="opacity: 50%" x1="20.711" y1="4.789" x2="21.563" y2="3.937"/>
+      <circle style="opacity: 50%" cx="18" cy="7.5" r="2.169"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-pencil" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-pencil-code">
+      <path d="M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4" />
+      <path d="M13.5 6.5l4 4" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+  <symbol id="svg-eye" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-eye-code">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" />
+      <path
+        d="M11.11 17.958c-3.209 -.307 -5.91 -2.293 -8.11 -5.958c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6c-.21 .352 -.427 .688 -.647 1.008" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+</svg>
+
+<input type="checkbox" class="sidebar-toggle" name="__navigation" id="__navigation" aria-label="Toggle site navigation sidebar">
+<input type="checkbox" class="sidebar-toggle" name="__toc" id="__toc" aria-label="Toggle table of contents sidebar">
+<label class="overlay sidebar-overlay" for="__navigation"></label>
+<label class="overlay toc-overlay" for="__toc"></label>
+
+<a class="skip-to-content muted-link" href="#furo-main-content">Skip to content</a>
+
+
+
+<div class="page">
+  <header class="mobile-header">
+    <div class="header-left">
+      <label class="nav-overlay-icon" for="__navigation">
+        <span class="icon"><svg><use href="#svg-menu"></use></svg></span>
+      </label>
+    </div>
+    <div class="header-center">
+      <a href="../index.html"><div class="brand">AiToS 2.0.3.dev13+gee26e4753</div></a>
+    </div>
+    <div class="header-right">
+      <div class="theme-toggle-container theme-toggle-header">
+        <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
+          <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+          <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+          <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+          <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+        </button>
+      </div>
+      <label class="toc-overlay-icon toc-header-icon" for="__toc">
+        <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
+      </label>
+    </div>
+  </header>
+  <aside class="sidebar-drawer">
+    <div class="sidebar-container">
+      
+      <div class="sidebar-sticky"><a class="sidebar-brand" href="../index.html">
+  
+  <span class="sidebar-brand-text">AiToS 2.0.3.dev13+gee26e4753</span>
+  
+</a><form class="sidebar-search-container" method="get" action="../search.html" role="search">
+  <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
+  <input type="hidden" name="check_keywords" value="yes">
+  <input type="hidden" name="area" value="default">
+</form>
+<div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
+  <p class="caption" role="heading"><span class="caption-text">Introduction</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../intro/getting-started.html">Getting started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../intro/first-analysis.html">Your first run</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../intro/cli-quickstart.html">CLI quickstart</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Guide</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../guide/how-it-works.html">How it works</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../guide/providers.html">Providers</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../guide/extraction.html">Extraction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../guide/prompts-and-models.html">Prompts and models</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../guide/configuration.html">Configuration</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../guide/data-and-storage.html">Data and storage</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../guide/rest-api.html">REST API</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Development</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../development/uv-and-poe.html">uv and poe</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../development/docker.html">Containers</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../development/worktrees.html">Git worktrees</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../development/testing.html">Testing</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../development/linting.html">Linting</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../development/api-contract.html">API contract</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../development/database.html">Database</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../development/docs.html">Build the documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../development/agents.html">Agent notes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../development/release.html">Release the wheel</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">CLI reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../cli/aitos.html"><code class="docutils literal notranslate"><span class="pre">aitos</span></code></a></li>
+<li class="toctree-l1"><a class="reference internal" href="../cli/analyze.html"><code class="docutils literal notranslate"><span class="pre">aitos</span> <span class="pre">analyze</span></code></a></li>
+<li class="toctree-l1"><a class="reference internal" href="../cli/generate.html"><code class="docutils literal notranslate"><span class="pre">aitos</span> <span class="pre">generate</span></code></a></li>
+<li class="toctree-l1"><a class="reference internal" href="../cli/setup.html"><code class="docutils literal notranslate"><span class="pre">aitos</span> <span class="pre">setup</span></code></a></li>
+<li class="toctree-l1"><a class="reference internal" href="../cli/config.html"><code class="docutils literal notranslate"><span class="pre">aitos</span> <span class="pre">config</span></code></a></li>
+<li class="toctree-l1"><a class="reference internal" href="../cli/db.html"><code class="docutils literal notranslate"><span class="pre">aitos</span> <span class="pre">db</span></code></a></li>
+<li class="toctree-l1"><a class="reference internal" href="../cli/serve.html"><code class="docutils literal notranslate"><span class="pre">aitos</span> <span class="pre">serve</span></code></a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">API reference</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="services.html">Services</a></li>
+<li class="toctree-l1"><a class="reference internal" href="gateways.html">Gateways</a></li>
+<li class="toctree-l1"><a class="reference internal" href="api.html">HTTP API</a></li>
+<li class="toctree-l1 current current-page"><a class="current reference internal" href="#">Database</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cli.html">CLI package</a></li>
+<li class="toctree-l1"><a class="reference internal" href="core.html">Core</a></li>
+</ul>
+
+</div>
+</div>
+
+      </div>
+      
+    </div>
+  </aside>
+  <div class="main">
+    <div class="content">
+      <div class="article-container">
+        <a href="#" class="back-to-top muted-link">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+            <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
+          </svg>
+          <span>Back to top</span>
+        </a>
+        <div class="content-icon-container">
+          <div class="view-this-page">
+  <a class="muted-link" href="https://github.com/orbingol/aitos/blob/main/docs/aitos/reference/db.rst?plain=true" title="View this page">
+    <svg><use href="#svg-eye"></use></svg>
+    <span class="visually-hidden">View this page</span>
+  </a>
+</div><div class="edit-this-page">
+  <a class="muted-link" href="https://github.com/orbingol/aitos/edit/main/docs/aitos/reference/db.rst" rel="edit" title="Edit this page">
+    <svg><use href="#svg-pencil"></use></svg>
+    <span class="visually-hidden">Edit this page</span>
+  </a>
+</div><div class="theme-toggle-container theme-toggle-content">
+            <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
+              <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+              <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+              <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+              <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+            </button>
+          </div>
+          <label class="toc-overlay-icon toc-content-icon" for="__toc">
+            <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
+          </label>
+        </div>
+        <article role="main" id="furo-main-content">
+          <section id="database">
+<h1>Database<a class="headerlink" href="#database" title="Link to this heading">¶</a></h1>
+<p>You store resumes, job descriptions, and reports through these tables and
+repositories. Where the files live, and how you reset them, is
+<a class="reference internal" href="../guide/data-and-storage.html"><span class="doc">Data and storage</span></a>.</p>
+<section id="module-aitos.db">
+<span id="aitos-db"></span><h2><code class="docutils literal notranslate"><span class="pre">aitos.db</span></code><a class="headerlink" href="#module-aitos.db" title="Link to this heading">¶</a></h2>
+<p>Database models and sessions.</p>
+<p>The API process owns one engine from <code class="docutils literal notranslate"><span class="pre">aitos.db.database</span></code>. A request borrows a
+session, and the repositories under <code class="docutils literal notranslate"><span class="pre">aitos.db.repositories</span></code> read and write
+<code class="docutils literal notranslate"><span class="pre">Resume</span></code>, <code class="docutils literal notranslate"><span class="pre">JobDescription</span></code>, and <code class="docutils literal notranslate"><span class="pre">Report</span></code> rows before that session commits.</p>
+</section>
+<section id="module-aitos.db.base">
+<span id="aitos-db-base"></span><h2><code class="docutils literal notranslate"><span class="pre">aitos.db.base</span></code><a class="headerlink" href="#module-aitos.db.base" title="Link to this heading">¶</a></h2>
+<p>SQLAlchemy declarative base.</p>
+<p><code class="docutils literal notranslate"><span class="pre">Resume</span></code>, <code class="docutils literal notranslate"><span class="pre">JobDescription</span></code>, and <code class="docutils literal notranslate"><span class="pre">Report</span></code> subclass <code class="docutils literal notranslate"><span class="pre">Base</span></code>. Alembic uses
+this metadata when it creates or migrates the SQLite tables those models map.</p>
+<dl class="py class">
+<dt class="sig sig-object py" id="aitos.db.base.Base">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">aitos.db.base.</span></span><span class="sig-name descname"><span class="pre">Base</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#aitos.db.base.Base" title="Link to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference external" href="https://docs.sqlalchemy.org/en/20/orm/mapping_api.html#sqlalchemy.orm.DeclarativeBase" title="(in SQLAlchemy v2.0)"><code class="xref py py-class docutils literal notranslate"><span class="pre">DeclarativeBase</span></code></a></p>
+<p>Base class for persisted models.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>kwargs</strong> (<em>Any</em>)</p>
+</dd>
+</dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="aitos.db.base.Base.metadata">
+<span class="sig-name descname"><span class="pre">metadata</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.ClassVar" title="(in Python v3.15)"><span class="pre">ClassVar</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.sqlalchemy.org/en/20/core/metadata.html#sqlalchemy.schema.MetaData" title="(in SQLAlchemy v2.0)"><span class="pre">MetaData</span></a><span class="p"><span class="pre">]</span></span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">MetaData()</span></span><a class="headerlink" href="#aitos.db.base.Base.metadata" title="Link to this definition">¶</a></dt>
+<dd><p>Refers to the <code class="xref py py-class docutils literal notranslate"><span class="pre">_schema.MetaData</span></code> collection that will be used
+for new <code class="xref py py-class docutils literal notranslate"><span class="pre">_schema.Table</span></code> objects.</p>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<p><a class="reference external" href="https://docs.sqlalchemy.org/en/20/orm/declarative_tables.html#orm-declarative-metadata" title="(in SQLAlchemy v2.0)"><span>Accessing Table and Metadata</span></a></p>
+</div>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="aitos.db.base.Base.registry">
+<span class="sig-name descname"><span class="pre">registry</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.ClassVar" title="(in Python v3.15)"><span class="pre">ClassVar</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.sqlalchemy.org/en/20/orm/mapping_api.html#sqlalchemy.orm.registry" title="(in SQLAlchemy v2.0)"><span class="pre">registry</span></a><span class="p"><span class="pre">]</span></span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">&lt;sqlalchemy.orm.decl_api.registry</span> <span class="pre">object&gt;</span></span><a class="headerlink" href="#aitos.db.base.Base.registry" title="Link to this definition">¶</a></dt>
+<dd><p>Refers to the <code class="xref py py-class docutils literal notranslate"><span class="pre">_orm.registry</span></code> in use where new
+<code class="xref py py-class docutils literal notranslate"><span class="pre">_orm.Mapper</span></code> objects will be associated.</p>
+</dd></dl>
+
+</dd></dl>
+
+</section>
+<section id="module-aitos.db.database">
+<span id="aitos-db-database"></span><h2><code class="docutils literal notranslate"><span class="pre">aitos.db.database</span></code><a class="headerlink" href="#module-aitos.db.database" title="Link to this heading">¶</a></h2>
+<p>Async SQLite engine and session scope.</p>
+<p>The application builds one <code class="docutils literal notranslate"><span class="pre">Database</span></code> from the configured URL and keeps it
+for the process. API requests and the health check open <code class="docutils literal notranslate"><span class="pre">session_scope</span></code>,
+which commits when the block finishes and rolls back when it raises. Each new
+connection enables SQLite foreign keys.</p>
+<dl class="py class">
+<dt class="sig sig-object py" id="aitos.db.database.Database">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">aitos.db.database.</span></span><span class="sig-name descname"><span class="pre">Database</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">url</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#aitos.db.database.Database" title="Link to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
+<p>Owns the async engine and hands out sessions that commit on success.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>url</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – SQLAlchemy URL of the database. The application passes the configured SQLite URL.</p>
+</dd>
+</dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="aitos.db.database.Database.url">
+<span class="sig-name descname"><span class="pre">url</span></span><a class="headerlink" href="#aitos.db.database.Database.url" title="Link to this definition">¶</a></dt>
+<dd><p>Database URL passed to the constructor.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="aitos.db.database.Database.engine">
+<span class="sig-name descname"><span class="pre">engine</span></span><a class="headerlink" href="#aitos.db.database.Database.engine" title="Link to this definition">¶</a></dt>
+<dd><p>Async engine bound to <code class="docutils literal notranslate"><span class="pre">url</span></code>.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="aitos.db.database.Database.sessionmaker">
+<span class="sig-name descname"><span class="pre">sessionmaker</span></span><a class="headerlink" href="#aitos.db.database.Database.sessionmaker" title="Link to this definition">¶</a></dt>
+<dd><p>Session factory that leaves objects usable after commit.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="aitos.db.database.Database.session_scope">
+<span class="sig-name descname"><span class="pre">session_scope</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#aitos.db.database.Database.session_scope" title="Link to this definition">¶</a></dt>
+<dd><p>Yield a session, commit on success, and roll back on error.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Yields<span class="colon">:</span></dt>
+<dd class="field-odd"><p>An open session. The block’s success commits. The block’s exception rolls
+the session back and is raised again.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.AsyncIterator" title="(in Python v3.15)"><em>AsyncIterator</em></a>[<a class="reference external" href="https://docs.sqlalchemy.org/en/20/orm/extensions/asyncio.html#sqlalchemy.ext.asyncio.AsyncSession" title="(in SQLAlchemy v2.0)"><em>AsyncSession</em></a>]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="aitos.db.database.Database.dispose">
+<span class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">dispose</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#aitos.db.database.Database.dispose" title="Link to this definition">¶</a></dt>
+<dd><p>Close the engine and its pooled connections.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>None</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+</section>
+<section id="module-aitos.db.models">
+<span id="aitos-db-models"></span><h2><code class="docutils literal notranslate"><span class="pre">aitos.db.models</span></code><a class="headerlink" href="#module-aitos.db.models" title="Link to this heading">¶</a></h2>
+<p>SQLite tables for resumes, job descriptions, and reports.</p>
+<p>An upload stores a <code class="docutils literal notranslate"><span class="pre">Resume</span></code> or a <code class="docutils literal notranslate"><span class="pre">JobDescription</span></code>. Analysis inserts a
+<code class="docutils literal notranslate"><span class="pre">Report</span></code> that points at both. Deleting a resume or a job description deletes
+its reports.</p>
+<dl class="py class">
+<dt class="sig sig-object py" id="aitos.db.models.Resume">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">aitos.db.models.</span></span><span class="sig-name descname"><span class="pre">Resume</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#aitos.db.models.Resume" title="Link to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference internal" href="#aitos.db.base.Base" title="aitos.db.base.Base"><code class="xref py py-class docutils literal notranslate"><span class="pre">Base</span></code></a></p>
+<p>A stored resume and the text extracted from its file.</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="aitos.db.models.Resume.id">
+<span class="sig-name descname"><span class="pre">id</span></span><a class="headerlink" href="#aitos.db.models.Resume.id" title="Link to this definition">¶</a></dt>
+<dd><p>Primary key assigned when the row is inserted.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.sqlalchemy.org/en/20/orm/internals.html#sqlalchemy.orm.Mapped" title="(in SQLAlchemy v2.0)">sqlalchemy.orm.base.Mapped</a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a>]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="aitos.db.models.Resume.filename">
+<span class="sig-name descname"><span class="pre">filename</span></span><a class="headerlink" href="#aitos.db.models.Resume.filename" title="Link to this definition">¶</a></dt>
+<dd><p>Original file name from the upload.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.sqlalchemy.org/en/20/orm/internals.html#sqlalchemy.orm.Mapped" title="(in SQLAlchemy v2.0)">sqlalchemy.orm.base.Mapped</a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a>]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="aitos.db.models.Resume.content">
+<span class="sig-name descname"><span class="pre">content</span></span><a class="headerlink" href="#aitos.db.models.Resume.content" title="Link to this definition">¶</a></dt>
+<dd><p>Plain text extracted from the file.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.sqlalchemy.org/en/20/orm/internals.html#sqlalchemy.orm.Mapped" title="(in SQLAlchemy v2.0)">sqlalchemy.orm.base.Mapped</a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a>]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="aitos.db.models.Resume.created_at">
+<span class="sig-name descname"><span class="pre">created_at</span></span><a class="headerlink" href="#aitos.db.models.Resume.created_at" title="Link to this definition">¶</a></dt>
+<dd><p>When the row was inserted, in UTC.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.sqlalchemy.org/en/20/orm/internals.html#sqlalchemy.orm.Mapped" title="(in SQLAlchemy v2.0)">sqlalchemy.orm.base.Mapped</a>[<a class="reference external" href="https://docs.python.org/3/library/datetime.html#datetime.datetime" title="(in Python v3.15)">datetime.datetime</a>]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="aitos.db.models.Resume.reports">
+<span class="sig-name descname"><span class="pre">reports</span></span><a class="headerlink" href="#aitos.db.models.Resume.reports" title="Link to this definition">¶</a></dt>
+<dd><p>Analyses that used this resume. Deleting the resume deletes them.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.sqlalchemy.org/en/20/orm/internals.html#sqlalchemy.orm.Mapped" title="(in SQLAlchemy v2.0)">sqlalchemy.orm.base.Mapped</a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)">list</a>[<a class="reference internal" href="#aitos.db.models.Report" title="aitos.db.models.Report">aitos.db.models.Report</a>]]</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="aitos.db.models.JobDescription">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">aitos.db.models.</span></span><span class="sig-name descname"><span class="pre">JobDescription</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#aitos.db.models.JobDescription" title="Link to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference internal" href="#aitos.db.base.Base" title="aitos.db.base.Base"><code class="xref py py-class docutils literal notranslate"><span class="pre">Base</span></code></a></p>
+<p>A job description used as the other side of an analysis.</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="aitos.db.models.JobDescription.id">
+<span class="sig-name descname"><span class="pre">id</span></span><a class="headerlink" href="#aitos.db.models.JobDescription.id" title="Link to this definition">¶</a></dt>
+<dd><p>Primary key assigned when the row is inserted.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.sqlalchemy.org/en/20/orm/internals.html#sqlalchemy.orm.Mapped" title="(in SQLAlchemy v2.0)">sqlalchemy.orm.base.Mapped</a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a>]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="aitos.db.models.JobDescription.title">
+<span class="sig-name descname"><span class="pre">title</span></span><a class="headerlink" href="#aitos.db.models.JobDescription.title" title="Link to this definition">¶</a></dt>
+<dd><p>Short label. Empty when the caller did not set one.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.sqlalchemy.org/en/20/orm/internals.html#sqlalchemy.orm.Mapped" title="(in SQLAlchemy v2.0)">sqlalchemy.orm.base.Mapped</a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a>]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="aitos.db.models.JobDescription.content">
+<span class="sig-name descname"><span class="pre">content</span></span><a class="headerlink" href="#aitos.db.models.JobDescription.content" title="Link to this definition">¶</a></dt>
+<dd><p>Plain text of the job description.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.sqlalchemy.org/en/20/orm/internals.html#sqlalchemy.orm.Mapped" title="(in SQLAlchemy v2.0)">sqlalchemy.orm.base.Mapped</a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a>]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="aitos.db.models.JobDescription.created_at">
+<span class="sig-name descname"><span class="pre">created_at</span></span><a class="headerlink" href="#aitos.db.models.JobDescription.created_at" title="Link to this definition">¶</a></dt>
+<dd><p>When the row was inserted, in UTC.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.sqlalchemy.org/en/20/orm/internals.html#sqlalchemy.orm.Mapped" title="(in SQLAlchemy v2.0)">sqlalchemy.orm.base.Mapped</a>[<a class="reference external" href="https://docs.python.org/3/library/datetime.html#datetime.datetime" title="(in Python v3.15)">datetime.datetime</a>]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="aitos.db.models.JobDescription.reports">
+<span class="sig-name descname"><span class="pre">reports</span></span><a class="headerlink" href="#aitos.db.models.JobDescription.reports" title="Link to this definition">¶</a></dt>
+<dd><p>Analyses that used this job description. Deleting the job deletes them.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.sqlalchemy.org/en/20/orm/internals.html#sqlalchemy.orm.Mapped" title="(in SQLAlchemy v2.0)">sqlalchemy.orm.base.Mapped</a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)">list</a>[<a class="reference internal" href="#aitos.db.models.Report" title="aitos.db.models.Report">aitos.db.models.Report</a>]]</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="aitos.db.models.Report">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">aitos.db.models.</span></span><span class="sig-name descname"><span class="pre">Report</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#aitos.db.models.Report" title="Link to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference internal" href="#aitos.db.base.Base" title="aitos.db.base.Base"><code class="xref py py-class docutils literal notranslate"><span class="pre">Base</span></code></a></p>
+<p>One model run of a resume against a job description.</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="aitos.db.models.Report.id">
+<span class="sig-name descname"><span class="pre">id</span></span><a class="headerlink" href="#aitos.db.models.Report.id" title="Link to this definition">¶</a></dt>
+<dd><p>Primary key assigned when the row is inserted.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.sqlalchemy.org/en/20/orm/internals.html#sqlalchemy.orm.Mapped" title="(in SQLAlchemy v2.0)">sqlalchemy.orm.base.Mapped</a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a>]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="aitos.db.models.Report.model">
+<span class="sig-name descname"><span class="pre">model</span></span><a class="headerlink" href="#aitos.db.models.Report.model" title="Link to this definition">¶</a></dt>
+<dd><p>Model tag used for the run.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.sqlalchemy.org/en/20/orm/internals.html#sqlalchemy.orm.Mapped" title="(in SQLAlchemy v2.0)">sqlalchemy.orm.base.Mapped</a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a>]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="aitos.db.models.Report.provider">
+<span class="sig-name descname"><span class="pre">provider</span></span><a class="headerlink" href="#aitos.db.models.Report.provider" title="Link to this definition">¶</a></dt>
+<dd><p>Provider id that ran the model. Existing rows are <code class="docutils literal notranslate"><span class="pre">ollama</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.sqlalchemy.org/en/20/orm/internals.html#sqlalchemy.orm.Mapped" title="(in SQLAlchemy v2.0)">sqlalchemy.orm.base.Mapped</a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a>]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="aitos.db.models.Report.json_report">
+<span class="sig-name descname"><span class="pre">json_report</span></span><a class="headerlink" href="#aitos.db.models.Report.json_report" title="Link to this definition">¶</a></dt>
+<dd><p>JSON object from the model, stored as text.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.sqlalchemy.org/en/20/orm/internals.html#sqlalchemy.orm.Mapped" title="(in SQLAlchemy v2.0)">sqlalchemy.orm.base.Mapped</a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a>]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="aitos.db.models.Report.human_report">
+<span class="sig-name descname"><span class="pre">human_report</span></span><a class="headerlink" href="#aitos.db.models.Report.human_report" title="Link to this definition">¶</a></dt>
+<dd><p>Narrative that followed the JSON object.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.sqlalchemy.org/en/20/orm/internals.html#sqlalchemy.orm.Mapped" title="(in SQLAlchemy v2.0)">sqlalchemy.orm.base.Mapped</a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a>]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="aitos.db.models.Report.created_at">
+<span class="sig-name descname"><span class="pre">created_at</span></span><a class="headerlink" href="#aitos.db.models.Report.created_at" title="Link to this definition">¶</a></dt>
+<dd><p>When the row was inserted, in UTC.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.sqlalchemy.org/en/20/orm/internals.html#sqlalchemy.orm.Mapped" title="(in SQLAlchemy v2.0)">sqlalchemy.orm.base.Mapped</a>[<a class="reference external" href="https://docs.python.org/3/library/datetime.html#datetime.datetime" title="(in Python v3.15)">datetime.datetime</a>]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="aitos.db.models.Report.updated_at">
+<span class="sig-name descname"><span class="pre">updated_at</span></span><a class="headerlink" href="#aitos.db.models.Report.updated_at" title="Link to this definition">¶</a></dt>
+<dd><p>When the row was last written, in UTC.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.sqlalchemy.org/en/20/orm/internals.html#sqlalchemy.orm.Mapped" title="(in SQLAlchemy v2.0)">sqlalchemy.orm.base.Mapped</a>[<a class="reference external" href="https://docs.python.org/3/library/datetime.html#datetime.datetime" title="(in Python v3.15)">datetime.datetime</a>]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="aitos.db.models.Report.resume_id">
+<span class="sig-name descname"><span class="pre">resume_id</span></span><a class="headerlink" href="#aitos.db.models.Report.resume_id" title="Link to this definition">¶</a></dt>
+<dd><p>Resume this report scores.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.sqlalchemy.org/en/20/orm/internals.html#sqlalchemy.orm.Mapped" title="(in SQLAlchemy v2.0)">sqlalchemy.orm.base.Mapped</a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a>]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="aitos.db.models.Report.job_description_id">
+<span class="sig-name descname"><span class="pre">job_description_id</span></span><a class="headerlink" href="#aitos.db.models.Report.job_description_id" title="Link to this definition">¶</a></dt>
+<dd><p>Job description this report scores against.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.sqlalchemy.org/en/20/orm/internals.html#sqlalchemy.orm.Mapped" title="(in SQLAlchemy v2.0)">sqlalchemy.orm.base.Mapped</a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a>]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="aitos.db.models.Report.resume">
+<span class="sig-name descname"><span class="pre">resume</span></span><a class="headerlink" href="#aitos.db.models.Report.resume" title="Link to this definition">¶</a></dt>
+<dd><p>The resume row.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.sqlalchemy.org/en/20/orm/internals.html#sqlalchemy.orm.Mapped" title="(in SQLAlchemy v2.0)">sqlalchemy.orm.base.Mapped</a>[<a class="reference internal" href="#aitos.db.models.Resume" title="aitos.db.models.Resume">aitos.db.models.Resume</a>]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="aitos.db.models.Report.job_description">
+<span class="sig-name descname"><span class="pre">job_description</span></span><a class="headerlink" href="#aitos.db.models.Report.job_description" title="Link to this definition">¶</a></dt>
+<dd><p>The job description row.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.sqlalchemy.org/en/20/orm/internals.html#sqlalchemy.orm.Mapped" title="(in SQLAlchemy v2.0)">sqlalchemy.orm.base.Mapped</a>[<a class="reference internal" href="#aitos.db.models.JobDescription" title="aitos.db.models.JobDescription">aitos.db.models.JobDescription</a>]</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+</section>
+<section id="module-aitos.db.repositories">
+<span id="aitos-db-repositories"></span><h2><code class="docutils literal notranslate"><span class="pre">aitos.db.repositories</span></code><a class="headerlink" href="#module-aitos.db.repositories" title="Link to this heading">¶</a></h2>
+<p>Persistence repositories.</p>
+<p>A request session is passed to one of the repository classes in this package.
+The handlers and the analysis service use that repository to load and store
+resumes, job descriptions, and reports before the session commits.</p>
+</section>
+<section id="module-aitos.db.repositories.base">
+<span id="aitos-db-repositories-base"></span><h2><code class="docutils literal notranslate"><span class="pre">aitos.db.repositories.base</span></code><a class="headerlink" href="#module-aitos.db.repositories.base" title="Link to this heading">¶</a></h2>
+<p>Shared repository operations.</p>
+<p>The resume, job description, and report repositories subclass
+<code class="docutils literal notranslate"><span class="pre">BaseRepository</span></code>. <code class="docutils literal notranslate"><span class="pre">add</span></code> and <code class="docutils literal notranslate"><span class="pre">delete</span></code> flush on the request session so a
+later read in the same request sees the change. The session commits when the
+request ends.</p>
+<dl class="py class">
+<dt class="sig sig-object py" id="aitos.db.repositories.base.BaseRepository">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">aitos.db.repositories.base.</span></span><span class="sig-name descname"><span class="pre">BaseRepository</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">session</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#aitos.db.repositories.base.BaseRepository" title="Link to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Generic" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Generic</span></code></a></p>
+<p>Session-bound repository for one table.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>session</strong> (<a class="reference external" href="https://docs.sqlalchemy.org/en/20/orm/extensions/asyncio.html#sqlalchemy.ext.asyncio.AsyncSession" title="(in SQLAlchemy v2.0)"><em>AsyncSession</em></a>) – Open session for this request. This repository flushes changes
+here, and <code class="docutils literal notranslate"><span class="pre">Database.session_scope</span></code> commits them.</p>
+</dd>
+</dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="aitos.db.repositories.base.BaseRepository.model">
+<span class="sig-name descname"><span class="pre">model</span></span><a class="headerlink" href="#aitos.db.repositories.base.BaseRepository.model" title="Link to this definition">¶</a></dt>
+<dd><p>Mapped class stored by this repository. Subclasses set it.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#type" title="(in Python v3.15)">type</a>[ModelT]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="aitos.db.repositories.base.BaseRepository.session">
+<span class="sig-name descname"><span class="pre">session</span></span><a class="headerlink" href="#aitos.db.repositories.base.BaseRepository.session" title="Link to this definition">¶</a></dt>
+<dd><p>Session passed to the constructor.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="aitos.db.repositories.base.BaseRepository.add">
+<span class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">add</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">entity</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#aitos.db.repositories.base.BaseRepository.add" title="Link to this definition">¶</a></dt>
+<dd><p>Insert <code class="docutils literal notranslate"><span class="pre">entity</span></code> and flush so its key is available.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>entity</strong> (<em>ModelT</em>) – New row. The primary key is filled in when it was missing.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The same instance after the flush.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>ModelT</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="aitos.db.repositories.base.BaseRepository.delete">
+<span class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">delete</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">entity</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#aitos.db.repositories.base.BaseRepository.delete" title="Link to this definition">¶</a></dt>
+<dd><p>Delete <code class="docutils literal notranslate"><span class="pre">entity</span></code> and flush.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>entity</strong> (<em>ModelT</em>) – Row in this session.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>None</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+</section>
+<section id="module-aitos.db.repositories.resumes">
+<span id="aitos-db-repositories-resumes"></span><h2><code class="docutils literal notranslate"><span class="pre">aitos.db.repositories.resumes</span></code><a class="headerlink" href="#module-aitos.db.repositories.resumes" title="Link to this heading">¶</a></h2>
+<p>Resume persistence.</p>
+<p>The resume routes and the analysis service use <code class="docutils literal notranslate"><span class="pre">ResumeRepository</span></code> to store
+an upload’s file name and extracted text, then to load that text when a
+report is created.</p>
+<dl class="py class">
+<dt class="sig sig-object py" id="aitos.db.repositories.resumes.ResumeRepository">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">aitos.db.repositories.resumes.</span></span><span class="sig-name descname"><span class="pre">ResumeRepository</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">session</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#aitos.db.repositories.resumes.ResumeRepository" title="Link to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference internal" href="#aitos.db.repositories.base.BaseRepository" title="aitos.db.repositories.base.BaseRepository"><code class="xref py py-class docutils literal notranslate"><span class="pre">BaseRepository</span></code></a>[<a class="reference internal" href="#aitos.db.models.Resume" title="aitos.db.models.Resume"><code class="xref py py-class docutils literal notranslate"><span class="pre">Resume</span></code></a>]</p>
+<p>Load and store resumes.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>session</strong> (<a class="reference external" href="https://docs.sqlalchemy.org/en/20/orm/extensions/asyncio.html#sqlalchemy.ext.asyncio.AsyncSession" title="(in SQLAlchemy v2.0)"><em>AsyncSession</em></a>) – Open session for this request.</p>
+</dd>
+</dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="aitos.db.repositories.resumes.ResumeRepository.model">
+<span class="sig-name descname"><span class="pre">model</span></span><a class="headerlink" href="#aitos.db.repositories.resumes.ResumeRepository.model" title="Link to this definition">¶</a></dt>
+<dd><p>alias of <a class="reference internal" href="#aitos.db.models.Resume" title="aitos.db.models.Resume"><code class="xref py py-class docutils literal notranslate"><span class="pre">Resume</span></code></a></p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="aitos.db.repositories.resumes.ResumeRepository.get">
+<span class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">get</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">resume_id</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#aitos.db.repositories.resumes.ResumeRepository.get" title="Link to this definition">¶</a></dt>
+<dd><p>Return one resume, or <code class="docutils literal notranslate"><span class="pre">None</span></code> when the id is unknown.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>resume_id</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – Primary key of the resume.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The stored resume, or <code class="docutils literal notranslate"><span class="pre">None</span></code> when no row has that id.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="#aitos.db.models.Resume" title="aitos.db.models.Resume"><em>Resume</em></a> | None</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="aitos.db.repositories.resumes.ResumeRepository.list_recent">
+<span class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">list_recent</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#aitos.db.repositories.resumes.ResumeRepository.list_recent" title="Link to this definition">¶</a></dt>
+<dd><p>Return every resume, newest first.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Resumes ordered by <code class="docutils literal notranslate"><span class="pre">created_at</span></code> descending.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)">list</a>[<a class="reference internal" href="#aitos.db.models.Resume" title="aitos.db.models.Resume"><em>Resume</em></a>]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="aitos.db.repositories.resumes.ResumeRepository.create">
+<span class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">create</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">filename</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">content</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#aitos.db.repositories.resumes.ResumeRepository.create" title="Link to this definition">¶</a></dt>
+<dd><p>Store a resume and return it.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>filename</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – Original file name.</p></li>
+<li><p><strong>content</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – Extracted plain text.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The inserted row, with its id assigned.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="#aitos.db.models.Resume" title="aitos.db.models.Resume"><em>Resume</em></a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="aitos.db.repositories.resumes.ResumeRepository.update_content">
+<span class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">update_content</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">resume_id</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">content</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#aitos.db.repositories.resumes.ResumeRepository.update_content" title="Link to this definition">¶</a></dt>
+<dd><p>Replace the extracted text of one resume.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>resume_id</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – Primary key of the resume.</p></li>
+<li><p><strong>content</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – New plain text.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The updated row, or <code class="docutils literal notranslate"><span class="pre">None</span></code> when no row has that id.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="#aitos.db.models.Resume" title="aitos.db.models.Resume"><em>Resume</em></a> | None</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+</section>
+<section id="module-aitos.db.repositories.job_descriptions">
+<span id="aitos-db-repositories-job-descriptions"></span><h2><code class="docutils literal notranslate"><span class="pre">aitos.db.repositories.job_descriptions</span></code><a class="headerlink" href="#module-aitos.db.repositories.job_descriptions" title="Link to this heading">¶</a></h2>
+<p>Job description persistence.</p>
+<p>The job description routes and the analysis service use
+<code class="docutils literal notranslate"><span class="pre">JobDescriptionRepository</span></code> to store a title and the description text, then
+to load that text when a report is created.</p>
+<dl class="py class">
+<dt class="sig sig-object py" id="aitos.db.repositories.job_descriptions.JobDescriptionRepository">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">aitos.db.repositories.job_descriptions.</span></span><span class="sig-name descname"><span class="pre">JobDescriptionRepository</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">session</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#aitos.db.repositories.job_descriptions.JobDescriptionRepository" title="Link to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference internal" href="#aitos.db.repositories.base.BaseRepository" title="aitos.db.repositories.base.BaseRepository"><code class="xref py py-class docutils literal notranslate"><span class="pre">BaseRepository</span></code></a>[<a class="reference internal" href="#aitos.db.models.JobDescription" title="aitos.db.models.JobDescription"><code class="xref py py-class docutils literal notranslate"><span class="pre">JobDescription</span></code></a>]</p>
+<p>Load and store job descriptions.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>session</strong> (<a class="reference external" href="https://docs.sqlalchemy.org/en/20/orm/extensions/asyncio.html#sqlalchemy.ext.asyncio.AsyncSession" title="(in SQLAlchemy v2.0)"><em>AsyncSession</em></a>) – Open session for this request.</p>
+</dd>
+</dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="aitos.db.repositories.job_descriptions.JobDescriptionRepository.model">
+<span class="sig-name descname"><span class="pre">model</span></span><a class="headerlink" href="#aitos.db.repositories.job_descriptions.JobDescriptionRepository.model" title="Link to this definition">¶</a></dt>
+<dd><p>alias of <a class="reference internal" href="#aitos.db.models.JobDescription" title="aitos.db.models.JobDescription"><code class="xref py py-class docutils literal notranslate"><span class="pre">JobDescription</span></code></a></p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="aitos.db.repositories.job_descriptions.JobDescriptionRepository.get">
+<span class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">get</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">job_id</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#aitos.db.repositories.job_descriptions.JobDescriptionRepository.get" title="Link to this definition">¶</a></dt>
+<dd><p>Return one job description, or <code class="docutils literal notranslate"><span class="pre">None</span></code> when the id is unknown.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>job_id</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – Primary key of the job description.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The stored job description, or <code class="docutils literal notranslate"><span class="pre">None</span></code> when no row has that id.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="#aitos.db.models.JobDescription" title="aitos.db.models.JobDescription"><em>JobDescription</em></a> | None</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="aitos.db.repositories.job_descriptions.JobDescriptionRepository.list_recent">
+<span class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">list_recent</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#aitos.db.repositories.job_descriptions.JobDescriptionRepository.list_recent" title="Link to this definition">¶</a></dt>
+<dd><p>Return every job description, newest first.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Job descriptions ordered by <code class="docutils literal notranslate"><span class="pre">created_at</span></code> descending.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)">list</a>[<a class="reference internal" href="#aitos.db.models.JobDescription" title="aitos.db.models.JobDescription"><em>JobDescription</em></a>]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="aitos.db.repositories.job_descriptions.JobDescriptionRepository.create">
+<span class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">create</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">title</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">content</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#aitos.db.repositories.job_descriptions.JobDescriptionRepository.create" title="Link to this definition">¶</a></dt>
+<dd><p>Store a job description and return it.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>title</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – Short label. May be empty.</p></li>
+<li><p><strong>content</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – Plain text of the description.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The inserted row, with its id assigned.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="#aitos.db.models.JobDescription" title="aitos.db.models.JobDescription"><em>JobDescription</em></a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="aitos.db.repositories.job_descriptions.JobDescriptionRepository.update">
+<span class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">update</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">job_id</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">title</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">content</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#aitos.db.repositories.job_descriptions.JobDescriptionRepository.update" title="Link to this definition">¶</a></dt>
+<dd><p>Replace the title and text of one job description.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>job_id</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – Primary key of the job description.</p></li>
+<li><p><strong>title</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – New short label.</p></li>
+<li><p><strong>content</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – New plain text.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The updated row, or <code class="docutils literal notranslate"><span class="pre">None</span></code> when no row has that id.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="#aitos.db.models.JobDescription" title="aitos.db.models.JobDescription"><em>JobDescription</em></a> | None</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+</section>
+<section id="module-aitos.db.repositories.reports">
+<span id="aitos-db-repositories-reports"></span><h2><code class="docutils literal notranslate"><span class="pre">aitos.db.repositories.reports</span></code><a class="headerlink" href="#module-aitos.db.repositories.reports" title="Link to this heading">¶</a></h2>
+<p>Report persistence.</p>
+<p>Analysis inserts a <code class="docutils literal notranslate"><span class="pre">Report</span></code> after the model returns. List, read, reanalyze,
+and delete routes load those rows with the resume and job description each
+report points at.</p>
+<dl class="py class">
+<dt class="sig sig-object py" id="aitos.db.repositories.reports.ReportRepository">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">aitos.db.repositories.reports.</span></span><span class="sig-name descname"><span class="pre">ReportRepository</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">session</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#aitos.db.repositories.reports.ReportRepository" title="Link to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference internal" href="#aitos.db.repositories.base.BaseRepository" title="aitos.db.repositories.base.BaseRepository"><code class="xref py py-class docutils literal notranslate"><span class="pre">BaseRepository</span></code></a>[<a class="reference internal" href="#aitos.db.models.Report" title="aitos.db.models.Report"><code class="xref py py-class docutils literal notranslate"><span class="pre">Report</span></code></a>]</p>
+<p>Load and store analysis reports.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>session</strong> (<a class="reference external" href="https://docs.sqlalchemy.org/en/20/orm/extensions/asyncio.html#sqlalchemy.ext.asyncio.AsyncSession" title="(in SQLAlchemy v2.0)"><em>AsyncSession</em></a>) – Open session for this request.</p>
+</dd>
+</dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="aitos.db.repositories.reports.ReportRepository.model">
+<span class="sig-name descname"><span class="pre">model</span></span><a class="headerlink" href="#aitos.db.repositories.reports.ReportRepository.model" title="Link to this definition">¶</a></dt>
+<dd><p>alias of <a class="reference internal" href="#aitos.db.models.Report" title="aitos.db.models.Report"><code class="xref py py-class docutils literal notranslate"><span class="pre">Report</span></code></a></p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="aitos.db.repositories.reports.ReportRepository.get">
+<span class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">get</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">report_id</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#aitos.db.repositories.reports.ReportRepository.get" title="Link to this definition">¶</a></dt>
+<dd><p>Return one report with its resume and job description loaded.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>report_id</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – Primary key of the report.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The report, or <code class="docutils literal notranslate"><span class="pre">None</span></code> when no row has that id.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="#aitos.db.models.Report" title="aitos.db.models.Report"><em>Report</em></a> | None</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="aitos.db.repositories.reports.ReportRepository.list_recent">
+<span class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">list_recent</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#aitos.db.repositories.reports.ReportRepository.list_recent" title="Link to this definition">¶</a></dt>
+<dd><p>Return every report, newest first, with the resume and job description loaded.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Reports ordered by <code class="docutils literal notranslate"><span class="pre">created_at</span></code> descending.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)">list</a>[<a class="reference internal" href="#aitos.db.models.Report" title="aitos.db.models.Report"><em>Report</em></a>]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="aitos.db.repositories.reports.ReportRepository.create">
+<span class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">create</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">model</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">json_report</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">human_report</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">resume_id</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">job_description_id</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">provider</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'ollama'</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#aitos.db.repositories.reports.ReportRepository.create" title="Link to this definition">¶</a></dt>
+<dd><p>Store one analysis and return it.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>model</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – Model tag used for the run.</p></li>
+<li><p><strong>json_report</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – JSON object from the model, encoded as text.</p></li>
+<li><p><strong>human_report</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – Narrative that followed the JSON object.</p></li>
+<li><p><strong>resume_id</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – Resume this report scores. The row must already exist.</p></li>
+<li><p><strong>job_description_id</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – Job description this report scores against. The row must already exist.</p></li>
+<li><p><strong>provider</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – Provider id that ran the model. Defaults to <code class="docutils literal notranslate"><span class="pre">ollama</span></code>.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The inserted row, with its id assigned.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="#aitos.db.models.Report" title="aitos.db.models.Report"><em>Report</em></a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="aitos.db.repositories.reports.ReportRepository.update_analysis">
+<span class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">update_analysis</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">report</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">model</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">json_report</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">human_report</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">provider</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'ollama'</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#aitos.db.repositories.reports.ReportRepository.update_analysis" title="Link to this definition">¶</a></dt>
+<dd><p>Replace the model, provider, JSON, and narrative of an existing report.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>report</strong> (<a class="reference internal" href="#aitos.db.models.Report" title="aitos.db.models.Report"><em>Report</em></a>) – Row to rewrite. It must already belong to this session.</p></li>
+<li><p><strong>model</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – Model tag used for the new run.</p></li>
+<li><p><strong>json_report</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – JSON object from the model, encoded as text.</p></li>
+<li><p><strong>human_report</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – Narrative that followed the JSON object.</p></li>
+<li><p><strong>provider</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – Provider id that ran the model. Defaults to <code class="docutils literal notranslate"><span class="pre">ollama</span></code>.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The same row after the flush.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="#aitos.db.models.Report" title="aitos.db.models.Report"><em>Report</em></a></p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+</section>
+</section>
+
+        </article>
+      </div>
+      <footer>
+        
+        <div class="related-pages">
+          <a class="next-page" href="cli.html">
+              <div class="page-info">
+                <div class="context">
+                  <span>Next</span>
+                </div>
+                <div class="title">CLI package</div>
+              </div>
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+            </a>
+          <a class="prev-page" href="api.html">
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+              <div class="page-info">
+                <div class="context">
+                  <span>Previous</span>
+                </div>
+                
+                <div class="title">HTTP API</div>
+                
+              </div>
+            </a>
+        </div>
+        <div class="bottom-of-page">
+          <div class="left-details">
+            <div class="copyright">
+                Copyright &#169; 2026. Onur R. Bingol
+            </div>
+            Made with <a href="https://www.sphinx-doc.org/">Sphinx</a> and <a class="muted-link" href="https://pradyunsg.me">@pradyunsg</a>'s
+            
+            <a href="https://github.com/pradyunsg/furo">Furo</a>
+            
+          </div>
+          <div class="right-details">
+            
+          </div>
+        </div>
+        
+      </footer>
+    </div>
+    <aside class="toc-drawer">
+      
+      
+      <div class="toc-sticky toc-scroll">
+        <div class="toc-title-container">
+          <span class="toc-title">
+            On this page
+          </span>
+        </div>
+        <div class="toc-tree-container">
+          <div class="toc-tree">
+            <ul>
+<li><a class="reference internal" href="#">Database</a><ul>
+<li><a class="reference internal" href="#module-aitos.db"><code class="docutils literal notranslate"><span class="pre">aitos.db</span></code></a></li>
+<li><a class="reference internal" href="#module-aitos.db.base"><code class="docutils literal notranslate"><span class="pre">aitos.db.base</span></code></a><ul>
+<li><a class="reference internal" href="#aitos.db.base.Base"><code class="docutils literal notranslate"><span class="pre">Base</span></code></a><ul>
+<li><a class="reference internal" href="#aitos.db.base.Base.metadata"><code class="docutils literal notranslate"><span class="pre">Base.metadata</span></code></a></li>
+<li><a class="reference internal" href="#aitos.db.base.Base.registry"><code class="docutils literal notranslate"><span class="pre">Base.registry</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li><a class="reference internal" href="#module-aitos.db.database"><code class="docutils literal notranslate"><span class="pre">aitos.db.database</span></code></a><ul>
+<li><a class="reference internal" href="#aitos.db.database.Database"><code class="docutils literal notranslate"><span class="pre">Database</span></code></a><ul>
+<li><a class="reference internal" href="#aitos.db.database.Database.url"><code class="docutils literal notranslate"><span class="pre">Database.url</span></code></a></li>
+<li><a class="reference internal" href="#aitos.db.database.Database.engine"><code class="docutils literal notranslate"><span class="pre">Database.engine</span></code></a></li>
+<li><a class="reference internal" href="#aitos.db.database.Database.sessionmaker"><code class="docutils literal notranslate"><span class="pre">Database.sessionmaker</span></code></a></li>
+<li><a class="reference internal" href="#aitos.db.database.Database.session_scope"><code class="docutils literal notranslate"><span class="pre">Database.session_scope()</span></code></a></li>
+<li><a class="reference internal" href="#aitos.db.database.Database.dispose"><code class="docutils literal notranslate"><span class="pre">Database.dispose()</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li><a class="reference internal" href="#module-aitos.db.models"><code class="docutils literal notranslate"><span class="pre">aitos.db.models</span></code></a><ul>
+<li><a class="reference internal" href="#aitos.db.models.Resume"><code class="docutils literal notranslate"><span class="pre">Resume</span></code></a><ul>
+<li><a class="reference internal" href="#aitos.db.models.Resume.id"><code class="docutils literal notranslate"><span class="pre">Resume.id</span></code></a></li>
+<li><a class="reference internal" href="#aitos.db.models.Resume.filename"><code class="docutils literal notranslate"><span class="pre">Resume.filename</span></code></a></li>
+<li><a class="reference internal" href="#aitos.db.models.Resume.content"><code class="docutils literal notranslate"><span class="pre">Resume.content</span></code></a></li>
+<li><a class="reference internal" href="#aitos.db.models.Resume.created_at"><code class="docutils literal notranslate"><span class="pre">Resume.created_at</span></code></a></li>
+<li><a class="reference internal" href="#aitos.db.models.Resume.reports"><code class="docutils literal notranslate"><span class="pre">Resume.reports</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#aitos.db.models.JobDescription"><code class="docutils literal notranslate"><span class="pre">JobDescription</span></code></a><ul>
+<li><a class="reference internal" href="#aitos.db.models.JobDescription.id"><code class="docutils literal notranslate"><span class="pre">JobDescription.id</span></code></a></li>
+<li><a class="reference internal" href="#aitos.db.models.JobDescription.title"><code class="docutils literal notranslate"><span class="pre">JobDescription.title</span></code></a></li>
+<li><a class="reference internal" href="#aitos.db.models.JobDescription.content"><code class="docutils literal notranslate"><span class="pre">JobDescription.content</span></code></a></li>
+<li><a class="reference internal" href="#aitos.db.models.JobDescription.created_at"><code class="docutils literal notranslate"><span class="pre">JobDescription.created_at</span></code></a></li>
+<li><a class="reference internal" href="#aitos.db.models.JobDescription.reports"><code class="docutils literal notranslate"><span class="pre">JobDescription.reports</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#aitos.db.models.Report"><code class="docutils literal notranslate"><span class="pre">Report</span></code></a><ul>
+<li><a class="reference internal" href="#aitos.db.models.Report.id"><code class="docutils literal notranslate"><span class="pre">Report.id</span></code></a></li>
+<li><a class="reference internal" href="#aitos.db.models.Report.model"><code class="docutils literal notranslate"><span class="pre">Report.model</span></code></a></li>
+<li><a class="reference internal" href="#aitos.db.models.Report.provider"><code class="docutils literal notranslate"><span class="pre">Report.provider</span></code></a></li>
+<li><a class="reference internal" href="#aitos.db.models.Report.json_report"><code class="docutils literal notranslate"><span class="pre">Report.json_report</span></code></a></li>
+<li><a class="reference internal" href="#aitos.db.models.Report.human_report"><code class="docutils literal notranslate"><span class="pre">Report.human_report</span></code></a></li>
+<li><a class="reference internal" href="#aitos.db.models.Report.created_at"><code class="docutils literal notranslate"><span class="pre">Report.created_at</span></code></a></li>
+<li><a class="reference internal" href="#aitos.db.models.Report.updated_at"><code class="docutils literal notranslate"><span class="pre">Report.updated_at</span></code></a></li>
+<li><a class="reference internal" href="#aitos.db.models.Report.resume_id"><code class="docutils literal notranslate"><span class="pre">Report.resume_id</span></code></a></li>
+<li><a class="reference internal" href="#aitos.db.models.Report.job_description_id"><code class="docutils literal notranslate"><span class="pre">Report.job_description_id</span></code></a></li>
+<li><a class="reference internal" href="#aitos.db.models.Report.resume"><code class="docutils literal notranslate"><span class="pre">Report.resume</span></code></a></li>
+<li><a class="reference internal" href="#aitos.db.models.Report.job_description"><code class="docutils literal notranslate"><span class="pre">Report.job_description</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li><a class="reference internal" href="#module-aitos.db.repositories"><code class="docutils literal notranslate"><span class="pre">aitos.db.repositories</span></code></a></li>
+<li><a class="reference internal" href="#module-aitos.db.repositories.base"><code class="docutils literal notranslate"><span class="pre">aitos.db.repositories.base</span></code></a><ul>
+<li><a class="reference internal" href="#aitos.db.repositories.base.BaseRepository"><code class="docutils literal notranslate"><span class="pre">BaseRepository</span></code></a><ul>
+<li><a class="reference internal" href="#aitos.db.repositories.base.BaseRepository.model"><code class="docutils literal notranslate"><span class="pre">BaseRepository.model</span></code></a></li>
+<li><a class="reference internal" href="#aitos.db.repositories.base.BaseRepository.session"><code class="docutils literal notranslate"><span class="pre">BaseRepository.session</span></code></a></li>
+<li><a class="reference internal" href="#aitos.db.repositories.base.BaseRepository.add"><code class="docutils literal notranslate"><span class="pre">BaseRepository.add()</span></code></a></li>
+<li><a class="reference internal" href="#aitos.db.repositories.base.BaseRepository.delete"><code class="docutils literal notranslate"><span class="pre">BaseRepository.delete()</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li><a class="reference internal" href="#module-aitos.db.repositories.resumes"><code class="docutils literal notranslate"><span class="pre">aitos.db.repositories.resumes</span></code></a><ul>
+<li><a class="reference internal" href="#aitos.db.repositories.resumes.ResumeRepository"><code class="docutils literal notranslate"><span class="pre">ResumeRepository</span></code></a><ul>
+<li><a class="reference internal" href="#aitos.db.repositories.resumes.ResumeRepository.model"><code class="docutils literal notranslate"><span class="pre">ResumeRepository.model</span></code></a></li>
+<li><a class="reference internal" href="#aitos.db.repositories.resumes.ResumeRepository.get"><code class="docutils literal notranslate"><span class="pre">ResumeRepository.get()</span></code></a></li>
+<li><a class="reference internal" href="#aitos.db.repositories.resumes.ResumeRepository.list_recent"><code class="docutils literal notranslate"><span class="pre">ResumeRepository.list_recent()</span></code></a></li>
+<li><a class="reference internal" href="#aitos.db.repositories.resumes.ResumeRepository.create"><code class="docutils literal notranslate"><span class="pre">ResumeRepository.create()</span></code></a></li>
+<li><a class="reference internal" href="#aitos.db.repositories.resumes.ResumeRepository.update_content"><code class="docutils literal notranslate"><span class="pre">ResumeRepository.update_content()</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li><a class="reference internal" href="#module-aitos.db.repositories.job_descriptions"><code class="docutils literal notranslate"><span class="pre">aitos.db.repositories.job_descriptions</span></code></a><ul>
+<li><a class="reference internal" href="#aitos.db.repositories.job_descriptions.JobDescriptionRepository"><code class="docutils literal notranslate"><span class="pre">JobDescriptionRepository</span></code></a><ul>
+<li><a class="reference internal" href="#aitos.db.repositories.job_descriptions.JobDescriptionRepository.model"><code class="docutils literal notranslate"><span class="pre">JobDescriptionRepository.model</span></code></a></li>
+<li><a class="reference internal" href="#aitos.db.repositories.job_descriptions.JobDescriptionRepository.get"><code class="docutils literal notranslate"><span class="pre">JobDescriptionRepository.get()</span></code></a></li>
+<li><a class="reference internal" href="#aitos.db.repositories.job_descriptions.JobDescriptionRepository.list_recent"><code class="docutils literal notranslate"><span class="pre">JobDescriptionRepository.list_recent()</span></code></a></li>
+<li><a class="reference internal" href="#aitos.db.repositories.job_descriptions.JobDescriptionRepository.create"><code class="docutils literal notranslate"><span class="pre">JobDescriptionRepository.create()</span></code></a></li>
+<li><a class="reference internal" href="#aitos.db.repositories.job_descriptions.JobDescriptionRepository.update"><code class="docutils literal notranslate"><span class="pre">JobDescriptionRepository.update()</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li><a class="reference internal" href="#module-aitos.db.repositories.reports"><code class="docutils literal notranslate"><span class="pre">aitos.db.repositories.reports</span></code></a><ul>
+<li><a class="reference internal" href="#aitos.db.repositories.reports.ReportRepository"><code class="docutils literal notranslate"><span class="pre">ReportRepository</span></code></a><ul>
+<li><a class="reference internal" href="#aitos.db.repositories.reports.ReportRepository.model"><code class="docutils literal notranslate"><span class="pre">ReportRepository.model</span></code></a></li>
+<li><a class="reference internal" href="#aitos.db.repositories.reports.ReportRepository.get"><code class="docutils literal notranslate"><span class="pre">ReportRepository.get()</span></code></a></li>
+<li><a class="reference internal" href="#aitos.db.repositories.reports.ReportRepository.list_recent"><code class="docutils literal notranslate"><span class="pre">ReportRepository.list_recent()</span></code></a></li>
+<li><a class="reference internal" href="#aitos.db.repositories.reports.ReportRepository.create"><code class="docutils literal notranslate"><span class="pre">ReportRepository.create()</span></code></a></li>
+<li><a class="reference internal" href="#aitos.db.repositories.reports.ReportRepository.update_analysis"><code class="docutils literal notranslate"><span class="pre">ReportRepository.update_analysis()</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+
+          </div>
+        </div>
+      </div>
+      
+      
+    </aside>
+  </div>
+</div><script src="../_static/documentation_options.js?v=70954486"></script>
+    <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/scripts/furo.js?v=46bd48cc"></script>
+    <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../_static/copybutton.js?v=10d46956"></script>
+    </body>
+</html>

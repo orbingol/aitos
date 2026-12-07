@@ -1,0 +1,1601 @@
+<!doctype html>
+<html class="no-js" lang="en" data-content_root="./">
+  <head><meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="color-scheme" content="light dark"><link rel="index" title="Index" href="#"><link rel="search" title="Search" href="search.html">
+
+    <!-- Generated with Sphinx 9.2.0 and Furo 2025.12.19 --><title>Index - AiToS 2.0.3.dev13+gee26e4753</title>
+<link rel="stylesheet" type="text/css" href="_static/pygments.css?v=d111a655" />
+    <link rel="stylesheet" type="text/css" href="_static/styles/furo.css?v=7bdb33bb" />
+    <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="_static/sphinxcontrib_typer.css" />
+    <link rel="stylesheet" type="text/css" href="_static/styles/furo-extensions.css?v=8dab3a3b" />
+    
+    
+
+
+<style>
+  body {
+    --color-code-background: #f2f2f2;
+  --color-code-foreground: #1e1e1e;
+  
+  }
+  @media not print {
+    body[data-theme="dark"] {
+      --color-code-background: #202020;
+  --color-code-foreground: #d0d0d0;
+  
+    }
+    @media (prefers-color-scheme: dark) {
+      body:not([data-theme="light"]) {
+        --color-code-background: #202020;
+  --color-code-foreground: #d0d0d0;
+  
+      }
+    }
+  }
+</style></head>
+  <body>
+    
+    <script>
+      document.body.dataset.theme = localStorage.getItem("theme") || "auto";
+    </script>
+    
+
+<svg xmlns="http://www.w3.org/2000/svg" style="display: none;">
+  <symbol id="svg-toc" viewBox="0 0 24 24">
+    <title>Contents</title>
+    <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 1024 1024">
+      <path d="M408 442h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8zm-8 204c0 4.4 3.6 8 8 8h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56zm504-486H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zm0 632H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zM115.4 518.9L271.7 642c5.8 4.6 14.4.5 14.4-6.9V388.9c0-7.4-8.5-11.5-14.4-6.9L115.4 505.1a8.74 8.74 0 0 0 0 13.8z"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-menu" viewBox="0 0 24 24">
+    <title>Menu</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-menu">
+      <line x1="3" y1="12" x2="21" y2="12"></line>
+      <line x1="3" y1="6" x2="21" y2="6"></line>
+      <line x1="3" y1="18" x2="21" y2="18"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-arrow-right" viewBox="0 0 24 24">
+    <title>Expand</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-chevron-right">
+      <polyline points="9 18 15 12 9 6"></polyline>
+    </svg>
+  </symbol>
+  <symbol id="svg-sun" viewBox="0 0 24 24">
+    <title>Light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="feather-sun">
+      <circle cx="12" cy="12" r="5"></circle>
+      <line x1="12" y1="1" x2="12" y2="3"></line>
+      <line x1="12" y1="21" x2="12" y2="23"></line>
+      <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+      <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+      <line x1="1" y1="12" x2="3" y2="12"></line>
+      <line x1="21" y1="12" x2="23" y2="12"></line>
+      <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+      <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon" viewBox="0 0 24 24">
+    <title>Dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-moon">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z" />
+    </svg>
+  </symbol>
+  <symbol id="svg-sun-with-moon" viewBox="0 0 24 24">
+    <title>Auto light/dark, in light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path style="opacity: 50%" d="M 5.411 14.504 C 5.471 14.504 5.532 14.504 5.591 14.504 C 3.639 16.319 4.383 19.569 6.931 20.352 C 7.693 20.586 8.512 20.551 9.25 20.252 C 8.023 23.207 4.056 23.725 2.11 21.184 C 0.166 18.642 1.702 14.949 4.874 14.536 C 5.051 14.512 5.231 14.5 5.411 14.5 L 5.411 14.504 Z"/>
+      <line x1="14.5" y1="3.25" x2="14.5" y2="1.25"/>
+      <line x1="14.5" y1="15.85" x2="14.5" y2="17.85"/>
+      <line x1="10.044" y1="5.094" x2="8.63" y2="3.68"/>
+      <line x1="19" y1="14.05" x2="20.414" y2="15.464"/>
+      <line x1="8.2" y1="9.55" x2="6.2" y2="9.55"/>
+      <line x1="20.8" y1="9.55" x2="22.8" y2="9.55"/>
+      <line x1="10.044" y1="14.006" x2="8.63" y2="15.42"/>
+      <line x1="19" y1="5.05" x2="20.414" y2="3.636"/>
+      <circle cx="14.5" cy="9.55" r="3.6"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon-with-sun" viewBox="0 0 24 24">
+    <title>Auto light/dark, in dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path d="M 8.282 7.007 C 8.385 7.007 8.494 7.007 8.595 7.007 C 5.18 10.184 6.481 15.869 10.942 17.24 C 12.275 17.648 13.706 17.589 15 17.066 C 12.851 22.236 5.91 23.143 2.505 18.696 C -0.897 14.249 1.791 7.786 7.342 7.063 C 7.652 7.021 7.965 7 8.282 7 L 8.282 7.007 Z"/>
+      <line style="opacity: 50%" x1="18" y1="3.705" x2="18" y2="2.5"/>
+      <line style="opacity: 50%" x1="18" y1="11.295" x2="18" y2="12.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="4.816" x2="14.464" y2="3.964"/>
+      <line style="opacity: 50%" x1="20.711" y1="10.212" x2="21.563" y2="11.063"/>
+      <line style="opacity: 50%" x1="14.205" y1="7.5" x2="13.001" y2="7.5"/>
+      <line style="opacity: 50%" x1="21.795" y1="7.5" x2="23" y2="7.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="10.184" x2="14.464" y2="11.036"/>
+      <line style="opacity: 50%" x1="20.711" y1="4.789" x2="21.563" y2="3.937"/>
+      <circle style="opacity: 50%" cx="18" cy="7.5" r="2.169"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-pencil" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-pencil-code">
+      <path d="M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4" />
+      <path d="M13.5 6.5l4 4" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+  <symbol id="svg-eye" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-eye-code">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" />
+      <path
+        d="M11.11 17.958c-3.209 -.307 -5.91 -2.293 -8.11 -5.958c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6c-.21 .352 -.427 .688 -.647 1.008" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+</svg>
+
+<input type="checkbox" class="sidebar-toggle" name="__navigation" id="__navigation" aria-label="Toggle site navigation sidebar">
+<input type="checkbox" class="sidebar-toggle" name="__toc" id="__toc" aria-label="Toggle table of contents sidebar">
+<label class="overlay sidebar-overlay" for="__navigation"></label>
+<label class="overlay toc-overlay" for="__toc"></label>
+
+<a class="skip-to-content muted-link" href="#furo-main-content">Skip to content</a>
+
+
+
+<div class="page">
+  <header class="mobile-header">
+    <div class="header-left">
+      <label class="nav-overlay-icon" for="__navigation">
+        <span class="icon"><svg><use href="#svg-menu"></use></svg></span>
+      </label>
+    </div>
+    <div class="header-center">
+      <a href="index.html"><div class="brand">AiToS 2.0.3.dev13+gee26e4753</div></a>
+    </div>
+    <div class="header-right">
+      <div class="theme-toggle-container theme-toggle-header">
+        <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
+          <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+          <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+          <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+          <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+        </button>
+      </div>
+      <label class="toc-overlay-icon toc-header-icon no-toc" for="__toc">
+        <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
+      </label>
+    </div>
+  </header>
+  <aside class="sidebar-drawer">
+    <div class="sidebar-container">
+      
+      <div class="sidebar-sticky"><a class="sidebar-brand" href="index.html">
+  
+  <span class="sidebar-brand-text">AiToS 2.0.3.dev13+gee26e4753</span>
+  
+</a><form class="sidebar-search-container" method="get" action="search.html" role="search">
+  <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
+  <input type="hidden" name="check_keywords" value="yes">
+  <input type="hidden" name="area" value="default">
+</form>
+<div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
+  <p class="caption" role="heading"><span class="caption-text">Introduction</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="intro/getting-started.html">Getting started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="intro/first-analysis.html">Your first run</a></li>
+<li class="toctree-l1"><a class="reference internal" href="intro/cli-quickstart.html">CLI quickstart</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Guide</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="guide/how-it-works.html">How it works</a></li>
+<li class="toctree-l1"><a class="reference internal" href="guide/providers.html">Providers</a></li>
+<li class="toctree-l1"><a class="reference internal" href="guide/extraction.html">Extraction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="guide/prompts-and-models.html">Prompts and models</a></li>
+<li class="toctree-l1"><a class="reference internal" href="guide/configuration.html">Configuration</a></li>
+<li class="toctree-l1"><a class="reference internal" href="guide/data-and-storage.html">Data and storage</a></li>
+<li class="toctree-l1"><a class="reference internal" href="guide/rest-api.html">REST API</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Development</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="development/uv-and-poe.html">uv and poe</a></li>
+<li class="toctree-l1"><a class="reference internal" href="development/docker.html">Containers</a></li>
+<li class="toctree-l1"><a class="reference internal" href="development/worktrees.html">Git worktrees</a></li>
+<li class="toctree-l1"><a class="reference internal" href="development/testing.html">Testing</a></li>
+<li class="toctree-l1"><a class="reference internal" href="development/linting.html">Linting</a></li>
+<li class="toctree-l1"><a class="reference internal" href="development/api-contract.html">API contract</a></li>
+<li class="toctree-l1"><a class="reference internal" href="development/database.html">Database</a></li>
+<li class="toctree-l1"><a class="reference internal" href="development/docs.html">Build the documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="development/agents.html">Agent notes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="development/release.html">Release the wheel</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">CLI reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="cli/aitos.html"><code class="docutils literal notranslate"><span class="pre">aitos</span></code></a></li>
+<li class="toctree-l1"><a class="reference internal" href="cli/analyze.html"><code class="docutils literal notranslate"><span class="pre">aitos</span> <span class="pre">analyze</span></code></a></li>
+<li class="toctree-l1"><a class="reference internal" href="cli/generate.html"><code class="docutils literal notranslate"><span class="pre">aitos</span> <span class="pre">generate</span></code></a></li>
+<li class="toctree-l1"><a class="reference internal" href="cli/setup.html"><code class="docutils literal notranslate"><span class="pre">aitos</span> <span class="pre">setup</span></code></a></li>
+<li class="toctree-l1"><a class="reference internal" href="cli/config.html"><code class="docutils literal notranslate"><span class="pre">aitos</span> <span class="pre">config</span></code></a></li>
+<li class="toctree-l1"><a class="reference internal" href="cli/db.html"><code class="docutils literal notranslate"><span class="pre">aitos</span> <span class="pre">db</span></code></a></li>
+<li class="toctree-l1"><a class="reference internal" href="cli/serve.html"><code class="docutils literal notranslate"><span class="pre">aitos</span> <span class="pre">serve</span></code></a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">API reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="reference/services.html">Services</a></li>
+<li class="toctree-l1"><a class="reference internal" href="reference/gateways.html">Gateways</a></li>
+<li class="toctree-l1"><a class="reference internal" href="reference/api.html">HTTP API</a></li>
+<li class="toctree-l1"><a class="reference internal" href="reference/db.html">Database</a></li>
+<li class="toctree-l1"><a class="reference internal" href="reference/cli.html">CLI package</a></li>
+<li class="toctree-l1"><a class="reference internal" href="reference/core.html">Core</a></li>
+</ul>
+
+</div>
+</div>
+
+      </div>
+      
+    </div>
+  </aside>
+  <div class="main">
+    <div class="content">
+      <div class="article-container">
+        <a href="#" class="back-to-top muted-link">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+            <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
+          </svg>
+          <span>Back to top</span>
+        </a>
+        <div class="content-icon-container">
+          <div class="theme-toggle-container theme-toggle-content">
+            <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
+              <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+              <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+              <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+              <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+            </button>
+          </div>
+          <label class="toc-overlay-icon toc-content-icon no-toc" for="__toc">
+            <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
+          </label>
+        </div>
+        <article role="main" id="furo-main-content">
+          
+<section class="genindex-section">
+  <h1 id="index">Index</h1>
+  <div class="genindex-jumpbox"><a href="#A"><strong>A</strong></a> | <a href="#B"><strong>B</strong></a> | <a href="#C"><strong>C</strong></a> | <a href="#D"><strong>D</strong></a> | <a href="#E"><strong>E</strong></a> | <a href="#F"><strong>F</strong></a> | <a href="#G"><strong>G</strong></a> | <a href="#H"><strong>H</strong></a> | <a href="#I"><strong>I</strong></a> | <a href="#J"><strong>J</strong></a> | <a href="#L"><strong>L</strong></a> | <a href="#M"><strong>M</strong></a> | <a href="#N"><strong>N</strong></a> | <a href="#O"><strong>O</strong></a> | <a href="#P"><strong>P</strong></a> | <a href="#R"><strong>R</strong></a> | <a href="#S"><strong>S</strong></a> | <a href="#T"><strong>T</strong></a> | <a href="#U"><strong>U</strong></a> | <a href="#V"><strong>V</strong></a> | <a href="#Y"><strong>Y</strong></a></div>
+</section>
+<section id="A" class="genindex-section">
+  <h2>A</h2>
+  <table style="width: 100%" class="indextable genindextable"><tr>
+    <td style="width: 33%; vertical-align: top;"><ul>
+        <li><a href="reference/gateways.html#aitos.gateways.llm.LLMProvider.aclose">aclose() (aitos.gateways.llm.LLMProvider method)</a>
+
+        <ul>
+          <li><a href="reference/gateways.html#aitos.gateways.ollama.OllamaClient.aclose">(aitos.gateways.ollama.OllamaClient method)</a>
+</li>
+          <li><a href="reference/gateways.html#aitos.gateways.ollama.OllamaGateway.aclose">(aitos.gateways.ollama.OllamaGateway method)</a>
+</li>
+          <li><a href="reference/gateways.html#aitos.gateways.openai_compat.OpenAICompatGateway.aclose">(aitos.gateways.openai_compat.OpenAICompatGateway method)</a>
+</li>
+          <li><a href="reference/gateways.html#aitos.gateways.tika.TikaClient.aclose">(aitos.gateways.tika.TikaClient method)</a>
+</li>
+        </ul></li>
+        <li><a href="reference/api.html#aitos.api.routers.base.BaseRouter.add">add() (aitos.api.routers.base.BaseRouter method)</a>
+
+        <ul>
+          <li><a href="reference/db.html#aitos.db.repositories.base.BaseRepository.add">(aitos.db.repositories.base.BaseRepository method)</a>
+</li>
+        </ul></li>
+        <li>
+    aitos.api
+
+        <ul>
+          <li><a href="reference/api.html#module-aitos.api">module</a>
+</li>
+        </ul></li>
+        <li>
+    aitos.api.deps
+
+        <ul>
+          <li><a href="reference/api.html#module-aitos.api.deps">module</a>
+</li>
+        </ul></li>
+        <li>
+    aitos.api.errors
+
+        <ul>
+          <li><a href="reference/api.html#module-aitos.api.errors">module</a>
+</li>
+        </ul></li>
+        <li>
+    aitos.api.presenters
+
+        <ul>
+          <li><a href="reference/api.html#module-aitos.api.presenters">module</a>
+</li>
+        </ul></li>
+        <li>
+    aitos.api.responses
+
+        <ul>
+          <li><a href="reference/api.html#module-aitos.api.responses">module</a>
+</li>
+        </ul></li>
+        <li>
+    aitos.api.routers
+
+        <ul>
+          <li><a href="reference/api.html#module-aitos.api.routers">module</a>
+</li>
+        </ul></li>
+        <li>
+    aitos.api.routers.analyze
+
+        <ul>
+          <li><a href="reference/api.html#module-aitos.api.routers.analyze">module</a>
+</li>
+        </ul></li>
+        <li>
+    aitos.api.routers.base
+
+        <ul>
+          <li><a href="reference/api.html#module-aitos.api.routers.base">module</a>
+</li>
+        </ul></li>
+        <li>
+    aitos.api.routers.cv
+
+        <ul>
+          <li><a href="reference/api.html#module-aitos.api.routers.cv">module</a>
+</li>
+        </ul></li>
+        <li>
+    aitos.api.routers.docs
+
+        <ul>
+          <li><a href="reference/api.html#module-aitos.api.routers.docs">module</a>
+</li>
+        </ul></li>
+        <li>
+    aitos.api.routers.health
+
+        <ul>
+          <li><a href="reference/api.html#module-aitos.api.routers.health">module</a>
+</li>
+        </ul></li>
+        <li>
+    aitos.api.routers.jd
+
+        <ul>
+          <li><a href="reference/api.html#module-aitos.api.routers.jd">module</a>
+</li>
+        </ul></li>
+        <li>
+    aitos.api.routers.ollama
+
+        <ul>
+          <li><a href="reference/api.html#module-aitos.api.routers.ollama">module</a>
+</li>
+        </ul></li>
+        <li>
+    aitos.api.routers.providers
+
+        <ul>
+          <li><a href="reference/api.html#module-aitos.api.routers.providers">module</a>
+</li>
+        </ul></li>
+        <li>
+    aitos.api.routers.report
+
+        <ul>
+          <li><a href="reference/api.html#module-aitos.api.routers.report">module</a>
+</li>
+        </ul></li>
+        <li>
+    aitos.api.schemas
+
+        <ul>
+          <li><a href="reference/api.html#module-aitos.api.schemas">module</a>
+</li>
+        </ul></li>
+        <li>
+    aitos.api.schemas.base
+
+        <ul>
+          <li><a href="reference/api.html#module-aitos.api.schemas.base">module</a>
+</li>
+        </ul></li>
+        <li>
+    aitos.app
+
+        <ul>
+          <li><a href="reference/core.html#module-aitos.app">module</a>
+</li>
+        </ul></li>
+        <li>
+    aitos.cli
+
+        <ul>
+          <li><a href="reference/cli.html#module-aitos.cli">module</a>
+</li>
+        </ul></li>
+        <li>
+    aitos.cli.app
+
+        <ul>
+          <li><a href="reference/cli.html#module-aitos.cli.app">module</a>
+</li>
+        </ul></li>
+        <li>
+    aitos.cli.paths
+
+        <ul>
+          <li><a href="reference/cli.html#module-aitos.cli.paths">module</a>
+</li>
+        </ul></li>
+        <li>
+    aitos.cli.settings
+
+        <ul>
+          <li><a href="reference/cli.html#module-aitos.cli.settings">module</a>
+</li>
+        </ul></li>
+        <li>
+    aitos.cli.setup
+
+        <ul>
+          <li><a href="reference/cli.html#module-aitos.cli.setup">module</a>
+</li>
+        </ul></li>
+        <li>
+    aitos.config
+
+        <ul>
+          <li><a href="reference/core.html#module-aitos.config">module</a>
+</li>
+        </ul></li>
+        <li>
+    aitos.container
+
+        <ul>
+          <li><a href="reference/core.html#module-aitos.container">module</a>
+</li>
+        </ul></li>
+        <li>
+    aitos.db
+
+        <ul>
+          <li><a href="reference/db.html#module-aitos.db">module</a>
+</li>
+        </ul></li>
+        <li>
+    aitos.db.base
+
+        <ul>
+          <li><a href="reference/db.html#module-aitos.db.base">module</a>
+</li>
+        </ul></li>
+        <li>
+    aitos.db.database
+
+        <ul>
+          <li><a href="reference/db.html#module-aitos.db.database">module</a>
+</li>
+        </ul></li>
+        <li>
+    aitos.db.models
+
+        <ul>
+          <li><a href="reference/db.html#module-aitos.db.models">module</a>
+</li>
+        </ul></li>
+        <li>
+    aitos.db.repositories
+
+        <ul>
+          <li><a href="reference/db.html#module-aitos.db.repositories">module</a>
+</li>
+        </ul></li>
+    </ul></td>
+    <td style="width: 33%; vertical-align: top;"><ul>
+        <li>
+    aitos.db.repositories.base
+
+        <ul>
+          <li><a href="reference/db.html#module-aitos.db.repositories.base">module</a>
+</li>
+        </ul></li>
+        <li>
+    aitos.db.repositories.job_descriptions
+
+        <ul>
+          <li><a href="reference/db.html#module-aitos.db.repositories.job_descriptions">module</a>
+</li>
+        </ul></li>
+        <li>
+    aitos.db.repositories.reports
+
+        <ul>
+          <li><a href="reference/db.html#module-aitos.db.repositories.reports">module</a>
+</li>
+        </ul></li>
+        <li>
+    aitos.db.repositories.resumes
+
+        <ul>
+          <li><a href="reference/db.html#module-aitos.db.repositories.resumes">module</a>
+</li>
+        </ul></li>
+        <li>
+    aitos.gateways
+
+        <ul>
+          <li><a href="reference/gateways.html#module-aitos.gateways">module</a>
+</li>
+        </ul></li>
+        <li>
+    aitos.gateways.llm
+
+        <ul>
+          <li><a href="reference/gateways.html#module-aitos.gateways.llm">module</a>
+</li>
+        </ul></li>
+        <li>
+    aitos.gateways.ollama
+
+        <ul>
+          <li><a href="reference/gateways.html#module-aitos.gateways.ollama">module</a>
+</li>
+        </ul></li>
+        <li>
+    aitos.gateways.openai_compat
+
+        <ul>
+          <li><a href="reference/gateways.html#module-aitos.gateways.openai_compat">module</a>
+</li>
+        </ul></li>
+        <li>
+    aitos.gateways.tika
+
+        <ul>
+          <li><a href="reference/gateways.html#module-aitos.gateways.tika">module</a>
+</li>
+        </ul></li>
+        <li>
+    aitos.services
+
+        <ul>
+          <li><a href="reference/services.html#module-aitos.services">module</a>
+</li>
+        </ul></li>
+        <li>
+    aitos.services.analysis
+
+        <ul>
+          <li><a href="reference/services.html#module-aitos.services.analysis">module</a>
+</li>
+        </ul></li>
+        <li>
+    aitos.services.analyzer
+
+        <ul>
+          <li><a href="reference/services.html#module-aitos.services.analyzer">module</a>
+</li>
+        </ul></li>
+        <li>
+    aitos.services.builder
+
+        <ul>
+          <li><a href="reference/services.html#module-aitos.services.builder">module</a>
+</li>
+        </ul></li>
+        <li>
+    aitos.services.catalog
+
+        <ul>
+          <li><a href="reference/services.html#module-aitos.services.catalog">module</a>
+</li>
+        </ul></li>
+        <li>
+    aitos.services.errors
+
+        <ul>
+          <li><a href="reference/services.html#module-aitos.services.errors">module</a>
+</li>
+        </ul></li>
+        <li>
+    aitos.services.extractor
+
+        <ul>
+          <li><a href="reference/services.html#module-aitos.services.extractor">module</a>
+</li>
+        </ul></li>
+        <li>
+    aitos.services.health
+
+        <ul>
+          <li><a href="reference/services.html#module-aitos.services.health">module</a>
+</li>
+        </ul></li>
+        <li>
+    aitos.services.parser
+
+        <ul>
+          <li><a href="reference/services.html#module-aitos.services.parser">module</a>
+</li>
+        </ul></li>
+        <li>
+    aitos.services.prompts
+
+        <ul>
+          <li><a href="reference/services.html#module-aitos.services.prompts">module</a>
+</li>
+        </ul></li>
+        <li>
+    aitos.services.providers
+
+        <ul>
+          <li><a href="reference/services.html#module-aitos.services.providers">module</a>
+</li>
+        </ul></li>
+        <li>
+    aitos.utilities
+
+        <ul>
+          <li><a href="reference/core.html#module-aitos.utilities">module</a>
+</li>
+        </ul></li>
+        <li>
+    aitos.utilities.json_extract
+
+        <ul>
+          <li><a href="reference/core.html#module-aitos.utilities.json_extract">module</a>
+</li>
+        </ul></li>
+        <li>
+    aitos.utilities.text
+
+        <ul>
+          <li><a href="reference/core.html#module-aitos.utilities.text">module</a>
+</li>
+        </ul></li>
+        <li>
+    aitos.utilities.yaml_io
+
+        <ul>
+          <li><a href="reference/core.html#module-aitos.utilities.yaml_io">module</a>
+</li>
+        </ul></li>
+        <li><a href="reference/core.html#aitos.app.AitosApplication">AitosApplication (class in aitos.app)</a>
+</li>
+        <li><a href="reference/services.html#aitos.services.errors.AitosError">AitosError</a>
+</li>
+        <li><a href="reference/services.html#aitos.services.providers.ProviderRegistry.all">all() (aitos.services.providers.ProviderRegistry method)</a>
+</li>
+        <li><a href="reference/core.html#aitos.container.ServiceContainer.analysis">analysis() (aitos.container.ServiceContainer method)</a>
+</li>
+        <li><a href="reference/services.html#aitos.services.analyzer.AnalysisResult">AnalysisResult (class in aitos.services.analyzer)</a>
+</li>
+        <li><a href="reference/services.html#aitos.services.analysis.AnalysisService">AnalysisService (class in aitos.services.analysis)</a>
+</li>
+        <li><a href="reference/api.html#aitos.api.routers.analyze.AnalyzeRouter.analyze">analyze() (aitos.api.routers.analyze.AnalyzeRouter method)</a>
+
+        <ul>
+          <li><a href="reference/services.html#aitos.services.analysis.AnalysisService.analyze">(aitos.services.analysis.AnalysisService method)</a>
+</li>
+          <li><a href="reference/cli.html#aitos.cli.app.analyze">(in module aitos.cli.app)</a>
+</li>
+        </ul></li>
+        <li><a href="reference/core.html#aitos.container.ServiceContainer.analyzer">analyzer (aitos.container.ServiceContainer attribute)</a>
+</li>
+        <li><a href="reference/services.html#aitos.services.analyzer.Analyzer">Analyzer (class in aitos.services.analyzer)</a>
+</li>
+        <li><a href="reference/api.html#aitos.api.routers.analyze.AnalyzeRouter">AnalyzeRouter (class in aitos.api.routers.analyze)</a>
+</li>
+        <li><a href="reference/api.html#aitos.api.schemas.base.APIModel">APIModel (class in aitos.api.schemas.base)</a>
+</li>
+        <li><a href="reference/api.html#aitos.api.errors.ErrorHandlers.app_error">app_error() (aitos.api.errors.ErrorHandlers method)</a>
+</li>
+        <li><a href="reference/api.html#aitos.api.errors.AppError">AppError</a>
+</li>
+        <li><a href="reference/services.html#aitos.services.prompts.apply_model_override">apply_model_override() (in module aitos.services.prompts)</a>
+</li>
+        <li><a href="reference/api.html#aitos.api.presenters.RecordPresenter.as_utc">as_utc() (aitos.api.presenters.RecordPresenter method)</a>
+</li>
+    </ul></td>
+  </tr></table>
+</section>
+
+<section id="B" class="genindex-section">
+  <h2>B</h2>
+  <table style="width: 100%" class="indextable genindextable"><tr>
+    <td style="width: 33%; vertical-align: top;"><ul>
+        <li><a href="reference/core.html#aitos.config.Settings.backend_port">backend_port (aitos.config.Settings attribute)</a>
+</li>
+        <li><a href="reference/api.html#aitos.api.errors.BadRequestError">BadRequestError</a>
+</li>
+        <li><a href="reference/db.html#aitos.db.base.Base">Base (class in aitos.db.base)</a>
+</li>
+        <li><a href="reference/db.html#aitos.db.repositories.base.BaseRepository">BaseRepository (class in aitos.db.repositories.base)</a>
+</li>
+        <li><a href="reference/api.html#aitos.api.routers.base.BaseRouter">BaseRouter (class in aitos.api.routers.base)</a>
+</li>
+        <li><a href="reference/core.html#aitos.app.AitosApplication.build">build() (aitos.app.AitosApplication method)</a>
+
+        <ul>
+          <li><a href="reference/services.html#aitos.services.builder.CvBuilder.build">(aitos.services.builder.CvBuilder method)</a>
+</li>
+          <li><a href="reference/services.html#aitos.services.prompts.PromptBuilder.build">(aitos.services.prompts.PromptBuilder method)</a>
+</li>
+        </ul></li>
+    </ul></td>
+    <td style="width: 33%; vertical-align: top;"><ul>
+        <li><a href="reference/cli.html#aitos.cli.app.build_extractor">build_extractor() (in module aitos.cli.app)</a>
+</li>
+        <li><a href="reference/cli.html#aitos.cli.app.build_ollama">build_ollama() (in module aitos.cli.app)</a>
+</li>
+        <li><a href="reference/cli.html#aitos.cli.setup.build_ollama_gateway">build_ollama_gateway() (in module aitos.cli.setup)</a>
+</li>
+        <li><a href="reference/services.html#aitos.services.providers.build_registry">build_registry() (in module aitos.services.providers)</a>
+</li>
+        <li><a href="reference/cli.html#aitos.cli.app.build_tika_client">build_tika_client() (in module aitos.cli.app)</a>
+
+        <ul>
+          <li><a href="reference/cli.html#aitos.cli.setup.build_tika_client">(in module aitos.cli.setup)</a>
+</li>
+        </ul></li>
+    </ul></td>
+  </tr></table>
+</section>
+
+<section id="C" class="genindex-section">
+  <h2>C</h2>
+  <table style="width: 100%" class="indextable genindextable"><tr>
+    <td style="width: 33%; vertical-align: top;"><ul>
+        <li><a href="reference/core.html#aitos.container.ServiceContainer.catalog">catalog (aitos.container.ServiceContainer attribute)</a>
+</li>
+        <li><a href="reference/services.html#aitos.services.health.HealthService.check">check() (aitos.services.health.HealthService method)</a>
+
+        <ul>
+          <li><a href="reference/cli.html#aitos.cli.app.check">(in module aitos.cli.app)</a>
+</li>
+        </ul></li>
+        <li><a href="reference/core.html#aitos.utilities.text.clean_extracted_text">clean_extracted_text() (in module aitos.utilities.text)</a>
+</li>
+        <li><a href="reference/core.html#aitos.utilities.text.clean_report_text">clean_report_text() (in module aitos.utilities.text)</a>
+</li>
+        <li><a href="reference/services.html#aitos.services.builder.collect_pairs">collect_pairs() (in module aitos.services.builder)</a>
+</li>
+        <li><a href="reference/cli.html#aitos.cli.paths.config_dir">config_dir() (in module aitos.cli.paths)</a>
+</li>
+        <li><a href="reference/api.html#aitos.api.routers.analyze.AnalyzeRouter.configure">configure() (aitos.api.routers.analyze.AnalyzeRouter method)</a>
+
+        <ul>
+          <li><a href="reference/api.html#aitos.api.routers.base.BaseRouter.configure">(aitos.api.routers.base.BaseRouter method)</a>
+</li>
+          <li><a href="reference/api.html#aitos.api.routers.cv.CVRouter.configure">(aitos.api.routers.cv.CVRouter method)</a>
+</li>
+          <li><a href="reference/api.html#aitos.api.routers.docs.DocsRouter.configure">(aitos.api.routers.docs.DocsRouter method)</a>
+</li>
+          <li><a href="reference/api.html#aitos.api.routers.health.HealthRouter.configure">(aitos.api.routers.health.HealthRouter method)</a>
+</li>
+          <li><a href="reference/api.html#aitos.api.routers.jd.JDRouter.configure">(aitos.api.routers.jd.JDRouter method)</a>
+</li>
+          <li><a href="reference/api.html#aitos.api.routers.ollama.OllamaRouter.configure">(aitos.api.routers.ollama.OllamaRouter method)</a>
+</li>
+          <li><a href="reference/api.html#aitos.api.routers.providers.ProvidersRouter.configure">(aitos.api.routers.providers.ProvidersRouter method)</a>
+</li>
+          <li><a href="reference/api.html#aitos.api.routers.report.ReportRouter.configure">(aitos.api.routers.report.ReportRouter method)</a>
+</li>
+        </ul></li>
+    </ul></td>
+    <td style="width: 33%; vertical-align: top;"><ul>
+        <li><a href="reference/db.html#aitos.db.models.JobDescription.content">content (aitos.db.models.JobDescription attribute)</a>
+
+        <ul>
+          <li><a href="reference/db.html#aitos.db.models.Resume.content">(aitos.db.models.Resume attribute)</a>
+</li>
+        </ul></li>
+        <li><a href="reference/db.html#aitos.db.repositories.job_descriptions.JobDescriptionRepository.create">create() (aitos.db.repositories.job_descriptions.JobDescriptionRepository method)</a>
+
+        <ul>
+          <li><a href="reference/db.html#aitos.db.repositories.reports.ReportRepository.create">(aitos.db.repositories.reports.ReportRepository method)</a>
+</li>
+          <li><a href="reference/db.html#aitos.db.repositories.resumes.ResumeRepository.create">(aitos.db.repositories.resumes.ResumeRepository method)</a>
+</li>
+          <li><a href="reference/cli.html#aitos.cli.app.create">(in module aitos.cli.app)</a>
+</li>
+        </ul></li>
+        <li><a href="reference/api.html#aitos.api.routers.jd.JDRouter.create_jd">create_jd() (aitos.api.routers.jd.JDRouter method)</a>
+</li>
+        <li><a href="reference/db.html#aitos.db.models.JobDescription.created_at">created_at (aitos.db.models.JobDescription attribute)</a>
+
+        <ul>
+          <li><a href="reference/db.html#aitos.db.models.Report.created_at">(aitos.db.models.Report attribute)</a>
+</li>
+          <li><a href="reference/db.html#aitos.db.models.Resume.created_at">(aitos.db.models.Resume attribute)</a>
+</li>
+        </ul></li>
+        <li><a href="reference/services.html#aitos.services.builder.CvBuilder">CvBuilder (class in aitos.services.builder)</a>
+</li>
+        <li><a href="reference/api.html#aitos.api.routers.cv.CVRouter">CVRouter (class in aitos.api.routers.cv)</a>
+</li>
+    </ul></td>
+  </tr></table>
+</section>
+
+<section id="D" class="genindex-section">
+  <h2>D</h2>
+  <table style="width: 100%" class="indextable genindextable"><tr>
+    <td style="width: 33%; vertical-align: top;"><ul>
+        <li><a href="reference/cli.html#aitos.cli.paths.data_dir">data_dir() (in module aitos.cli.paths)</a>
+</li>
+        <li><a href="reference/core.html#aitos.container.ServiceContainer.database">database (aitos.container.ServiceContainer attribute)</a>
+</li>
+        <li><a href="reference/db.html#aitos.db.database.Database">Database (class in aitos.db.database)</a>
+</li>
+        <li><a href="reference/cli.html#aitos.cli.paths.database_file">database_file() (in module aitos.cli.paths)</a>
+</li>
+        <li><a href="reference/core.html#aitos.config.Settings.database_url">database_url (aitos.config.Settings attribute)</a>
+</li>
+        <li><a href="reference/services.html#aitos.services.providers.ProviderRegistry.default">default (aitos.services.providers.ProviderRegistry attribute)</a>
+</li>
+        <li><a href="reference/services.html#aitos.services.prompts.default_prompts_dir">default_prompts_dir() (in module aitos.services.prompts)</a>
+</li>
+        <li><a href="reference/db.html#aitos.db.repositories.base.BaseRepository.delete">delete() (aitos.db.repositories.base.BaseRepository method)</a>
+
+        <ul>
+          <li><a href="reference/gateways.html#aitos.gateways.llm.ModelManager.delete">(aitos.gateways.llm.ModelManager method)</a>
+</li>
+          <li><a href="reference/gateways.html#aitos.gateways.ollama.OllamaClient.delete">(aitos.gateways.ollama.OllamaClient method)</a>
+</li>
+          <li><a href="reference/gateways.html#aitos.gateways.ollama.OllamaGateway.delete">(aitos.gateways.ollama.OllamaGateway method)</a>
+</li>
+          <li><a href="reference/services.html#aitos.services.providers.ProviderRegistry.delete">(aitos.services.providers.ProviderRegistry method)</a>
+</li>
+        </ul></li>
+    </ul></td>
+    <td style="width: 33%; vertical-align: top;"><ul>
+        <li><a href="reference/api.html#aitos.api.routers.cv.CVRouter.delete_cv">delete_cv() (aitos.api.routers.cv.CVRouter method)</a>
+</li>
+        <li><a href="reference/api.html#aitos.api.routers.jd.JDRouter.delete_jd">delete_jd() (aitos.api.routers.jd.JDRouter method)</a>
+</li>
+        <li><a href="reference/api.html#aitos.api.routers.ollama.OllamaRouter.delete_model">delete_model() (aitos.api.routers.ollama.OllamaRouter method)</a>
+
+        <ul>
+          <li><a href="reference/api.html#aitos.api.routers.providers.ProvidersRouter.delete_model">(aitos.api.routers.providers.ProvidersRouter method)</a>
+</li>
+        </ul></li>
+        <li><a href="reference/api.html#aitos.api.routers.report.ReportRouter.delete_report">delete_report() (aitos.api.routers.report.ReportRouter method)</a>
+</li>
+        <li><a href="reference/db.html#aitos.db.database.Database.dispose">dispose() (aitos.db.database.Database method)</a>
+</li>
+        <li><a href="reference/api.html#aitos.api.routers.docs.DocsRouter">DocsRouter (class in aitos.api.routers.docs)</a>
+</li>
+    </ul></td>
+  </tr></table>
+</section>
+
+<section id="E" class="genindex-section">
+  <h2>E</h2>
+  <table style="width: 100%" class="indextable genindextable"><tr>
+    <td style="width: 33%; vertical-align: top;"><ul>
+        <li><a href="reference/services.html#aitos.services.errors.EmptyTextError">EmptyTextError</a>
+</li>
+        <li><a href="reference/db.html#aitos.db.database.Database.engine">engine (aitos.db.database.Database attribute)</a>
+</li>
+        <li><a href="reference/api.html#aitos.api.responses.error_responses">error_responses() (in module aitos.api.responses)</a>
+</li>
+        <li><a href="reference/api.html#aitos.api.errors.ErrorHandlers">ErrorHandlers (class in aitos.api.errors)</a>
+</li>
+        <li><a href="reference/services.html#aitos.services.builder.ExamplePair">ExamplePair (class in aitos.services.builder)</a>
+</li>
+        <li><a href="reference/services.html#aitos.services.extractor.ExtractorService.extract">extract() (aitos.services.extractor.ExtractorService method)</a>
+</li>
+        <li><a href="reference/services.html#aitos.services.extractor.ExtractorService.extract_result">extract_result() (aitos.services.extractor.ExtractorService method)</a>
+</li>
+    </ul></td>
+    <td style="width: 33%; vertical-align: top;"><ul>
+        <li><a href="reference/gateways.html#aitos.gateways.tika.TikaClient.extract_text">extract_text() (aitos.gateways.tika.TikaClient method)</a>
+</li>
+        <li><a href="reference/api.html#aitos.api.errors.ErrorHandlers.extraction_failed">extraction_failed() (aitos.api.errors.ErrorHandlers method)</a>
+</li>
+        <li><a href="reference/api.html#aitos.api.errors.ErrorHandlers.extraction_rejected">extraction_rejected() (aitos.api.errors.ErrorHandlers method)</a>
+</li>
+        <li><a href="reference/services.html#aitos.services.errors.ExtractionFailedError">ExtractionFailedError</a>
+</li>
+        <li><a href="reference/services.html#aitos.services.extractor.ExtractionResult">ExtractionResult (class in aitos.services.extractor)</a>
+</li>
+        <li><a href="reference/core.html#aitos.container.ServiceContainer.extractor">extractor (aitos.container.ServiceContainer attribute)</a>
+</li>
+        <li><a href="reference/services.html#aitos.services.extractor.ExtractorService">ExtractorService (class in aitos.services.extractor)</a>
+</li>
+    </ul></td>
+  </tr></table>
+</section>
+
+<section id="F" class="genindex-section">
+  <h2>F</h2>
+  <table style="width: 100%" class="indextable genindextable"><tr>
+    <td style="width: 33%; vertical-align: top;"><ul>
+        <li><a href="reference/db.html#aitos.db.models.Resume.filename">filename (aitos.db.models.Resume attribute)</a>
+</li>
+    </ul></td>
+    <td style="width: 33%; vertical-align: top;"><ul>
+        <li><a href="reference/services.html#aitos.services.prompts.PromptTemplate.full_model">full_model (aitos.services.prompts.PromptTemplate property)</a>
+</li>
+    </ul></td>
+  </tr></table>
+</section>
+
+<section id="G" class="genindex-section">
+  <h2>G</h2>
+  <table style="width: 100%" class="indextable genindextable"><tr>
+    <td style="width: 33%; vertical-align: top;"><ul>
+        <li><a href="reference/gateways.html#aitos.gateways.llm.LLMProvider.generate">generate() (aitos.gateways.llm.LLMProvider method)</a>
+
+        <ul>
+          <li><a href="reference/gateways.html#aitos.gateways.ollama.OllamaClient.generate">(aitos.gateways.ollama.OllamaClient method)</a>
+</li>
+          <li><a href="reference/gateways.html#aitos.gateways.ollama.OllamaGateway.generate">(aitos.gateways.ollama.OllamaGateway method)</a>
+</li>
+          <li><a href="reference/gateways.html#aitos.gateways.openai_compat.OpenAICompatGateway.generate">(aitos.gateways.openai_compat.OpenAICompatGateway method)</a>
+</li>
+          <li><a href="reference/cli.html#aitos.cli.app.generate">(in module aitos.cli.app)</a>
+</li>
+        </ul></li>
+        <li><a href="reference/db.html#aitos.db.repositories.job_descriptions.JobDescriptionRepository.get">get() (aitos.db.repositories.job_descriptions.JobDescriptionRepository method)</a>
+
+        <ul>
+          <li><a href="reference/db.html#aitos.db.repositories.reports.ReportRepository.get">(aitos.db.repositories.reports.ReportRepository method)</a>
+</li>
+          <li><a href="reference/db.html#aitos.db.repositories.resumes.ResumeRepository.get">(aitos.db.repositories.resumes.ResumeRepository method)</a>
+</li>
+          <li><a href="reference/services.html#aitos.services.providers.ProviderRegistry.get">(aitos.services.providers.ProviderRegistry method)</a>
+</li>
+        </ul></li>
+    </ul></td>
+    <td style="width: 33%; vertical-align: top;"><ul>
+        <li><a href="reference/api.html#aitos.api.deps.get_container">get_container() (in module aitos.api.deps)</a>
+</li>
+        <li><a href="reference/api.html#aitos.api.routers.cv.CVRouter.get_cv">get_cv() (aitos.api.routers.cv.CVRouter method)</a>
+</li>
+        <li><a href="reference/api.html#aitos.api.routers.jd.JDRouter.get_jd">get_jd() (aitos.api.routers.jd.JDRouter method)</a>
+</li>
+        <li><a href="reference/api.html#aitos.api.routers.report.ReportRouter.get_report">get_report() (aitos.api.routers.report.ReportRouter method)</a>
+</li>
+        <li><a href="reference/api.html#aitos.api.deps.get_session">get_session() (in module aitos.api.deps)</a>
+</li>
+    </ul></td>
+  </tr></table>
+</section>
+
+<section id="H" class="genindex-section">
+  <h2>H</h2>
+  <table style="width: 100%" class="indextable genindextable"><tr>
+    <td style="width: 33%; vertical-align: top;"><ul>
+        <li><a href="reference/core.html#aitos.container.ServiceContainer.health">health (aitos.container.ServiceContainer attribute)</a>
+</li>
+        <li><a href="reference/api.html#aitos.api.routers.health.HealthRouter.health">health() (aitos.api.routers.health.HealthRouter method)</a>
+</li>
+        <li><a href="reference/api.html#aitos.api.routers.health.HealthRouter">HealthRouter (class in aitos.api.routers.health)</a>
+</li>
+        <li><a href="reference/services.html#aitos.services.health.HealthService">HealthService (class in aitos.services.health)</a>
+</li>
+        <li><a href="reference/gateways.html#aitos.gateways.llm.LLMProvider.healthy">healthy() (aitos.gateways.llm.LLMProvider method)</a>
+
+        <ul>
+          <li><a href="reference/gateways.html#aitos.gateways.ollama.OllamaClient.healthy">(aitos.gateways.ollama.OllamaClient method)</a>
+</li>
+          <li><a href="reference/gateways.html#aitos.gateways.ollama.OllamaGateway.healthy">(aitos.gateways.ollama.OllamaGateway method)</a>
+</li>
+          <li><a href="reference/gateways.html#aitos.gateways.openai_compat.OpenAICompatGateway.healthy">(aitos.gateways.openai_compat.OpenAICompatGateway method)</a>
+</li>
+          <li><a href="reference/gateways.html#aitos.gateways.tika.TikaClient.healthy">(aitos.gateways.tika.TikaClient method)</a>
+</li>
+        </ul></li>
+    </ul></td>
+    <td style="width: 33%; vertical-align: top;"><ul>
+        <li><a href="reference/api.html#aitos.api.errors.ErrorHandlers.http_error">http_error() (aitos.api.errors.ErrorHandlers method)</a>
+</li>
+        <li><a href="reference/db.html#aitos.db.models.Report.human_report">human_report (aitos.db.models.Report attribute)</a>
+</li>
+    </ul></td>
+  </tr></table>
+</section>
+
+<section id="I" class="genindex-section">
+  <h2>I</h2>
+  <table style="width: 100%" class="indextable genindextable"><tr>
+    <td style="width: 33%; vertical-align: top;"><ul>
+        <li><a href="reference/db.html#aitos.db.models.JobDescription.id">id (aitos.db.models.JobDescription attribute)</a>
+
+        <ul>
+          <li><a href="reference/db.html#aitos.db.models.Report.id">(aitos.db.models.Report attribute)</a>
+</li>
+          <li><a href="reference/db.html#aitos.db.models.Resume.id">(aitos.db.models.Resume attribute)</a>
+</li>
+        </ul></li>
+    </ul></td>
+    <td style="width: 33%; vertical-align: top;"><ul>
+        <li><a href="reference/services.html#aitos.services.errors.InputFileError">InputFileError</a>
+</li>
+    </ul></td>
+  </tr></table>
+</section>
+
+<section id="J" class="genindex-section">
+  <h2>J</h2>
+  <table style="width: 100%" class="indextable genindextable"><tr>
+    <td style="width: 33%; vertical-align: top;"><ul>
+        <li><a href="reference/api.html#aitos.api.routers.jd.JDRouter">JDRouter (class in aitos.api.routers.jd)</a>
+</li>
+        <li><a href="reference/db.html#aitos.db.models.Report.job_description">job_description (aitos.db.models.Report attribute)</a>
+</li>
+        <li><a href="reference/db.html#aitos.db.models.Report.job_description_id">job_description_id (aitos.db.models.Report attribute)</a>
+</li>
+        <li><a href="reference/db.html#aitos.db.models.JobDescription">JobDescription (class in aitos.db.models)</a>
+</li>
+    </ul></td>
+    <td style="width: 33%; vertical-align: top;"><ul>
+        <li><a href="reference/db.html#aitos.db.repositories.job_descriptions.JobDescriptionRepository">JobDescriptionRepository (class in aitos.db.repositories.job_descriptions)</a>
+</li>
+        <li><a href="reference/core.html#aitos.container.ServiceContainer.jobs">jobs() (aitos.container.ServiceContainer method)</a>
+</li>
+        <li><a href="reference/api.html#aitos.api.presenters.RecordPresenter.json_object">json_object() (aitos.api.presenters.RecordPresenter method)</a>
+</li>
+        <li><a href="reference/db.html#aitos.db.models.Report.json_report">json_report (aitos.db.models.Report attribute)</a>
+</li>
+        <li><a href="reference/api.html#aitos.api.routers.docs.DocsRouter.json_spec">json_spec() (aitos.api.routers.docs.DocsRouter method)</a>
+</li>
+    </ul></td>
+  </tr></table>
+</section>
+
+<section id="L" class="genindex-section">
+  <h2>L</h2>
+  <table style="width: 100%" class="indextable genindextable"><tr>
+    <td style="width: 33%; vertical-align: top;"><ul>
+        <li><a href="reference/api.html#aitos.api.routers.cv.CVRouter.list_cvs">list_cvs() (aitos.api.routers.cv.CVRouter method)</a>
+</li>
+        <li><a href="reference/api.html#aitos.api.routers.jd.JDRouter.list_jds">list_jds() (aitos.api.routers.jd.JDRouter method)</a>
+</li>
+        <li><a href="reference/api.html#aitos.api.routers.ollama.OllamaRouter.list_models">list_models() (aitos.api.routers.ollama.OllamaRouter method)</a>
+
+        <ul>
+          <li><a href="reference/api.html#aitos.api.routers.providers.ProvidersRouter.list_models">(aitos.api.routers.providers.ProvidersRouter method)</a>
+</li>
+          <li><a href="reference/gateways.html#aitos.gateways.llm.LLMProvider.list_models">(aitos.gateways.llm.LLMProvider method)</a>
+</li>
+          <li><a href="reference/gateways.html#aitos.gateways.ollama.OllamaClient.list_models">(aitos.gateways.ollama.OllamaClient method)</a>
+</li>
+          <li><a href="reference/gateways.html#aitos.gateways.ollama.OllamaGateway.list_models">(aitos.gateways.ollama.OllamaGateway method)</a>
+</li>
+          <li><a href="reference/gateways.html#aitos.gateways.openai_compat.OpenAICompatGateway.list_models">(aitos.gateways.openai_compat.OpenAICompatGateway method)</a>
+</li>
+        </ul></li>
+        <li><a href="reference/api.html#aitos.api.routers.providers.ProvidersRouter.list_providers">list_providers() (aitos.api.routers.providers.ProvidersRouter method)</a>
+</li>
+    </ul></td>
+    <td style="width: 33%; vertical-align: top;"><ul>
+        <li><a href="reference/db.html#aitos.db.repositories.job_descriptions.JobDescriptionRepository.list_recent">list_recent() (aitos.db.repositories.job_descriptions.JobDescriptionRepository method)</a>
+
+        <ul>
+          <li><a href="reference/db.html#aitos.db.repositories.reports.ReportRepository.list_recent">(aitos.db.repositories.reports.ReportRepository method)</a>
+</li>
+          <li><a href="reference/db.html#aitos.db.repositories.resumes.ResumeRepository.list_recent">(aitos.db.repositories.resumes.ResumeRepository method)</a>
+</li>
+        </ul></li>
+        <li><a href="reference/api.html#aitos.api.routers.report.ReportRouter.list_reports">list_reports() (aitos.api.routers.report.ReportRouter method)</a>
+</li>
+        <li><a href="reference/core.html#aitos.config.Settings.llm_timeout_s">llm_timeout_s (aitos.config.Settings attribute)</a>
+</li>
+        <li><a href="reference/gateways.html#aitos.gateways.llm.LLMProvider">LLMProvider (class in aitos.gateways.llm)</a>
+</li>
+        <li><a href="reference/cli.html#aitos.cli.settings.load_cli_settings">load_cli_settings() (in module aitos.cli.settings)</a>
+</li>
+        <li><a href="reference/services.html#aitos.services.prompts.load_prompt">load_prompt() (in module aitos.services.prompts)</a>
+</li>
+        <li><a href="reference/core.html#aitos.utilities.yaml_io.load_yaml">load_yaml() (in module aitos.utilities.yaml_io)</a>
+</li>
+    </ul></td>
+  </tr></table>
+</section>
+
+<section id="M" class="genindex-section">
+  <h2>M</h2>
+  <table style="width: 100%" class="indextable genindextable"><tr>
+    <td style="width: 33%; vertical-align: top;"><ul>
+        <li><a href="reference/cli.html#aitos.cli.app.main">main() (in module aitos.cli.app)</a>
+</li>
+        <li><a href="reference/db.html#aitos.db.base.Base.metadata">metadata (aitos.db.base.Base attribute)</a>
+</li>
+        <li><a href="reference/db.html#aitos.db.models.Report.model">model (aitos.db.models.Report attribute)</a>
+
+        <ul>
+          <li><a href="reference/db.html#aitos.db.repositories.base.BaseRepository.model">(aitos.db.repositories.base.BaseRepository attribute)</a>
+</li>
+          <li><a href="reference/db.html#aitos.db.repositories.job_descriptions.JobDescriptionRepository.model">(aitos.db.repositories.job_descriptions.JobDescriptionRepository attribute)</a>
+</li>
+          <li><a href="reference/db.html#aitos.db.repositories.reports.ReportRepository.model">(aitos.db.repositories.reports.ReportRepository attribute)</a>
+</li>
+          <li><a href="reference/db.html#aitos.db.repositories.resumes.ResumeRepository.model">(aitos.db.repositories.resumes.ResumeRepository attribute)</a>
+</li>
+        </ul></li>
+        <li><a href="reference/api.html#aitos.api.schemas.base.APIModel.model_config">model_config (aitos.api.schemas.base.APIModel attribute)</a>
+</li>
+        <li><a href="reference/services.html#aitos.services.catalog.ModelCatalog">ModelCatalog (class in aitos.services.catalog)</a>
+</li>
+        <li><a href="reference/gateways.html#aitos.gateways.llm.ModelManager">ModelManager (class in aitos.gateways.llm)</a>
+</li>
+        <li>
+    module
+
+        <ul>
+          <li><a href="reference/api.html#module-aitos.api">aitos.api</a>
+</li>
+          <li><a href="reference/api.html#module-aitos.api.deps">aitos.api.deps</a>
+</li>
+          <li><a href="reference/api.html#module-aitos.api.errors">aitos.api.errors</a>
+</li>
+          <li><a href="reference/api.html#module-aitos.api.presenters">aitos.api.presenters</a>
+</li>
+          <li><a href="reference/api.html#module-aitos.api.responses">aitos.api.responses</a>
+</li>
+          <li><a href="reference/api.html#module-aitos.api.routers">aitos.api.routers</a>
+</li>
+          <li><a href="reference/api.html#module-aitos.api.routers.analyze">aitos.api.routers.analyze</a>
+</li>
+          <li><a href="reference/api.html#module-aitos.api.routers.base">aitos.api.routers.base</a>
+</li>
+          <li><a href="reference/api.html#module-aitos.api.routers.cv">aitos.api.routers.cv</a>
+</li>
+          <li><a href="reference/api.html#module-aitos.api.routers.docs">aitos.api.routers.docs</a>
+</li>
+          <li><a href="reference/api.html#module-aitos.api.routers.health">aitos.api.routers.health</a>
+</li>
+          <li><a href="reference/api.html#module-aitos.api.routers.jd">aitos.api.routers.jd</a>
+</li>
+          <li><a href="reference/api.html#module-aitos.api.routers.ollama">aitos.api.routers.ollama</a>
+</li>
+          <li><a href="reference/api.html#module-aitos.api.routers.providers">aitos.api.routers.providers</a>
+</li>
+          <li><a href="reference/api.html#module-aitos.api.routers.report">aitos.api.routers.report</a>
+</li>
+          <li><a href="reference/api.html#module-aitos.api.schemas">aitos.api.schemas</a>
+</li>
+          <li><a href="reference/api.html#module-aitos.api.schemas.base">aitos.api.schemas.base</a>
+</li>
+          <li><a href="reference/core.html#module-aitos.app">aitos.app</a>
+</li>
+          <li><a href="reference/cli.html#module-aitos.cli">aitos.cli</a>
+</li>
+          <li><a href="reference/cli.html#module-aitos.cli.app">aitos.cli.app</a>
+</li>
+          <li><a href="reference/cli.html#module-aitos.cli.paths">aitos.cli.paths</a>
+</li>
+          <li><a href="reference/cli.html#module-aitos.cli.settings">aitos.cli.settings</a>
+</li>
+          <li><a href="reference/cli.html#module-aitos.cli.setup">aitos.cli.setup</a>
+</li>
+          <li><a href="reference/core.html#module-aitos.config">aitos.config</a>
+</li>
+          <li><a href="reference/core.html#module-aitos.container">aitos.container</a>
+</li>
+          <li><a href="reference/db.html#module-aitos.db">aitos.db</a>
+</li>
+          <li><a href="reference/db.html#module-aitos.db.base">aitos.db.base</a>
+</li>
+          <li><a href="reference/db.html#module-aitos.db.database">aitos.db.database</a>
+</li>
+          <li><a href="reference/db.html#module-aitos.db.models">aitos.db.models</a>
+</li>
+          <li><a href="reference/db.html#module-aitos.db.repositories">aitos.db.repositories</a>
+</li>
+          <li><a href="reference/db.html#module-aitos.db.repositories.base">aitos.db.repositories.base</a>
+</li>
+          <li><a href="reference/db.html#module-aitos.db.repositories.job_descriptions">aitos.db.repositories.job_descriptions</a>
+</li>
+          <li><a href="reference/db.html#module-aitos.db.repositories.reports">aitos.db.repositories.reports</a>
+</li>
+          <li><a href="reference/db.html#module-aitos.db.repositories.resumes">aitos.db.repositories.resumes</a>
+</li>
+          <li><a href="reference/gateways.html#module-aitos.gateways">aitos.gateways</a>
+</li>
+          <li><a href="reference/gateways.html#module-aitos.gateways.llm">aitos.gateways.llm</a>
+</li>
+          <li><a href="reference/gateways.html#module-aitos.gateways.ollama">aitos.gateways.ollama</a>
+</li>
+          <li><a href="reference/gateways.html#module-aitos.gateways.openai_compat">aitos.gateways.openai_compat</a>
+</li>
+          <li><a href="reference/gateways.html#module-aitos.gateways.tika">aitos.gateways.tika</a>
+</li>
+          <li><a href="reference/services.html#module-aitos.services">aitos.services</a>
+</li>
+          <li><a href="reference/services.html#module-aitos.services.analysis">aitos.services.analysis</a>
+</li>
+          <li><a href="reference/services.html#module-aitos.services.analyzer">aitos.services.analyzer</a>
+</li>
+          <li><a href="reference/services.html#module-aitos.services.builder">aitos.services.builder</a>
+</li>
+          <li><a href="reference/services.html#module-aitos.services.catalog">aitos.services.catalog</a>
+</li>
+          <li><a href="reference/services.html#module-aitos.services.errors">aitos.services.errors</a>
+</li>
+          <li><a href="reference/services.html#module-aitos.services.extractor">aitos.services.extractor</a>
+</li>
+          <li><a href="reference/services.html#module-aitos.services.health">aitos.services.health</a>
+</li>
+          <li><a href="reference/services.html#module-aitos.services.parser">aitos.services.parser</a>
+</li>
+          <li><a href="reference/services.html#module-aitos.services.prompts">aitos.services.prompts</a>
+</li>
+          <li><a href="reference/services.html#module-aitos.services.providers">aitos.services.providers</a>
+</li>
+          <li><a href="reference/core.html#module-aitos.utilities">aitos.utilities</a>
+</li>
+          <li><a href="reference/core.html#module-aitos.utilities.json_extract">aitos.utilities.json_extract</a>
+</li>
+          <li><a href="reference/core.html#module-aitos.utilities.text">aitos.utilities.text</a>
+</li>
+          <li><a href="reference/core.html#module-aitos.utilities.yaml_io">aitos.utilities.yaml_io</a>
+</li>
+        </ul></li>
+    </ul></td>
+  </tr></table>
+</section>
+
+<section id="N" class="genindex-section">
+  <h2>N</h2>
+  <table style="width: 100%" class="indextable genindextable"><tr>
+    <td style="width: 33%; vertical-align: top;"><ul>
+        <li><a href="reference/api.html#aitos.api.errors.NotFoundError">NotFoundError</a>
+</li>
+    </ul></td>
+  </tr></table>
+</section>
+
+<section id="O" class="genindex-section">
+  <h2>O</h2>
+  <table style="width: 100%" class="indextable genindextable"><tr>
+    <td style="width: 33%; vertical-align: top;"><ul>
+        <li><a href="reference/core.html#aitos.container.ServiceContainer.ollama">ollama (aitos.container.ServiceContainer attribute)</a>
+</li>
+        <li><a href="reference/core.html#aitos.config.Settings.ollama_mlx">ollama_mlx (aitos.config.Settings attribute)</a>
+</li>
+        <li><a href="reference/core.html#aitos.config.Settings.ollama_url">ollama_url (aitos.config.Settings attribute)</a>
+</li>
+        <li><a href="reference/gateways.html#aitos.gateways.ollama.OllamaClient">OllamaClient (class in aitos.gateways.ollama)</a>
+</li>
+        <li><a href="reference/services.html#aitos.services.errors.OllamaError">OllamaError</a>
+</li>
+        <li><a href="reference/gateways.html#aitos.gateways.ollama.OllamaGateway">OllamaGateway (class in aitos.gateways.ollama)</a>
+</li>
+        <li><a href="reference/api.html#aitos.api.routers.ollama.OllamaRouter">OllamaRouter (class in aitos.api.routers.ollama)</a>
+</li>
+    </ul></td>
+    <td style="width: 33%; vertical-align: top;"><ul>
+        <li><a href="reference/core.html#aitos.config.Settings.openai_compat_api_key_file">openai_compat_api_key_file (aitos.config.Settings attribute)</a>
+</li>
+        <li><a href="reference/core.html#aitos.config.Settings.openai_compat_label">openai_compat_label (aitos.config.Settings attribute)</a>
+</li>
+        <li><a href="reference/core.html#aitos.config.Settings.openai_compat_remote">openai_compat_remote (aitos.config.Settings attribute)</a>
+</li>
+        <li><a href="reference/core.html#aitos.config.Settings.openai_compat_url">openai_compat_url (aitos.config.Settings attribute)</a>
+</li>
+        <li><a href="reference/gateways.html#aitos.gateways.openai_compat.OpenAICompatGateway">OpenAICompatGateway (class in aitos.gateways.openai_compat)</a>
+</li>
+        <li><a href="reference/core.html#aitos.config.Settings.openapi_file">openapi_file (aitos.config.Settings property)</a>
+</li>
+        <li><a href="reference/core.html#aitos.config.Settings.openapi_path">openapi_path (aitos.config.Settings attribute)</a>
+</li>
+        <li><a href="reference/api.html#aitos.api.presenters.RecordPresenter.overall_score">overall_score() (aitos.api.presenters.RecordPresenter method)</a>
+</li>
+    </ul></td>
+  </tr></table>
+</section>
+
+<section id="P" class="genindex-section">
+  <h2>P</h2>
+  <table style="width: 100%" class="indextable genindextable"><tr>
+    <td style="width: 33%; vertical-align: top;"><ul>
+        <li><a href="reference/core.html#aitos.container.ServiceContainer.parser">parser (aitos.container.ServiceContainer attribute)</a>
+</li>
+        <li><a href="reference/api.html#aitos.api.routers.base.BaseRouter.prefix">prefix (aitos.api.routers.base.BaseRouter attribute)</a>
+</li>
+        <li><a href="reference/services.html#aitos.services.prompts.PromptBuilder">PromptBuilder (class in aitos.services.prompts)</a>
+</li>
+        <li><a href="reference/services.html#aitos.services.errors.PromptError">PromptError</a>
+</li>
+        <li><a href="reference/services.html#aitos.services.errors.PromptModelMissingError">PromptModelMissingError</a>
+</li>
+        <li><a href="reference/services.html#aitos.services.errors.PromptNotFoundError">PromptNotFoundError</a>
+</li>
+        <li><a href="reference/core.html#aitos.container.ServiceContainer.prompts">prompts (aitos.container.ServiceContainer attribute)</a>
+</li>
+        <li><a href="reference/core.html#aitos.config.Settings.prompts_dir">prompts_dir (aitos.config.Settings attribute)</a>
+</li>
+        <li><a href="reference/core.html#aitos.config.Settings.prompts_path">prompts_path (aitos.config.Settings property)</a>
+</li>
+        <li><a href="reference/services.html#aitos.services.prompts.PromptTemplate">PromptTemplate (class in aitos.services.prompts)</a>
+</li>
+        <li><a href="reference/db.html#aitos.db.models.Report.provider">provider (aitos.db.models.Report attribute)</a>
+</li>
+    </ul></td>
+    <td style="width: 33%; vertical-align: top;"><ul>
+        <li><a href="reference/api.html#aitos.api.errors.ErrorHandlers.provider_operation">provider_operation() (aitos.api.errors.ErrorHandlers method)</a>
+</li>
+        <li><a href="reference/gateways.html#aitos.gateways.llm.ProviderInfo">ProviderInfo (class in aitos.gateways.llm)</a>
+</li>
+        <li><a href="reference/services.html#aitos.services.errors.ProviderOperationError">ProviderOperationError</a>
+</li>
+        <li><a href="reference/services.html#aitos.services.providers.ProviderRegistry">ProviderRegistry (class in aitos.services.providers)</a>
+</li>
+        <li><a href="reference/core.html#aitos.container.ServiceContainer.providers">providers (aitos.container.ServiceContainer attribute)</a>
+</li>
+        <li><a href="reference/api.html#aitos.api.routers.providers.ProvidersRouter">ProvidersRouter (class in aitos.api.routers.providers)</a>
+</li>
+        <li><a href="reference/gateways.html#aitos.gateways.llm.ModelManager.pull">pull() (aitos.gateways.llm.ModelManager method)</a>
+
+        <ul>
+          <li><a href="reference/gateways.html#aitos.gateways.ollama.OllamaClient.pull">(aitos.gateways.ollama.OllamaClient method)</a>
+</li>
+          <li><a href="reference/gateways.html#aitos.gateways.ollama.OllamaGateway.pull">(aitos.gateways.ollama.OllamaGateway method)</a>
+</li>
+          <li><a href="reference/services.html#aitos.services.providers.ProviderRegistry.pull">(aitos.services.providers.ProviderRegistry method)</a>
+</li>
+        </ul></li>
+        <li><a href="reference/api.html#aitos.api.routers.ollama.OllamaRouter.pull_model">pull_model() (aitos.api.routers.ollama.OllamaRouter method)</a>
+
+        <ul>
+          <li><a href="reference/api.html#aitos.api.routers.providers.ProvidersRouter.pull_model">(aitos.api.routers.providers.ProvidersRouter method)</a>
+</li>
+        </ul></li>
+    </ul></td>
+  </tr></table>
+</section>
+
+<section id="R" class="genindex-section">
+  <h2>R</h2>
+  <table style="width: 100%" class="indextable genindextable"><tr>
+    <td style="width: 33%; vertical-align: top;"><ul>
+        <li><a href="reference/api.html#aitos.api.routers.report.ReportRouter.reanalyze">reanalyze() (aitos.api.routers.report.ReportRouter method)</a>
+
+        <ul>
+          <li><a href="reference/services.html#aitos.services.analysis.AnalysisService.reanalyze">(aitos.services.analysis.AnalysisService method)</a>
+</li>
+        </ul></li>
+        <li><a href="reference/services.html#aitos.services.catalog.ModelCatalog.recommended">recommended() (aitos.services.catalog.ModelCatalog method)</a>
+</li>
+        <li><a href="reference/api.html#aitos.api.routers.ollama.OllamaRouter.recommended_models">recommended_models() (aitos.api.routers.ollama.OllamaRouter method)</a>
+</li>
+        <li><a href="reference/api.html#aitos.api.presenters.RecordPresenter">RecordPresenter (class in aitos.api.presenters)</a>
+</li>
+        <li><a href="reference/api.html#aitos.api.routers.docs.DocsRouter.redirect_to_docs">redirect_to_docs() (aitos.api.routers.docs.DocsRouter method)</a>
+</li>
+        <li><a href="reference/api.html#aitos.api.errors.ErrorHandlers.register">register() (aitos.api.errors.ErrorHandlers method)</a>
+
+        <ul>
+          <li><a href="reference/api.html#aitos.api.routers.base.BaseRouter.register">(aitos.api.routers.base.BaseRouter method)</a>
+</li>
+        </ul></li>
+        <li><a href="reference/db.html#aitos.db.base.Base.registry">registry (aitos.db.base.Base attribute)</a>
+</li>
+        <li><a href="reference/services.html#aitos.services.prompts.PromptTemplate.render">render() (aitos.services.prompts.PromptTemplate method)</a>
+</li>
+        <li><a href="reference/db.html#aitos.db.models.Report">Report (class in aitos.db.models)</a>
+</li>
+        <li><a href="reference/db.html#aitos.db.repositories.reports.ReportRepository">ReportRepository (class in aitos.db.repositories.reports)</a>
+</li>
+    </ul></td>
+    <td style="width: 33%; vertical-align: top;"><ul>
+        <li><a href="reference/api.html#aitos.api.routers.report.ReportRouter">ReportRouter (class in aitos.api.routers.report)</a>
+</li>
+        <li><a href="reference/db.html#aitos.db.models.JobDescription.reports">reports (aitos.db.models.JobDescription attribute)</a>
+
+        <ul>
+          <li><a href="reference/db.html#aitos.db.models.Resume.reports">(aitos.db.models.Resume attribute)</a>
+</li>
+        </ul></li>
+        <li><a href="reference/core.html#aitos.container.ServiceContainer.reports">reports() (aitos.container.ServiceContainer method)</a>
+</li>
+        <li><a href="reference/services.html#aitos.services.prompts.resolve_prompt_path">resolve_prompt_path() (in module aitos.services.prompts)</a>
+</li>
+        <li><a href="reference/services.html#aitos.services.parser.ResponseParser">ResponseParser (class in aitos.services.parser)</a>
+</li>
+        <li><a href="reference/db.html#aitos.db.models.Report.resume">resume (aitos.db.models.Report attribute)</a>
+</li>
+        <li><a href="reference/db.html#aitos.db.models.Resume">Resume (class in aitos.db.models)</a>
+</li>
+        <li><a href="reference/db.html#aitos.db.models.Report.resume_id">resume_id (aitos.db.models.Report attribute)</a>
+</li>
+        <li><a href="reference/db.html#aitos.db.repositories.resumes.ResumeRepository">ResumeRepository (class in aitos.db.repositories.resumes)</a>
+</li>
+        <li><a href="reference/core.html#aitos.container.ServiceContainer.resumes">resumes() (aitos.container.ServiceContainer method)</a>
+</li>
+        <li><a href="reference/services.html#aitos.services.analyzer.Analyzer.run">run() (aitos.services.analyzer.Analyzer method)</a>
+</li>
+    </ul></td>
+  </tr></table>
+</section>
+
+<section id="S" class="genindex-section">
+  <h2>S</h2>
+  <table style="width: 100%" class="indextable genindextable"><tr>
+    <td style="width: 33%; vertical-align: top;"><ul>
+        <li><a href="reference/cli.html#aitos.cli.app.serve">serve() (in module aitos.cli.app)</a>
+</li>
+        <li><a href="reference/core.html#aitos.container.ServiceContainer">ServiceContainer (class in aitos.container)</a>
+</li>
+        <li><a href="reference/db.html#aitos.db.repositories.base.BaseRepository.session">session (aitos.db.repositories.base.BaseRepository attribute)</a>
+</li>
+        <li><a href="reference/db.html#aitos.db.database.Database.session_scope">session_scope() (aitos.db.database.Database method)</a>
+</li>
+        <li><a href="reference/db.html#aitos.db.database.Database.sessionmaker">sessionmaker (aitos.db.database.Database attribute)</a>
+</li>
+        <li><a href="reference/core.html#aitos.container.ServiceContainer.settings">settings (aitos.container.ServiceContainer attribute)</a>
+</li>
+        <li><a href="reference/core.html#aitos.config.Settings">Settings (class in aitos.config)</a>
+</li>
+        <li><a href="reference/cli.html#aitos.cli.app.setup">setup() (in module aitos.cli.app)</a>
+</li>
+    </ul></td>
+    <td style="width: 33%; vertical-align: top;"><ul>
+        <li><a href="reference/cli.html#aitos.cli.setup.setup_command">setup_command() (in module aitos.cli.setup)</a>
+</li>
+        <li><a href="reference/cli.html#aitos.cli.app.show">show() (in module aitos.cli.app)</a>
+</li>
+        <li><a href="reference/core.html#aitos.container.ServiceContainer.shutdown">shutdown() (aitos.container.ServiceContainer method)</a>
+</li>
+        <li><a href="reference/services.html#aitos.services.parser.ResponseParser.split">split() (aitos.services.parser.ResponseParser method)</a>
+</li>
+        <li><a href="reference/core.html#aitos.utilities.json_extract.split_json_and_report">split_json_and_report() (in module aitos.utilities.json_extract)</a>
+</li>
+        <li><a href="reference/core.html#aitos.app.StripSlashMiddleware">StripSlashMiddleware (class in aitos.app)</a>
+</li>
+        <li><a href="reference/api.html#aitos.api.routers.docs.DocsRouter.swagger">swagger() (aitos.api.routers.docs.DocsRouter method)</a>
+</li>
+        <li><a href="reference/core.html#aitos.config.Settings.swagger_ui_version">swagger_ui_version (aitos.config.Settings attribute)</a>
+</li>
+        <li><a href="reference/core.html#aitos.config.sync_database_url">sync_database_url() (in module aitos.config)</a>
+</li>
+    </ul></td>
+  </tr></table>
+</section>
+
+<section id="T" class="genindex-section">
+  <h2>T</h2>
+  <table style="width: 100%" class="indextable genindextable"><tr>
+    <td style="width: 33%; vertical-align: top;"><ul>
+        <li><a href="reference/api.html#aitos.api.routers.base.BaseRouter.tags">tags (aitos.api.routers.base.BaseRouter attribute)</a>
+</li>
+        <li><a href="reference/core.html#aitos.container.ServiceContainer.tika">tika (aitos.container.ServiceContainer attribute)</a>
+</li>
+        <li><a href="reference/core.html#aitos.config.Settings.tika_enable">tika_enable (aitos.config.Settings attribute)</a>
+</li>
+    </ul></td>
+    <td style="width: 33%; vertical-align: top;"><ul>
+        <li><a href="reference/core.html#aitos.config.Settings.tika_timeout_ms">tika_timeout_ms (aitos.config.Settings attribute)</a>
+</li>
+        <li><a href="reference/core.html#aitos.config.Settings.tika_url">tika_url (aitos.config.Settings attribute)</a>
+</li>
+        <li><a href="reference/gateways.html#aitos.gateways.tika.TikaClient">TikaClient (class in aitos.gateways.tika)</a>
+</li>
+        <li><a href="reference/db.html#aitos.db.models.JobDescription.title">title (aitos.db.models.JobDescription attribute)</a>
+</li>
+    </ul></td>
+  </tr></table>
+</section>
+
+<section id="U" class="genindex-section">
+  <h2>U</h2>
+  <table style="width: 100%" class="indextable genindextable"><tr>
+    <td style="width: 33%; vertical-align: top;"><ul>
+        <li><a href="reference/api.html#aitos.api.errors.ErrorHandlers.unhandled_error">unhandled_error() (aitos.api.errors.ErrorHandlers method)</a>
+</li>
+        <li><a href="reference/services.html#aitos.services.errors.UnknownProviderError">UnknownProviderError</a>
+</li>
+        <li><a href="reference/services.html#aitos.services.errors.UnsupportedFileError">UnsupportedFileError</a>
+</li>
+        <li><a href="reference/db.html#aitos.db.repositories.job_descriptions.JobDescriptionRepository.update">update() (aitos.db.repositories.job_descriptions.JobDescriptionRepository method)</a>
+</li>
+        <li><a href="reference/db.html#aitos.db.repositories.reports.ReportRepository.update_analysis">update_analysis() (aitos.db.repositories.reports.ReportRepository method)</a>
+</li>
+        <li><a href="reference/db.html#aitos.db.repositories.resumes.ResumeRepository.update_content">update_content() (aitos.db.repositories.resumes.ResumeRepository method)</a>
+</li>
+        <li><a href="reference/api.html#aitos.api.routers.cv.CVRouter.update_cv">update_cv() (aitos.api.routers.cv.CVRouter method)</a>
+</li>
+        <li><a href="reference/api.html#aitos.api.routers.jd.JDRouter.update_jd">update_jd() (aitos.api.routers.jd.JDRouter method)</a>
+</li>
+    </ul></td>
+    <td style="width: 33%; vertical-align: top;"><ul>
+        <li><a href="reference/db.html#aitos.db.models.Report.updated_at">updated_at (aitos.db.models.Report attribute)</a>
+</li>
+        <li><a href="reference/cli.html#aitos.cli.app.upgrade">upgrade() (in module aitos.cli.app)</a>
+</li>
+        <li><a href="reference/api.html#aitos.api.routers.cv.CVRouter.upload_cv">upload_cv() (aitos.api.routers.cv.CVRouter method)</a>
+</li>
+        <li><a href="reference/core.html#aitos.config.Settings.uploads_dir">uploads_dir (aitos.config.Settings attribute)</a>
+</li>
+        <li><a href="reference/cli.html#aitos.cli.paths.uploads_directory">uploads_directory() (in module aitos.cli.paths)</a>
+</li>
+        <li><a href="reference/core.html#aitos.config.Settings.uploads_path">uploads_path (aitos.config.Settings property)</a>
+</li>
+        <li><a href="reference/db.html#aitos.db.database.Database.url">url (aitos.db.database.Database attribute)</a>
+</li>
+        <li><a href="reference/cli.html#aitos.cli.paths.user_env_file">user_env_file() (in module aitos.cli.paths)</a>
+</li>
+    </ul></td>
+  </tr></table>
+</section>
+
+<section id="V" class="genindex-section">
+  <h2>V</h2>
+  <table style="width: 100%" class="indextable genindextable"><tr>
+    <td style="width: 33%; vertical-align: top;"><ul>
+        <li><a href="reference/api.html#aitos.api.errors.ErrorHandlers.validation_error">validation_error() (aitos.api.errors.ErrorHandlers method)</a>
+</li>
+    </ul></td>
+  </tr></table>
+</section>
+
+<section id="Y" class="genindex-section">
+  <h2>Y</h2>
+  <table style="width: 100%" class="indextable genindextable"><tr>
+    <td style="width: 33%; vertical-align: top;"><ul>
+        <li><a href="reference/api.html#aitos.api.routers.docs.DocsRouter.yaml_spec">yaml_spec() (aitos.api.routers.docs.DocsRouter method)</a>
+</li>
+    </ul></td>
+  </tr></table>
+</section>
+
+
+        </article>
+      </div>
+      <footer>
+        
+        <div class="related-pages">
+          
+          
+        </div>
+        <div class="bottom-of-page">
+          <div class="left-details">
+            <div class="copyright">
+                Copyright &#169; 2026. Onur R. Bingol
+            </div>
+            Made with <a href="https://www.sphinx-doc.org/">Sphinx</a> and <a class="muted-link" href="https://pradyunsg.me">@pradyunsg</a>'s
+            
+            <a href="https://github.com/pradyunsg/furo">Furo</a>
+            
+          </div>
+          <div class="right-details">
+            
+          </div>
+        </div>
+        
+      </footer>
+    </div>
+    <aside class="toc-drawer no-toc">
+      
+      
+      
+    </aside>
+  </div>
+</div><script src="_static/documentation_options.js?v=70954486"></script>
+    <script src="_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="_static/scripts/furo.js?v=46bd48cc"></script>
+    <script src="_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="_static/copybutton.js?v=10d46956"></script>
+    </body>
+</html>
