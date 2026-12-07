@@ -150,6 +150,11 @@ Thumbs.db
 # Sphinx build output
 docs/_build/
 
+# Git worktrees
+/.worktree/
+/aitos.code-workspace
+/.cursorindexingignore
+
 # Local files and directories
 .cursor/*
 .examples/*

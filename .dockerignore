@@ -1,4 +1,6 @@
 .git
+.worktree
+.cursorindexingignore
 .cursor
 **/.venv
 **/__pycache__
@@ -21,3 +23,11 @@ dist
 *.db-journal
 .env
 .env.*
+# Local files. They stay out of the build context unless a Dockerfile copies that path.
+.examples
+docs/_build
+AGENTS.local.md
+aitos.code-workspace
+**/*.egg-info
+*.pdf
+*.txt
