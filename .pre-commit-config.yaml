@@ -45,7 +45,7 @@ repos:
       # Lint the Sphinx guide. Line length matches ruff.
       - id: doc8
         files: ^docs/aitos/.*\.rst$
-        args: [--max-line-length, "120"]
+        args: [--max-line-length, "180"]
   - repo: https://github.com/astral-sh/ruff-pre-commit
     # Keep this rev on the ruff version in uv.lock (dependency-group dev).
     rev: v0.17.6

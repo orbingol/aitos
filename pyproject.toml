@@ -65,7 +65,7 @@ default-groups = ["dev", "docs"]
 include = ".poe_tasks.toml"
 
 [tool.doc8]
-max-line-length = 120
+max-line-length = 180
 
 [tool.setuptools.packages.find]
 where = ["src"]
@@ -78,7 +78,7 @@ fallback_version = "0.0.0.dev0"
 
 [tool.ruff]
 target-version = "py312"
-line-length = 120
+line-length = 180
 src = ["src", "tests"]
 exclude = ["src/aitos/api/schemas/generated.py"]
 
