@@ -40,7 +40,7 @@ COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml scripts/container.sh run 
 
 `tests/unit/test_import_boundaries.py` runs with those unit tests.
 It imports the service and gateway modules and asserts that FastAPI, SQLAlchemy, Alembic, and Starlette are not loaded.
-CLI unit tests in `tests/unit/cli/` run with that command. Fixtures are in `tests/fixtures/cli/`.
+CLI unit tests in `tests/unit/cli/` run with that command. They write resume and job text from `tests/cli_texts.py` because `*.txt` is gitignored.
 Do not install the wheel on the host. The wheel content check and smoke test are `app-build-cli-wheel`.
 
 Integration tests call the Tika and Ollama URLs from the environment. Run them inside the stack from `scripts/run-tests.sh`, or against an already running stack:

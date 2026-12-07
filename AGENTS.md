@@ -140,8 +140,7 @@ The spec is served at `/api/openapi.json` and `/api/openapi.yaml`.
 - `src/aitos/utilities/` — plain functions
 - `src/aitos/prompts/` holds the YAML prompt templates, shared by the backend and the CLI
 - `src/aitos/cli/` — analyze, generate, config, setup, db, serve
-- `tests/unit/cli/` — CLI unit tests
-- `tests/fixtures/cli/` — CLI fixtures
+- `tests/unit/cli/` — CLI unit tests. They write resume and job text from `tests/cli_texts.py`
 - `.examples/data/` — sample resumes and job descriptions
 - `.github/workflows/release-wheel.yml` — wheel and sdist on a published GitHub release
 - `.github/workflows/zizmor.yml` — zizmor SARIF upload to the Security tab
@@ -163,7 +162,7 @@ The spec is served at `/api/openapi.json` and `/api/openapi.yaml`.
 
 - Backend unit tests. They include the import-boundaries test: `tests/unit/test_import_boundaries.py` imports the service and gateway
   modules and asserts that FastAPI, SQLAlchemy, Alembic, and Starlette stay out of `sys.modules`.
-  CLI unit tests in `tests/unit/cli/` run with that command. Fixtures are in `tests/fixtures/cli/`.
+  CLI unit tests in `tests/unit/cli/` run with that command. They write resume and job text from `tests/cli_texts.py`.
 
   ```bash
   export COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml

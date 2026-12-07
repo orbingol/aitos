@@ -52,7 +52,9 @@ Coverage uses the same shape:
 ``tests/unit/test_import_boundaries.py`` runs with the unit tests. It imports
 the service and gateway modules and checks that FastAPI, SQLAlchemy, Alembic,
 and Starlette stay out of ``sys.modules``. CLI tests under ``tests/unit/cli/``
-run here too. Fixtures live in ``tests/fixtures/cli/``.
+run here too. They write the resume and job text from ``tests/cli_texts.py``
+into a temporary directory. ``*.txt`` is gitignored, so those strings are not
+stored as files.
 
 Against a dev stack that is already up, integration tests use the URLs Compose
 injected (``http://tika:9998`` and ``http://ollama:11434``):

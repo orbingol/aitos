@@ -14,13 +14,11 @@ from typer.testing import CliRunner
 
 from aitos.cli.app import app
 from aitos.gateways.tika import TikaClient
+from tests.cli_texts import write_text_pair
 from tests.pdf_fixture import build_resume_pdf
 
 pytestmark = pytest.mark.unit
 
-_FIXTURES = Path(__file__).resolve().parents[2] / "fixtures" / "cli"
-_RESUME = _FIXTURES / "resume.txt"
-_JOB = _FIXTURES / "job.txt"
 _RUNNER = CliRunner()
 _MODEL_RESPONSE = """\
 {"status": "success"}
@@ -106,6 +104,8 @@ class CliHarness:
     """Isolated workspace plus the fakes the command was given."""
 
     work: Path
+    resume: Path
+    job: Path
     ollama: ScriptedOllama
     ollama_urls: list[str]
     tika_clients: list[OfflineTika]
@@ -189,13 +189,12 @@ def cli_env(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> CliHarness:
 
     monkeypatch.setattr("aitos.cli.app.build_ollama", ollama_factory)
     monkeypatch.setattr("aitos.cli.app.build_tika_client", tika_factory)
-    assert _RESUME.is_file()
-    assert _JOB.is_file()
-    return CliHarness(work, ollama, ollama_urls, tika_clients)
+    resume, job = write_text_pair(tmp_path / "inputs")
+    return CliHarness(work, resume, job, ollama, ollama_urls, tika_clients)
 
 
 def test_01_analyzer_default_prompt(cli_env: CliHarness) -> None:
-    result = _run("analyze", str(_RESUME), str(_JOB))
+    result = _run("analyze", str(cli_env.resume), str(cli_env.job))
 
     assert result.exit_code == 0
     assert "status" in result.stdout
@@ -216,7 +215,7 @@ def test_02_analyzer_text_only_custom_prompt(cli_env: CliHarness, monkeypatch: p
     (prompts / "test-model.yaml").write_text(_analyzer_yaml("test-model"), encoding="utf-8")
     monkeypatch.setenv("AITOS_PROMPTS_DIR", str(prompts))
 
-    result = _run("analyze", "--text-only", "--prompt", "test-model.yaml", str(_RESUME), str(_JOB))
+    result = _run("analyze", "--text-only", "--prompt", "test-model.yaml", str(cli_env.resume), str(cli_env.job))
 
     assert result.exit_code == 0
     assert "Parsing clarity" in result.output
@@ -228,7 +227,7 @@ def test_03_analyzer_absolute_prompt_path(cli_env: CliHarness) -> None:
     prompt = cli_env.work / "test-model.yaml"
     prompt.write_text(_analyzer_yaml("test-model"), encoding="utf-8")
 
-    result = _run("analyze", "--prompt", str(prompt), str(_RESUME), str(_JOB))
+    result = _run("analyze", "--prompt", str(prompt), str(cli_env.resume), str(cli_env.job))
 
     assert result.exit_code == 0
     assert "status" in result.stdout
@@ -241,7 +240,7 @@ def test_03a_analyzer_packaged_prompt_directory(cli_env: CliHarness, monkeypatch
     (prompts / "packaged-analyzer.yaml").write_text(_analyzer_yaml("test-model"), encoding="utf-8")
     monkeypatch.setenv("AITOS_PROMPTS_DIR", str(prompts))
 
-    result = _run("analyze", "--prompt", "packaged-analyzer.yaml", str(_RESUME), str(_JOB))
+    result = _run("analyze", "--prompt", "packaged-analyzer.yaml", str(cli_env.resume), str(cli_env.job))
 
     assert result.exit_code == 0
     assert "status" in result.stdout
@@ -252,7 +251,7 @@ def test_03b_analyzer_job_description_pdf(cli_env: CliHarness) -> None:
     job = cli_env.work / "job.pdf"
     job.write_bytes(build_resume_pdf())
 
-    result = _run("analyze", str(_RESUME), str(job))
+    result = _run("analyze", str(cli_env.resume), str(job))
 
     assert result.exit_code == 0
     assert "status" in result.stdout
@@ -264,7 +263,7 @@ def test_03c_analyzer_job_description_docx(cli_env: CliHarness) -> None:
     job = cli_env.work / "job.docx"
     _write_docx(job, "Docx job")
 
-    result = _run("analyze", str(_RESUME), str(job))
+    result = _run("analyze", str(cli_env.resume), str(job))
 
     assert result.exit_code == 0
     assert "status" in result.stdout
@@ -287,8 +286,8 @@ def test_03d_analyzer_job_description_pdf_with_poppler(
 
     monkeypatch.setattr("aitos.cli.app.build_tika_client", factory)
 
-    poppler = _run("analyze", "--poppler", str(_RESUME), str(job))
-    both = _run("analyze", "--extractor", "tika", "--poppler", str(_RESUME), str(job))
+    poppler = _run("analyze", "--poppler", str(cli_env.resume), str(job))
+    both = _run("analyze", "--extractor", "tika", "--poppler", str(cli_env.resume), str(job))
 
     assert poppler.exit_code == 0
     assert "status" in poppler.stdout
@@ -308,7 +307,7 @@ def test_04_analyzer_ollama_failure(cli_env: CliHarness, monkeypatch: pytest.Mon
         lambda base_url: ScriptedOllama(RuntimeError("simulated failure")),
     )
 
-    result = _run("analyze", "--prompt", "fail-model.yaml", str(_RESUME), str(_JOB))
+    result = _run("analyze", "--prompt", "fail-model.yaml", str(cli_env.resume), str(cli_env.job))
 
     assert result.exit_code == 1
     assert result.stderr.strip() == "simulated failure"
@@ -321,8 +320,8 @@ def test_05_analyzer_missing_prompt_value() -> None:
     assert result.stderr
 
 
-def test_06_analyzer_unknown_option() -> None:
-    result = _run("analyze", "--bogus", str(_RESUME), str(_JOB))
+def test_06_analyzer_unknown_option(cli_env: CliHarness) -> None:
+    result = _run("analyze", "--bogus", str(cli_env.resume), str(cli_env.job))
 
     assert result.exit_code == 2
     assert result.stderr
@@ -357,7 +356,7 @@ def test_07b_analyzer_version() -> None:
 def test_08_analyzer_missing_resume(cli_env: CliHarness) -> None:
     missing = cli_env.work / "missing-resume.txt"
 
-    result = _run("analyze", str(missing), str(_JOB))
+    result = _run("analyze", str(missing), str(cli_env.job))
 
     assert result.exit_code == 1
     assert "Resume file not found" in result.stderr
@@ -366,7 +365,7 @@ def test_08_analyzer_missing_resume(cli_env: CliHarness) -> None:
 def test_09_analyzer_missing_job_description(cli_env: CliHarness) -> None:
     missing = cli_env.work / "missing-job.txt"
 
-    result = _run("analyze", str(_RESUME), str(missing))
+    result = _run("analyze", str(cli_env.resume), str(missing))
 
     assert result.exit_code == 1
     assert "Job description file not found" in result.stderr
@@ -374,9 +373,9 @@ def test_09_analyzer_missing_job_description(cli_env: CliHarness) -> None:
 
 def test_10_analyzer_unsupported_format(cli_env: CliHarness) -> None:
     resume = cli_env.work / "resume.unsupported"
-    shutil.copy(_RESUME, resume)
+    shutil.copy(cli_env.resume, resume)
 
-    result = _run("analyze", str(resume), str(_JOB))
+    result = _run("analyze", str(resume), str(cli_env.job))
 
     assert result.exit_code == 1
     assert result.stderr.strip() == f"Unsupported file format: {_UNSUPPORTED}"
@@ -384,9 +383,9 @@ def test_10_analyzer_unsupported_format(cli_env: CliHarness) -> None:
 
 def test_10b_analyzer_unsupported_job_description_format(cli_env: CliHarness) -> None:
     job = cli_env.work / "target.unsupported"
-    shutil.copy(_JOB, job)
+    shutil.copy(cli_env.job, job)
 
-    result = _run("analyze", str(_RESUME), str(job))
+    result = _run("analyze", str(cli_env.resume), str(job))
 
     assert result.exit_code == 1
     assert result.stderr.strip() == f"Unsupported job description file format: {_UNSUPPORTED}"
@@ -396,7 +395,7 @@ def test_11_analyzer_empty_text_input(cli_env: CliHarness) -> None:
     empty = cli_env.work / "empty.txt"
     empty.write_text("", encoding="utf-8")
 
-    result = _run("analyze", str(empty), str(_JOB))
+    result = _run("analyze", str(empty), str(cli_env.job))
 
     assert result.exit_code == 1
     assert result.stderr.strip() == "Extraction failed: Resulting file is empty"
@@ -406,7 +405,7 @@ def test_11b_analyzer_empty_extracted_job_description(cli_env: CliHarness) -> No
     job = cli_env.work / "job_empty.pdf"
     _write_blank_pdf(job)
 
-    result = _run("analyze", str(_RESUME), str(job))
+    result = _run("analyze", str(cli_env.resume), str(job))
 
     assert result.exit_code == 1
     assert result.stderr.strip() == "Job description extraction failed: Resulting file is empty"
@@ -416,14 +415,14 @@ def test_11c_analyzer_failed_job_description_pdf_extraction(cli_env: CliHarness)
     job = cli_env.work / "job_extract_fail.pdf"
     job.write_bytes(b"not a pdf")
 
-    result = _run("analyze", str(_RESUME), str(job))
+    result = _run("analyze", str(cli_env.resume), str(job))
 
     assert result.exit_code == 1
     assert result.stderr.strip() == "Job description extraction failed: PDF extraction failed"
 
 
 def test_12_analyzer_prompt_file_not_found(cli_env: CliHarness) -> None:
-    result = _run("analyze", "--prompt", "does-not-exist.yaml", str(_RESUME), str(_JOB))
+    result = _run("analyze", "--prompt", "does-not-exist.yaml", str(cli_env.resume), str(cli_env.job))
 
     assert result.exit_code == 1
     assert "Prompt file not found" in result.stderr
@@ -435,21 +434,22 @@ def test_13_analyzer_prompt_missing_model(cli_env: CliHarness, monkeypatch: pyte
     (prompts / "invalid-analyzer-model.yaml").write_text("prompt: |\n  Missing model field.\n", encoding="utf-8")
     monkeypatch.setenv("AITOS_PROMPTS_DIR", str(prompts))
 
-    result = _run("analyze", "--prompt", "invalid-analyzer-model.yaml", str(_RESUME), str(_JOB))
+    result = _run("analyze", "--prompt", "invalid-analyzer-model.yaml", str(cli_env.resume), str(cli_env.job))
 
     assert result.exit_code == 1
     assert "Prompt file must define a model" in result.stderr
 
 
 def test_14_analyzer_writes_the_report_in_the_working_directory(cli_env: CliHarness) -> None:
-    before = {path.name for path in _FIXTURES.iterdir()}
+    inputs = cli_env.resume.parent
+    before = {path.name for path in inputs.iterdir()}
 
-    result = _run("analyze", str(_RESUME), str(_JOB))
+    result = _run("analyze", str(cli_env.resume), str(cli_env.job))
 
     reports = list(cli_env.work.glob("ats_report_*.txt"))
     assert result.exit_code == 0
-    assert {path.name for path in _FIXTURES.iterdir()} == before
-    assert list(_FIXTURES.glob(f"{_RESUME.name}_*.txt")) == []
+    assert {path.name for path in inputs.iterdir()} == before
+    assert list(inputs.glob(f"{cli_env.resume.name}_*.txt")) == []
     assert len(reports) == 1
     assert "status" in reports[0].read_text(encoding="utf-8")
     assert f"Output saved to: {reports[0]}" in result.stdout
@@ -458,7 +458,7 @@ def test_14_analyzer_writes_the_report_in_the_working_directory(cli_env: CliHarn
 def test_14b_analyzer_output_flag_replaces_the_default_path(cli_env: CliHarness) -> None:
     destination = cli_env.work / "score.txt"
 
-    result = _run("analyze", "--output", str(destination), "--text-only", str(_RESUME), str(_JOB))
+    result = _run("analyze", "--output", str(destination), "--text-only", str(cli_env.resume), str(cli_env.job))
 
     assert result.exit_code == 0
     assert destination.is_file()
@@ -476,7 +476,7 @@ def test_15_analyzer_pdf_extraction(cli_env: CliHarness, monkeypatch: pytest.Mon
     (prompts / "test-model.yaml").write_text(_analyzer_yaml("test-model"), encoding="utf-8")
     monkeypatch.setenv("AITOS_PROMPTS_DIR", str(prompts))
 
-    result = _run("analyze", "--text-only", "--prompt", "test-model.yaml", str(resume), str(_JOB))
+    result = _run("analyze", "--text-only", "--prompt", "test-model.yaml", str(resume), str(cli_env.job))
 
     assert result.exit_code == 0
     assert "Parsing clarity" in result.output
@@ -486,8 +486,8 @@ def test_15_analyzer_pdf_extraction(cli_env: CliHarness, monkeypatch: pytest.Mon
 
 
 def test_model_override_replaces_the_prompt_model(cli_env: CliHarness) -> None:
-    bare = _run("analyze", "--model", "custom", str(_RESUME), str(_JOB))
-    tagged = _run("analyze", "--model", "custom:tag", str(_RESUME), str(_JOB))
+    bare = _run("analyze", "--model", "custom", str(cli_env.resume), str(cli_env.job))
+    tagged = _run("analyze", "--model", "custom:tag", str(cli_env.resume), str(cli_env.job))
 
     assert bare.exit_code == 0
     assert tagged.exit_code == 0
@@ -500,15 +500,15 @@ def test_service_urls_use_the_environment_until_flags_override(
 ) -> None:
     monkeypatch.setenv("TIKA_URL", "http://env.example/tika")
     monkeypatch.setenv("OLLAMA_URL", "http://env.example/ollama")
-    from_env = _run("analyze", str(_RESUME), str(_JOB))
+    from_env = _run("analyze", str(cli_env.resume), str(cli_env.job))
     flagged = _run(
         "analyze",
         "--tika-url",
         "http://flag.example/tika",
         "--ollama-url",
         "http://flag.example/ollama",
-        str(_RESUME),
-        str(_JOB),
+        str(cli_env.resume),
+        str(cli_env.job),
     )
 
     assert from_env.exit_code == 0
@@ -538,7 +538,7 @@ def test_tika_extractor_posts_the_file(cli_env: CliHarness, monkeypatch: pytest.
             "--tika-url",
             "http://tika.test",
             str(resume),
-            str(_JOB),
+            str(cli_env.job),
         )
 
     assert result.exit_code == 0

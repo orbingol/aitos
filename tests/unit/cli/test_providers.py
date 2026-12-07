@@ -1,7 +1,6 @@
 """Provider selection on analyze and generate, and the setup help text."""
 
 import re
-import shutil
 from pathlib import Path
 
 import pytest
@@ -9,12 +8,10 @@ from typer.testing import CliRunner
 
 from aitos.cli.app import app
 from aitos.services.errors import UnknownProviderError
+from tests.cli_texts import JOB_TEXT, RESUME_TEXT, write_text_pair
 
 pytestmark = pytest.mark.unit
 
-_FIXTURES = Path(__file__).resolve().parents[2] / "fixtures" / "cli"
-_RESUME = _FIXTURES / "resume.txt"
-_JOB = _FIXTURES / "job.txt"
 _RUNNER = CliRunner()
 _SECRET = "sk-test-DoNotPrint-91c4"
 _ANALYSIS = """\
@@ -172,13 +169,17 @@ def _install(monkeypatch: pytest.MonkeyPatch, ollama: _ScriptedOllama, registry:
     monkeypatch.setattr("aitos.cli.app.build_registry", factory)
 
 
+def _inputs(tmp_path: Path) -> tuple[Path, Path]:
+    return write_text_pair(tmp_path / "inputs")
+
+
 def _pair(work: Path) -> tuple[Path, Path]:
     data = work / "pairs"
     data.mkdir()
-    shutil.copy(_RESUME, data / "cv1.txt")
-    shutil.copy(_JOB, data / "job1.txt")
+    (data / "cv1.txt").write_text(RESUME_TEXT, encoding="utf-8")
+    (data / "job1.txt").write_text(JOB_TEXT, encoding="utf-8")
     target = work / "target.txt"
-    shutil.copy(_JOB, target)
+    target.write_text(JOB_TEXT, encoding="utf-8")
     return data, target
 
 
@@ -188,8 +189,9 @@ def test_default_provider_uses_the_patched_ollama_client(tmp_path: Path, monkeyp
     wrapper = _Provider("ollama", "Ollama", AssertionError("default provider must use the ollama client"))
     registry = _Registry([wrapper])
     _install(monkeypatch, ollama, registry)
+    resume, job = _inputs(tmp_path)
 
-    result = _RUNNER.invoke(app, ["analyze", str(_RESUME), str(_JOB)])
+    result = _RUNNER.invoke(app, ["analyze", str(resume), str(job)])
 
     assert result.exit_code == 0
     assert ollama.generated
@@ -208,8 +210,9 @@ def test_analyze_provider_uses_that_clients_generate(tmp_path: Path, monkeypatch
     provider = _Provider("openai-compatible", "Lab LLM", _ANALYSIS)
     registry = _Registry([provider])
     _install(monkeypatch, ollama, registry)
+    resume, job = _inputs(tmp_path)
 
-    result = _RUNNER.invoke(app, ["analyze", "--provider", "openai-compatible", str(_RESUME), str(_JOB)])
+    result = _RUNNER.invoke(app, ["analyze", "--provider", "openai-compatible", str(resume), str(job)])
 
     assert result.exit_code == 0
     assert _SECRET not in result.output
@@ -251,8 +254,9 @@ def test_analyze_unknown_provider_exits_without_the_key(tmp_path: Path, monkeypa
     extra = _Provider("openai-compatible", "Lab LLM", _ANALYSIS)
     registry = _Registry([extra])
     _install(monkeypatch, ollama, registry)
+    resume, job = _inputs(tmp_path)
 
-    result = _RUNNER.invoke(app, ["analyze", "--provider", "missing-provider", str(_RESUME), str(_JOB)])
+    result = _RUNNER.invoke(app, ["analyze", "--provider", "missing-provider", str(resume), str(job)])
 
     assert result.exit_code == 1
     assert "Unknown provider: missing-provider." in result.stderr
