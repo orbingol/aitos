@@ -5,6 +5,7 @@
 #     Publishes backend 3000, frontend 3001, tika 9998, and ollama 11434.
 #   test: COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml:docker-compose.test.yml
 #     COMPOSE_PROJECT_NAME=aitos-test. Only scripts/run-tests.sh uses this set.
+#     That script also appends docker-compose.test-secret.yml after writing a dummy key.
 # Tunable provider settings live in docker-compose.config.yml (included below).
 include:
   - docker-compose.config.yml

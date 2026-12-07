@@ -15,7 +15,11 @@ Run from the repository root. Leave pytest, Node, npm, and uv off the host.
 `scripts/run-tests.sh` layers `docker-compose.test.yml` on the dev set.
 The test file replaces Ollama with the Python mock and adds `mock-openai` from `tests/mock_openai`.
 The backend's `OPENAI_COMPAT_URL` is `http://mock-openai:8000`.
+Before `up`, the script writes a random dummy key to `.secrets/ci_openai_compat_api_key` (mode 600) and appends `docker-compose.test-secret.yml`, which mounts that file at `/run/secrets/openai_compat_api_key`.
+After the health checks it confirms the key is absent from `/health`, `/api/providers`, the backend logs, and the container environment, then deletes the key file on the way out.
+`docker-compose.config.yml` keeps a real key commented.
 The mock serves `GET /v1/models` and `POST /v1/chat/completions` with the same canned report as `tests/mock_ollama`.
+When `OPENAI_COMPAT_URL` is set, one integration test analyzes with provider `openai-compatible` and model `mock-compat`. On the dev stack that variable is empty, so the test skips.
 `mock_ollama` also lists `gemma3:cloud`.
 It runs as compose project `aitos-test`, so `down -v` leaves the dev volumes alone. The first run takes longer.
 It waits for the backend, Ollama, and the frontend healthcheck, runs `uv run pytest --cov=aitos` in the backend,
