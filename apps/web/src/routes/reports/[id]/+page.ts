@@ -1,4 +1,5 @@
-import { getReport } from '#lib/api/report';
+import { listProviderModels, listProviders } from '#lib/api/providers';
+import { getReport, type Report } from '#lib/api/report';
 import { invalidateKeys } from '#lib/nav';
 
 export async function load({
@@ -16,5 +17,27 @@ export async function load({
 		throw new Error('Missing report id');
 	}
 	const report = await getReport(id, fetch);
-	return { report };
+	const context = await providerContext(report, fetch);
+	return { report, ...context };
+}
+
+async function providerContext(
+	report: Report,
+	fetch: typeof globalThis.fetch
+): Promise<{ remote: boolean; providerLabel: string }> {
+	try {
+		const { providers } = await listProviders(fetch);
+		const provider = providers.find((item) => item.id === report.provider);
+		if (!provider) return { remote: false, providerLabel: report.provider };
+		let modelRemote = false;
+		try {
+			const { models } = await listProviderModels(provider.id, fetch);
+			modelRemote = models.find((model) => model.name === report.model)?.remote ?? false;
+		} catch {
+			modelRemote = false;
+		}
+		return { remote: modelRemote || provider.remote, providerLabel: provider.label };
+	} catch {
+		return { remote: false, providerLabel: report.provider };
+	}
 }

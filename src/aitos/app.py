@@ -22,6 +22,7 @@ from aitos.api.routers.docs import DocsRouter
 from aitos.api.routers.health import HealthRouter
 from aitos.api.routers.jd import JDRouter
 from aitos.api.routers.ollama import OllamaRouter
+from aitos.api.routers.providers import ProvidersRouter
 from aitos.api.routers.report import ReportRouter
 from aitos.config import Settings
 from aitos.container import ServiceContainer
@@ -38,7 +39,7 @@ class AitosApplication:
         database: Database to use. When omitted, one is opened from
             ``settings.database_url``.
         ollama: Ollama client. When omitted, an ``OllamaGateway`` is opened
-            at ``settings.ollama_url``.
+            at ``settings.ollama_url`` with ``settings.llm_timeout_s``.
         tika: Tika client. When omitted, a ``TikaClient`` is opened at
             ``settings.tika_url`` with ``settings.tika_timeout_ms``.
     """
@@ -53,7 +54,7 @@ class AitosApplication:
     ) -> None:
         self.settings = settings
         self.database = database or Database(settings.database_url)
-        self.ollama = ollama or OllamaGateway(settings.ollama_url)
+        self.ollama = ollama or OllamaGateway(settings.ollama_url, timeout=settings.llm_timeout_s)
         self.tika = tika or TikaClient(settings.tika_url, settings.tika_timeout_ms)
 
     def build(self) -> FastAPI:
@@ -103,6 +104,7 @@ class AitosApplication:
             ReportRouter(),
             AnalyzeRouter(),
             OllamaRouter(),
+            ProvidersRouter(),
         ):
             router.register(app)
         self.settings.uploads_path.mkdir(parents=True, exist_ok=True)

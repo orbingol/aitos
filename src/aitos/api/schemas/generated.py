@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+from enum import StrEnum
 from typing import Annotated, Any
 
 from aitos.api.schemas.base import APIModel
@@ -30,6 +31,12 @@ class HealthStatus(APIModel):
     database: bool
     tika: bool
     ollama: bool
+    providers: Annotated[
+        dict[str, bool] | None,
+        Field(
+            description='Reachability of each configured provider. A failing optional provider does not fail this check.'
+        ),
+    ] = None
 
 
 class CVUploadRequest(APIModel):
@@ -118,6 +125,10 @@ class AnalyzeRequest(APIModel):
     cv_id: Annotated[str, Field(alias='cvId')]
     jd_id: Annotated[str, Field(alias='jdId')]
     model: str
+    provider: Annotated[
+        str | None,
+        Field(description='Provider that runs the model. Defaults to ollama.'),
+    ] = 'ollama'
 
 
 class AnalyzeResponse(APIModel):
@@ -133,6 +144,7 @@ class ReportListItem(APIModel):
     )
     id: str
     model: str
+    provider: str
     created_at: Annotated[AwareDatetime, Field(alias='createdAt')]
     resume_id: Annotated[str, Field(alias='resumeId')]
     job_description_id: Annotated[str, Field(alias='jobDescriptionId')]
@@ -167,6 +179,7 @@ class Report(APIModel):
     )
     id: str
     model: str
+    provider: str
     json_report: Annotated[dict[str, Any], Field(alias='jsonReport')]
     human_report: Annotated[str, Field(alias='humanReport')]
     created_at: Annotated[AwareDatetime, Field(alias='createdAt')]
@@ -182,6 +195,10 @@ class ReanalyzeRequest(APIModel):
         populate_by_name=True,
     )
     model: str
+    provider: Annotated[
+        str | None,
+        Field(description='Provider that runs the model. Defaults to ollama.'),
+    ] = 'ollama'
 
 
 class ReanalyzeResponse(APIModel):
@@ -210,6 +227,12 @@ class OllamaModel(APIModel):
     size: int
     modified_at: AwareDatetime
     details: ModelDetails
+    remote: Annotated[
+        bool | None,
+        Field(
+            description='True when the model runs off this machine, such as an Ollama Cloud tag.'
+        ),
+    ] = None
 
 
 class OllamaTagsResponse(APIModel):
@@ -255,3 +278,45 @@ class ModelDeleteResponse(APIModel):
     )
     success: bool
     message: str
+
+
+class Kind(StrEnum):
+    ollama = 'ollama'
+    openai_compatible = 'openai-compatible'
+
+
+class Provider(APIModel):
+    model_config = ConfigDict(
+        populate_by_name=True,
+    )
+    id: str
+    label: str
+    kind: Kind
+    remote: bool
+    can_pull: Annotated[bool, Field(alias='canPull')]
+    can_delete: Annotated[bool, Field(alias='canDelete')]
+    healthy: bool
+
+
+class ProvidersResponse(APIModel):
+    model_config = ConfigDict(
+        populate_by_name=True,
+    )
+    providers: list[Provider]
+
+
+class ProviderModel(APIModel):
+    model_config = ConfigDict(
+        populate_by_name=True,
+    )
+    name: str
+    remote: bool
+    size: int | None = None
+    modified_at: Annotated[AwareDatetime | None, Field(alias='modifiedAt')] = None
+
+
+class ProviderModelsResponse(APIModel):
+    model_config = ConfigDict(
+        populate_by_name=True,
+    )
+    models: list[ProviderModel]

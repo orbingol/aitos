@@ -1,9 +1,9 @@
 """Run a resume against a job description and store the report.
 
 The analyze and reanalyze routes call ``AnalysisService`` with the ids from
-the request. The service loads the stored text, fills the prompt, runs
-``Analyzer``, and inserts or updates the report row. The CLI analyze command
-calls ``Analyzer`` itself and prints the completion.
+the request. The service loads the stored text, fills the prompt, asks the
+selected provider to run it, and inserts or updates the report row. The CLI
+analyze command calls ``Analyzer`` itself and prints the completion.
 """
 
 import json
@@ -16,6 +16,7 @@ from aitos.db.repositories.reports import ReportRepository
 from aitos.db.repositories.resumes import ResumeRepository
 from aitos.services.analyzer import Analyzer
 from aitos.services.prompts import PromptBuilder
+from aitos.services.providers import ProviderRegistry
 
 logger = logging.getLogger(__name__)
 
@@ -30,6 +31,7 @@ class AnalysisService:
             the existing row.
         prompts: Fills ``{{RESUME}}`` and ``{{JD}}`` for the chosen model.
         analyzer: Runs the model and splits the completion.
+        providers: Registry used to select the client that runs the prompt.
     """
 
     def __init__(
@@ -39,21 +41,25 @@ class AnalysisService:
         reports: ReportRepository,
         prompts: PromptBuilder,
         analyzer: Analyzer,
+        providers: ProviderRegistry,
     ) -> None:
         self._resumes = resumes
         self._jobs = jobs
         self._reports = reports
         self._prompts = prompts
         self._analyzer = analyzer
+        self._providers = providers
 
-    async def analyze(self, cv_id: str, jd_id: str, model: str) -> Report:
+    async def analyze(self, cv_id: str, jd_id: str, model: str, provider: str = "ollama") -> Report:
         """Score one stored resume against one stored job and save the report.
 
         Args:
             cv_id: Identifier of the stored resume.
             jd_id: Identifier of the stored job description.
-            model: Ollama model id. It selects the prompt file and is stored
-                on the report.
+            model: Model id. It selects the prompt file and is stored on the
+                report.
+            provider: Provider id that runs the model. Empty selects ollama.
+                The id is stored on the report.
 
         Returns:
             The newly created report. ``json_report`` is the score object and
@@ -62,13 +68,21 @@ class AnalysisService:
         Raises:
             RuntimeError: The resume or the job description does not exist.
                 The message is ``CV or Job Description not found``.
+            UnknownProviderError: No configured provider has this id.
             PromptNotFoundError: The model's prompt file is missing.
             PromptModelMissingError: That file does not name a model.
             PromptError: That file has no ``prompt`` text.
             OllamaError: Generation failed or returned nothing.
             ValueError: The completion could not be split.
         """
-        logger.info("analyze called with cv_id=%s jd_id=%s model=%s", cv_id, jd_id, model)
+        provider_id = provider or "ollama"
+        logger.info(
+            "analyze called with cv_id=%s jd_id=%s model=%s provider=%s",
+            cv_id,
+            jd_id,
+            model,
+            provider_id,
+        )
         resume = await self._resumes.get(cv_id)
         job = await self._jobs.get(jd_id)
         if resume is None or job is None:
@@ -80,14 +94,17 @@ class AnalysisService:
             resume_id=cv_id,
             job_id=jd_id,
             existing=None,
+            provider=provider_id,
         )
 
-    async def reanalyze(self, report_id: str, model: str) -> Report:
+    async def reanalyze(self, report_id: str, model: str, provider: str = "ollama") -> Report:
         """Run the report's resume and job again and update the same row.
 
         Args:
             report_id: Identifier of the report to replace.
-            model: Ollama model id for the new run. It is stored on the report.
+            model: Model id for the new run. It is stored on the report.
+            provider: Provider id that runs the model. Empty selects ollama.
+                The id is stored on the report.
 
         Returns:
             The updated report. ``json_report`` is the new score object and
@@ -96,12 +113,14 @@ class AnalysisService:
         Raises:
             NotFoundError: No report has this id. The message is
                 ``Report not found``.
+            UnknownProviderError: No configured provider has this id.
             PromptNotFoundError: The model's prompt file is missing.
             PromptModelMissingError: That file does not name a model.
             PromptError: That file has no ``prompt`` text.
             OllamaError: Generation failed or returned nothing.
             ValueError: The completion could not be split.
         """
+        provider_id = provider or "ollama"
         report = await self._reports.get(report_id)
         if report is None:
             raise NotFoundError("Report not found")
@@ -112,6 +131,7 @@ class AnalysisService:
             resume_id=report.resume_id,
             job_id=report.job_description_id,
             existing=report,
+            provider=provider_id,
         )
 
     async def _run(
@@ -123,9 +143,11 @@ class AnalysisService:
         resume_id: str,
         job_id: str,
         existing: Report | None,
+        provider: str,
     ) -> Report:
         prompt = self._prompts.build(model, resume_text, job_text)
-        result = await self._analyzer.run(model, prompt)
+        gateway = self._providers.get(provider)
+        result = await self._analyzer.run(model, prompt, client=gateway)
         encoded = json.dumps(result.payload)
         if existing is None:
             return await self._reports.create(
@@ -134,10 +156,12 @@ class AnalysisService:
                 human_report=result.human,
                 resume_id=resume_id,
                 job_description_id=job_id,
+                provider=provider,
             )
         return await self._reports.update_analysis(
             existing,
             model=model,
             json_report=encoded,
             human_report=result.human,
+            provider=provider,
         )

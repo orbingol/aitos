@@ -7,9 +7,16 @@
 	import { ApiError } from '#lib/api/client';
 	import type { CVListItem } from '#lib/api/cv';
 	import type { JDListItem } from '#lib/api/jd';
-	import type { OllamaTagsResponse } from '#lib/api/ollama';
-	import { analyzeCV } from '#lib/api/report';
+	import {
+		initialModelChoice,
+		isRemoteModel,
+		modelChoiceKey,
+		modelChoices,
+		type ModelGroup
+	} from '#lib/api/providers';
+	import ConfirmDialog from '#lib/components/ConfirmDialog.svelte';
 	import EmptyState from '#lib/components/EmptyState.svelte';
+	import ModelBadge from '#lib/components/ModelBadge.svelte';
 	import PageHeader from '#lib/components/PageHeader.svelte';
 	import { Button } from '#lib/components/ui/button';
 	import * as Card from '#lib/components/ui/card';
@@ -18,8 +25,7 @@
 	import { Skeleton } from '#lib/components/ui/skeleton';
 	import { invalidateKeys } from '#lib/nav';
 	import { toast } from 'svelte-sonner';
-
-	type InstalledModel = OllamaTagsResponse['models'][number];
+	import { submitAnalysis } from './submit';
 
 	let {
 		data
@@ -27,40 +33,67 @@
 		data: {
 			cvs: CVListItem[];
 			jds: JDListItem[];
-			models: InstalledModel[];
+			groups: ModelGroup[];
 		};
 	} = $props();
 
 	let selectedCvId = $state('');
 	let selectedJdId = $state('');
-	let selectedModel = $state('');
+	let selectedKey = $state('');
 	let submitting = $state(false);
+	let confirmOpen = $state(false);
 
+	const choices = $derived(modelChoices(data.groups));
 	const modelItems = $derived(
-		data.models.map((model) => ({ value: model.name, label: model.name }))
+		choices.map((choice) => ({ value: choice.key, label: choice.name }))
 	);
+	const selected = $derived(choices.find((choice) => choice.key === selectedKey) ?? null);
 	const selectedCv = $derived(data.cvs.find((cv) => cv.id === selectedCvId) ?? null);
 	const selectedJd = $derived(data.jds.find((jd) => jd.id === selectedJdId) ?? null);
 	const canStart = $derived(
-		selectedCvId !== '' && selectedJdId !== '' && selectedModel !== '' && !submitting
+		selectedCvId !== '' && selectedJdId !== '' && selected !== null && !submitting
+	);
+	const confirmTitle = $derived(
+		selected ? `Send this resume to ${selected.providerLabel}?` : 'Send this resume?'
+	);
+	const confirmDescription = $derived(
+		selected
+			? `${selected.name} runs outside this machine through ${selected.providerLabel}. ` +
+				'The resume text is sent to that provider.'
+			: 'This model runs outside this machine. The resume text is sent to that provider.'
 	);
 
 	$effect.pre(() => {
-		const names = data.models.map((model) => model.name);
-		if (selectedModel !== '' && names.includes(selectedModel)) return;
-		const next = names[0] ?? '';
-		if (selectedModel !== next) selectedModel = next;
+		if (choices.some((choice) => choice.key === selectedKey)) return;
+		const next = initialModelChoice(choices)?.key ?? '';
+		if (selectedKey !== next) selectedKey = next;
 	});
 
 	function selectModel(value: string | undefined) {
-		if (typeof value === 'string') selectedModel = value;
+		if (typeof value === 'string') selectedKey = value;
+	}
+
+	function requestAnalysis() {
+		const choice = selected;
+		if (!canStart || choice === null) return;
+		if (choice.remote) {
+			confirmOpen = true;
+			return;
+		}
+		void startAnalysis();
 	}
 
 	async function startAnalysis() {
-		if (!canStart) return;
+		const choice = selected;
+		if (!canStart || choice === null) return;
 		submitting = true;
 		try {
-			const { reportId } = await analyzeCV(selectedCvId, selectedJdId, selectedModel);
+			const { reportId } = await submitAnalysis(
+				selectedCvId,
+				selectedJdId,
+				choice.name,
+				choice.providerId
+			);
 			toast.success('Analysis complete');
 			await invalidate(invalidateKeys.reports);
 			await goto(resolve('/reports/[id]', { id: reportId }));
@@ -79,7 +112,7 @@
 <div class="flex w-full flex-col gap-8" aria-busy={submitting}>
 	<PageHeader
 		title="Start a New Analysis"
-		description="Score one resume against one role with a local model."
+		description="Score one resume against one role with the model you pick."
 	/>
 
 	<div class="grid gap-6 lg:grid-cols-3">
@@ -171,24 +204,42 @@
 				</Card.Title>
 			</Card.Header>
 			<Card.Content class="gap-4">
-				{#if data.models.length === 0}
+				{#if choices.length === 0}
 					<p class="text-muted-foreground text-sm">No models are available.</p>
 				{:else}
 					<div class="space-y-2">
 						<Label id="ai-model-label" for="ai-model">AI Model</Label>
 						<Select.Root
 							type="single"
-							bind:value={selectedModel}
+							bind:value={selectedKey}
 							onValueChange={selectModel}
 							items={modelItems}
 							disabled={submitting}
 						>
 							<Select.Trigger id="ai-model" class="w-full" aria-label="AI Model">
-								<Select.Value placeholder="Select a model" />
+								<span class="flex min-w-0 items-center gap-2">
+									<Select.Value placeholder="Select a model" />
+									<ModelBadge remote={selected?.remote ?? false} decorative />
+								</span>
 							</Select.Trigger>
 							<Select.Content preventScroll={false}>
-								{#each data.models as model (model.name)}
-									<Select.Item value={model.name} label={model.name} />
+								{#each data.groups as group (group.provider.id)}
+									{#if group.models.length > 0}
+										<Select.Group>
+											<Select.GroupHeading>{group.provider.label}</Select.GroupHeading>
+											{#each group.models as model (`${group.provider.id}:${model.name}`)}
+												{@const remote = isRemoteModel(model, group.provider)}
+												<Select.Item
+													value={modelChoiceKey(group.provider.id, model.name)}
+													label={model.name}
+													aria-label={model.name}
+												>
+													<span>{model.name}</span>
+													<ModelBadge {remote} decorative />
+												</Select.Item>
+											{/each}
+										</Select.Group>
+									{/if}
 								{/each}
 							</Select.Content>
 						</Select.Root>
@@ -206,11 +257,11 @@
 					</div>
 					<div class="flex items-center justify-between gap-3">
 						<dt class="font-medium">Model</dt>
-						<dd class="truncate">{selectedModel || 'None selected'}</dd>
+						<dd class="truncate">{selected?.name ?? 'None selected'}</dd>
 					</div>
 				</dl>
 
-				<Button type="button" class="w-full" disabled={!canStart} onclick={startAnalysis}>
+				<Button type="button" class="w-full" disabled={!canStart} onclick={requestAnalysis}>
 					{submitting ? 'Analyzing' : 'Start Analysis'}
 				</Button>
 
@@ -224,3 +275,13 @@
 		</Card.Root>
 	</div>
 </div>
+
+<ConfirmDialog
+	bind:open={confirmOpen}
+	title={confirmTitle}
+	description={confirmDescription}
+	confirmLabel="Continue"
+	onConfirm={() => {
+		void startAnalysis();
+	}}
+/>

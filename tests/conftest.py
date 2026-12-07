@@ -74,6 +74,9 @@ async def client(
         tika_url="http://tika.test",
         tika_timeout_ms=1000,
         ollama_url="http://ollama.test",
+        openai_compat_url="",
+        openai_compat_api_key_file="",
+        llm_timeout_s=1,
         prompts_dir=str(BACKEND_ROOT / "src" / "aitos" / "prompts"),
         openapi_path=str(BACKEND_ROOT / "contracts" / "openapi.yaml"),
     )

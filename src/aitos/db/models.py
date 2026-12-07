@@ -8,7 +8,7 @@ its reports.
 from datetime import UTC, datetime
 from uuid import uuid4
 
-from sqlalchemy import DateTime, ForeignKey, String, Text
+from sqlalchemy import DateTime, ForeignKey, String, Text, text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from aitos.db.base import Base
@@ -70,7 +70,8 @@ class Report(Base):
 
     Attributes:
         id: Primary key assigned when the row is inserted.
-        model: Ollama model tag used for the run.
+        model: Model tag used for the run.
+        provider: Provider id that ran the model. Existing rows are ``ollama``.
         json_report: JSON object from the model, stored as text.
         human_report: Narrative that followed the JSON object.
         created_at: When the row was inserted, in UTC.
@@ -85,6 +86,7 @@ class Report(Base):
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_new_id)
     model: Mapped[str] = mapped_column(String, nullable=False)
+    provider: Mapped[str] = mapped_column(String, nullable=False, default="ollama", server_default=text("'ollama'"))
     json_report: Mapped[str] = mapped_column(Text, nullable=False)
     human_report: Mapped[str] = mapped_column(Text, nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=_utcnow)

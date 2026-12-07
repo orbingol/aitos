@@ -41,3 +41,11 @@ class PromptModelMissingError(PromptError):
 
 class OllamaError(AitosError):
     """Generation failed or the model returned nothing."""
+
+
+class UnknownProviderError(AitosError):
+    """No configured provider has this id."""
+
+
+class ProviderOperationError(AitosError):
+    """This provider cannot pull or delete models."""

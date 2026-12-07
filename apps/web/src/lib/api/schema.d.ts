@@ -240,6 +240,42 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/providers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List configured providers */
+        get: operations["listProviders"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/providers/{id}/models": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["ResourceId"];
+            };
+            cookie?: never;
+        };
+        /** List models for one provider */
+        get: operations["listProviderModels"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -254,6 +290,10 @@ export interface components {
             database: boolean;
             tika: boolean;
             ollama: boolean;
+            /** @description Reachability of each configured provider. A failing optional provider does not fail this check. */
+            providers?: {
+                [key: string]: boolean;
+            };
         };
         CVUploadRequest: {
             /** Format: binary */
@@ -307,6 +347,11 @@ export interface components {
             cvId: string;
             jdId: string;
             model: string;
+            /**
+             * @description Provider that runs the model. Defaults to ollama.
+             * @default ollama
+             */
+            provider: string;
         };
         AnalyzeResponse: {
             reportId: string;
@@ -314,6 +359,7 @@ export interface components {
         ReportListItem: {
             id: string;
             model: string;
+            provider: string;
             /** Format: date-time */
             createdAt: string;
             resumeId: string;
@@ -339,6 +385,7 @@ export interface components {
         Report: {
             id: string;
             model: string;
+            provider: string;
             jsonReport: {
                 [key: string]: unknown;
             };
@@ -354,6 +401,11 @@ export interface components {
         };
         ReanalyzeRequest: {
             model: string;
+            /**
+             * @description Provider that runs the model. Defaults to ollama.
+             * @default ollama
+             */
+            provider: string;
         };
         ReanalyzeResponse: {
             id: string;
@@ -371,6 +423,8 @@ export interface components {
             /** Format: date-time */
             modified_at: string;
             details: components["schemas"]["ModelDetails"];
+            /** @description True when the model runs off this machine, such as an Ollama Cloud tag. */
+            remote?: boolean;
         };
         OllamaTagsResponse: {
             models: components["schemas"]["OllamaModel"][];
@@ -392,6 +446,29 @@ export interface components {
         ModelDeleteResponse: {
             success: boolean;
             message: string;
+        };
+        Provider: {
+            id: string;
+            label: string;
+            /** @enum {string} */
+            kind: "ollama" | "openai-compatible";
+            remote: boolean;
+            canPull: boolean;
+            canDelete: boolean;
+            healthy: boolean;
+        };
+        ProvidersResponse: {
+            providers: components["schemas"]["Provider"][];
+        };
+        ProviderModel: {
+            name: string;
+            remote: boolean;
+            size?: number;
+            /** Format: date-time */
+            modifiedAt?: string;
+        };
+        ProviderModelsResponse: {
+            models: components["schemas"]["ProviderModel"][];
         };
     };
     responses: {
@@ -915,6 +992,51 @@ export interface operations {
                 };
             };
             400: components["responses"]["BadRequest"];
+            500: components["responses"]["InternalError"];
+        };
+    };
+    listProviders: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Providers this server can call. The list never includes a key or a URL. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProvidersResponse"];
+                };
+            };
+            500: components["responses"]["InternalError"];
+        };
+    };
+    listProviderModels: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["ResourceId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Models the provider exposes. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProviderModelsResponse"];
+                };
+            };
+            404: components["responses"]["NotFound"];
             500: components["responses"]["InternalError"];
         };
     };

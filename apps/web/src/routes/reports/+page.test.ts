@@ -32,7 +32,8 @@ const reports: ReportListItem[] = [
 		jobDescriptionId: 'jd-1',
 		cvFilename: 'first.pdf',
 		jdTitle: 'Role One',
-		score: 40
+		score: 40,
+		provider: 'ollama'
 	},
 	{
 		id: 'r2',
@@ -42,7 +43,8 @@ const reports: ReportListItem[] = [
 		jobDescriptionId: 'jd-2',
 		cvFilename: 'second.pdf',
 		jdTitle: 'Role Two',
-		score: 40
+		score: 40,
+		provider: 'openai-compatible'
 	},
 	{
 		id: 'r3',
@@ -52,7 +54,8 @@ const reports: ReportListItem[] = [
 		jobDescriptionId: 'jd-3',
 		cvFilename: 'third.pdf',
 		jdTitle: 'Role Three',
-		score: 90
+		score: 90,
+		provider: 'ollama'
 	}
 ];
 
@@ -159,6 +162,13 @@ describe('Analysis Reports page', () => {
 		await renderReports([]);
 		expect(screen.getByRole('heading', { name: 'No reports available yet' })).toBeTruthy();
 		expect(screen.queryByRole('heading', { name: 'No reports match your filters' })).toBeNull();
+	});
+
+	it('shows the provider for each report', async () => {
+		await renderReports(reports);
+		expect(screen.getByRole('columnheader', { name: 'Provider' })).toBeTruthy();
+		expect(screen.getAllByRole('cell', { name: 'ollama' })).toHaveLength(2);
+		expect(screen.getByRole('cell', { name: 'openai-compatible' })).toBeTruthy();
 	});
 
 	it('says when filters match nothing', async () => {

@@ -1,13 +1,15 @@
-"""Call Ollama and split the model response into a score object and a narrative.
+"""Call a model and split the response into a score object and a narrative.
 
 ``AnalysisService`` uses this on the web analyze and reanalyze routes. The CLI
-analyze command calls it after the prompt has been rendered. The raw
-completion is kept alongside the parsed object and the narrative.
+analyze command calls it after the prompt has been rendered. ``run`` uses the
+Ollama client from the constructor unless the caller passes another provider.
+The raw completion is kept alongside the parsed object and the narrative.
 """
 
 from dataclasses import dataclass
 from typing import Any
 
+from aitos.gateways.llm import LLMProvider
 from aitos.gateways.ollama import OllamaClient
 from aitos.services.errors import OllamaError
 from aitos.services.parser import ResponseParser
@@ -41,12 +43,14 @@ class Analyzer:
         self._ollama = ollama
         self._parser = parser
 
-    async def run(self, model: str, prompt: str) -> AnalysisResult:
+    async def run(self, model: str, prompt: str, *, client: LLMProvider | None = None) -> AnalysisResult:
         """Return the parsed completion for ``model`` and ``prompt``.
 
         Args:
-            model: Ollama model id to run.
+            model: Model id to run.
             prompt: Fully rendered prompt.
+            client: Provider that generates the completion. ``None`` uses the
+                Ollama client passed to the constructor.
 
         Returns:
             The score object, the narrative, and the raw completion.
@@ -55,8 +59,9 @@ class Analyzer:
             OllamaError: Generation failed or returned nothing.
             ValueError: The parser could not split the response.
         """
+        generator = self._ollama if client is None else client
         try:
-            raw = await self._ollama.generate(model, prompt)
+            raw = await generator.generate(model, prompt)
         except OllamaError:
             raise
         except Exception as exc:

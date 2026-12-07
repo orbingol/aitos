@@ -11,9 +11,10 @@ export async function analyzeCV(
 	cvId: string,
 	jdId: string,
 	model: string,
+	provider = 'ollama',
 	fetchFn?: FetchFn
 ): Promise<AnalyzeResponse> {
-	const body: components['schemas']['AnalyzeRequest'] = { cvId, jdId, model };
+	const body: components['schemas']['AnalyzeRequest'] = { cvId, jdId, model, provider };
 	return request<AnalyzeResponse>(
 		'/analyze',
 		{ method: 'POST', body: JSON.stringify(body) },
@@ -32,9 +33,10 @@ export async function getReport(id: string, fetchFn?: FetchFn): Promise<Report> 
 export async function reanalyzeReport(
 	id: string,
 	model: string,
+	provider = 'ollama',
 	fetchFn?: FetchFn
 ): Promise<ReanalyzeResponse> {
-	const body: components['schemas']['ReanalyzeRequest'] = { model };
+	const body: components['schemas']['ReanalyzeRequest'] = { model, provider };
 	return request<ReanalyzeResponse>(
 		`/report/${encodeURIComponent(id)}/reanalyze`,
 		{ method: 'POST', body: JSON.stringify(body) },

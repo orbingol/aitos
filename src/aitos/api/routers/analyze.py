@@ -1,7 +1,8 @@
 """Analysis route.
 
 ``POST /api/analyze`` loads one stored resume and one job description, scores
-them with the requested model, and returns the id of the new report.
+them with the requested model and provider, and returns the id of the new
+report.
 """
 
 from fastapi import Depends
@@ -46,7 +47,8 @@ class AnalyzeRouter(BaseRouter):
         """Score the given resume against the given job description.
 
         Args:
-            body: Resume id, job id, and model to run.
+            body: Resume id, job id, model, and provider. An empty provider
+                selects ollama.
             session: Database session for the stored resume, job, and new report.
             container: Services that run the analysis.
 
@@ -58,5 +60,10 @@ class AnalyzeRouter(BaseRouter):
         """
         if not body.cv_id or not body.jd_id or not body.model:
             raise BadRequestError("cvId, jdId, model are required")
-        report = await container.analysis(session).analyze(body.cv_id, body.jd_id, body.model)
+        report = await container.analysis(session).analyze(
+            body.cv_id,
+            body.jd_id,
+            body.model,
+            provider=body.provider or "ollama",
+        )
         return AnalyzeResponse(report_id=report.id)

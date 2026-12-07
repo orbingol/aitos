@@ -65,7 +65,8 @@
 		const filtered = data.reports.filter((report) => {
 			const modelMatches = modelFilter === 'all' || report.model === modelFilter;
 			return (
-				modelMatches && matchesSearch(report, search, ['id', 'model', 'cvFilename', 'jdTitle'])
+				modelMatches &&
+				matchesSearch(report, search, ['id', 'model', 'provider', 'cvFilename', 'jdTitle'])
 			);
 		});
 		const compare = compareBy<Record<string, unknown>>(activeSortKey, direction);
@@ -116,7 +117,7 @@
 <div class="flex w-full flex-col gap-8">
 	<PageHeader
 		title="Analysis Reports"
-		description="Match scores, with the resume, role, and model for each one."
+		description="Match scores, with the resume, role, model, and provider for each one."
 	/>
 
 	<Card.Root>
@@ -127,7 +128,7 @@
 					<Input
 						id="report-search"
 						type="search"
-						placeholder="Filename, job title, model, or id"
+						placeholder="Filename, job title, model, provider, or id"
 						autocomplete="off"
 						bind:value={query}
 					/>
@@ -192,6 +193,7 @@
 					<Table.Head scope="col">CV filename</Table.Head>
 					<Table.Head scope="col">Job title</Table.Head>
 					<Table.Head scope="col">Model</Table.Head>
+					<Table.Head scope="col">Provider</Table.Head>
 					<Table.Head scope="col">Score</Table.Head>
 					<Table.Head scope="col">Date</Table.Head>
 				</Table.Row>
@@ -209,6 +211,7 @@
 						</Table.Cell>
 						<Table.Cell>{report.jdTitle}</Table.Cell>
 						<Table.Cell>{report.model}</Table.Cell>
+						<Table.Cell>{report.provider}</Table.Cell>
 						<Table.Cell>
 							<ScoreBadge score={report.score} />
 						</Table.Cell>
