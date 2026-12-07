@@ -288,3 +288,56 @@ jobs:
       - name: Stop services
         if: always()
         run: docker compose -p aitos-test -f docker-compose.yml -f docker-compose.dev.yml -f docker-compose.test.yml --profile e2e down -v
+
+  wheel:
+    runs-on: ubuntu-26.04
+    strategy:
+      fail-fast: false
+      matrix:
+        image: ["python:3.12-slim", "python:3.15-slim"]
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          # Default cache saves need actions: write. This workflow grants contents: read only.
+          enable-cache: false
+
+      - name: Build the wheel
+        env:
+          SETUPTOOLS_SCM_PRETEND_VERSION: "0.0.0"
+        run: uv build
+
+      - name: Smoke test the wheel
+        run: |
+          docker run --rm --interactive \
+            --volume "$PWD/dist:/src/dist:ro" \
+            "${{ matrix.image }}" \
+            sh -s <<'EOF'
+          set -eu
+          pip install /src/dist/aitos-*.whl
+          aitos --version
+          aitos analyze --help
+          python -c "import importlib.resources as r; assert (r.files('aitos')/'prompts'/'cv-analyzer-default.yaml').is_file()"
+          if python -c "import fastapi" >/dev/null 2>&1; then
+            echo "fastapi imported from the base install" >&2
+            exit 1
+          fi
+          setup_status=0
+          setup_output="$(aitos setup --check 2>&1)" || setup_status=$?
+          if [ "$setup_status" -eq 0 ]; then
+            echo "aitos setup --check exited 0" >&2
+            printf '%s\n' "$setup_output" >&2
+            exit 1
+          fi
+          case "$setup_output" in
+            *Ollama*) ;;
+            *)
+              echo "aitos setup --check output did not mention Ollama" >&2
+              printf '%s\n' "$setup_output" >&2
+              exit 1
+              ;;
+          esac
+          EOF

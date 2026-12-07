@@ -3,6 +3,7 @@ name: app-run-tests
 description: >-
   Runs the AiToS test stack, backend pytest, frontend Vitest, and Playwright.
   Use when running tests, coverage, the mock Ollama stack, a single pytest marker, or the Python 3.12 to 3.15 matrix.
+  CLI unit tests run with the backend unit tests. The wheel smoke test is app-release-cli-wheel.
 ---
 
 # Tests
@@ -31,6 +32,8 @@ COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml scripts/container.sh run 
 
 `tests/unit/test_import_boundaries.py` runs with those unit tests.
 It imports the service and gateway modules and asserts that FastAPI, SQLAlchemy, Alembic, and Starlette are not loaded.
+CLI unit tests in `tests/unit/cli/` run with that command. Fixtures are in `tests/fixtures/cli/`.
+Do not install the wheel on the host. The wheel smoke test is `app-release-cli-wheel`.
 
 Integration tests call the Tika and Ollama URLs from the environment. Run them inside the stack from `scripts/run-tests.sh`, or against an already running stack:
 

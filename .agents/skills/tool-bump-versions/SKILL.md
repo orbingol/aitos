@@ -18,9 +18,7 @@ Files:
 
 - [`.github/workflows/tests-app.yml`](../../../.github/workflows/tests-app.yml)
 - [`.github/workflows/pre-commit.yml`](../../../.github/workflows/pre-commit.yml)
-- [`.github/workflows/tests-cli.yml`](../../../.github/workflows/tests-cli.yml)
-- [`.github/workflows/tests-cli-docker.yml`](../../../.github/workflows/tests-cli-docker.yml)
-- [`.github/workflows/release-cli.yml`](../../../.github/workflows/release-cli.yml)
+- [`.github/workflows/release.yml`](../../../.github/workflows/release.yml)
 
 Each action is pinned as `uses: owner/repo@<40-hex-sha> # vX.Y.Z`. Update the SHA and the version comment together. Keep the SHA pin.
 
@@ -45,13 +43,14 @@ After autoupdate, if the ruff hook `rev` moved, match it to the `ruff` version f
 
 ## Images
 
-Bump pulled `image:` tags in `docker-compose.yml`, `docker-compose.dev.yml`,
-`docker-compose.test.yml`, and `docker-compose.cli.yml` only when the user asks.
+Bump pulled `image:` tags in `docker-compose.yml`, `docker-compose.dev.yml`, and `docker-compose.test.yml` only when the user asks.
 The Tika and Ollama images are in `docker-compose.yml`.
 Confirm the tag exists before writing it.
 
 Base images named in `docker/Dockerfile.backend`, `docker/Dockerfile.web`, and `docker/Dockerfile.lint` (`python:3.12-slim`, `node:26-slim`, `node:26-bookworm`,
 `nginxinc/nginx-unprivileged`, `ghcr.io/astral-sh/uv`) stay on those tags unless the request names them.
+Local wheel builds use `ghcr.io/astral-sh/uv:python3.12-bookworm-slim` (`app-release-cli-wheel`).
+`release.yml` installs uv with the setup-uv action. Bump that action SHA with the workflow list above.
 
 The Playwright image in `docker-compose.test.yml` (`mcr.microsoft.com/playwright`) follows the `@playwright/test` version.
 The Compose pre-commit hook uses `docker:29.10.1-cli` in `scripts/pre-commit-compose-config.sh`.

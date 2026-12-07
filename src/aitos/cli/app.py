@@ -1,0 +1,351 @@
+"""The aitos command line."""
+
+import asyncio
+import json
+from datetime import datetime
+from importlib.metadata import version
+from pathlib import Path
+from typing import Annotated
+
+import typer
+
+from aitos.cli.settings import load_cli_settings
+from aitos.cli.setup import setup_command
+from aitos.config import Settings
+from aitos.gateways.ollama import OllamaGateway
+from aitos.gateways.tika import TikaClient
+from aitos.services.analyzer import AnalysisResult, Analyzer
+from aitos.services.builder import CvBuilder, collect_pairs
+from aitos.services.errors import (
+    AitosError,
+    EmptyTextError,
+    ExtractionFailedError,
+    InputFileError,
+    UnsupportedFileError,
+)
+from aitos.services.extractor import ExtractionResult, ExtractorMode, ExtractorService
+from aitos.services.parser import ResponseParser
+from aitos.services.prompts import (
+    apply_model_override,
+    default_prompts_dir,
+    load_prompt,
+    resolve_prompt_path,
+)
+
+app = typer.Typer(add_completion=False, pretty_exceptions_enable=False)
+
+_ANALYZER_PROMPT = "cv-analyzer-default.yaml"
+_BUILDER_PROMPT = "cv-builder-default.yaml"
+_RESUME_EMPTY = "Extraction failed: Resulting file is empty"
+_JOB_EMPTY = "Job description extraction failed: Resulting file is empty"
+_RESUME_FORMAT = "Unsupported file format"
+_JOB_FORMAT = "Unsupported job description file format"
+_TARGET_FORMAT = "Unsupported target job format"
+
+
+def _show_version(value: bool) -> bool:
+    if value:
+        typer.echo(version("aitos"))
+        raise typer.Exit()
+    return value
+
+
+@app.callback()
+def _root(
+    version_flag: Annotated[
+        bool,
+        typer.Option("--version", callback=_show_version, is_eager=True, help="Show the version and exit."),
+    ] = False,
+) -> None:
+    """Analyze resumes and build tailored CVs with local models."""
+
+
+def build_tika_client(base_url: str, timeout_ms: int) -> TikaClient:
+    """Return the Tika client for ``base_url``."""
+
+    return TikaClient(base_url, timeout_ms)
+
+
+def build_extractor(base_url: str, timeout_ms: int, mode: ExtractorMode) -> ExtractorService:
+    """Return an extractor that reads through ``build_tika_client``."""
+
+    return ExtractorService(build_tika_client(base_url, timeout_ms), mode)
+
+
+def build_ollama(base_url: str) -> OllamaGateway:
+    """Return the Ollama gateway for ``base_url``."""
+
+    return OllamaGateway(base_url)
+
+
+def _prompts_dir(settings: Settings) -> Path:
+    if settings.prompts_dir:
+        return Path(settings.prompts_dir)
+    return default_prompts_dir()
+
+
+def _extractor_mode(extractor: ExtractorMode, poppler: bool) -> ExtractorMode:
+    if poppler:
+        return "local"
+    return extractor
+
+
+def _clients(
+    *,
+    tika_url: str | None,
+    ollama_url: str | None,
+    extractor: ExtractorMode,
+    poppler: bool,
+) -> tuple[Settings, ExtractorService, OllamaGateway]:
+    settings = load_cli_settings()
+    reader = build_extractor(
+        tika_url or settings.tika_url,
+        settings.tika_timeout_ms,
+        _extractor_mode(extractor, poppler),
+    )
+    return settings, reader, build_ollama(ollama_url or settings.ollama_url)
+
+
+async def _aclose(client: object) -> None:
+    closer = getattr(client, "aclose", None)
+    if closer is not None:
+        await closer()
+
+
+def _fail(error: AitosError) -> None:
+    typer.echo(str(error), err=True)
+    raise typer.Exit(code=1)
+
+
+def _require_file(path: Path, message: str) -> None:
+    if not path.is_file():
+        raise InputFileError(f"{message}: {path}")
+
+
+def _default_output_path() -> Path:
+    """Return ``./cv_output_<local YYYY-mm-dd_HH-MM-SS>.txt``."""
+
+    stamp = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
+    return Path.cwd() / f"cv_output_{stamp}.txt"
+
+
+async def _read_input(extractor: ExtractorService, path: Path, *, job: bool) -> ExtractionResult:
+    try:
+        return await extractor.extract_result(path)
+    except EmptyTextError as exc:
+        raise EmptyTextError(_JOB_EMPTY if job else _RESUME_EMPTY) from exc
+    except UnsupportedFileError as exc:
+        label = _JOB_FORMAT if job else _RESUME_FORMAT
+        raise UnsupportedFileError(f"{label}: {exc}") from exc
+    except ExtractionFailedError as exc:
+        if job:
+            raise ExtractionFailedError(f"Job description extraction failed: {exc}") from exc
+        raise ExtractionFailedError(f"Extraction failed: {exc}") from exc
+
+
+def _print_analysis(result: AnalysisResult, *, text_only: bool) -> None:
+    if text_only:
+        typer.echo(result.human)
+        return
+    typer.echo(json.dumps(result.payload, indent=2, ensure_ascii=False))
+    typer.echo(result.human)
+
+
+class _ReportingExtractor:
+    """Forward reads and label an unsupported target job with the extractor's error."""
+
+    def __init__(self, inner: ExtractorService, target: Path) -> None:
+        self._inner = inner
+        self._target = target
+
+    async def extract(self, path: Path, original_name: str | None = None) -> str:
+        try:
+            result = await self._inner.extract_result(path, original_name)
+        except UnsupportedFileError as exc:
+            if path.resolve() == self._target.resolve():
+                raise UnsupportedFileError(f"{_TARGET_FORMAT}: {exc}") from exc
+            raise
+        typer.echo(f"Extractor ({path.name}): {result.backend}")
+        return result.text
+
+
+async def _analyze(
+    resume: Path,
+    job: Path,
+    *,
+    prompt: str | None,
+    model: str | None,
+    text_only: bool,
+    extractor: ExtractorMode,
+    poppler: bool,
+    tika_url: str | None,
+    ollama_url: str | None,
+) -> None:
+    _require_file(resume, "Resume file not found")
+    _require_file(job, "Job description file not found")
+    settings, reader, gateway = _clients(
+        tika_url=tika_url,
+        ollama_url=ollama_url,
+        extractor=extractor,
+        poppler=poppler,
+    )
+    try:
+        prompt_path = resolve_prompt_path(prompt, _prompts_dir(settings), _ANALYZER_PROMPT)
+        template = load_prompt(prompt_path)
+        model_name = apply_model_override(template, model)
+        resume_text = await _read_input(reader, resume, job=False)
+        job_text = await _read_input(reader, job, job=True)
+        rendered = template.render(RESUME=resume_text.text, JD=job_text.text)
+        result = await Analyzer(gateway, ResponseParser()).run(model_name, rendered)
+        typer.echo(f"Resume extractor: {resume_text.backend}")
+        typer.echo(f"Job description extractor: {job_text.backend}")
+        typer.echo(f"Running ATS analysis with model: {model_name}")
+        _print_analysis(result, text_only=text_only)
+    finally:
+        await _aclose(gateway)
+        await _aclose(getattr(reader, "_tika", None))
+
+
+async def _build(
+    data_dir: Path,
+    target_job: Path,
+    *,
+    story: Path | None,
+    prompt: str | None,
+    model: str | None,
+    output: Path | None,
+    extractor: ExtractorMode,
+    poppler: bool,
+    tika_url: str | None,
+    ollama_url: str | None,
+) -> None:
+    settings, reader, gateway = _clients(
+        tika_url=tika_url,
+        ollama_url=ollama_url,
+        extractor=extractor,
+        poppler=poppler,
+    )
+    try:
+        pairs, warnings = collect_pairs(data_dir)
+        for warning in warnings:
+            typer.echo(warning)
+        prompt_path = resolve_prompt_path(prompt, _prompts_dir(settings), _BUILDER_PROMPT)
+        template = load_prompt(prompt_path)
+        model_name = apply_model_override(template, model)
+        builder = CvBuilder(_ReportingExtractor(reader, target_job), gateway)
+        text = await builder.build(pairs, target_job, story, template, model_name)
+        destination = output if output is not None else _default_output_path()
+        destination.write_text(text, encoding="utf-8")
+        typer.echo(f"Loaded {len(pairs)} CV+job pair(s)")
+        typer.echo(f"Generating CV with model: {model_name}")
+        if story is not None:
+            typer.echo(f"Story file loaded: {story}")
+        typer.echo(f"Output saved to: {destination}")
+    finally:
+        await _aclose(gateway)
+        await _aclose(getattr(reader, "_tika", None))
+
+
+@app.command()
+def analyze(
+    resume: Annotated[Path, typer.Argument(help="Resume file.")],
+    job: Annotated[Path, typer.Argument(help="Job description file.")],
+    prompt: Annotated[str | None, typer.Option("--prompt", help="Prompt file name or path.")] = None,
+    model: Annotated[str | None, typer.Option("--model", help="Model name, with an optional tag.")] = None,
+    text_only: Annotated[bool, typer.Option("--text-only", help="Print only the human report.")] = False,
+    extractor: Annotated[ExtractorMode, typer.Option("--extractor", help="Reader: auto, tika, or local.")] = "auto",
+    poppler: Annotated[bool, typer.Option("--poppler", help="Use the local reader.")] = False,
+    tika_url: Annotated[str | None, typer.Option("--tika-url", help="Tika base URL.")] = None,
+    ollama_url: Annotated[str | None, typer.Option("--ollama-url", help="Ollama base URL.")] = None,
+) -> None:
+    """Score a resume against a job description."""
+
+    try:
+        asyncio.run(
+            _analyze(
+                resume,
+                job,
+                prompt=prompt,
+                model=model,
+                text_only=text_only,
+                extractor=extractor,
+                poppler=poppler,
+                tika_url=tika_url,
+                ollama_url=ollama_url,
+            )
+        )
+    except AitosError as exc:
+        _fail(exc)
+
+
+@app.command()
+def build(
+    data_dir: Annotated[Path, typer.Argument(help="Directory of cvN and jobN pairs.")],
+    target_job: Annotated[Path, typer.Argument(help="Target job description.")],
+    story: Annotated[Path | None, typer.Option("--story", help="Optional story file.")] = None,
+    prompt: Annotated[str | None, typer.Option("--prompt", help="Prompt file name or path.")] = None,
+    model: Annotated[str | None, typer.Option("--model", help="Model name, with an optional tag.")] = None,
+    output: Annotated[Path | None, typer.Option("--output", help="Where to write the CV.")] = None,
+    extractor: Annotated[ExtractorMode, typer.Option("--extractor", help="Reader: auto, tika, or local.")] = "auto",
+    poppler: Annotated[bool, typer.Option("--poppler", help="Use the local reader.")] = False,
+    tika_url: Annotated[str | None, typer.Option("--tika-url", help="Tika base URL.")] = None,
+    ollama_url: Annotated[str | None, typer.Option("--ollama-url", help="Ollama base URL.")] = None,
+) -> None:
+    """Write a tailored CV from example pairs and a target job."""
+
+    try:
+        asyncio.run(
+            _build(
+                data_dir,
+                target_job,
+                story=story,
+                prompt=prompt,
+                model=model,
+                output=output,
+                extractor=extractor,
+                poppler=poppler,
+                tika_url=tika_url,
+                ollama_url=ollama_url,
+            )
+        )
+    except AitosError as exc:
+        _fail(exc)
+
+
+@app.command()
+def setup(
+    check: Annotated[bool, typer.Option("--check", help="Report status and change nothing.")] = False,
+    yes: Annotated[bool, typer.Option("--yes", help="Accept confirmations.")] = False,
+    model: Annotated[
+        list[str] | None,
+        typer.Option("--model", help="Model to pull. Repeat to pull more than one."),
+    ] = None,
+) -> None:
+    """Check Ollama and Tika, and write the user config."""
+
+    setup_command(check=check, yes=yes, models=model)
+
+
+@app.command()
+def serve(
+    host: Annotated[str, typer.Option("--host", help="Bind address.")] = "0.0.0.0",
+    port: Annotated[int, typer.Option("--port", help="Bind port.")] = 3000,
+    reload: Annotated[bool, typer.Option("--reload", help="Restart when source changes.")] = False,
+) -> None:
+    """Run the HTTP API. Requires the server extra."""
+
+    try:
+        import uvicorn
+
+        from aitos.main import app as api_app
+    except ImportError:
+        typer.echo("Install aitos[server] to run the API.", err=True)
+        raise typer.Exit(code=1) from None
+    # Reload watches an import string. An app object cannot be reloaded.
+    uvicorn.run("aitos.main:app" if reload else api_app, host=host, port=port, reload=reload)
+
+
+def main() -> None:
+    """Run the command line."""
+
+    app()

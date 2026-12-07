@@ -3,7 +3,8 @@ name: app-start-dev-server
 description: >-
   Starts, stops, and rebuilds the AiToS web stack with scripts/container.sh (Docker Compose or opossum).
   Use when starting the app, stopping it, reading logs, rebuilding after a lockfile change, or starting the production stack.
-  The backend image installs the server extra. Prompt edits under src/aitos/prompts/ reload through the src/ mount.
+  The backend image installs the server extra and runs aitos serve. Prompt edits under src/aitos/prompts/ reload through the src/ mount.
+  The cli service (profile tools) runs the CLI. See app-start-cli-services.
 ---
 
 # Dev server
@@ -21,9 +22,12 @@ Dev is `COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml`: backend on port
 Production is `COMPOSE_FILE=docker-compose.yml` and publishes only port 8080.
 `scripts/run-tests.sh` layers `docker-compose.test.yml` on the dev set as project `aitos-test`.
 `lint` needs no prefix. It is defined in `docker-compose.yml`.
+The `cli` service is defined there too, behind the `tools` profile. A normal `up` does not start it. See `app-start-cli-services`.
 The frontend waits until the backend healthcheck passes.
 The frontend service has its own healthcheck on port 3001.
 The backend image installs the `[server]` extra (`--extra server`).
+Development runs `uv run aitos serve --host 0.0.0.0 --port 3000 --reload`.
+The runtime image runs `uv run --no-dev aitos serve --host 0.0.0.0 --port 3000`.
 Prompt edits under `src/aitos/prompts/` reload through the `src/` mount, so they do not need an image rebuild.
 
 Set `VITE_USE_POLLING=true` when the runtime does not deliver file events, so Vite reloads on edits.

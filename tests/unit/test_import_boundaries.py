@@ -21,6 +21,7 @@ SERVICE_MODULES = (
     "aitos.gateways",
     "aitos.gateways.ollama",
     "aitos.gateways.tika",
+    "aitos.cli.app",
 )
 
 _SERVER_STACK = ("fastapi", "sqlalchemy", "alembic", "starlette")
