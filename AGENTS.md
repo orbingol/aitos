@@ -203,6 +203,7 @@ The spec is served at `/api/openapi.json` and `/api/openapi.yaml`.
 - `src/aitos/cli/` — analyze, generate, config, setup, db, serve
 - `tests/unit/cli/` — CLI unit tests. They write resume and job text from `tests/cli_texts.py`
 - `.github/workflows/publish-wheel.yml` — wheel and sdist on a published GitHub release
+- `.github/workflows/publish-docs.yml` — `/docs/dev`, `/docs/latest`, and `/docs/vX.Y.Z` on GitHub Pages through a `gh-pages` branch. Older versions are never deleted
 - `.github/workflows/zizmor.yml` — zizmor SARIF upload to the Security tab
 - `.github/zizmor.yml` — hash-pin policy for every action
 - `.github/dependabot.yml` — weekly grouped GitHub Actions updates with a 7-day cooldown
@@ -269,7 +270,7 @@ The spec is served at `/api/openapi.json` and `/api/openapi.yaml`.
   ```
 
 - Workflows: `actionlint` in a container, as described in `app-run-linter`
-- zizmor: the pre-commit hooks fail on medium severity and medium confidence or higher, and on any pedantic finding in `publish-wheel.yml`.
+- zizmor: the pre-commit hooks fail on medium severity and medium confidence or higher, and on any pedantic finding in `publish-wheel.yml` or `publish-docs.yml`.
   `.github/workflows/zizmor.yml` uploads every finding to the Security tab. Run the offline audit as described in `app-run-linter`.
 - Production smoke: `COMPOSE_FILE=docker-compose.yml scripts/container.sh up --build`.
   Open <http://localhost:8080>, reload a deep link, and run one analysis.
@@ -283,6 +284,7 @@ GitHub Actions: [`.github/workflows/tests-webapp.yml`](.github/workflows/tests-w
 [`.github/workflows/pre-commit.yml`](.github/workflows/pre-commit.yml),
 [`.github/workflows/build-docs.yml`](.github/workflows/build-docs.yml),
 [`.github/workflows/publish-wheel.yml`](.github/workflows/publish-wheel.yml),
+[`.github/workflows/publish-docs.yml`](.github/workflows/publish-docs.yml),
 and [`.github/workflows/zizmor.yml`](.github/workflows/zizmor.yml).
 The `build` job in `build-package.yml` builds one wheel with `SETUPTOOLS_SCM_PRETEND_VERSION=0.0.0`.
 The `test` job installs that wheel and runs the unit tests on Python 3.12, 3.13, 3.14, and 3.15.
@@ -290,6 +292,7 @@ The `test` job installs that wheel and runs the unit tests on Python 3.12, 3.13,
 The checks are `aitos --version`, `aitos analyze --help`, the prompts resource, `import fastapi` failing, and `aitos setup --check` exiting non-zero and mentioning Ollama.
 `app-build-cli-wheel` runs those checks locally, plus a check of the wheel's files, license, and metadata against the source tree.
 `publish-wheel.yml` builds the wheel and sdist with `uv` and uploads the wheel, the sdist, and `SHA256SUMS` with `gh release upload` on a published release.
+`publish-docs.yml` publishes `/docs/dev`, `/docs/latest`, and `/docs/vX.Y.Z` to GitHub Pages through a `gh-pages` branch and never deletes older versions.
 `zizmor.yml` runs the online audits and uploads SARIF. It does not fail the workflow on findings.
 `.github/dependabot.yml` opens one grouped pull request a week for the action pins, after a 7-day cooldown.
 `workflow_dispatch` takes a `version` input and does not upload.

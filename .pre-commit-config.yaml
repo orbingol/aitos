@@ -71,11 +71,11 @@ repos:
           - medium
           - --min-confidence
           - medium
-      # Offline. The wheel publish workflow is held to the pedantic persona.
+      # Offline. Both publishing workflows are held to the pedantic persona.
       - id: zizmor
         alias: zizmor-publish
         name: zizmor (publish)
-        files: ^\.github/workflows/publish-wheel\.yml$
+        files: ^\.github/workflows/publish-(wheel|docs)\.yml$
         args:
           - --no-progress
           - --offline

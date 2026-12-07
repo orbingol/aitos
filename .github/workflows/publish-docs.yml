@@ -1,0 +1,209 @@
+# Publish versioned Sphinx docs to GitHub Pages.
+# A push to the default branch updates /docs/dev.
+# A published release updates /docs/<tag> and refreshes /docs/latest.
+# workflow_dispatch rebuilds one tag, or dev when tag is empty.
+
+name: Publish Docs
+
+on:
+  push:
+    branches: [main]
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Tag to publish, such as v2.1.0. Empty publishes dev from the default branch.
+        required: false
+        type: string
+
+permissions: {}
+
+# A second publish waits. Cancelling would leave gh-pages half-updated.
+concurrency:
+  group: publish-docs
+  cancel-in-progress: false # zizmor: ignore[concurrency-limits] a Pages publish must run to completion
+
+jobs:
+  build:
+    name: Build Sphinx HTML
+    runs-on: ubuntu-26.04
+    permissions:
+      contents: read
+    outputs:
+      slot: ${{ steps.slot.outputs.slot }}
+    steps:
+      - name: Choose the docs slot
+        id: slot
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+          INPUT_TAG: ${{ inputs.tag }}
+          REF_NAME: ${{ github.ref_name }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          set -euo pipefail
+          tag=""
+          if [ "$EVENT_NAME" = "release" ]; then
+            tag="$RELEASE_TAG"
+          elif [ "$EVENT_NAME" = "workflow_dispatch" ]; then
+            tag="$INPUT_TAG"
+          fi
+          if [ -n "$tag" ]; then
+            if [[ ! "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+[0-9A-Za-z.+-]*$ ]]; then
+              printf 'Tag must look like v2.1.0: %s\n' "$tag" >&2
+              exit 1
+            fi
+            echo "slot=${tag}" >> "$GITHUB_OUTPUT"
+            echo "ref=refs/tags/${tag}" >> "$GITHUB_OUTPUT"
+            printf 'Publishing slot %s\n' "$tag"
+          else
+            if [ "$REF_NAME" != "$DEFAULT_BRANCH" ]; then
+              printf 'A push publish only runs on the default branch (got %s).\n' "$REF_NAME" >&2
+              exit 1
+            fi
+            echo "slot=dev" >> "$GITHUB_OUTPUT"
+            echo "ref=${DEFAULT_BRANCH}" >> "$GITHUB_OUTPUT"
+            printf 'Publishing slot dev from %s\n' "$DEFAULT_BRANCH"
+          fi
+
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ steps.slot.outputs.ref }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          # Default cache saves need actions: write. This workflow grants contents: read only.
+          enable-cache: false
+
+      - name: Install package
+        run: uv sync --frozen --all-extras
+
+      - name: Check the package version
+        env:
+          SLOT: ${{ steps.slot.outputs.slot }}
+        run: |
+          set -euo pipefail
+          version="$(uv run python -c 'import importlib.metadata as m; print(m.version("aitos"))')"
+          printf 'version=%s\n' "$version"
+          if [[ "$SLOT" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            expected="${SLOT#v}"
+            if [ "$version" != "$expected" ]; then
+              printf 'Package version %s does not match tag %s\n' "$version" "$SLOT" >&2
+              exit 1
+            fi
+          fi
+
+      - name: Build Sphinx HTML
+        env:
+          SPHINXOPTS: "-W --keep-going"
+        run: uv run poe docs
+
+      - name: Upload the HTML
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: docs-html
+          path: docs/_build/html
+          retention-days: 1
+
+  publish:
+    name: Publish the gh-pages branch
+    needs: build
+    runs-on: ubuntu-26.04
+    permissions:
+      contents: write # Pushes the updated gh-pages branch.
+    steps:
+      - name: Checkout the site tools
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          path: tools
+          persist-credentials: false
+          # Cone mode checks out directories. This covers the generator and docs/_site.
+          sparse-checkout: |
+            scripts
+            docs/_site
+
+      - name: Open gh-pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          auth="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          remote="https://github.com/${REPO}.git"
+          if git -c "http.extraheader=${auth}" ls-remote --exit-code --heads "$remote" gh-pages; then
+            git -c "http.extraheader=${auth}" clone --depth 1 --branch gh-pages "$remote" site
+          else
+            git init -b gh-pages site
+            git -C site remote add origin "$remote"
+          fi
+
+      - name: Remove the previous slot
+        env:
+          SLOT: ${{ needs.build.outputs.slot }}
+        run: |
+          set -euo pipefail
+          if [[ ! "$SLOT" =~ ^(dev|v[0-9]+\.[0-9]+\.[0-9]+[0-9A-Za-z.+-]*)$ ]]; then
+            printf 'Unexpected slot: %s\n' "$SLOT" >&2
+            exit 1
+          fi
+          mkdir -p site/docs
+          rm -rf "site/docs/${SLOT}"
+
+      - name: Download the HTML
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: docs-html
+          path: site/docs/${{ needs.build.outputs.slot }}
+
+      - name: Build the version index
+        run: python3 tools/scripts/build_docs_site.py site
+
+      - name: Commit and push gh-pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SLOT: ${{ needs.build.outputs.slot }}
+        run: |
+          set -euo pipefail
+          git -C site add -A
+          if [ -n "$(git -C site status --porcelain)" ]; then
+            git -C site \
+              -c user.name="github-actions[bot]" \
+              -c user.email="41898+github-actions[bot]@users.noreply.github.com" \
+              commit -m "Publish docs for ${SLOT}"
+          fi
+          auth="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          git -C site -c "http.extraheader=${auth}" push "https://github.com/${REPO}.git" HEAD:gh-pages
+
+      - name: Export the site without git metadata
+        run: |
+          set -euo pipefail
+          mkdir pages
+          git -C site archive HEAD | tar -x -C pages
+
+      - name: Upload the Pages artifact
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: pages
+          include-hidden-files: true
+
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: publish
+    runs-on: ubuntu-26.04
+    permissions:
+      pages: write # Deploys the Pages artifact.
+      id-token: write # deploy-pages requests an OIDC token.
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

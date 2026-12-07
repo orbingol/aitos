@@ -22,6 +22,7 @@ Files:
 - [`.github/workflows/tests-wheel.yml`](../../../.github/workflows/tests-wheel.yml)
 - [`.github/workflows/pre-commit.yml`](../../../.github/workflows/pre-commit.yml)
 - [`.github/workflows/publish-wheel.yml`](../../../.github/workflows/publish-wheel.yml)
+- [`.github/workflows/publish-docs.yml`](../../../.github/workflows/publish-docs.yml)
 - [`.github/workflows/build-docs.yml`](../../../.github/workflows/build-docs.yml)
 - [`.github/workflows/zizmor.yml`](../../../.github/workflows/zizmor.yml)
 
@@ -67,7 +68,7 @@ stay on those tags unless the request names them.
 The docs image is `python:3.12-slim` plus `nginxinc/nginx-unprivileged:1.31-alpine`.
 `docker/Dockerfile.docs` copies uv from `ghcr.io/astral-sh/uv:latest`.
 Local wheel builds use `ghcr.io/astral-sh/uv:python3.12-bookworm-slim` (`app-build-cli-wheel`).
-`publish-wheel.yml` installs uv with the setup-uv action. Bump that action SHA with the workflow list above.
+`publish-wheel.yml` and `publish-docs.yml` install uv with the setup-uv action. Bump that action SHA with the workflow list above.
 
 The Playwright image in `docker-compose.test.yml` (`mcr.microsoft.com/playwright`) follows the `@playwright/test` version.
 `tests/mock_openai/Dockerfile` and `tests/mock_ollama` use `python:3.12-slim`.

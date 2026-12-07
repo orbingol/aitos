@@ -40,8 +40,9 @@ The hooks in ``.pre-commit-config.yaml`` are:
   image has no Docker CLI (GitHub Actions runs it)
 - ESLint for ``apps/web`` through ``scripts/pre-commit-eslint.sh``
 - zizmor, offline, failing at medium severity and medium confidence or higher
-- zizmor again, with the pedantic persona, only on
-  ``.github/workflows/publish-wheel.yml``
+- zizmor again, with the pedantic persona, on
+  ``.github/workflows/publish-wheel.yml`` and
+  ``.github/workflows/publish-docs.yml``
 
 ``check-yaml`` skips ``docker-compose.dev.yml`` and ``docker-compose.test.yml``
 because those files use Compose tags PyYAML does not know. The ruff hook
@@ -135,7 +136,8 @@ The workflows are :repo:`.github/workflows/tests-webapp.yml`,
 :repo:`.github/workflows/tests-wheel.yml`,
 :repo:`.github/workflows/pre-commit.yml`,
 :repo:`.github/workflows/build-docs.yml`,
-:repo:`.github/workflows/publish-wheel.yml`, and
+:repo:`.github/workflows/publish-wheel.yml`,
+:repo:`.github/workflows/publish-docs.yml`, and
 :repo:`.github/workflows/zizmor.yml`.
 
 zizmor
@@ -146,8 +148,9 @@ Two pre-commit hooks run zizmor offline, so the lint service and
 The first hook reports medium severity and medium confidence or higher,
 across every workflow, :repo:`.github/dependabot.yml`, and
 ``.pre-commit-config.yaml``.
-The second hook is the pedantic persona and only reads
-:repo:`.github/workflows/publish-wheel.yml`.
+The second hook is the pedantic persona and reads
+:repo:`.github/workflows/publish-wheel.yml` and
+:repo:`.github/workflows/publish-docs.yml`.
 
 :repo:`.github/workflows/zizmor.yml` runs the online audits and uploads SARIF
 to the repository Security tab. That workflow does not fail on findings.
