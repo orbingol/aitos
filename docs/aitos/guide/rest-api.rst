@@ -80,7 +80,13 @@ Endpoints
 Ids in the paths are strings. Deleting a resume or a job description also
 deletes the reports that used it.
 
-- ``GET /health`` reports ``database``, ``tika``, and ``ollama`` booleans.
+- ``GET /health`` reports ``database``, ``tika``, and ``ollama`` booleans,
+  plus a ``providers`` object. One entry is false when that provider is down.
+  A provider other than Ollama does not change the three booleans.
+- ``GET /api/providers`` lists configured providers. The body has no key and
+  no URL.
+- ``GET /api/providers/{id}/models`` lists that provider's models. An unknown
+  id is 404.
 - ``GET /api/cv`` lists resumes, newest first, with a preview.
 - ``POST /api/cv`` uploads a resume. The multipart field name is ``file``.
 - ``GET /api/cv/{id}`` returns metadata and the full text.
@@ -91,19 +97,26 @@ deletes the reports that used it.
 - ``GET /api/jd/{id}`` returns the title and the full text.
 - ``PUT /api/jd/{id}`` replaces the title and the text.
 - ``DELETE /api/jd/{id}`` deletes the job description and its reports.
-- ``POST /api/analyze`` scores a pair. The body is ``cvId``, ``jdId``, and ``model``.
+- ``POST /api/analyze`` scores a pair. The body is ``cvId``, ``jdId``,
+  ``model``, and an optional ``provider``. Omit ``provider`` and the id is
+  ``ollama``. An unknown provider is 404.
 - ``GET /api/report`` lists reports, newest first, with an overall score.
 - ``GET /api/report/{id}`` returns scores, the narrative, the resume, and the job.
 - ``DELETE /api/report/{id}`` deletes one report.
-- ``POST /api/report/{id}/reanalyze`` scores the same pair with another ``model``.
+- ``POST /api/report/{id}/reanalyze`` scores the same pair with another
+  ``model``. The body may include ``provider``. An unknown provider is 404.
+- ``POST /api/providers/{id}/pull`` installs a model when that provider can.
+  The body field is ``name``. A provider that cannot pull is 409.
+- ``DELETE /api/providers/{id}/delete`` deletes a model when that provider
+  can. ``name`` is in the JSON body. A provider that cannot delete is 409.
 - ``GET /api/ollama/tags`` lists models installed in Ollama.
 - ``GET /api/ollama/recommended-models`` lists tags from the prompt catalog.
 - ``POST /api/ollama/pull`` installs a model. The body field is ``name``.
 - ``DELETE /api/ollama/delete`` deletes a model. ``name`` is in the JSON body.
 
 ``GET /health`` returns 200, including when a dependency is down. You read
-``false`` on ``database``, ``tika``, or ``ollama``. The error object below
-is for the other routes.
+``false`` on ``database``, ``tika``, or ``ollama``, and on an entry in
+``providers``. The error object below is for the other routes.
 
 Upload, create, analyze, and fetch
 ----------------------------------
@@ -126,22 +139,22 @@ Ollama has installed.
 .. code-block:: bash
 
    curl -sS -H 'content-type: application/json' \
-     -d '{"cvId":"<cv-id>","jdId":"<jd-id>","model":"gemma4:31b"}' \
+     -d '{"cvId":"<cv-id>","jdId":"<jd-id>","model":"gemma4:31b","provider":"ollama"}' \
      http://localhost:8080/api/analyze
 
 .. code-block:: bash
 
    curl -sS http://localhost:8080/api/report/<report-id>
 
-The report body includes ``model``, ``jsonReport``, ``humanReport``,
+The report body includes ``model``, ``provider``, ``jsonReport``, ``humanReport``,
 ``createdAt``, ``updatedAt``, ``resumeId``, ``jobDescriptionId``,
 ``resume``, and ``jobDescription``. A list row adds ``cvFilename``,
 ``jdTitle``, and ``score``.
 
 ``PUT /api/cv/{id}`` sends ``{"content":"..."}`` and returns
 ``{"ok": true}``. ``PUT /api/jd/{id}`` sends ``title`` and ``text`` and
-returns the same object. Reanalyze sends ``{"model":"<tag>"}`` and
-returns ``{"id":"<report-id>","status":"updated"}``. Pull sends
+returns the same object. Reanalyze sends ``{"model":"<tag>","provider":"ollama"}``
+and returns ``{"id":"<report-id>","status":"updated"}``. Pull sends
 ``{"name":"gemma4:e4b"}`` and returns ``success``, ``message``, and
 ``status``. Delete-model sends ``{"name":"<tag>"}`` and returns
 ``success`` and ``message``.
@@ -161,8 +174,11 @@ you which case it is.
   ``{"error": "File is required"}``. A type the extractor refuses is also
   400, with the extractor's message.
 - 404 is an unknown id. ``{"error": "CV not found"}``,
-  ``{"error": "Job Description not found"}``, and
-  ``{"error": "Report not found"}`` are the three messages.
+  ``{"error": "Job Description not found"}``,
+  ``{"error": "Report not found"}``, and
+  ``{"error": "Provider not found"}`` are the messages.
+- 409 is pull or delete on a provider that cannot do that.
+  ``{"error": "Provider openai-compatible cannot pull models"}`` is one.
 - 500 is the server or a dependency. A resume or job id that analyze
   cannot load is 500 ``{"error": "CV or Job Description not found"}``.
 - 502 is an extraction that started and then failed.
@@ -177,6 +193,7 @@ you which case it is.
 
 .. seealso::
 
+   :doc:`providers` for cloud models and the OpenAI-compatible server.
    :doc:`/cli/analyze` for the same score from the command line.
    :doc:`/intro/first-analysis` for the same steps in the web app.
    :doc:`/guide/how-it-works` for the path from nginx to Ollama.

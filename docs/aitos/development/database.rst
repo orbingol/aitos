@@ -29,11 +29,13 @@ The entrypoint creates the upload directory, waits for Tika (unless
      scripts/container.sh up backend
 
 Tables are ``resumes``, ``job_descriptions``, and ``reports``, mapped in
-``src/aitos/db/models.py``. ``reports`` stores the model name, the JSON report,
-and the human-readable report, and it references the other two tables with
-``ON DELETE CASCADE``. The first revision is
-``src/aitos/migrations/versions/0001_initial.py``. Those scripts ship inside
-the ``aitos`` package. ``aitos db create`` makes a database from an
+``src/aitos/db/models.py``. ``reports`` stores the model name, the provider
+id, the JSON report, and the human-readable report, and it references the
+other two tables with ``ON DELETE CASCADE``. ``provider`` is not null and
+defaults to ``ollama``, including rows created before that column existed.
+The revisions are ``src/aitos/migrations/versions/0001_initial.py`` and
+``0002_report_provider.py``. Those scripts ship inside the ``aitos``
+package. ``aitos db create`` makes a database from an
 installed wheel, and ``aitos db upgrade`` applies a later revision. The container entrypoint still runs
 ``alembic upgrade head`` before ``aitos serve``.
 

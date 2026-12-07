@@ -96,6 +96,9 @@ variable is unset, the ``cli`` service uses the runtime image.
    * - ``setup-ollama``
      - ``scripts/container.sh run --rm ollama-init`` with profile ``init``.
        ``--models`` sets ``OLLAMA_INIT_MODELS``.
+   * - ``ollama-signin``
+     - ``scripts/container.sh exec ollama ollama signin``. The stack has to
+       be running. This signs the ``ollama`` container in to Ollama Cloud.
 
 Tests, lint, and the contract
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -148,6 +151,7 @@ Examples:
    uv run poe down
    uv run poe up --prod
    uv run poe setup-ollama --models "gemma4:31b"
+   uv run poe ollama-signin
    uv run poe test
    uv run poe docs-serve --port 9000
 

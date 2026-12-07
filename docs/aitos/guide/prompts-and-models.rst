@@ -66,8 +66,13 @@ The web app and the CLI choose files differently.
 
 The web app looks at the model you picked in **New Analysis**. ``gpt-oss``
 and ``gpt-oss:20b`` use the gpt-oss prompt. Every other name uses the default
-analyzer prompt. The model string you picked is what Ollama runs. The
+analyzer prompt. The model string you picked is what the provider runs. The
 ``model`` field inside the YAML is not substituted in.
+
+A cloud tag uses that same rule. The prompt is chosen from the name before
+the first colon, so ``gemma3:cloud`` uses the default analyzer prompt and
+``gpt-oss:120b-cloud`` uses the gpt-oss prompt. The tag, including
+``-cloud``, is what the provider runs. See :doc:`providers`.
 
 The CLI always starts from ``cv-analyzer-default.yaml`` for ``analyze``, and
 from ``cv-builder-default.yaml`` for ``generate``, until you pass ``--prompt``.

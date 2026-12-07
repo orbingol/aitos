@@ -2,7 +2,7 @@
 
 ## Context
 
-AiToS analyzes resumes against job descriptions with local Ollama models.
+AiToS analyzes resumes against job descriptions. It is local-first, with optional cloud providers.
 The web app is a Python FastAPI backend and a SvelteKit frontend.
 The `aitos` package in `src/aitos` serves the API (`[server]` extra) and the CLI, and the CLI ships as a wheel on GitHub Releases.
 Edit the source here and run it through containers.
@@ -22,10 +22,12 @@ Edit the source here and run it through containers.
 - Do not install the `aitos` wheel or run `aitos setup` on the host. Test the wheel in containers (`app-build-cli-wheel`).
 - When something fails, report it and suggest how to fix it.
 - Keep the final report brief, and include the important details.
+- Never log, return, or commit provider keys. Keys come from files only.
 
 ## Stack
 
 - Backend: Python 3.12+ (`requires-python >=3.12`; images use 3.12; CI tests 3.12 to 3.15), FastAPI, Pydantic, SQLAlchemy 2, Alembic, uv.
+  The OpenAI-compatible gateway is plain `httpx` (`GET /v1/models` and a non-streaming `POST /v1/chat/completions`).
   The published contract is `contracts/openapi.yaml` (OpenAPI 3.2.0).
   Generated models are `src/aitos/api/schemas/generated.py`.
 - Packaging: the base dependencies are the services and the Typer CLI. The console script is `aitos`.
@@ -131,8 +133,8 @@ The spec is served at `/api/openapi.json` and `/api/openapi.yaml`.
 ## Surfaces
 
 - `src/aitos/api/` — routers, errors, generated schemas
-- `src/aitos/services/` — extraction, prompts, analysis, health, `errors.py`, `analyzer.py`, and `builder.py`
-- `src/aitos/gateways/` — Ollama and Tika
+- `src/aitos/services/` — extraction, prompts, analysis, health, `errors.py`, `analyzer.py`, `builder.py`, and `providers.py`
+- `src/aitos/gateways/` — Ollama, Tika, `llm.py`, and `openai_compat.py`
 - `src/aitos/db/` — models, database, repositories
 - `src/aitos/utilities/` — plain functions
 - `src/aitos/prompts/` holds the YAML prompt templates, shared by the backend and the CLI
@@ -153,7 +155,8 @@ The spec is served at `/api/openapi.json` and `/api/openapi.yaml`.
 - `docker/` — the Dockerfiles, `docker/backend/docker-entrypoint.sh`, and `docker/nginx/nginx.conf`
 - `docker-compose.yml` — production base, found without `COMPOSE_FILE`; also `lint`, `cli` (profile `tools`), and `ollama-init` (profile `init`)
 - `docker-compose.dev.yml` — dev override
-- `docker-compose.test.yml` — mock Ollama and Playwright on top of dev
+- `docker-compose.config.yml` — OpenAI-compatible settings included by `docker-compose.yml`. The API key stays a commented secret
+- `docker-compose.test.yml` — mock Ollama, `tests/mock_openai/`, and Playwright on top of dev
 
 ## Verification
 

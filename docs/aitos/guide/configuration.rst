@@ -73,6 +73,24 @@ Settings
    * - ``SWAGGER_UI_VERSION``
      - ``5.32.2``
      - Swagger UI release loaded by the API docs page.
+   * - ``OPENAI_COMPAT_URL``
+     - empty
+     - Origin of an OpenAI-compatible server. Empty disables that provider.
+       The gateway calls ``/v1/models`` and ``/v1/chat/completions`` on it.
+   * - ``OPENAI_COMPAT_LABEL``
+     - ``OpenAI-compatible``
+     - Name shown for that provider.
+   * - ``OPENAI_COMPAT_REMOTE``
+     - ``true``
+     - ``true`` asks before a resume is sent to that provider. ``false``
+       skips the question, for a LAN server.
+   * - ``OPENAI_COMPAT_API_KEY_FILE``
+     - empty
+     - Path of a file whose contents are the bearer token. Empty sends no
+       key. The file is read once when the provider registry is built.
+   * - ``LLM_TIMEOUT_S``
+     - ``600``
+     - How long one Ollama or OpenAI-compatible request may run, in seconds.
 
 Booleans accept ``true`` and ``false``.
 
@@ -86,10 +104,17 @@ With Docker
 
 The backend service in :repo:`docker-compose.yml` sets ``DATABASE_URL``,
 ``UPLOADS_DIR``, ``TIKA_URL``, ``TIKA_ENABLE``, ``OLLAMA_URL``, and
-``OLLAMA_MLX``. A root ``.env`` is used for Compose interpolation. It does
+``OLLAMA_MLX``. :repo:`docker-compose.config.yml` is included from that
+file and sets ``OPENAI_COMPAT_URL``, ``OPENAI_COMPAT_LABEL``,
+``OPENAI_COMPAT_REMOTE``, ``OPENAI_COMPAT_API_KEY_FILE``, and
+``LLM_TIMEOUT_S``. The URL there is empty unless you edit the file.
+The key stays in a commented Compose secret. See :doc:`providers`.
+A root ``.env`` is used for Compose interpolation. It does
 not replace those assignments. ``OLLAMA_URL=...`` in that file does not
 change the API. Set ``AITOS_OLLAMA_URL`` instead. The same split applies to
-``OLLAMA_MLX`` and ``AITOS_OLLAMA_MLX``.
+``OLLAMA_MLX`` and ``AITOS_OLLAMA_MLX``. Outside Compose, the
+``OPENAI_COMPAT_*`` names in ``.env`` are settings. :repo:`.env.example`
+lists them commented out.
 
 .. code-block:: bash
 
@@ -151,8 +176,12 @@ working directory, then the process environment. The API image is started
 with the Compose environment, which wins over a file inside the container.
 
 ``aitos setup`` can write ``aitos.env``. The file it writes contains
-``OLLAMA_URL`` and ``TIKA_URL`` only. Add other keys yourself. Setup asks
-before it overwrites an existing file.
+``OLLAMA_URL`` and ``TIKA_URL`` only. Add ``OPENAI_COMPAT_URL``,
+``OPENAI_COMPAT_LABEL``, ``OPENAI_COMPAT_REMOTE``, and
+``OPENAI_COMPAT_API_KEY_FILE`` yourself. Setup asks
+before it overwrites an existing file. The key file path it suggests is
+``$XDG_CONFIG_HOME/aitos/secrets/openai_compat_api_key``, or under
+``AITOS_HOME``. Setup prints that path and does not print the key.
 
 Directories
 ------------
@@ -188,3 +217,4 @@ resume row is stored. A failed extraction can leave that file behind.
 
    What those directories and volumes hold: :doc:`data-and-storage`.
    Model tags and ``OLLAMA_MLX``: :doc:`prompts-and-models`.
+   Cloud models and the key file: :doc:`providers`.

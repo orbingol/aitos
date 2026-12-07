@@ -4,7 +4,8 @@
 =================
 
 You score one resume against one job description and print the result. The
-command reads the two files, fills the analyzer prompt, and asks Ollama.
+command reads the two files, fills the analyzer prompt, and asks the
+selected provider. The default provider is Ollama.
 
 .. code-block:: bash
 
@@ -58,7 +59,8 @@ narrative. You review it yourself. It is not a hiring decision.
    * - **Reads**
      - The resume file, the job file, and a prompt YAML. Settings come from
        ``aitos.env``, then ``.env``, then the environment. Tika is used when
-       the extractor mode selects it. Ollama generates the report.
+       the extractor mode selects it. The selected provider generates the
+       report. The default id is ``ollama``.
    * - **Writes**
      - One UTF-8 text file in the working directory. The default path is
        ``./ats_report_<YYYY-mm-dd_HH-MM-SS>.txt``. ``--output`` replaces it.
@@ -130,12 +132,18 @@ as ``<name>:latest``. A value that already contains a tag is kept. Omit
 the flag to keep the prompt's model. The templates and the catalog are
 :doc:`/guide/prompts-and-models`.
 
+``--provider`` chooses the provider id. The default is ``ollama``. An
+unknown id exits 1 and prints ``Unknown provider:`` and that id. Settings
+for an OpenAI-compatible server come from ``aitos.env``. See
+:doc:`/guide/providers`.
+
 .. code-block:: bash
 
    aitos analyze resume.pdf job.txt --text-only
    aitos analyze resume.pdf job.txt --output report.txt
    aitos analyze resume.pdf job.txt --extractor local
    aitos analyze resume.pdf job.txt --model gemma4:e4b
+   aitos analyze resume.pdf job.txt --provider ollama --model gemma3:cloud
    aitos analyze resume.pdf job.txt --prompt cv-analyzer-gpt-oss.yaml
 
 .. note::

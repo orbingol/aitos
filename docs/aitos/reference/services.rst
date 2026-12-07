@@ -51,6 +51,11 @@ and model names are :doc:`/guide/prompts-and-models`. The request path is
 
 .. automodule:: aitos.services.health
 
+``aitos.services.providers``
+----------------------------
+
+.. automodule:: aitos.services.providers
+
 ``aitos.services.parser``
 -------------------------
 

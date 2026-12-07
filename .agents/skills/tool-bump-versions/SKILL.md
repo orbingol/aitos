@@ -70,6 +70,7 @@ Local wheel builds use `ghcr.io/astral-sh/uv:python3.12-bookworm-slim` (`app-bui
 `release-wheel.yml` installs uv with the setup-uv action. Bump that action SHA with the workflow list above.
 
 The Playwright image in `docker-compose.test.yml` (`mcr.microsoft.com/playwright`) follows the `@playwright/test` version.
+`tests/mock_openai/Dockerfile` and `tests/mock_ollama` use `python:3.12-slim`. The test Compose file names the built images `aitos-mock-openai` and `aitos-mock-ollama`. Bump that base image with the other `python:3.12-slim` tags.
 The Compose pre-commit hook uses `docker:29.10.1-cli` in `scripts/pre-commit-compose-config.sh`.
 Bump them together with `app-bump-versions`.
 Do not bump one alone.
