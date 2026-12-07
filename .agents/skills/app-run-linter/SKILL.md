@@ -1,7 +1,7 @@
 ---
 name: app-run-linter
 description: >-
-  Runs pre-commit, ruff (including the D docstring rules), doc8, frontend ESLint, svelte-check, and actionlint.
+  Runs pre-commit, ruff (including the D docstring rules), doc8, frontend ESLint, svelte-check, actionlint, and zizmor.
   Use when linting, formatting, checking reStructuredText, or checking GitHub workflows.
 ---
 
@@ -18,7 +18,7 @@ COMPOSE_PROFILES=tools scripts/container.sh run --rm lint
 ```
 
 That runs every hook in `.pre-commit-config.yaml`: whitespace, newlines, YAML, TOML, CRLF, tabs,
-markdownlint, doc8, ruff (including `D`), and the frontend ESLint hook.
+markdownlint, doc8, ruff (including `D`), zizmor, and the frontend ESLint hook.
 The Compose hook resolves the compose files with `docker:29.10.1-cli`.
 The lint image has no Docker CLI, so that hook skips there. GitHub Actions runs it.
 Hooks may modify the working tree. Run it a second time to confirm it is clean.
@@ -69,4 +69,31 @@ docker run --rm -v "$PWD:/repo" -w /repo rhysd/actionlint:1.7.12
 Use a pinned `rhysd/actionlint` tag. opossum cannot run that one-off image; use Docker or Apple `container` for this check.
 Workflow files are `.github/workflows/tests-webapp.yml`, `.github/workflows/build-package.yml`,
 `.github/workflows/tests-wheel.yml`, `.github/workflows/pre-commit.yml`,
-`.github/workflows/build-docs.yml`, and `.github/workflows/release-wheel.yml`.
+`.github/workflows/build-docs.yml`, `.github/workflows/release-wheel.yml`,
+and `.github/workflows/zizmor.yml`.
+
+## zizmor
+
+The pre-commit hooks run zizmor offline. One fails on medium severity and medium confidence or higher.
+The other uses the pedantic persona and only reads `.github/workflows/release-wheel.yml`.
+`.github/zizmor.yml` requires a commit SHA for every action.
+`.github/workflows/zizmor.yml` runs the online audits and uploads SARIF to the Security tab. It does not fail on findings.
+A pull request from a fork cannot upload, because that token has no `security-events: write`.
+`build-package.yml` calls `tests-wheel.yml` with `./`. actionlint 1.7.12 rejects `$/`, so that call ignores `self-repository`.
+
+Keep the zizmor-pre-commit `rev`, the `version:` input in `zizmor.yml`, and the image tag below on the same zizmor release.
+
+```bash
+docker run --rm -v "$PWD:/repo" -w /repo ghcr.io/zizmorcore/zizmor:1.33.1 --offline .
+```
+
+```bash
+docker run --rm -v "$PWD:/repo" -w /repo ghcr.io/zizmorcore/zizmor:1.33.1 \
+  --offline --persona pedantic .github/workflows/release-wheel.yml
+```
+
+Pass `GH_TOKEN` for the online audits. Do not print the token.
+
+```bash
+docker run --rm -e GH_TOKEN -v "$PWD:/repo" -w /repo ghcr.io/zizmorcore/zizmor:1.33.1 .
+```

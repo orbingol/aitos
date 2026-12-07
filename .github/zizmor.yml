@@ -1,0 +1,7 @@
+# zizmor discovers this file. Every action must be pinned to a commit SHA,
+# including actions/*. Specifying policies replaces zizmor's default policy.
+rules:
+  unpinned-uses:
+    config:
+      policies:
+        "*": hash-pin
