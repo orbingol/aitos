@@ -1,11 +1,12 @@
 # Dev override. Use with COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml.
+# Host ports follow AITOS_*_PORT. Image tags append AITOS_IMAGE_SUFFIX.
 services:
   backend:
-    image: aitos-backend:dev
+    image: aitos-backend:dev${AITOS_IMAGE_SUFFIX:-}
     build:
       target: dev
     ports:
-      - "3000:3000"
+      - "${AITOS_BACKEND_PORT:-3000}:3000"
     volumes:
       - ./src:/app/src
       - ./alembic.ini:/app/alembic.ini
@@ -17,7 +18,7 @@ services:
 
   # Dev CLI uses the working tree. The data volume still comes from the base file.
   cli:
-    image: aitos-backend:dev
+    image: aitos-backend:dev${AITOS_IMAGE_SUFFIX:-}
     build:
       target: dev
     volumes:
@@ -25,18 +26,18 @@ services:
 
   tika:
     ports:
-      - "9998:9998"
+      - "${AITOS_TIKA_PORT:-9998}:9998"
 
   ollama:
     ports:
-      - "11434:11434"
+      - "${AITOS_OLLAMA_PORT:-11434}:11434"
 
   docs:
-    image: aitos-docs:dev
+    image: aitos-docs:dev${AITOS_IMAGE_SUFFIX:-}
     build:
       target: dev
     ports:
-      - "3002:3002"
+      - "${AITOS_DOCS_PORT:-3002}:3002"
     volumes:
       - ./docs:/app/docs
       - ./src:/app/src:ro
@@ -47,10 +48,10 @@ services:
       - docs_build:/app/docs-build
 
   frontend:
-    image: aitos-frontend:dev
+    image: aitos-frontend:dev${AITOS_IMAGE_SUFFIX:-}
     build:
       target: dev
-    ports: !override ["3001:3001"]
+    ports: !override ["${AITOS_FRONTEND_PORT:-3001}:3001"]
     volumes:
       - ./apps/web/src:/app/src
       - ./apps/web/static:/app/static

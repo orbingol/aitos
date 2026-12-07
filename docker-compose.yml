@@ -1,11 +1,14 @@
 # Compose sets:
 #   production: COMPOSE_FILE=docker-compose.yml, or no COMPOSE_FILE.
-#     Publishes only 8080.
+#     Publishes only AITOS_HTTP_PORT (8080).
 #   dev: COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml
-#     Publishes backend 3000, frontend 3001, tika 9998, and ollama 11434.
+#     Publishes backend, frontend, docs, tika, and ollama on AITOS_*_PORT
+#     (3000, 3001, 3002, 9998, and 11434).
 #   test: COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml:docker-compose.test.yml
 #     COMPOSE_PROJECT_NAME=aitos-test. Only scripts/run-tests.sh uses this set.
+#     The test set publishes no host ports.
 #     That script writes a dummy key before up. docker-compose.test.yml mounts it.
+# Image tags append AITOS_IMAGE_SUFFIX (empty on the main checkout).
 # Tunable provider settings live in docker-compose.config.yml (included below).
 include:
   - docker-compose.config.yml
@@ -14,7 +17,7 @@ name: aitos
 
 services:
   backend:
-    image: aitos-backend:runtime
+    image: aitos-backend:runtime${AITOS_IMAGE_SUFFIX:-}
     build:
       context: .
       dockerfile: docker/Dockerfile.backend
@@ -51,13 +54,13 @@ services:
       start_period: 90s
 
   frontend:
-    image: aitos-frontend:runtime
+    image: aitos-frontend:runtime${AITOS_IMAGE_SUFFIX:-}
     build:
       context: .
       dockerfile: docker/Dockerfile.web
       target: runtime
     ports:
-      - "8080:8080"
+      - "${AITOS_HTTP_PORT:-8080}:8080"
     environment:
       BACKEND_URL: http://backend:3000
       DOCS_URL: http://docs:3002
@@ -81,7 +84,7 @@ services:
 
   # Sphinx HTML. Dev publishes it on port 3002. Production reaches it through nginx at /docs/.
   docs:
-    image: aitos-docs:runtime
+    image: aitos-docs:runtime${AITOS_IMAGE_SUFFIX:-}
     build:
       context: .
       dockerfile: docker/Dockerfile.docs
@@ -140,7 +143,7 @@ services:
   # aitos CLI. Kept behind the tools profile so `up` does not start it.
   cli:
     profiles: [tools]
-    image: aitos-backend:runtime
+    image: aitos-backend:runtime${AITOS_IMAGE_SUFFIX:-}
     build:
       context: .
       dockerfile: docker/Dockerfile.backend

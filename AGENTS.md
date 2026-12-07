@@ -27,6 +27,7 @@ If an `AGENTS.local.md` file exists at the repository root, agents should also r
 - Always use a branch. Do not push to the default branch.
   If the checkout is the default branch, ask whether the agent should create the branch or the user will.
   Verify that the branch exists.
+  When the checkout has other work in progress, offer a worktree (`scripts/worktree.sh add`) instead of switching branches.
 - Ask before changing anything listed in `.gitignore`.
   Do not edit that pattern, add a negation for it, or stage the path it ignores until the user agrees.
   The ignored path does not have to start with `.`.
@@ -93,11 +94,13 @@ People working from source may use `uv run poe`; see [`docs/aitos/development/uv
 Without `COMPOSE_FILE`, both runtimes use `docker-compose.yml` (production).
 Dev is `COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml`.
 That set publishes the backend on 3000, the Vite frontend on 3001, the docs service on 3002, Tika on 9998, and Ollama on 11434.
+A worktree adds `100 * slot` to those ports. See Worktrees.
 Commands for the backend, the frontend, and end-to-end tests set `COMPOSE_FILE`.
 `lint`, `cli`, and `ollama-init` may omit it when they use the production image.
 The dev docs service is part of the dev set, so commands that start the dev stack keep the dev prefix.
 Production is `COMPOSE_FILE=docker-compose.yml`, or no `COMPOSE_FILE` at all. It publishes only port 8080.
-Tests are `COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml:docker-compose.test.yml` with `COMPOSE_PROJECT_NAME=aitos-test`. Only `scripts/run-tests.sh` uses that set.
+Tests are `COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml:docker-compose.test.yml` with `COMPOSE_PROJECT_NAME=aitos-test`
+(`aitos-test-<name>` in a worktree). Only `scripts/run-tests.sh` uses that set. The test set publishes no host ports.
 Before `up`, that script writes a dummy key. `docker-compose.test.yml` mounts it for the provider-key check.
 
 `scripts/container.sh` commands: `up` (`--build`, `--foreground`), `run`, `logs`, `ps`, `stop`, `down`, `exec`, `cp`, `config`, and `runtime` (prints `docker` or `opossum`).
@@ -123,6 +126,48 @@ The user env file is `aitos.env` in the config directory. `.env-example` is the 
 A `.env` in the working directory overrides `aitos.env`. That file is gitignored.
 Later files win. Environment variables win over both.
 
+## Worktrees
+
+`scripts/worktree.sh` keeps parallel checkouts off the main checkout's Compose project, ports, and image tags.
+Worktrees live at `<main-root>/.worktree/<name>`.
+`<name>` is the branch name, lowercased, with every character outside `[a-z0-9-]` replaced by `-`, runs collapsed, and the result cut to 40 characters.
+
+- `scripts/worktree.sh add <branch> [<base>]` creates the worktree. `<base>` defaults to `origin/main`.
+  An existing local branch is checked out as-is. A new branch is created with `--no-track`, so a plain `git push` does not target `main`.
+- `scripts/worktree.sh init [<path>]` writes `.env.worktree` for a linked worktree, including one created outside this script.
+  It refuses the main checkout. When the file already exists, it prints the file and leaves it.
+- `scripts/worktree.sh list` prints each checkout's path, branch, slot, backend port, frontend port, and whether it is dirty.
+- `scripts/worktree.sh remove <name|path> [--keep-volumes]` stops that checkout's dev project and its `aitos-test-<name>` test project, then runs `git worktree remove`.
+  It does not delete the branch. `--keep-volumes` leaves the Compose volumes in place.
+
+Slot 0 is the main checkout and keeps ports 3000, 3001, 3002, 9998, 11434, and 8080.
+Slot N (1 through 9) adds `100 * N` to those ports.
+`.env.worktree` sets `COMPOSE_PROJECT_NAME=aitos-<name>` and `AITOS_IMAGE_SUFFIX=-<name>`.
+`scripts/container.sh` exports those values when they are unset, so the caller's environment wins.
+In a linked worktree it also appends `docker-compose.worktree.yml`, which mounts the git common dir into `lint` at the same absolute path.
+
+`scripts/run-tests.sh` uses project `aitos-test-<name>` in a worktree.
+The test set publishes no host ports. The script probes containers with `exec`.
+
+Set `OLLAMA_MODELS_PATH` to a host directory before `init` or `add` to share models across checkouts.
+The helper writes it into `.env.worktree`.
+Without it, each project keeps its own `ollama_data` volume.
+Do not give that volume a fixed `name:`. `run-tests.sh` and CI call `down -v`.
+
+- At the start of a task, run `git rev-parse --show-toplevel` and `git worktree list`. Treat the top-level directory as the only workspace.
+- Never edit, run, or `git` against the main checkout or another worktree.
+- Run `scripts/container.sh` from the worktree root.
+- Use the worktree's ports for previews.
+- Never `rm -rf` a worktree. Use `scripts/worktree.sh remove`.
+- Never run `git worktree prune` or `git gc` inside a container.
+- Never copy `.env` or `.secrets/` into a worktree.
+- Never pass `--show` or `--open` to `scripts/worktree.sh`, and never run a VS Code-compatible editor with `--add`, `--remove`, or `-n`, unless the user asks.
+  Those commands change the user's windows and can interrupt running tasks.
+  To show the user a worktree, print the command for them to run.
+- Do the work in a window whose only root is the worktree.
+  In a window with several root folders (for example `aitos.code-workspace`), check which root a path belongs to before editing.
+- Ad hoc `container run -v "$PWD:/src"` commands that need git inside the container must also mount `"$(git rev-parse --path-format=absolute --git-common-dir)"` at the same path.
+
 ## Preview
 
 Dev set (`COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml`):
@@ -132,6 +177,8 @@ Dev set (`COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml`):
 - Docs: <http://localhost:3002>
 - Ollama: <http://localhost:11434>
 - Tika: <http://localhost:9998>
+
+A worktree serves the same paths on the ports in `.env.worktree`.
 
 `COMPOSE_FILE=docker-compose.yml scripts/container.sh up --build` serves everything on <http://localhost:8080>.
 Swagger is at `/api/docs`. The guide is at <http://localhost:8080/docs/>. No other port is published.
@@ -169,7 +216,9 @@ The spec is served at `/api/openapi.json` and `/api/openapi.yaml`.
 - `docker-compose.yml` — production base, found without `COMPOSE_FILE`; also `lint`, `cli` (profile `tools`), and `ollama-init` (profile `init`)
 - `docker-compose.dev.yml` — dev override
 - `docker-compose.config.yml` — OpenAI-compatible settings included by `docker-compose.yml`. The API key stays a commented secret
-- `docker-compose.test.yml` — mock Ollama, `tests/mock_openai/`, Playwright, and the dummy-key mount `scripts/run-tests.sh` writes
+- `docker-compose.test.yml` — mock Ollama, `tests/mock_openai/`, Playwright, and the dummy-key mount `scripts/run-tests.sh` writes. The test set publishes no host ports
+- `docker-compose.worktree.yml` — mounts the git common dir into `lint` for a linked worktree. `scripts/container.sh` appends it
+- `scripts/worktree.sh` — add, init, list, and remove git worktrees
 
 ## Verification
 
@@ -262,3 +311,4 @@ The checks are `aitos --version`, `aitos analyze --help`, the prompts resource, 
 - `tool-commit-changes` — split work into ordered commits on a branch
 - `tool-create-pull-request` — open a draft pull request after pre-commit passes, push follow-up commits when one exists, and leave the merge to the user
 - `tool-dependency-check` — host git, GitHub CLI, and a container runtime
+- `tool-manage-worktrees` — create, initialize, list, and remove git worktrees and their Compose slots

@@ -5,6 +5,7 @@ graft tests
 
 prune .agents
 prune .cursor
+prune .worktree
 prune .examples
 prune .github
 prune apps

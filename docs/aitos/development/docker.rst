@@ -4,6 +4,10 @@ Containers
 You start AiToS with ``uv run poe up`` when you work from source. Agents run
 the same stacks through ``scripts/container.sh``. Production publishes only
 port 8080. The dev stack publishes 3000, 3001, 3002, 9998, and 11434.
+Those host ports are ``AITOS_HTTP_PORT``, ``AITOS_BACKEND_PORT``,
+``AITOS_FRONTEND_PORT``, ``AITOS_DOCS_PORT``, ``AITOS_TIKA_PORT``, and
+``AITOS_OLLAMA_PORT``. Unset, they stay at the numbers above. A worktree
+sets them in ``.env.worktree``. See :doc:`worktrees`.
 
 From source
 -----------
@@ -84,8 +88,11 @@ Which file is which
 -------------------
 
 The Compose project name is ``aitos`` in both sets, so you stop one stack
-before you start the other. ``scripts/run-tests.sh`` uses a third set and the
-project name ``aitos-test``. See :doc:`testing`.
+before you start the other. A worktree sets ``COMPOSE_PROJECT_NAME`` to
+``aitos-<name>`` and can stay up beside the main checkout.
+``scripts/run-tests.sh`` uses a third set and the project name ``aitos-test``
+(``aitos-test-<name>`` in a worktree). The test set publishes no host ports.
+See :doc:`testing` and :doc:`worktrees`.
 
 :repo:`docker-compose.yml` includes :repo:`docker-compose.config.yml`.
 That file sets the OpenAI-compatible provider on the backend. The URL
@@ -110,7 +117,7 @@ See :doc:`/guide/providers` and :doc:`testing`.
      - Ports 3000, 3001, 3002, 9998, and 11434
    * - Test
      - The dev pair plus ``docker-compose.test.yml``
-     - Project ``aitos-test``. Only ``scripts/run-tests.sh``
+     - Project ``aitos-test``. Publishes no host ports. Only ``scripts/run-tests.sh``
 
 Production services
 ~~~~~~~~~~~~~~~~~~~

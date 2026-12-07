@@ -18,9 +18,15 @@ root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 image="docker:29.10.1-cli"
 
 config() {
+  local -a run_env=()
+  while [[ $# -gt 0 && "$1" == "-e" ]]; do
+    run_env+=(-e "$2")
+    shift 2
+  done
   docker run --rm \
     -v "$root:/work:ro" \
     -w /work \
+    ${run_env[@]+"${run_env[@]}"} \
     "$image" \
     docker compose "$@" config >/dev/null
 }
@@ -28,3 +34,4 @@ config() {
 config -f docker-compose.yml
 config -f docker-compose.yml -f docker-compose.dev.yml
 config -f docker-compose.yml -f docker-compose.dev.yml -f docker-compose.test.yml --profile e2e
+config -e AITOS_GIT_COMMON_DIR=/tmp/git -f docker-compose.yml -f docker-compose.worktree.yml --profile tools

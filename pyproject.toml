@@ -83,6 +83,7 @@ target-version = "py312"
 line-length = 180
 src = ["src", "tests"]
 exclude = ["src/aitos/api/schemas/generated.py"]
+extend-exclude = [".worktree"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B", "SIM", "D"]

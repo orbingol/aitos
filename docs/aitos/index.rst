@@ -38,6 +38,7 @@ here too.
 
    development/uv-and-poe
    development/docker
+   development/worktrees
    development/testing
    development/linting
    development/api-contract
