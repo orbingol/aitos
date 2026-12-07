@@ -48,7 +48,6 @@ class ExtractorService:
 
     async def extract(self, path: Path, original_name: str | None = None) -> str:
         """Return the text of ``path``. ``original_name`` supplies the extension."""
-
         return (await self.extract_result(path, original_name)).text
 
     async def extract_result(
@@ -57,7 +56,6 @@ class ExtractorService:
         original_name: str | None = None,
     ) -> ExtractionResult:
         """Return the text and the reader that produced it."""
-
         use_tika = await self._use_tika()
         extension = _extension(path, original_name)
         if extension == "txt":

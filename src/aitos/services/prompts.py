@@ -28,12 +28,10 @@ class PromptTemplate:
     @property
     def full_model(self) -> str:
         """Return ``model:tag``."""
-
         return f"{self.model}:{self.tag}"
 
     def render(self, **values: str) -> str:
         """Replace each ``{{KEY}}`` with the value passed under that key."""
-
         rendered = self.text
         for key, value in values.items():
             rendered = rendered.replace("{{" + key + "}}", value)
@@ -47,7 +45,6 @@ def load_prompt(path: Path) -> PromptTemplate:
     ``PromptModelMissingError`` when it does not name a model. The ``prompt``
     text is kept as written, including a trailing newline from a block scalar.
     """
-
     if not path.is_file():
         raise PromptNotFoundError(f"Prompt file not found: {path}")
     parsed = load_yaml(path)
@@ -66,7 +63,6 @@ def resolve_prompt_path(name_or_path: str | None, prompts_dir: Path, default: st
     None or an empty name uses ``default``. The search tries an absolute path,
     then the same path relative to the working directory, then ``prompts_dir / name``.
     """
-
     raw = name_or_path if name_or_path else default
     requested = Path(raw)
     candidates: list[Path] = []
@@ -89,7 +85,6 @@ def apply_model_override(template: PromptTemplate, override: str | None) -> str:
     None and an empty string keep ``template.full_model``. A bare name, or a name
     with an empty tag, uses ``latest``. A value that already has a tag is kept.
     """
-
     if not override:
         return template.full_model
     name, separator, tag = override.partition(":")
@@ -100,7 +95,6 @@ def apply_model_override(template: PromptTemplate, override: str | None) -> str:
 
 def default_prompts_dir() -> Path:
     """Return the prompts directory packaged with ``aitos``."""
-
     return Path(str(files("aitos") / "prompts"))
 
 

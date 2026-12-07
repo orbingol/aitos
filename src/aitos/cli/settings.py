@@ -11,5 +11,4 @@ def load_cli_settings() -> Settings:
 
     Later files override earlier ones. Environment variables override both files.
     """
-
     return Settings(_env_file=(user_env_file(), Path(".env")))

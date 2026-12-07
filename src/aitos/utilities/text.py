@@ -22,7 +22,6 @@ _EMPTY_BULLET = re.compile(r"^\s*[-*+]\s*$", re.MULTILINE)
 
 def clean_extracted_text(text: str | None) -> str:
     """Normalize text returned by Apache Tika."""
-
     if not text:
         return ""
     cleaned = _HTML_ENTITY.sub(" ", text)
@@ -53,7 +52,6 @@ def clean_extracted_text(text: str | None) -> str:
 
 def clean_report_text(text: str | None) -> str:
     """Remove markdown fences and stray markup from a model narrative."""
-
     if not text or not isinstance(text, str):
         return ""
     cleaned = _CODE_FENCE.sub("", text)

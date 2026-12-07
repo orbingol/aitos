@@ -26,7 +26,6 @@ def setup_command(check: bool = False, yes: bool = False, models: list[str] | No
     unreachable. ``yes`` accepts every confirmation. ``models`` limits which
     missing models are pulled.
     """
-
     typer.echo(f"Config directory: {config_dir()}")
     typer.echo(f"Data directory: {data_dir()}")
     settings = load_cli_settings()
@@ -39,13 +38,11 @@ def setup_command(check: bool = False, yes: bool = False, models: list[str] | No
 
 def build_ollama_gateway(base_url: str) -> OllamaGateway:
     """Return the Ollama gateway for ``base_url``."""
-
     return OllamaGateway(base_url)
 
 
 def build_tika_client(base_url: str, timeout_ms: int) -> TikaClient:
     """Return the Tika client for ``base_url``."""
-
     return TikaClient(base_url, timeout_ms)
 
 
@@ -55,7 +52,6 @@ def _run_async[T](coro: Coroutine[object, object, T]) -> T:
     A private thread is used when this thread already has a running loop, which
     happens under pytest-asyncio. ``asyncio.run`` would refuse in that case.
     """
-
     try:
         asyncio.get_running_loop()
     except RuntimeError:
@@ -150,7 +146,6 @@ def _collect_models(prompts_dir: Path, *, mlx: bool) -> list[str]:
     Prompt files are read in name order. Files that are not prompts, including
     the catalog, are skipped. A name already collected is not repeated.
     """
-
     names: list[str] = []
     seen: set[str] = set()
 

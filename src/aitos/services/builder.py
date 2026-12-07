@@ -36,7 +36,6 @@ def collect_pairs(data_dir: Path) -> tuple[list[ExamplePair], list[str]]:
     nothing matched, warnings included; ``CvBuilder.build`` reports
     ``No cv+job pairs found`` for that case.
     """
-
     if not data_dir.is_dir():
         raise InputFileError(f"Data directory not found: {data_dir}")
 
@@ -86,7 +85,6 @@ class CvBuilder:
         (``No cv+job pairs found``). Raises ``OllamaError`` when generation
         fails or the model returns nothing.
         """
-
         if story is not None and not story.is_file():
             raise InputFileError(f"Story file not found: {story}")
         if not target_job.is_file():

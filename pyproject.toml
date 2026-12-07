@@ -46,9 +46,26 @@ dev = [
     "pytest-asyncio>=0.25",
     "pytest-cov>=6.0",
     "pytest-mock>=3.14",
+    "poethepoet>=0.48",
     "respx>=0.22",
     "ruff>=0.8",
 ]
+docs = [
+    "furo>=2025.12.19",
+    "sphinx>=9.1",
+    "sphinx-autobuild>=2025.8.25",
+    "sphinx-copybutton>=0.5.2",
+    "sphinxcontrib-typer>=0.9.1",
+]
+
+[tool.uv]
+default-groups = ["dev", "docs"]
+
+[tool.poe]
+include = ".poe_tasks.toml"
+
+[tool.doc8]
+max-line-length = 120
 
 [tool.setuptools.packages.find]
 where = ["src"]
@@ -66,9 +83,17 @@ src = ["src", "tests"]
 exclude = ["src/aitos/api/schemas/generated.py"]
 
 [tool.ruff.lint]
-select = ["E", "F", "I", "UP", "B", "SIM"]
+select = ["E", "F", "I", "UP", "B", "SIM", "D"]
 # FastAPI declares dependencies with Depends() and File() in parameter defaults.
-ignore = ["B008"]
+# D107: __init__ arguments are documented on the class, not on __init__.
+ignore = ["B008", "D107"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["D"]
+"migrations/**" = ["D"]
 
 [tool.ruff.lint.isort]
 known-first-party = ["aitos", "tests"]

@@ -31,6 +31,20 @@ services:
     ports:
       - "11434:11434"
 
+  docs:
+    image: aitos-docs:dev
+    build:
+      target: dev
+    ports:
+      - "3002:3002"
+    volumes:
+      - ./docs:/app/docs
+      - ./src:/app/src:ro
+      - ./pyproject.toml:/app/pyproject.toml:ro
+      - ./README.md:/app/README.md:ro
+      - ./LICENSE:/app/LICENSE:ro
+      - docs_build:/app/docs-build
+
   frontend:
     image: aitos-frontend:dev
     build:
@@ -58,3 +72,4 @@ services:
 volumes:
   backend_venv:
   web_node_modules:
+  docs_build:

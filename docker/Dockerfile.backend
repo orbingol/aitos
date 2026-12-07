@@ -24,16 +24,16 @@ ENV SETUPTOOLS_SCM_PRETEND_VERSION=${SETUPTOOLS_SCM_PRETEND_VERSION}
 FROM base AS deps
 
 COPY pyproject.toml uv.lock ./
-RUN uv sync --frozen --no-dev --no-install-project --extra server
+RUN uv sync --frozen --no-default-groups --no-install-project --extra server
 
 FROM deps AS dev
 
-RUN uv sync --frozen --no-install-project --extra server
+RUN uv sync --frozen --no-default-groups --group dev --no-install-project --extra server
 COPY README.md pyproject.toml uv.lock alembic.ini openapi.yaml ./
 COPY src ./src
 COPY migrations ./migrations
 COPY tests ./tests
-RUN uv sync --frozen --extra server
+RUN uv sync --frozen --no-default-groups --group dev --extra server
 COPY docker/backend/docker-entrypoint.sh /docker-entrypoint.sh
 RUN chmod +x /docker-entrypoint.sh
 
@@ -46,7 +46,7 @@ FROM deps AS runtime
 COPY README.md pyproject.toml uv.lock alembic.ini openapi.yaml ./
 COPY src ./src
 COPY migrations ./migrations
-RUN uv sync --frozen --no-dev --extra server
+RUN uv sync --frozen --no-default-groups --extra server
 COPY docker/backend/docker-entrypoint.sh /docker-entrypoint.sh
 RUN chmod +x /docker-entrypoint.sh \
     && groupadd --gid 1000 app \
@@ -57,4 +57,4 @@ RUN chmod +x /docker-entrypoint.sh \
 USER app
 EXPOSE 3000
 ENTRYPOINT ["/docker-entrypoint.sh"]
-CMD ["uv", "run", "--no-dev", "aitos", "serve", "--host", "0.0.0.0", "--port", "3000"]
+CMD ["uv", "run", "--no-default-groups", "aitos", "serve", "--host", "0.0.0.0", "--port", "3000"]

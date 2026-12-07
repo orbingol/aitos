@@ -55,6 +55,7 @@ services:
       - "8080:8080"
     environment:
       BACKEND_URL: http://backend:3000
+      DOCS_URL: http://docs:3002
     healthcheck:
       test:
         [
@@ -70,6 +71,18 @@ services:
     depends_on:
       backend:
         condition: service_healthy
+      docs:
+        condition: service_started
+
+  # Sphinx HTML. Dev publishes it on port 3002. Production reaches it through nginx at /docs/.
+  docs:
+    image: aitos-docs:runtime
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.docs
+      target: runtime
+    expose:
+      - "3002"
 
   tika:
     image: apache/tika:latest-full

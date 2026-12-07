@@ -62,19 +62,16 @@ def _root(
 
 def build_tika_client(base_url: str, timeout_ms: int) -> TikaClient:
     """Return the Tika client for ``base_url``."""
-
     return TikaClient(base_url, timeout_ms)
 
 
 def build_extractor(base_url: str, timeout_ms: int, mode: ExtractorMode) -> ExtractorService:
     """Return an extractor that reads through ``build_tika_client``."""
-
     return ExtractorService(build_tika_client(base_url, timeout_ms), mode)
 
 
 def build_ollama(base_url: str) -> OllamaGateway:
     """Return the Ollama gateway for ``base_url``."""
-
     return OllamaGateway(base_url)
 
 
@@ -124,7 +121,6 @@ def _require_file(path: Path, message: str) -> None:
 
 def _default_output_path() -> Path:
     """Return ``./cv_output_<local YYYY-mm-dd_HH-MM-SS>.txt``."""
-
     stamp = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
     return Path.cwd() / f"cv_output_{stamp}.txt"
 
@@ -259,7 +255,6 @@ def analyze(
     ollama_url: Annotated[str | None, typer.Option("--ollama-url", help="Ollama base URL.")] = None,
 ) -> None:
     """Score a resume against a job description."""
-
     try:
         asyncio.run(
             _analyze(
@@ -292,7 +287,6 @@ def build(
     ollama_url: Annotated[str | None, typer.Option("--ollama-url", help="Ollama base URL.")] = None,
 ) -> None:
     """Write a tailored CV from example pairs and a target job."""
-
     try:
         asyncio.run(
             _build(
@@ -322,7 +316,6 @@ def setup(
     ] = None,
 ) -> None:
     """Check Ollama and Tika, and write the user config."""
-
     setup_command(check=check, yes=yes, models=model)
 
 
@@ -333,7 +326,6 @@ def serve(
     reload: Annotated[bool, typer.Option("--reload", help="Restart when source changes.")] = False,
 ) -> None:
     """Run the HTTP API. Requires the server extra."""
-
     try:
         import uvicorn
 
@@ -347,5 +339,4 @@ def serve(
 
 def main() -> None:
     """Run the command line."""
-
     app()

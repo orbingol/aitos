@@ -24,5 +24,4 @@ class BaseRouter(ABC):
 
     def add(self, path: str, endpoint, *, methods: list[str], **kwargs) -> None:
         """Register ``path`` without a trailing slash so the OpenAPI path matches the spec."""
-
         self.router.add_api_route(path, endpoint, methods=methods, **kwargs)

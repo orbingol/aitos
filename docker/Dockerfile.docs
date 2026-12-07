@@ -1,0 +1,38 @@
+# Sphinx docs. Build from the repository root:
+#   container build -f docker/Dockerfile.docs --target dev .
+# The runtime target serves the built pages on port 3002.
+# The dev target reloads the guide with sphinx-autobuild.
+FROM python:3.12-slim AS docs-build
+
+COPY --from=ghcr.io/astral-sh/uv:latest /uv /usr/local/bin/uv
+
+WORKDIR /app
+
+ENV SETUPTOOLS_SCM_PRETEND_VERSION=0.0.0 \
+    UV_COMPILE_BYTECODE=1 \
+    UV_LINK_MODE=copy \
+    PATH="/app/.venv/bin:$PATH"
+
+COPY pyproject.toml uv.lock README.md LICENSE ./
+COPY src ./src
+COPY docs ./docs
+
+RUN uv sync --frozen --no-default-groups --group docs --extra server \
+    && sphinx-build -b html -c docs docs/aitos docs/_build/html
+
+# nginxinc/nginx-unprivileged already runs as the nginx user.
+# Do not switch to root.
+FROM nginxinc/nginx-unprivileged:1.31-alpine AS runtime
+
+COPY --from=docs-build /app/docs/_build/html /usr/share/nginx/html
+COPY docker/nginx/nginx-docs.conf /etc/nginx/templates/default.conf.template
+
+EXPOSE 3002
+
+# Dev writes HTML outside the bind-mounted docs directory.
+FROM docs-build AS dev
+
+WORKDIR /app/docs
+EXPOSE 3002
+
+CMD ["sphinx-autobuild", "aitos", "/app/docs-build/html", "-c", ".", "--host", "0.0.0.0", "--port", "3002"]

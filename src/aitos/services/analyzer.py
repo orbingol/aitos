@@ -30,7 +30,6 @@ class Analyzer:
         Raises ``OllamaError`` when generation fails or returns nothing.
         A response the parser cannot split still raises the parser's ``ValueError``.
         """
-
         try:
             raw = await self._ollama.generate(model, prompt)
         except OllamaError:

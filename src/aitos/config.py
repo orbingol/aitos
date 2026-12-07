@@ -63,5 +63,4 @@ class Settings(BaseSettings):
 
 def sync_database_url(url: str) -> str:
     """Return a synchronous SQLAlchemy URL for Alembic."""
-
     return url.replace("sqlite+aiosqlite", "sqlite", 1)

@@ -8,7 +8,6 @@ from aitos.utilities.text import clean_report_text
 
 def split_json_and_report(output: str) -> tuple[dict[str, Any], str]:
     """Return the first brace-matched JSON object and the cleaned text after it."""
-
     if not output:
         raise ValueError("JSON start not found in model output")
     start = output.find("{")
