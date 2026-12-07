@@ -104,7 +104,7 @@ not go through nginx, and it does not write SQLite:
      v
    the terminal (JSON, then the written report)
 
-``aitos analyze`` does not write a report row. ``aitos build`` uses the
+``aitos analyze`` does not write a report row. ``aitos generate`` uses the
 builder prompt and writes a CV file. In Compose, the ``cli`` service reaches
 Tika and Ollama by the same hostnames as the API. See
 :doc:`../intro/cli-quickstart`.

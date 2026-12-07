@@ -76,7 +76,7 @@ Settings
 
 Booleans accept ``true`` and ``false``.
 
-``aitos analyze`` and ``aitos build`` accept ``--tika-url`` and
+``aitos analyze`` and ``aitos generate`` accept ``--tika-url`` and
 ``--ollama-url``. Those override ``TIKA_URL`` and ``OLLAMA_URL`` for that
 command. ``--port`` on ``aitos serve`` is the listen port. It is not
 ``BACKEND_PORT``.
@@ -139,7 +139,7 @@ as the Docker section.
 The CLI env file
 ----------------
 
-``aitos analyze``, ``aitos build``, and ``aitos setup`` load settings in
+``aitos analyze``, ``aitos generate``, and ``aitos setup`` load settings in
 this order. Later sources win:
 
 1. ``aitos.env`` in the config directory.
@@ -177,7 +177,7 @@ else. A relative path in that override follows the directory you start from.
      - ``$AITOS_HOME/data``, ``$XDG_DATA_HOME/aitos``, ``~/.local/share/aitos``
      - ``aitos.db`` and ``uploads/`` for ``aitos serve``
 
-``aitos.env`` is ``<config directory>/aitos.env``. ``analyze`` and ``build``
+``aitos.env`` is ``<config directory>/aitos.env``. ``analyze`` and ``generate``
 do not write reports in the data directory.
 
 There is no cache directory. ``XDG_CACHE_HOME`` and ``~/.cache/aitos`` are

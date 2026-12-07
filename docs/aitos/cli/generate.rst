@@ -1,6 +1,6 @@
-.. _cli-build:
+.. _cli-generate:
 
-``aitos build``
+``aitos generate``
 ===============
 
 You write one tailored CV from example resume and job pairs plus a target
@@ -9,7 +9,7 @@ the model's plain text.
 
 .. code-block:: bash
 
-   aitos build ./pairs target-job.txt
+   aitos generate ./pairs target-job.txt
 
 With Docker
 -----------
@@ -19,7 +19,7 @@ container is ``/data``, so ``.`` is the mounted data directory.
 
 .. code-block:: bash
 
-   docker compose --profile tools run --rm cli build . job_desc.txt
+   docker compose --profile tools run --rm cli generate . job_desc.txt
 
 The file lands in that same directory. You find
 ``cv_output_<YYYY-mm-dd_HH-MM-SS>.txt`` in the folder you set as
@@ -28,7 +28,7 @@ The file lands in that same directory. You find
 .. code-block:: bash
 
    AITOS_CLI_DATA=./my-data docker compose --profile tools run --rm cli \
-     build . target.txt --output tailored.txt
+     generate . target.txt --output tailored.txt
 
 From source with uv and poe
 ---------------------------
@@ -36,15 +36,15 @@ From source with uv and poe
 .. code-block:: bash
 
    uv sync --all-extras
-   uv run poe cli build . job_desc.txt
+   uv run poe cli generate . job_desc.txt
 
 ``uv run poe cli`` is the source form of
 ``docker compose --profile tools run --rm cli``.
 
 .. important::
 
-   The default builder prompt names ``gemma4:31b``. Pull it before you
-   build. The download is about 20 GB. :doc:`setup` asks before it pulls.
+   The default builder prompt names ``gemma4:31b``. Pull it before the first
+   run. The download is about 20 GB. :doc:`setup` asks before it pulls.
 
 Purpose
 -------
@@ -116,9 +116,9 @@ model name becomes ``<name>:latest``.
 
 .. code-block:: bash
 
-   aitos build ./pairs target.txt --story story.txt
-   aitos build ./pairs target.txt --output tailored.txt --extractor local
-   aitos build ./pairs target.txt --model gemma4:e4b
+   aitos generate ./pairs target.txt --story story.txt
+   aitos generate ./pairs target.txt --output tailored.txt --extractor local
+   aitos generate ./pairs target.txt --model gemma4:e4b
 
 .. note::
 

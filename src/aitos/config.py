@@ -1,7 +1,7 @@
 """Runtime settings loaded from the environment.
 
 The API builds ``Settings`` in ``main`` before constructing the application.
-The CLI builds its own ``Settings`` for analyze, build, and setup. Those
+The CLI builds its own ``Settings`` for analyze, generate, and setup. Those
 objects choose the database, the upload directory, and the Tika and Ollama
 servers. ``sync_database_url`` gives Alembic a synchronous URL for the same
 database.

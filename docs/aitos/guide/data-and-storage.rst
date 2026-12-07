@@ -58,7 +58,7 @@ Ollama's own store. They are not in ``ollama_data``.
 The ``cli`` service does not use ``backend_data``. It mounts
 ``AITOS_CLI_DATA`` at ``/data``. When that variable is unset, the mount is the
 named volume ``cli_data``. ``analyze``
-reads files there and prints the report. ``build`` writes
+reads files there and prints the report. ``generate`` writes
 ``cv_output_<YYYY-mm-dd_HH-MM-SS>.txt`` into that directory, or the name you
 pass to ``--output``.
 
@@ -99,13 +99,13 @@ The wheel
 ---------
 
 The installed ``aitos`` command does not use ``backend_data``. ``analyze``
-prints to the terminal and does not store a report. ``build`` writes a text
+prints to the terminal and does not store a report. ``generate`` writes a text
 file in the working directory, or at ``--output``.
 
 ``aitos setup`` prints a config directory and a data directory. The config
 directory holds ``aitos.env``. The data directory holds ``aitos.db`` and
 ``uploads/`` when you run ``aitos serve`` outside Compose. ``analyze`` and
-``build`` do not write reports there. The lookup, and why uploads are not
+``generate`` do not write reports there. The lookup, and why uploads are not
 under ``~/.cache``, is in :doc:`configuration`.
 
 Models for the wheel are whatever Ollama ``OLLAMA_URL`` points at, often the

@@ -119,7 +119,7 @@ It checks:
 
 - `/dist` holds exactly one wheel, it installs, and `pip check` finds no broken requirements
 - `aitos --version` and `python -m aitos.cli --version` work
-- `--help` works for `analyze`, `build`, `setup`, `serve`, and `db` (`check` and `upgrade`)
+- `--help` works for `analyze`, `generate`, `setup`, `serve`, and `db` (`check` and `upgrade`)
 - the installed metadata says `License-Expression: MIT`, and the installed `LICENSE` file has the MIT text
 - every packaged prompt loads as a YAML mapping through `importlib.resources`
 - the CLI, service, gateway, and utility modules import without loading FastAPI, SQLAlchemy, Alembic, Starlette, or uvicorn

@@ -66,12 +66,12 @@ Compose, Tika and Ollama are ``http://tika:9998`` and ``http://ollama:11434``.
 Exit codes are 0 on success, 1 when the command fails (the message goes to
 stderr), and 2 on a usage error.
 
-``build`` reads numbered ``cvN`` and ``jobN`` pairs and writes a tailored CV.
+``generate`` reads numbered ``cvN`` and ``jobN`` pairs and writes a tailored CV.
 The target job is a separate file:
 
 .. code-block:: bash
 
-   docker compose run --rm cli build . job_desc.txt
+   docker compose run --rm cli generate . job_desc.txt
 
 The command writes ``cv_output_<YYYY-mm-dd_HH-MM-SS>.txt`` in the working
 directory, which is the mounted host folder. ``--output tailored.txt`` changes
@@ -91,7 +91,7 @@ command above:
    uv run poe cli analyze my_cv.docx job_desc.txt
 
 That is ``docker compose run --rm cli analyze my_cv.docx job_desc.txt``.
-``uv run poe cli build . job_desc.txt`` is the tailored-CV command. Set
+``uv run poe cli generate . job_desc.txt`` is the tailored-CV command. Set
 ``AITOS_CLI_DATA`` in the environment the same way as in the Docker section.
 
 ``aitos setup`` checks Ollama and Tika and can write the CLI env file.
@@ -102,5 +102,5 @@ The flags and the directories it uses are in :doc:`../cli/setup` and
 
    Prompt files and model tags: :doc:`../guide/prompts-and-models`.
    Which reader runs: :doc:`../guide/extraction`.
-   Every flag: :doc:`../cli/analyze`, :doc:`../cli/build`, and
+   Every flag: :doc:`../cli/analyze`, :doc:`../cli/generate`, and
    :doc:`../cli/setup`.

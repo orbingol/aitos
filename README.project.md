@@ -12,7 +12,7 @@ aitos analyze my_cv.docx job_desc.txt
 Write a tailored CV from `cvN` and `jobN` pairs in a directory:
 
 ```bash
-aitos build . job_desc.txt
+aitos generate . job_desc.txt
 ```
 
 Check Ollama and Tika, and write the CLI env file:

@@ -109,7 +109,7 @@ names, and sends the text to the model. Supported names are ``.pdf``,
 ``.docx``, and ``.txt``. With ``auto``, a PDF or DOCX still works when Tika
 is down, through pypdf or mammoth.
 
-``aitos build`` extracts each example pair, the target job, and the optional
+``aitos generate`` extracts each example pair, the target job, and the optional
 story file. It prints ``Extractor (<filename>): <reader>`` for each one.
 
 .. note::

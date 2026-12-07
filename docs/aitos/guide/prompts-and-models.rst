@@ -54,7 +54,7 @@ Packaged files
    app never selects this file. The CLI uses it when you pass ``--prompt``.
 
 ``cv-builder-default.yaml``
-   Builder prompt for ``aitos build``. ``model`` is ``gemma4``, ``tag`` is
+   Builder prompt for ``aitos generate``. ``model`` is ``gemma4``, ``tag`` is
    ``31b``. Placeholders are ``{{EXAMPLES}}``, ``{{STORY}}``, and
    ``{{TARGET_JD}}``.
 
@@ -70,7 +70,7 @@ analyzer prompt. The model string you picked is what Ollama runs. The
 ``model`` field inside the YAML is not substituted in.
 
 The CLI always starts from ``cv-analyzer-default.yaml`` for ``analyze``, and
-from ``cv-builder-default.yaml`` for ``build``, until you pass ``--prompt``.
+from ``cv-builder-default.yaml`` for ``generate``, until you pass ``--prompt``.
 ``--prompt`` may be an absolute path, a path relative to the working
 directory, or a file name inside the prompts directory. ``--model`` overrides
 the name that is sent to Ollama. A value that already contains a tag is kept.

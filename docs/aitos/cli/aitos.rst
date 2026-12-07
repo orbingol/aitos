@@ -41,7 +41,7 @@ its own.
    :width: 88
    :show-nested:
 
-The root callback is one line: analyze resumes and build tailored CVs with
+The root callback is one line: analyze resumes and generate tailored CVs with
 local models. ``--version`` is eager. It prints the package version and
 exits 0 before a subcommand runs. Shell completion is off.
 
@@ -53,7 +53,7 @@ what it writes, and how it exits.
 
 - :doc:`analyze` reads two files and prints a report. It does not write a
   file. Exit 1 sends the error to stderr.
-- :doc:`build` reads a directory of ``cvN`` and ``jobN`` pairs, plus a
+- :doc:`generate` reads a directory of ``cvN`` and ``jobN`` pairs, plus a
   target job, and writes one CV text file.
 - :doc:`setup` talks to Ollama and Tika and can write ``aitos.env``.
   ``--check`` exits 1 when Ollama does not answer.
@@ -68,7 +68,7 @@ argument, or an ``--extractor`` value other than ``auto``, ``tika``, or
 How a run finds its settings
 ----------------------------
 
-:doc:`analyze`, :doc:`build`, and :doc:`setup` load settings in this order.
+:doc:`analyze`, :doc:`generate`, and :doc:`setup` load settings in this order.
 Later sources win.
 
 1. ``aitos.env`` in the config directory.

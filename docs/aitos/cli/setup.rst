@@ -58,7 +58,7 @@ Nothing is pulled until you accept the question, or until you pass
        unreachable. ``2`` a usage error.
 
 ``--check`` still prints on stdout when it exits 1. The "handled error on
-stderr" line on :doc:`index` is for :doc:`analyze`, :doc:`build`, and
+stderr" line on :doc:`index` is for :doc:`analyze`, :doc:`generate`, and
 :doc:`serve`. Usage errors from this command still exit 2.
 
 Directories and ``aitos.env``
@@ -132,7 +132,7 @@ then:
    docker run -d -p 9998:9998 apache/tika:latest-full
 
 Tika's result does not change the exit code. :doc:`analyze` and
-:doc:`build` still run with the local reader when the mode is ``auto``.
+:doc:`generate` still run with the local reader when the mode is ``auto``.
 
 .. code-block:: bash
 

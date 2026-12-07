@@ -140,6 +140,6 @@ the flag to keep the prompt's model. The templates and the catalog are
 
 .. seealso::
 
-   :doc:`build` writes a CV instead of a score.
+   :doc:`generate` writes a CV instead of a score.
    :doc:`/guide/rest-api` is the same scoring step over HTTP.
    :doc:`aitos` for the generated flag list.

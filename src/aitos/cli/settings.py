@@ -1,7 +1,7 @@
 """Load CLI settings from the user env file and the working directory.
 
-``analyze``, ``build``, and ``setup`` call ``load_cli_settings`` before they
-open Tika or Ollama. ``analyze`` and ``build`` replace the Tika or Ollama URL
+``analyze``, ``generate``, and ``setup`` call ``load_cli_settings`` before they
+open Tika or Ollama. ``analyze`` and ``generate`` replace the Tika or Ollama URL
 when the matching command flag is set.
 """
 

@@ -2,7 +2,7 @@
 name: app-start-cli-services
 description: >-
   Starts Tika and Ollama and runs the aitos CLI in the cli compose service, including the model prefetch.
-  Use when running aitos analyze or aitos build, or when pulling models for the CLI.
+  Use when running aitos analyze or aitos generate, or when pulling models for the CLI.
 ---
 
 # CLI services
@@ -44,7 +44,7 @@ AITOS_CLI_DATA=./my-files COMPOSE_PROFILES=tools scripts/container.sh run --rm c
 ```
 
 ```bash
-COMPOSE_PROFILES=tools scripts/container.sh run --rm cli build . job_desc.txt
+COMPOSE_PROFILES=tools scripts/container.sh run --rm cli generate . job_desc.txt
 ```
 
 Working tree:
@@ -54,7 +54,7 @@ COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml COMPOSE_PROFILES=tools sc
 ```
 
 ```bash
-COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml COMPOSE_PROFILES=tools scripts/container.sh run --rm cli build . job_desc.txt
+COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml COMPOSE_PROFILES=tools scripts/container.sh run --rm cli generate . job_desc.txt
 ```
 
 `run` starts Tika and Ollama when they are not already up.

@@ -36,7 +36,7 @@ the development notes are here too.
 
    cli/aitos
    cli/analyze
-   cli/build
+   cli/generate
    cli/setup
    cli/db
    cli/serve

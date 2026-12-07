@@ -1,6 +1,6 @@
 """Collect example CV and job pairs and ask Ollama for a tailored CV.
 
-``aitos build`` calls this module. Numbered ``cvN`` and ``jobN`` files are
+``aitos generate`` calls this module. Numbered ``cvN`` and ``jobN`` files are
 extracted, the builder prompt is filled, and Ollama returns the new CV text.
 """
 

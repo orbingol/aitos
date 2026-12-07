@@ -1,7 +1,7 @@
 """The aitos command line.
 
 ``analyze`` reads a resume and a job description, asks Ollama for a score, and
-prints the report. ``build`` reads example pairs and writes a tailored CV.
+prints the report. ``generate`` reads example pairs and writes a tailored CV.
 ``setup`` checks Ollama and Tika and writes the user env file. ``db`` creates
 and migrates the API database. ``serve`` runs the HTTP API when the server
 extra is installed and the database schema is current.
@@ -81,7 +81,7 @@ def _root(
 ) -> None:
     """Analyze resumes and build tailored CVs with local models.
 
-    ``analyze`` scores one resume against one job. ``build`` writes a tailored
+    ``analyze`` scores one resume against one job. ``generate`` writes a tailored
     CV from example pairs. ``setup`` checks Ollama and Tika and writes the user
     config. ``db`` creates and migrates the API database. ``serve`` runs the
     HTTP API once that schema is current.
@@ -110,7 +110,7 @@ def build_extractor(base_url: str, timeout_ms: int, mode: ExtractorMode) -> Extr
         mode: ``auto``, ``tika``, or ``local``.
 
     Returns:
-        The extractor ``analyze`` and ``build`` use to read files.
+        The extractor ``analyze`` and ``generate`` use to read files.
     """
     return ExtractorService(build_tika_client(base_url, timeout_ms), mode)
 
@@ -284,7 +284,7 @@ async def _analyze(
         await _aclose(getattr(reader, "_tika", None))
 
 
-async def _build(
+async def _generate(
     data_dir: Path,
     target_job: Path,
     *,
@@ -360,7 +360,7 @@ def analyze(
 
 
 @app.command()
-def build(
+def generate(
     data_dir: Annotated[Path, typer.Argument(help="Directory of cvN and jobN pairs.")],
     target_job: Annotated[Path, typer.Argument(help="Target job description.")],
     story: Annotated[Path | None, typer.Option("--story", help="Optional story file.")] = None,
@@ -381,7 +381,7 @@ def build(
     """
     try:
         asyncio.run(
-            _build(
+            _generate(
                 data_dir,
                 target_job,
                 story=story,

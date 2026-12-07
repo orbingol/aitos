@@ -18,7 +18,7 @@ pip check
 
 aitos --version
 python -m aitos.cli --version
-for command in analyze build setup serve; do
+for command in analyze generate setup serve; do
   aitos "$command" --help >/dev/null || fail "aitos $command --help failed"
 done
 aitos db --help >/dev/null || fail "aitos db --help failed"

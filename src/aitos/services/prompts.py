@@ -3,7 +3,7 @@
 The web analysis path uses ``PromptBuilder`` to fill ``{{RESUME}}`` and
 ``{{JD}}`` before ``Analyzer`` runs. The CLI resolves a template path, loads
 it, and may override the model tag, then renders that same text for analyze
-or build.
+or generate.
 """
 
 from dataclasses import dataclass

@@ -3,7 +3,7 @@
 Lookup follows the environment, including when the chosen directory does not exist.
 Nothing here creates directories. ``setup`` writes ``aitos.env`` in the config
 directory. The API database and uploads live in the data directory, so a later
-``cd`` still opens the same files. ``analyze`` and ``build`` read the env file
+``cd`` still opens the same files. ``analyze`` and ``generate`` read the env file
 before they call Tika or Ollama.
 """
 
