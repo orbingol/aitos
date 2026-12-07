@@ -119,7 +119,7 @@ It checks:
 
 - `/dist` holds exactly one wheel, it installs, and `pip check` finds no broken requirements
 - `aitos --version` and `python -m aitos.cli --version` work
-- `--help` works for `analyze`, `generate`, `setup`, `serve`, and `db` (`check` and `upgrade`)
+- `--help` works for `analyze`, `generate`, `setup`, `serve`, and `db` (`check`, `create`, and `upgrade`)
 - the installed metadata says `License-Expression: MIT`, and the installed `LICENSE` file has the MIT text
 - every packaged prompt loads as a YAML mapping through `importlib.resources`
 - the CLI, service, gateway, and utility modules import without loading FastAPI, SQLAlchemy, Alembic, Starlette, or uvicorn
@@ -130,7 +130,7 @@ It checks:
 It ends with `smoke test passed`. The `wheel` job in `.github/workflows/tests-app.yml` runs a shorter form of these checks.
 
 [`scripts/smoke_test_server.sh`](scripts/smoke_test_server.sh) installs the same wheel with the `[server]` extra on `python:3.12-slim`.
-It checks that `aitos db check` reports a missing database without creating the file, that `aitos db upgrade` creates the schema,
+It checks that `aitos db check` reports a missing database without creating the file, that `aitos db create` creates the schema,
 and that `aitos serve` answers `/health` with the database up and serves the packaged OpenAPI document.
 
 ```bash

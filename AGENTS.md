@@ -142,7 +142,7 @@ The spec is served at `/api/openapi.json` and `/api/openapi.yaml`.
 - `.examples/data/` — sample resumes and job descriptions
 - `.github/workflows/release.yml` — wheel and sdist on a published GitHub release
 - `contracts/openapi.yaml` — the published OpenAPI 3.2 contract
-- `src/aitos/migrations/` — Alembic revisions packaged with the wheel. `aitos db upgrade` applies them
+- `src/aitos/migrations/` — Alembic revisions packaged with the wheel. `aitos db create` and `aitos db upgrade` apply them
 - `apps/web/src/routes/` — SvelteKit pages
 - `apps/web/src/lib/` — API client, shared components, and utilities
 - `apps/web/e2e/` — Playwright specs

@@ -96,12 +96,12 @@ Commands
 - :doc:`config` prints the settings :doc:`analyze`, :doc:`generate`, and
   :doc:`setup` will use. It does not contact Ollama or Tika, and it does
   not write a file. ``show`` is the same command.
-- :doc:`db` creates and migrates the API database. ``upgrade`` does both
-  the first create and a later schema change. ``check`` reports a missing
-  or outdated database and does not create the file.
+- :doc:`db` creates and migrates the API database. ``create`` makes a new
+  database. ``upgrade`` applies a later schema change. ``check`` reports a
+  missing or outdated database and does not create the file.
 - :doc:`serve` runs the HTTP API. Without the ``server`` extra it prints
   ``pip install 'aitos[server]'`` and exits 1. Without a current
-  schema it names ``aitos db upgrade`` and exits 1.
+  schema it names ``aitos db create`` or ``aitos db upgrade`` and exits 1.
 
 Swagger UI and the HTTP routes are on :doc:`/guide/rest-api`.
 

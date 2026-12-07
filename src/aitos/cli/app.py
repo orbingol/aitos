@@ -1,11 +1,11 @@
 """The aitos command line.
 
 ``analyze`` reads a resume and a job description, asks Ollama for a score, and
-writes the report in the working directory. ``generate`` reads example pairs
-and writes a tailored CV. ``setup`` checks Ollama and Tika and writes the user
-env file. ``config`` prints the settings those commands use. ``db`` creates
-and migrates the API database. ``serve`` runs the HTTP API when the server
-extra is installed and the database schema is current.
+prints the report. ``generate`` reads example pairs and writes a tailored CV.
+``setup`` checks Ollama and Tika and writes the user env file. ``config``
+prints the settings those commands use. ``db`` creates and migrates the API
+database. ``serve`` runs the HTTP API when the server extra is installed and
+the database schema is current.
 """
 
 import asyncio
@@ -51,17 +51,17 @@ _DATABASE_INSTALL = "The database dependencies are not installed. Install them w
 
 _ANALYZER_PROMPT = "cv-analyzer-default.yaml"
 _BUILDER_PROMPT = "cv-builder-default.yaml"
+_RESUME_EMPTY = "Extraction failed: Resulting file is empty"
+_JOB_EMPTY = "Job description extraction failed: Resulting file is empty"
+_RESUME_FORMAT = "Unsupported file format"
+_JOB_FORMAT = "Unsupported job description file format"
+_TARGET_FORMAT = "Unsupported target job format"
 _PROMPT = Annotated[str | None, typer.Option("--prompt", help="Prompt file name or path.")]
 _MODEL = Annotated[str | None, typer.Option("--model", help="Model name, with an optional tag.")]
 _EXTRACTOR = Annotated[ExtractorMode, typer.Option("--extractor", help="Reader: auto, tika, or local.")]
 _POPPLER = Annotated[bool, typer.Option("--poppler", help="Use the local reader.")]
 _TIKA_URL = Annotated[str | None, typer.Option("--tika-url", help="Tika base URL.")]
 _OLLAMA_URL = Annotated[str | None, typer.Option("--ollama-url", help="Ollama base URL.")]
-_RESUME_EMPTY = "Extraction failed: Resulting file is empty"
-_JOB_EMPTY = "Job description extraction failed: Resulting file is empty"
-_RESUME_FORMAT = "Unsupported file format"
-_JOB_FORMAT = "Unsupported job description file format"
-_TARGET_FORMAT = "Unsupported target job format"
 
 
 def _exit_install(message: str) -> None:
@@ -90,10 +90,9 @@ def _root(
 ) -> None:
     """Analyze resumes and generate tailored CVs with local models.
 
-    ``analyze`` scores one resume against one job and writes the report in the
-    working directory. ``generate`` writes a tailored CV from example pairs.
-    ``setup`` checks Ollama and Tika and writes the user config. ``config``
-    prints the settings those commands use. ``db`` creates
+    ``analyze`` scores one resume against one job. ``generate`` writes a tailored
+    CV from example pairs. ``setup`` checks Ollama and Tika and writes the user
+    config. ``config`` prints the settings those commands use. ``db`` creates
     and migrates the API database. ``serve`` runs the HTTP API once that schema
     is current.
     """
@@ -522,10 +521,9 @@ def _db() -> None:
     """Create and migrate the API database.
 
     ``check`` reports whether the database exists and whether its schema
-    matches the migrations packaged with ``aitos``. ``upgrade`` creates a
-    missing SQLite file and applies those migrations. The first run and a
-    later schema change are the same command. ``serve`` refuses to start
-    until the schema is current.
+    matches the migrations packaged with ``aitos``. ``create`` makes a new
+    database. ``upgrade`` applies a later schema change to a database that
+    already exists. ``serve`` refuses to start until the schema is current.
     """
 
 
@@ -549,12 +547,51 @@ def check() -> None:
 
 
 @db_app.command()
-def upgrade() -> None:
-    """Create the API database and apply the packaged migrations.
+def create(
+    force: Annotated[bool, typer.Option("--force", help="Replace an existing database.")] = False,
+    yes: Annotated[bool, typer.Option("--yes", help="Accept confirmations.")] = False,
+) -> None:
+    """Create the API database and apply the packaged schema.
 
-    Creates the SQLite file when it is missing, including its parent
-    directory, then runs Alembic to head. Prints the current revision and
-    exits 0. Exits 1 when the upgrade fails.
+    Asks before creating the file. ``--yes`` accepts that question. An
+    existing database is left unchanged unless ``--force`` is set, which
+    asks again before deleting it. Prints the current revision and exits 0.
+    Exits 1 when the database already exists without ``--force``, or when
+    the schema cannot be applied.
+    """
+    try:
+        from aitos.cli.database import DatabaseOperationError, DatabaseStatus, create_database, inspect_database
+    except ImportError:
+        _exit_install(_DATABASE_INSTALL)
+    settings = Settings()
+    report = inspect_database(settings)
+    if report.status is not DatabaseStatus.MISSING and not force:
+        try:
+            create_database(settings)
+        except DatabaseOperationError as exc:
+            typer.echo(str(exc), err=True)
+            raise typer.Exit(code=1) from None
+    question = f"Create the database at {report.location}?"
+    if report.status is not DatabaseStatus.MISSING:
+        question = f"Replace the database at {report.location}? This deletes its resumes, job descriptions, and reports."
+    if not yes and not typer.confirm(question):
+        typer.echo(f"Skipped {report.location}.")
+        return
+    try:
+        created = create_database(settings, force=force)
+    except DatabaseOperationError as exc:
+        typer.echo(str(exc), err=True)
+        raise typer.Exit(code=1) from None
+    typer.echo(created.message())
+
+
+@db_app.command()
+def upgrade() -> None:
+    """Apply packaged schema changes to an existing API database.
+
+    Prints the current revision and exits 0. Exits 1 when the database does
+    not exist or the schema cannot be applied. A current schema is left as it
+    is.
     """
     try:
         from aitos.cli.database import DatabaseOperationError, upgrade_database
@@ -580,7 +617,8 @@ def serve(
     process when the source changes. Exits 1 when the server extra is not
     installed, and prints ``pip install 'aitos[server]'``. It also exits 1
     when the database is missing or behind the packaged migrations. It does
-    not create the database. Run ``aitos db upgrade`` first.
+    not create the database. Run ``aitos db create`` for a new database, or
+    ``aitos db upgrade`` when the schema is behind.
     """
     try:
         import uvicorn

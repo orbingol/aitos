@@ -88,15 +88,16 @@ Database
 ``aitos serve`` checks the database before it binds the port. It does not
 create the file. A missing SQLite file, a file with no schema, or a schema
 behind the migrations packaged with ``aitos`` is printed on stderr and the
-process exits 1. The message names ``aitos db upgrade``. Create or update
-the database, then start the API:
+process exits 1. A missing database names ``aitos db create``. A schema
+that is behind names ``aitos db upgrade``. Create the database, then start
+the API:
 
 .. code-block:: bash
 
-   aitos db upgrade
+   aitos db create
    aitos serve
 
-:doc:`db` covers ``check`` and ``upgrade``. The container entrypoint still
+:doc:`db` covers ``check``, ``create``, and ``upgrade``. The container entrypoint still
 runs ``alembic upgrade head`` before this command, so a Compose stack is
 already migrated and does not print that error.
 

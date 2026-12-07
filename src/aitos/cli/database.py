@@ -1,9 +1,10 @@
 """Create and inspect the API database from the packaged Alembic revisions.
 
-``aitos db upgrade`` creates the SQLite file when it is missing and applies
-those revisions. ``aitos db check`` and ``aitos serve`` report a missing file
-or an outdated schema without creating one. The container entrypoint runs the
-same upgrade before it starts the server.
+``aitos db create`` makes the database and applies the packaged revisions.
+``aitos db upgrade`` applies those revisions to a database that already
+exists. ``aitos db check`` and ``aitos serve`` report a missing file or an
+outdated schema without changing it. The container entrypoint runs Alembic
+before it starts the server.
 """
 
 from dataclasses import dataclass
@@ -57,13 +58,13 @@ class DatabaseReport:
         """Return the status line for the CLI.
 
         Returns:
-            The sentence ``aitos db check`` prints. A database that is not
-            current names ``aitos db upgrade``.
+            The sentence ``aitos db check`` prints. A missing database names
+            ``aitos db create``. An outdated schema names ``aitos db upgrade``.
         """
         if self.status is DatabaseStatus.MISSING:
-            return f"Database does not exist at {self.location}. Run `aitos db upgrade` to create it."
+            return f"Database does not exist at {self.location}. Run `aitos db create` to create it."
         if self.status is DatabaseStatus.UNINITIALIZED:
-            return f"Database at {self.location} has no schema. Run `aitos db upgrade` to initialize it."
+            return f"Database at {self.location} has no schema. Run `aitos db create` to initialize it."
         if self.status is DatabaseStatus.OUTDATED:
             current = ", ".join(self.current) or "none"
             expected = ", ".join(self.head)
@@ -103,14 +104,62 @@ def inspect_database(settings: Settings) -> DatabaseReport:
     return DatabaseReport(status, location, current, head, "")
 
 
+def create_database(settings: Settings, *, force: bool = False) -> DatabaseReport:
+    """Create the database and apply the packaged revisions.
+
+    Args:
+        settings: Process configuration. ``database_url`` is the database to create.
+        force: When true, delete an existing SQLite file before creating it.
+
+    Returns:
+        The report after creation. The schema is current.
+
+    Raises:
+        DatabaseOperationError: The database already exists and ``force`` is
+            false, the URL is not a SQLite file, the file could not be removed,
+            or the schema is still not current afterwards.
+    """
+    report = inspect_database(settings)
+    if report.status is not DatabaseStatus.MISSING and not force:
+        if report.status is DatabaseStatus.OUTDATED:
+            raise DatabaseOperationError(f"Database already exists at {report.location}. Run `aitos db upgrade` to migrate it, or pass --force to replace it.")
+        if report.status is DatabaseStatus.UNAVAILABLE:
+            raise DatabaseOperationError(f"{report.message()} Pass --force to replace it.")
+        raise DatabaseOperationError(f"Database already exists at {report.location}. Pass --force to replace it.")
+    if force:
+        _remove_sqlite_file(settings)
+    return _apply_revisions(settings)
+
+
 def upgrade_database(settings: Settings) -> DatabaseReport:
-    """Create the database when needed and apply the packaged revisions.
+    """Apply the packaged revisions to an existing database.
 
     Args:
         settings: Process configuration. ``database_url`` is the database to migrate.
 
     Returns:
         The report after the upgrade. The schema is current.
+
+    Raises:
+        DatabaseOperationError: The database does not exist, Alembic could not
+            apply the revisions, or the schema is still not current afterwards.
+    """
+    report = inspect_database(settings)
+    if report.status in {DatabaseStatus.MISSING, DatabaseStatus.UNINITIALIZED, DatabaseStatus.UNAVAILABLE}:
+        raise DatabaseOperationError(report.message())
+    if report.ready:
+        return report
+    return _apply_revisions(settings)
+
+
+def _apply_revisions(settings: Settings) -> DatabaseReport:
+    """Apply the packaged revisions and return the resulting report.
+
+    Args:
+        settings: Process configuration. ``database_url`` is the database to migrate.
+
+    Returns:
+        The report after Alembic reaches head.
 
     Raises:
         DatabaseOperationError: Alembic could not apply the revisions, or the
@@ -127,6 +176,25 @@ def upgrade_database(settings: Settings) -> DatabaseReport:
     if not report.ready:
         raise DatabaseOperationError(report.message())
     return report
+
+
+def _remove_sqlite_file(settings: Settings) -> None:
+    """Delete the SQLite file named by ``settings``.
+
+    Args:
+        settings: Process configuration. ``database_url`` names the file.
+
+    Raises:
+        DatabaseOperationError: The URL is not a SQLite file, or the file could
+            not be removed.
+    """
+    path = _sqlite_path(settings.database_url)
+    if path is None:
+        raise DatabaseOperationError("--force replaces a SQLite file. This database URL is not a SQLite file.")
+    try:
+        path.unlink(missing_ok=True)
+    except OSError as exc:
+        raise DatabaseOperationError(f"Could not remove {path}: {exc}") from exc
 
 
 def _sqlite_path(database_url: str) -> Path | None:

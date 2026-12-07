@@ -27,10 +27,11 @@ Check Ollama and Tika, and write the CLI env file:
 aitos setup
 ```
 
-Run the API after installing the server extra:
+Run the API after installing the server extra. `db create` asks, then makes the database the first time. `--yes` accepts that question. `db upgrade` applies a later schema change:
 
 ```bash
 pip install 'aitos[server]'
+aitos db create
 aitos serve
 ```
 

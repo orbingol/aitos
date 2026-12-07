@@ -33,8 +33,8 @@ Tables are ``resumes``, ``job_descriptions``, and ``reports``, mapped in
 and the human-readable report, and it references the other two tables with
 ``ON DELETE CASCADE``. The first revision is
 ``src/aitos/migrations/versions/0001_initial.py``. Those scripts ship inside
-the ``aitos`` package, so ``aitos db upgrade`` can create and migrate a
-database from an installed wheel. The container entrypoint still runs
+the ``aitos`` package. ``aitos db create`` makes a database from an
+installed wheel, and ``aitos db upgrade`` applies a later revision. The container entrypoint still runs
 ``alembic upgrade head`` before ``aitos serve``.
 
 ``alembic.ini`` sets ``script_location = src/aitos/migrations`` and

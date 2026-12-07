@@ -24,7 +24,7 @@ done
 aitos config --help >/dev/null || fail "aitos config --help failed"
 aitos config show --help >/dev/null || fail "aitos config show --help failed"
 aitos db --help >/dev/null || fail "aitos db --help failed"
-for command in check upgrade; do
+for command in check create upgrade; do
   aitos db "$command" --help >/dev/null || fail "aitos db $command --help failed"
 done
 

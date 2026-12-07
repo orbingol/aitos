@@ -23,12 +23,12 @@ check_status=0
 check_output="$(aitos db check 2>&1)" || check_status=$?
 [ "$check_status" -eq 1 ] || fail "aitos db check exited $check_status for a missing database"
 case "$check_output" in
-  *"does not exist"*"aitos db upgrade"*) ;;
+  *"does not exist"*"aitos db create"*) ;;
   *) fail "aitos db check did not report a missing database: $check_output" ;;
 esac
 [ ! -e "$database" ] || fail "aitos db check created $database"
 
-aitos db upgrade
+aitos db create
 aitos db check
 
 python - <<PY

@@ -34,10 +34,10 @@ def _isolate(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
 
 def _ready(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     _isolate(monkeypatch, tmp_path)
-    from aitos.cli.database import upgrade_database
+    from aitos.cli.database import create_database
     from aitos.config import Settings
 
-    upgrade_database(Settings())
+    create_database(Settings())
 
 
 def test_serve_uses_the_app_object_by_default(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
@@ -143,7 +143,7 @@ def test_serve_refuses_a_missing_database(monkeypatch: pytest.MonkeyPatch, tmp_p
 
     assert result.exit_code == 1
     assert f"Database does not exist at {database}" in result.stderr
-    assert "aitos db upgrade" in result.stderr
+    assert "aitos db create" in result.stderr
     assert database.exists() is False
 
 

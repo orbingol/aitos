@@ -119,7 +119,7 @@ in ``.env`` in the directory you start from, override the defaults. A relative
 path in that override follows the working directory, so use an absolute path.
 ``aitos serve`` does not create the database. When the file is missing, or the
 schema is behind the migrations packaged with ``aitos``, it prints that on
-stderr and exits 1. ``aitos db upgrade`` creates the file and applies the
+stderr and exits 1. ``aitos db create`` creates the file and applies the
 migrations. ``aitos db check`` reports the same state and changes nothing.
 Deleting the data directory drops those files. The Docker volumes are a
 different store.
