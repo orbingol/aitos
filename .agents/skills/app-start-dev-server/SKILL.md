@@ -3,6 +3,7 @@ name: app-start-dev-server
 description: >-
   Starts, stops, and rebuilds the AiToS web stack with scripts/container.sh (Docker Compose or opossum).
   Use when starting the app, stopping it, reading logs, rebuilding after a lockfile change, or starting the production stack.
+  The dev set includes the docs service on port 3002. Production serves the guide at /docs/.
   The backend image installs the server extra and runs aitos serve. Prompt edits under src/aitos/prompts/ reload through the src/ mount.
   The cli service (profile tools) runs the CLI. See app-start-cli-services.
 ---
@@ -18,23 +19,27 @@ COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml scripts/container.sh up -
 ```
 
 Without `COMPOSE_FILE`, both runtimes use `docker-compose.yml` (production).
-Dev is `COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml`: backend on port 3000, the Vite frontend on 3001, Tika on 9998, and Ollama on 11434.
+Dev is `COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml`.
+That set publishes the backend on 3000, the Vite frontend on 3001, the docs service on 3002, Tika on 9998, and Ollama on 11434.
+Commands that start the dev stack, including `docs`, keep that prefix.
 Production is `COMPOSE_FILE=docker-compose.yml` and publishes only port 8080.
 `scripts/run-tests.sh` layers `docker-compose.test.yml` on the dev set as project `aitos-test`.
-`lint` needs no prefix. It is defined in `docker-compose.yml`.
-The `cli` service is defined there too, behind the `tools` profile. A normal `up` does not start it. See `app-start-cli-services`.
+`lint`, `cli`, and `ollama-init` may omit `COMPOSE_FILE` when they use the production image.
+The `cli` service is behind the `tools` profile. A normal `up` does not start it. See `app-start-cli-services`.
 The frontend waits until the backend healthcheck passes.
 The frontend service has its own healthcheck on port 3001.
 The backend image installs the `[server]` extra (`--extra server`).
 Development runs `uv run aitos serve --host 0.0.0.0 --port 3000 --reload`.
-The runtime image runs `uv run --no-dev aitos serve --host 0.0.0.0 --port 3000`.
+The runtime image runs `uv run --no-default-groups aitos serve --host 0.0.0.0 --port 3000`.
 Prompt edits under `src/aitos/prompts/` reload through the `src/` mount, so they do not need an image rebuild.
+The dev `docs` service (`aitos-docs:dev`) reloads the Sphinx guide. See `app-build-docs`.
 
 Set `VITE_USE_POLLING=true` when the runtime does not deliver file events, so Vite reloads on edits.
 Compose passes `VITE_USE_POLLING` through.
 
 - Frontend: <http://localhost:3001>
 - Backend and Swagger UI: <http://localhost:3000/api/docs> (`/` redirects there)
+- Docs: <http://localhost:3002>
 - Ollama: <http://localhost:11434>
 - Tika: <http://localhost:9998>
 
@@ -65,7 +70,7 @@ COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml scripts/container.sh down
 COMPOSE_FILE=docker-compose.yml scripts/container.sh up --build
 ```
 
-Everything is on <http://localhost:8080> (the UI, `/api`, and `/api/docs`). No other port is published.
+Everything is on <http://localhost:8080> (the UI, `/api`, `/api/docs`, and the guide at `/docs/`). No other port is published.
 Pull models with `COMPOSE_FILE=docker-compose.yml scripts/container.sh exec ollama ollama pull <model>`.
 `scripts/container.sh` takes the subcommand first, so set `COMPOSE_FILE` instead of passing `-f`.
 Docker Compose and opossum both honor `COMPOSE_FILE`.

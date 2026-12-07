@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 name = "aitos"
 dynamic = ["version"]
 description = "AiToS API for resume analysis with local Ollama models"
-readme = "README.md"
+readme = "README.project.md"
 requires-python = ">=3.12"
 classifiers = [
     "Programming Language :: Python :: 3.12",

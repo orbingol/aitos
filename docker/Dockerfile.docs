@@ -13,7 +13,7 @@ ENV SETUPTOOLS_SCM_PRETEND_VERSION=0.0.0 \
     UV_LINK_MODE=copy \
     PATH="/app/.venv/bin:$PATH"
 
-COPY pyproject.toml uv.lock README.md LICENSE ./
+COPY pyproject.toml uv.lock README.md README.project.md LICENSE ./
 COPY src ./src
 COPY docs ./docs
 

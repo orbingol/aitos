@@ -29,7 +29,7 @@ RUN uv sync --frozen --no-default-groups --no-install-project --extra server
 FROM deps AS dev
 
 RUN uv sync --frozen --no-default-groups --group dev --no-install-project --extra server
-COPY README.md pyproject.toml uv.lock alembic.ini openapi.yaml ./
+COPY README.md README.project.md pyproject.toml uv.lock alembic.ini openapi.yaml ./
 COPY src ./src
 COPY migrations ./migrations
 COPY tests ./tests
@@ -43,7 +43,7 @@ CMD ["uv", "run", "aitos", "serve", "--host", "0.0.0.0", "--port", "3000", "--re
 
 FROM deps AS runtime
 
-COPY README.md pyproject.toml uv.lock alembic.ini openapi.yaml ./
+COPY README.md README.project.md pyproject.toml uv.lock alembic.ini openapi.yaml ./
 COPY src ./src
 COPY migrations ./migrations
 RUN uv sync --frozen --no-default-groups --extra server

@@ -1,0 +1,38 @@
+# AiToS
+
+`aitos` scores a resume against a job description with a local Ollama model.
+It can also write a tailored CV from numbered example pairs.
+
+Compare one resume or CV with one job description:
+
+```bash
+aitos analyze my_cv.docx job_desc.txt
+```
+
+Write a tailored CV from `cvN` and `jobN` pairs in a directory:
+
+```bash
+aitos build . job_desc.txt
+```
+
+Check Ollama and Tika, and write the CLI env file:
+
+```bash
+aitos setup
+```
+
+Run the API when the `server` extra is installed:
+
+```bash
+aitos serve
+```
+
+See the [GitHub repository](https://github.com/orbingol/aitos) for documentation about flags, exit codes, and configuration directives.
+
+## Containers
+
+The Docker Compose stack is in the repository at <https://github.com/orbingol/aitos>.
+
+## License
+
+MIT

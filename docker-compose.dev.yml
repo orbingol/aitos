@@ -42,6 +42,7 @@ services:
       - ./src:/app/src:ro
       - ./pyproject.toml:/app/pyproject.toml:ro
       - ./README.md:/app/README.md:ro
+      - ./README.project.md:/app/README.project.md:ro
       - ./LICENSE:/app/LICENSE:ro
       - docs_build:/app/docs-build
 
