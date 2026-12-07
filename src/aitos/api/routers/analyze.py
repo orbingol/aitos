@@ -9,11 +9,12 @@ from fastapi import Depends
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from aitos.api.deps import get_container, get_session
-from aitos.api.errors import BadRequestError
+from aitos.api.errors import BadRequestError, NotFoundError
 from aitos.api.responses import error_responses
 from aitos.api.routers.base import BaseRouter
 from aitos.api.schemas.generated import AnalyzeRequest, AnalyzeResponse
 from aitos.container import ServiceContainer
+from aitos.services.errors import UnknownProviderError
 
 
 class AnalyzeRouter(BaseRouter):
@@ -33,7 +34,7 @@ class AnalyzeRouter(BaseRouter):
             self.analyze,
             methods=["POST"],
             response_model=AnalyzeResponse,
-            responses=error_responses(400, 500),
+            responses=error_responses(400, 404, 500),
             summary="Analyze a CV against a job description",
             operation_id="analyzeCV",
         )
@@ -57,13 +58,18 @@ class AnalyzeRouter(BaseRouter):
 
         Raises:
             BadRequestError: The resume id, job id, or model is missing.
+            NotFoundError: No configured provider has this id. The message is
+                ``Provider not found``.
         """
         if not body.cv_id or not body.jd_id or not body.model:
             raise BadRequestError("cvId, jdId, model are required")
-        report = await container.analysis(session).analyze(
-            body.cv_id,
-            body.jd_id,
-            body.model,
-            provider=body.provider or "ollama",
-        )
+        try:
+            report = await container.analysis(session).analyze(
+                body.cv_id,
+                body.jd_id,
+                body.model,
+                provider=body.provider or "ollama",
+            )
+        except UnknownProviderError as exc:
+            raise NotFoundError("Provider not found") from exc
         return AnalyzeResponse(report_id=report.id)

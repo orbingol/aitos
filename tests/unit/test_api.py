@@ -247,6 +247,55 @@ async def test_unknown_provider_models_are_not_found(client: httpx.AsyncClient) 
 
 
 @pytest.mark.asyncio
+async def test_unknown_provider_on_analyze_and_reanalyze_is_not_found(client: httpx.AsyncClient) -> None:
+    cv_id = (
+        await client.post(
+            "/api/cv",
+            files={"file": ("resume.pdf", build_resume_pdf(), "application/pdf")},
+        )
+    ).json()["id"]
+    job_id = (await client.post("/api/jd", json={"title": "Engineer", "text": "Python"})).json()["id"]
+    created = await client.post(
+        "/api/analyze",
+        json={"cvId": cv_id, "jdId": job_id, "model": "gemma3:latest", "provider": "missing"},
+    )
+    assert created.status_code == 404
+    assert created.json()["error"] == "Provider not found"
+
+    stored = await client.post(
+        "/api/analyze",
+        json={"cvId": cv_id, "jdId": job_id, "model": "gemma3:latest"},
+    )
+    assert stored.status_code == 200
+    again = await client.post(
+        f"/api/report/{stored.json()['reportId']}/reanalyze",
+        json={"model": "gemma3:latest", "provider": "missing"},
+    )
+    assert again.status_code == 404
+    assert again.json()["error"] == "Provider not found"
+
+
+@pytest.mark.asyncio
+async def test_provider_pull_and_delete_use_the_registry(client: httpx.AsyncClient, fake_ollama: FakeOllamaGateway) -> None:
+    pulled = await client.post("/api/providers/ollama/pull", json={"name": "gemma3:latest"})
+    assert pulled.status_code == 200
+    assert pulled.json()["success"] is True
+    assert pulled.json()["status"] == "success"
+    assert fake_ollama.pulled == ["gemma3:latest"]
+
+    deleted = await client.request("DELETE", "/api/providers/ollama/delete", json={"name": "gemma3:latest"})
+    assert deleted.status_code == 200
+    assert deleted.json()["success"] is True
+    assert fake_ollama.deleted == ["gemma3:latest"]
+
+    missing = await client.post("/api/providers/missing/pull", json={"name": "gemma3:latest"})
+    assert missing.status_code == 404
+    assert missing.json()["error"] == "Provider not found"
+    blank = await client.post("/api/providers/ollama/pull", json={"name": ""})
+    assert blank.status_code == 400
+
+
+@pytest.mark.asyncio
 async def test_blank_provider_is_stored_as_ollama(client: httpx.AsyncClient) -> None:
     cv_id = (
         await client.post(
@@ -333,6 +382,12 @@ async def test_provider_json_hides_secrets_and_optional_failure_keeps_health(
     async with _http_client(settings, fake_ollama) as http:
         listed = await http.get("/api/providers")
         health = await http.get("/health")
+        refused = await http.post("/api/providers/openai-compatible/pull", json={"name": "llama3"})
+        removed = await http.request(
+            "DELETE",
+            "/api/providers/openai-compatible/delete",
+            json={"name": "llama3"},
+        )
 
     assert listed.status_code == 200
     assert _SECRET not in listed.text
@@ -359,3 +414,13 @@ async def test_provider_json_hides_secrets_and_optional_failure_keeps_health(
     assert _SECRET not in health.text
     assert _OPENAI_URL not in health.text
     assert tika_mock is not None
+
+    assert refused.status_code == 409
+    assert refused.json()["error"] == "Provider openai-compatible cannot pull models"
+    assert _SECRET not in refused.text
+    assert _OPENAI_URL not in refused.text
+
+    assert removed.status_code == 409
+    assert removed.json()["error"] == "Provider openai-compatible cannot delete models"
+    assert _SECRET not in removed.text
+    assert _OPENAI_URL not in removed.text

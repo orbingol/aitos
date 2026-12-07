@@ -251,6 +251,8 @@ paths:
                 $ref: "#/components/schemas/AnalyzeResponse"
         "400":
           $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
         "500":
           $ref: "#/components/responses/InternalError"
 
@@ -442,6 +444,64 @@ paths:
         "500":
           $ref: "#/components/responses/InternalError"
 
+  /api/providers/{id}/pull:
+    parameters:
+      - $ref: "#/components/parameters/ResourceId"
+    post:
+      tags: [providers]
+      operationId: pullProviderModel
+      summary: Install a model on one provider
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ModelNameRequest"
+      responses:
+        "200":
+          description: The model finished installing.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ModelPullResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "500":
+          $ref: "#/components/responses/InternalError"
+
+  /api/providers/{id}/delete:
+    parameters:
+      - $ref: "#/components/parameters/ResourceId"
+    delete:
+      tags: [providers]
+      operationId: deleteProviderModel
+      summary: Delete a model from one provider
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ModelNameRequest"
+      responses:
+        "200":
+          description: The model was deleted.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ModelDeleteResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "500":
+          $ref: "#/components/responses/InternalError"
+
 components:
   parameters:
     ResourceId:
@@ -459,6 +519,12 @@ components:
             $ref: "#/components/schemas/ErrorResponse"
     NotFound:
       description: No record exists for the given id.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+    Conflict:
+      description: This provider cannot pull or delete models.
       content:
         application/json:
           schema:

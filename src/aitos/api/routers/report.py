@@ -23,6 +23,7 @@ from aitos.api.schemas.generated import (
 )
 from aitos.container import ServiceContainer
 from aitos.db.models import Report as ReportRow
+from aitos.services.errors import UnknownProviderError
 
 
 class ReportRouter(BaseRouter):
@@ -183,15 +184,20 @@ class ReportRouter(BaseRouter):
 
         Raises:
             BadRequestError: The model is missing.
-            NotFoundError: No report exists for ``id``.
+            NotFoundError: No report exists for ``id``, or no configured
+                provider has the requested id. The message is
+                ``Report not found`` or ``Provider not found``.
         """
         if not body.model:
             raise BadRequestError("Model is required")
-        report = await container.analysis(session).reanalyze(
-            id,
-            body.model,
-            provider=body.provider or "ollama",
-        )
+        try:
+            report = await container.analysis(session).reanalyze(
+                id,
+                body.model,
+                provider=body.provider or "ollama",
+            )
+        except UnknownProviderError as exc:
+            raise NotFoundError("Provider not found") from exc
         return ReanalyzeResponse(id=report.id, status="updated")
 
     async def _require(

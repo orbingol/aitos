@@ -11,6 +11,7 @@ from aitos.api.schemas.generated import ErrorResponse
 _DESCRIPTIONS = {
     400: "The request is missing a required value or is otherwise invalid.",
     404: "No record exists for the given id.",
+    409: "This provider cannot pull or delete models.",
     500: "The server or a downstream dependency failed.",
 }
 

@@ -22,13 +22,16 @@ from aitos.api.schemas.generated import (
     RecommendedModelsResponse,
 )
 from aitos.container import ServiceContainer
+from aitos.services.errors import ProviderOperationError
 
 
 class OllamaRouter(BaseRouter):
     """List, install, and delete models on the configured Ollama service.
 
-    The recommended-model route reads the prompt catalog. The other routes call
-    the Ollama gateway, and a gateway failure becomes status 500.
+    The recommended-model route reads the prompt catalog. Listing calls the
+    Ollama gateway. Pull and delete go through the provider registry for
+    ``ollama``. A gateway failure becomes status 500. A provider that cannot
+    pull or delete is status 409.
     """
 
     prefix = "/api/ollama"
@@ -132,12 +135,16 @@ class OllamaRouter(BaseRouter):
 
         Raises:
             BadRequestError: The model name is missing.
+            ProviderOperationError: Ollama cannot pull models. The response
+                status is 409.
             AppError: The model could not be installed. The response status is 500.
         """
         if not body.name:
             raise BadRequestError("Model name is required")
         try:
-            status = await container.ollama.pull(body.name)
+            status = await container.providers.pull("ollama", body.name)
+        except ProviderOperationError:
+            raise
         except Exception as exc:
             raise AppError(f"Failed to install model: {exc}", status_code=500) from exc
         return ModelPullResponse(
@@ -162,12 +169,16 @@ class OllamaRouter(BaseRouter):
 
         Raises:
             BadRequestError: The model name is missing.
+            ProviderOperationError: Ollama cannot delete models. The response
+                status is 409.
             AppError: The model could not be deleted. The response status is 500.
         """
         if not body.name:
             raise BadRequestError("Model name is required")
         try:
-            await container.ollama.delete(body.name)
+            await container.providers.delete("ollama", body.name)
+        except ProviderOperationError:
+            raise
         except Exception as exc:
             raise AppError(f"Failed to delete model: {exc}", status_code=500) from exc
         return ModelDeleteResponse(success=True, message=f"Model {body.name} deleted successfully")

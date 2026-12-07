@@ -2,7 +2,9 @@
 
 ``GET /api/providers`` lists the providers this process can call.
 ``GET /api/providers/{id}/models`` lists the models one provider exposes.
-Responses name the provider and its models. They never include a key or a URL.
+``POST /api/providers/{id}/pull`` and ``DELETE /api/providers/{id}/delete``
+install or remove a model when that provider allows it. Responses name the
+provider and its models. They never include a key or a URL.
 """
 
 from typing import Any
@@ -10,10 +12,13 @@ from typing import Any
 from fastapi import Depends
 
 from aitos.api.deps import get_container
-from aitos.api.errors import AppError, NotFoundError
+from aitos.api.errors import AppError, BadRequestError, NotFoundError
 from aitos.api.responses import error_responses
 from aitos.api.routers.base import BaseRouter
 from aitos.api.schemas.generated import (
+    ModelDeleteResponse,
+    ModelNameRequest,
+    ModelPullResponse,
     Provider,
     ProviderModel,
     ProviderModelsResponse,
@@ -21,14 +26,15 @@ from aitos.api.schemas.generated import (
 )
 from aitos.container import ServiceContainer
 from aitos.gateways.llm import LLMProvider
-from aitos.services.errors import UnknownProviderError
+from aitos.services.errors import ProviderOperationError, UnknownProviderError
 
 
 class ProvidersRouter(BaseRouter):
     """List configured providers and the models each one exposes.
 
     The list is safe to show in the browser. It has no endpoint URL and no
-    API key. An unknown provider id is status 404.
+    API key. An unknown provider id is status 404. Pull or delete on a
+    provider that cannot do that operation is status 409.
     """
 
     prefix = "/api/providers"
@@ -53,6 +59,24 @@ class ProvidersRouter(BaseRouter):
             responses=error_responses(404, 500),
             summary="List models for one provider",
             operation_id="listProviderModels",
+        )
+        self.add(
+            "/{id}/pull",
+            self.pull_model,
+            methods=["POST"],
+            response_model=ModelPullResponse,
+            responses=error_responses(400, 404, 409, 500),
+            summary="Install a model on one provider",
+            operation_id="pullProviderModel",
+        )
+        self.add(
+            "/{id}/delete",
+            self.delete_model,
+            methods=["DELETE"],
+            response_model=ModelDeleteResponse,
+            responses=error_responses(400, 404, 409, 500),
+            summary="Delete a model from one provider",
+            operation_id="deleteProviderModel",
         )
 
     async def list_providers(
@@ -113,6 +137,84 @@ class ProvidersRouter(BaseRouter):
         except Exception as exc:
             raise AppError(f"Failed to fetch models from {id}", status_code=500) from exc
         return ProviderModelsResponse(models=[_provider_model(item) for item in listed])
+
+    async def pull_model(
+        self,
+        id: str,
+        body: ModelNameRequest,
+        container: ServiceContainer = Depends(get_container),
+    ) -> ModelPullResponse:
+        """Install a model when the provider allows it.
+
+        Args:
+            id: Provider id from the provider list.
+            body: Model name to install.
+            container: Services that hold the provider registry.
+
+        Returns:
+            Confirmation that the install finished, plus the status text.
+
+        Raises:
+            BadRequestError: The model name is missing.
+            NotFoundError: No configured provider has this id.
+            ProviderOperationError: This provider cannot pull models. The
+                response status is 409. The message does not include a URL
+                or a key.
+            AppError: The model could not be installed. The response status
+                is 500.
+        """
+        if not body.name:
+            raise BadRequestError("Model name is required")
+        try:
+            status = await container.providers.pull(id, body.name)
+        except UnknownProviderError as exc:
+            raise NotFoundError("Provider not found") from exc
+        except ProviderOperationError:
+            raise
+        except Exception as exc:
+            raise AppError(f"Failed to install model: {exc}", status_code=500) from exc
+        return ModelPullResponse(
+            success=True,
+            message=f"Model {body.name} installation completed",
+            status=status,
+        )
+
+    async def delete_model(
+        self,
+        id: str,
+        body: ModelNameRequest,
+        container: ServiceContainer = Depends(get_container),
+    ) -> ModelDeleteResponse:
+        """Delete a model when the provider allows it.
+
+        Args:
+            id: Provider id from the provider list.
+            body: Model name to delete.
+            container: Services that hold the provider registry.
+
+        Returns:
+            Confirmation that the model was deleted.
+
+        Raises:
+            BadRequestError: The model name is missing.
+            NotFoundError: No configured provider has this id.
+            ProviderOperationError: This provider cannot delete models. The
+                response status is 409. The message does not include a URL
+                or a key.
+            AppError: The model could not be deleted. The response status
+                is 500.
+        """
+        if not body.name:
+            raise BadRequestError("Model name is required")
+        try:
+            await container.providers.delete(id, body.name)
+        except UnknownProviderError as exc:
+            raise NotFoundError("Provider not found") from exc
+        except ProviderOperationError:
+            raise
+        except Exception as exc:
+            raise AppError(f"Failed to delete model: {exc}", status_code=500) from exc
+        return ModelDeleteResponse(success=True, message=f"Model {body.name} deleted successfully")
 
 
 async def _healthy(provider: LLMProvider) -> bool:
