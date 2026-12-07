@@ -3,7 +3,9 @@
 Analysis and CV building send a prompt through ``generate`` and keep the
 completion text. The model routes list, pull, and delete installed models.
 Health checks call ``healthy``. The client talks to Ollama over HTTP and does
-not read the database or the uploaded files.
+not read the database or the uploaded files. ``OllamaGateway`` is the local
+provider: the daemon is local. A model is remote when its tag is ``cloud``
+or ends with ``-cloud``, as in ``gemma3:cloud`` or ``gpt-oss:120b-cloud``.
 """
 
 import inspect
@@ -12,6 +14,8 @@ from datetime import datetime
 from typing import Any, Protocol
 
 from ollama import AsyncClient
+
+from aitos.gateways.llm import ProviderInfo
 
 logger = logging.getLogger(__name__)
 
@@ -38,6 +42,9 @@ class OllamaClient(Protocol):
 
     async def list_models(self) -> list[dict[str, Any]]:
         """Return the models installed on the server.
+
+        Each entry includes ``remote``. That flag is true when the tag is
+        ``cloud`` or ends with ``-cloud``.
 
         Returns:
             The installed models.
@@ -79,15 +86,37 @@ class OllamaClient(Protocol):
 class OllamaGateway:
     """Wraps ``ollama.AsyncClient`` and maps its model objects onto the API shape.
 
+    This gateway implements the language-model provider and model-manager
+    contracts. ``info`` describes a local daemon that can pull and delete
+    models. A tag of ``cloud``, or a tag that ends with ``-cloud``, is remote.
+
     Args:
         base_url: Ollama server, for example ``http://localhost:11434``.
         client: Open client to use. When omitted, one is opened for
             ``base_url``.
+        timeout: How long one request may run, in seconds, when this gateway
+            opens the client. Passed through to ``ollama.AsyncClient``.
+            Ignored when ``client`` is passed. Defaults to 600.
     """
 
-    def __init__(self, base_url: str, client: AsyncClient | None = None) -> None:
+    info = ProviderInfo(
+        id="ollama",
+        label="Ollama",
+        kind="ollama",
+        remote=False,
+        can_pull=True,
+        can_delete=True,
+    )
+
+    def __init__(
+        self,
+        base_url: str,
+        client: AsyncClient | None = None,
+        *,
+        timeout: float = 600,
+    ) -> None:
         self.base_url = base_url
-        self._client = client or AsyncClient(host=base_url)
+        self._client = client or AsyncClient(host=base_url, timeout=timeout)
 
     async def generate(self, model: str, prompt: str) -> str:
         """Return the completion text for ``prompt`` on ``model``.
@@ -116,11 +145,12 @@ class OllamaGateway:
     async def list_models(self) -> list[dict[str, Any]]:
         """Return the models installed on the server.
 
-        Each entry has ``name``, ``size``, ``modified_at``, and ``details``.
-        ``details`` holds ``family``, ``format``, ``parameter_size``, and
-        ``parent_model``. A datetime ``modified_at`` becomes an ISO 8601
-        string. Missing text becomes an empty string, and a missing size
-        becomes ``0``.
+        Each entry has ``name``, ``size``, ``modified_at``, ``remote``, and
+        ``details``. ``remote`` is true when the tag is ``cloud`` or ends with
+        ``-cloud``. ``details`` holds ``family``, ``format``,
+        ``parameter_size``, and ``parent_model``. A datetime ``modified_at``
+        becomes an ISO 8601 string. Missing text becomes an empty string,
+        and a missing size becomes ``0``.
 
         Returns:
             The mapped models, or an empty list when the server has none.
@@ -200,6 +230,26 @@ def _read(value: Any, name: str) -> Any:
     return getattr(value, name, None)
 
 
+def _is_remote_name(name: object) -> bool:
+    """Return whether an Ollama model name is a cloud tag.
+
+    The tag is the part after the last colon, or the whole name when there
+    is no colon. ``gemma3:cloud`` and ``gpt-oss:120b-cloud`` are remote.
+    ``gemma3:latest`` and ``other-cloud:latest`` are not. ``remote_host`` is
+    not consulted.
+
+    Args:
+        name: Model name from the client. A non-string is not remote.
+
+    Returns:
+        True when the tag is ``cloud`` or ends with ``-cloud``.
+    """
+    if not isinstance(name, str):
+        return False
+    tag = name.rsplit(":", 1)[-1]
+    return tag == "cloud" or tag.endswith("-cloud")
+
+
 def _map_model(model: Any) -> dict[str, Any]:
     """Map one Ollama model record onto the API shape.
 
@@ -207,17 +257,20 @@ def _map_model(model: Any) -> dict[str, Any]:
         model: Model record returned by the client.
 
     Returns:
-        ``name``, ``size``, ``modified_at``, and ``details``. Missing text
-        becomes an empty string, and a missing size becomes ``0``.
+        ``name``, ``size``, ``modified_at``, ``remote``, and ``details``.
+        ``remote`` is true when the tag is ``cloud`` or ends with ``-cloud``.
+        Missing text becomes an empty string, and a missing size becomes ``0``.
     """
     details = _read(model, "details")
     modified_at = _read(model, "modified_at")
     if isinstance(modified_at, datetime):
         modified_at = modified_at.isoformat()
+    name = _read(model, "model") or _read(model, "name") or ""
     return {
-        "name": _read(model, "model") or _read(model, "name") or "",
+        "name": name,
         "size": _read(model, "size") or 0,
         "modified_at": modified_at,
+        "remote": _is_remote_name(name),
         "details": {
             "family": _read(details, "family") or "",
             "format": _read(details, "format") or "",

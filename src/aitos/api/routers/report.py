@@ -1,7 +1,7 @@
 """Report routes.
 
 ``/api/report`` lists and reads stored analyses, deletes one, or runs the same
-resume and job again with another model.
+resume and job again with another model or provider.
 """
 
 from fastapi import Depends
@@ -23,6 +23,7 @@ from aitos.api.schemas.generated import (
 )
 from aitos.container import ServiceContainer
 from aitos.db.models import Report as ReportRow
+from aitos.services.errors import UnknownProviderError
 
 
 class ReportRouter(BaseRouter):
@@ -118,6 +119,7 @@ class ReportRouter(BaseRouter):
         return Report(
             id=report.id,
             model=report.model,
+            provider=report.provider,
             json_report=self._presenter.json_object(report.json_report),
             human_report=report.human_report,
             created_at=self._presenter.as_utc(report.created_at),
@@ -172,7 +174,8 @@ class ReportRouter(BaseRouter):
 
         Args:
             id: Report to replace.
-            body: Model to run for the new score.
+            body: Model and provider to run for the new score. An empty
+                provider selects ollama.
             session: Database session for the report and the new analysis.
             container: Services that run the analysis.
 
@@ -181,11 +184,20 @@ class ReportRouter(BaseRouter):
 
         Raises:
             BadRequestError: The model is missing.
-            NotFoundError: No report exists for ``id``.
+            NotFoundError: No report exists for ``id``, or no configured
+                provider has the requested id. The message is
+                ``Report not found`` or ``Provider not found``.
         """
         if not body.model:
             raise BadRequestError("Model is required")
-        report = await container.analysis(session).reanalyze(id, body.model)
+        try:
+            report = await container.analysis(session).reanalyze(
+                id,
+                body.model,
+                provider=body.provider or "ollama",
+            )
+        except UnknownProviderError as exc:
+            raise NotFoundError("Provider not found") from exc
         return ReanalyzeResponse(id=report.id, status="updated")
 
     async def _require(
@@ -207,6 +219,7 @@ class ReportRouter(BaseRouter):
         return ReportListItem(
             id=report.id,
             model=report.model,
+            provider=report.provider,
             created_at=self._presenter.as_utc(report.created_at),
             resume_id=report.resume_id,
             job_description_id=report.job_description_id,

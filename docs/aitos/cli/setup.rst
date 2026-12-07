@@ -3,9 +3,9 @@
 ``aitos setup``
 ===============
 
-You check that Ollama and Tika answer, and you write the CLI env file.
-The command prints the config and data directories, then offers to record
-the current URLs and to pull any missing models.
+You check that each configured provider and Tika answer, and you write the
+CLI env file. The command prints the config and data directories, then
+offers to record the current URLs and to pull any missing Ollama models.
 
 .. code-block:: bash
 
@@ -37,18 +37,19 @@ From source with uv and poe
 Purpose
 -------
 
-You confirm the two services the other commands call, and you store their
-URLs. You also see which prompt and catalog models are already installed.
-Nothing is pulled until you accept the question, or until you pass
-``--yes``.
+You confirm the providers the other commands call, and you store the Ollama
+and Tika URLs. You also see which prompt and catalog models are already
+installed. Nothing is pulled until you accept the question, or until you
+pass ``--yes``. An OpenAI-compatible provider is listed when
+``OPENAI_COMPAT_URL`` is set. Pull and delete stay on Ollama.
 
 .. list-table::
    :widths: 22 78
 
    * - **Reads**
      - The config and data directories, ``aitos.env`` when it exists, the
-       prompt YAML files, and ``recommended-models.yaml``. Ollama's health
-       and model list. Tika's health.
+       prompt YAML files, and ``recommended-models.yaml``. Each provider's
+       health. Tika's health. The OpenAI-compatible key file path, when set.
    * - **Writes**
      - ``aitos.env`` with ``OLLAMA_URL`` and ``TIKA_URL``, when you accept
        and ``--check`` is off. Model pulls go to Ollama, not to a file in
@@ -108,6 +109,13 @@ Accept and, after the download, ``Pulled <tag>.``.
 catalog are pulled. Anything else prints ``<tag> is not listed in the
 prompts or the model catalog.`` and is skipped. Repeating a tag does not
 pull it twice.
+
+Each configured provider is printed as ``Provider <id> (<label>):`` and
+either ``reachable`` or ``not reachable``. The OpenAI-compatible line
+includes its URL when one is set. A configured key file is printed as a
+path. The key itself is not printed. When that provider is on and the path
+is unset, setup prints a suggested path under ``$XDG_CONFIG_HOME/aitos/secrets``
+or ``AITOS_HOME``.
 
 When Ollama does not answer, you get the URL, then install hints:
 Ollama.app or ``brew install ollama``, the Linux download, and:

@@ -1,8 +1,9 @@
 Getting started
 ===============
 
-You start AiToS and pull one local model, then open the web app.
-The app scores a resume against a job description with that model.
+You start AiToS and pull one model, then open the web app.
+The app is local-first, with optional cloud providers. It scores a resume
+against a job description with the model you pick.
 
 With Docker
 -----------
@@ -128,4 +129,5 @@ the volumes.
 
    Score a resume in the browser: :doc:`first-analysis`.
    Score one from the terminal: :doc:`cli-quickstart`.
+   Optional cloud models and another server: :doc:`../guide/providers`.
    Where the database and models are stored: :doc:`../guide/data-and-storage`.

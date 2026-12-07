@@ -73,6 +73,11 @@ You read and try that contract in Swagger UI at ``/api/docs``.
 
 .. automodule:: aitos.api.routers.ollama
 
+``aitos.api.routers.providers``
+-------------------------------
+
+.. automodule:: aitos.api.routers.providers
+
 ``aitos.api.routers.report``
 ----------------------------
 

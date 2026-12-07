@@ -1,5 +1,6 @@
 # Test override. Layers on the dev set: swaps Ollama with the local mock
-# service, and (profile e2e) runs Playwright against the dev frontend.
+# service, points the backend at mock-openai, and (profile e2e) runs
+# Playwright against the dev frontend.
 # Backend tests are already mounted by the dev set.
 services:
   ollama:
@@ -20,6 +21,30 @@ services:
       interval: 5s
       timeout: 5s
       retries: 5
+
+  mock-openai:
+    build:
+      context: ./tests/mock_openai
+    image: aitos-mock-openai
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/v1/models', timeout=2)",
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    environment:
+      OPENAI_COMPAT_URL: http://mock-openai:8000
+      OPENAI_COMPAT_REMOTE: "true"
+    depends_on:
+      mock-openai:
+        condition: service_healthy
 
   # Playwright image tag matches @playwright/test. Browsers are already in the image.
   e2e:

@@ -3,8 +3,9 @@
 ``AitosApplication.build`` creates one container and stores it on
 ``app.state``. A request handler takes that container, opens a database
 session, and asks for repositories or an analysis service. The prompt builder,
-parser, analyzer, model catalog, extractor, and health checks are created once
-and shared. Shutdown closes Ollama, Tika, and the database.
+parser, analyzer, model catalog, extractor, provider registry, and health
+checks are created once and shared. Shutdown closes the providers, Tika, and
+the database.
 """
 
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -23,6 +24,7 @@ from aitos.services.extractor import ExtractorService
 from aitos.services.health import HealthService
 from aitos.services.parser import ResponseParser
 from aitos.services.prompts import PromptBuilder
+from aitos.services.providers import ProviderRegistry, build_registry
 
 
 class ServiceContainer:
@@ -41,10 +43,11 @@ class ServiceContainer:
         tika: Client for text extraction.
         prompts: YAML prompt templates loaded from ``settings``.
         parser: Splits a completion into a score object and a narrative.
-        analyzer: Runs a prompt through Ollama and parses the completion.
+        analyzer: Runs a prompt through the selected provider and parses the completion.
         catalog: Recommended model names from ``recommended-models.yaml``.
         extractor: Turns an upload into plain text, through Tika or locally.
-        health: Checks the database, Tika, and Ollama.
+        providers: Registry of model providers. Ollama delegates to the injected client.
+        health: Checks the database, Tika, and each configured provider.
     """
 
     def __init__(
@@ -63,7 +66,8 @@ class ServiceContainer:
         self.analyzer = Analyzer(ollama, self.parser)
         self.catalog = ModelCatalog(settings.prompts_path, mlx=settings.ollama_mlx)
         self.extractor = ExtractorService(tika, "tika" if settings.tika_enable else "local")
-        self.health = HealthService(database, tika, ollama)
+        self.providers: ProviderRegistry = build_registry(settings, ollama)
+        self.health = HealthService(database, tika, self.providers)
 
     def resumes(self, session: AsyncSession) -> ResumeRepository:
         """Return the resume repository bound to ``session``.
@@ -101,8 +105,8 @@ class ServiceContainer:
     def analysis(self, session: AsyncSession) -> AnalysisService:
         """Return an analysis service bound to ``session``.
 
-        The service uses the shared prompt builder and analyzer, and
-        repositories opened on ``session``.
+        The service uses the shared prompt builder, analyzer, and provider
+        registry, and repositories opened on ``session``.
 
         Args:
             session: Open session for this request.
@@ -116,10 +120,15 @@ class ServiceContainer:
             reports=self.reports(session),
             prompts=self.prompts,
             analyzer=self.analyzer,
+            providers=self.providers,
         )
 
     async def shutdown(self) -> None:
-        """Close Ollama, Tika, and the database."""
-        await self.ollama.aclose()
+        """Close every provider, Tika, and the database.
+
+        The ollama provider closes the injected Ollama client.
+        """
+        for provider in self.providers.all():
+            await provider.aclose()
         await self.tika.aclose()
         await self.database.dispose()

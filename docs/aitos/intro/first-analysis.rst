@@ -1,8 +1,10 @@
-Your first analysis
-===================
+Your first run
+==============
 
-You upload a resume, add a job description, and read the score the local model
-returns. Reanalyze runs that pair again and replaces the report.
+You upload a resume, add a job description, and read the score.
+The default model stays on this machine. A cloud model asks before the
+resume is sent. Reanalyze runs that pair again and replaces the report.
+See :doc:`../guide/providers`.
 
 Open <http://localhost:8080> after the stack from :doc:`getting-started` is up
 and a model is pulled. The screens are the same whether you started with

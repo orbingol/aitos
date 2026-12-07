@@ -23,6 +23,12 @@ scripts/container.sh up --build
 `scripts/container.sh down` stops that set.
 Production is `docker compose up --build -d` and publishes only <http://localhost:8080>, with the guide at <http://localhost:8080/docs/>.
 
+`docker-compose.yml` includes `docker-compose.config.yml`.
+That file holds the OpenAI-compatible settings.
+The URL is empty unless you edit it, and the API key stays a commented Compose secret.
+The test file `docker-compose.test.yml` adds `mock-openai` from `tests/mock_openai` and points `OPENAI_COMPAT_URL` at it.
+`uv run poe ollama-signin` signs the running `ollama` service in to Ollama Cloud.
+
 The dev API process is `uv run aitos serve --host 0.0.0.0 --port 3000 --reload`.
 The runtime image uses `uv run --no-default-groups` and does not pass `--reload`.
 

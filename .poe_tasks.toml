@@ -124,18 +124,18 @@ help = "Run pre-commit in the lint image. The ESLint hook needs Node."
 cmd = "bash scripts/container.sh run --rm lint"
 env = { COMPOSE_PROFILES = "tools" }
 
-[tool.poe.tasks.pre-commit]
-help = "Alias for lint."
-ref = "lint"
+[tool.poe.tasks.docs]
+help = "Build the Sphinx HTML into docs/_build/html."
+cmd = "make clean html"
+cwd = "docs"
 
-[tool.poe.tasks.format]
-help = "Format and lint Python with ruff."
-sequence = [
-  { cmd = "ruff format src tests" },
-  { cmd = "ruff check --fix src tests" },
-]
+[tool.poe.tasks.docs-serve]
+help = "Build and serve the Sphinx docs with live reload. The default port is 3002."
+cmd = "make clean html serve PORT=${port}"
+cwd = "docs"
+args = [{ name = "port", default = "3002", options = ["--port"], help = "Port for sphinx-autobuild." }]
 
-[tool.poe.tasks.api-models]
+[tool.poe.tasks.generate-models]
 help = "Regenerate the Pydantic models from contracts/openapi.yaml."
 cmd = "datamodel-codegen"
 
@@ -152,13 +152,6 @@ args = [
   { name = "models", options = ["--models"], default = "", help = "Space-separated model names. Sets OLLAMA_INIT_MODELS." },
 ]
 
-[tool.poe.tasks.docs]
-help = "Build the Sphinx HTML into docs/_build/html."
-cmd = "make clean html"
-cwd = "docs"
-
-[tool.poe.tasks.docs-serve]
-help = "Build and serve the Sphinx docs with live reload. The default port is 3002."
-cmd = "make clean html serve PORT=${port}"
-cwd = "docs"
-args = [{ name = "port", default = "3002", options = ["--port"], help = "Port for sphinx-autobuild." }]
+[tool.poe.tasks.ollama-signin]
+help = "Run ollama signin in the ollama service. The stack must already be running."
+cmd = "bash scripts/container.sh exec ollama ollama signin"

@@ -39,8 +39,8 @@ them in that help.
 
 .. tip::
 
-   ``build``, ``logs``, ``cli``, and ``pre-commit`` are aliases. You can run
-   the alias or the longer task name.
+   ``build``, ``logs``, and ``cli`` are aliases. You can run the alias or the
+   longer task name.
 
 Tasks
 -----
@@ -96,14 +96,17 @@ variable is unset, the ``cli`` service uses the runtime image.
    * - ``setup-ollama``
      - ``scripts/container.sh run --rm ollama-init`` with profile ``init``.
        ``--models`` sets ``OLLAMA_INIT_MODELS``.
+   * - ``ollama-signin``
+     - ``scripts/container.sh exec ollama ollama signin``. The stack has to
+       be running. This signs the ``ollama`` container in to Ollama Cloud.
 
 Tests, lint, and the contract
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-``test``, ``test-integration``, ``test-coverage``, ``format``, and
-``api-models`` run in the environment ``uv sync`` created. They do not start
-a container. Agents use the container forms on :doc:`testing`, :doc:`linting`,
-and :doc:`api-contract`.
+``test``, ``test-integration``, ``test-coverage``, and ``generate-models``
+run in the environment ``uv sync`` created. They do not start a container.
+Agents use the container forms on :doc:`testing`, :doc:`linting`, and
+:doc:`api-contract`.
 
 .. list-table::
    :header-rows: 1
@@ -121,11 +124,8 @@ and :doc:`api-contract`.
      - ``scripts/run-tests.sh``.
    * - ``lint``
      - ``COMPOSE_PROFILES=tools scripts/container.sh run --rm lint``.
-   * - ``pre-commit``
-     - Alias of ``lint``.
-   * - ``format``
-     - ``ruff format`` and then ``ruff check --fix`` on ``src`` and ``tests``.
-   * - ``api-models``
+       The ruff hooks format ``src/``, ``tests/``, and ``migrations/``.
+   * - ``generate-models``
      - ``datamodel-codegen``, using ``[tool.datamodel-codegen]``.
 
 Docs
@@ -151,6 +151,7 @@ Examples:
    uv run poe down
    uv run poe up --prod
    uv run poe setup-ollama --models "gemma4:31b"
+   uv run poe ollama-signin
    uv run poe test
    uv run poe docs-serve --port 9000
 

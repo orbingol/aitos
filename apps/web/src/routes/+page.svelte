@@ -180,6 +180,10 @@
 												<span class="text-muted-foreground">Model</span>
 												{report.model}
 											</span>
+											<span>
+												<span class="text-muted-foreground">Provider</span>
+												{report.provider}
+											</span>
 										</span>
 										<time class="text-muted-foreground text-xs" datetime={report.createdAt}>
 											{formatWhen(report.createdAt)}

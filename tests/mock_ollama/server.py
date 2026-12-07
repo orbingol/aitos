@@ -27,6 +27,7 @@ class Handler(BaseHTTPRequestHandler):
                     "models": [
                         {"name": "gemma3:latest", "model": "gemma3:latest"},
                         {"name": "qwen3:latest", "model": "qwen3:latest"},
+                        {"name": "gemma3:cloud", "model": "gemma3:cloud", "remote_host": "ollama.com"},
                     ]
                 },
             )

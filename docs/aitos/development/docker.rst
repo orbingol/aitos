@@ -87,6 +87,12 @@ The Compose project name is ``aitos`` in both sets, so you stop one stack
 before you start the other. ``scripts/run-tests.sh`` uses a third set and the
 project name ``aitos-test``. See :doc:`testing`.
 
+:repo:`docker-compose.yml` includes :repo:`docker-compose.config.yml`.
+That file sets the OpenAI-compatible provider on the backend. The URL
+defaults to empty. The API key stays a commented secret. The test file
+points ``OPENAI_COMPAT_URL`` at ``mock-openai``. See
+:doc:`/guide/providers`.
+
 .. list-table::
    :header-rows: 1
    :widths: 22 28 50

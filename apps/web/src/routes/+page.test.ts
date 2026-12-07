@@ -65,6 +65,7 @@ function report(
 ): ReportListItem {
 	return {
 		model: 'llama3.2',
+		provider: 'ollama',
 		resumeId: 'cv-1',
 		jobDescriptionId: 'jd-1',
 		jdTitle: 'Staff Engineer',
@@ -166,6 +167,7 @@ describe('dashboard page', () => {
 		expect(text(newest)).toContain('71%');
 		expect(text(newest)).toContain('Staff Engineer');
 		expect(text(newest)).toContain('llama3.2');
+		expect(text(newest)).toContain('ollama');
 		expect(text(newest)).toContain(formatWhen('2024-06-01T15:30:00.000Z'));
 		expect(screen.queryByText('oldest-resume.pdf')).toBeNull();
 	});

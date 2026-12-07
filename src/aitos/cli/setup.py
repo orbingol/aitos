@@ -1,9 +1,10 @@
-"""Check Ollama and Tika and write the CLI user env file.
+"""Check providers and Tika and write the CLI user env file.
 
 ``aitos setup`` calls ``setup_command``. The command prints the config and data
-directories, offers to write ``aitos.env``, and checks that Ollama and Tika are
-reachable. Missing models from the prompts and the catalog can be pulled.
-``--check`` prints status and writes nothing.
+directories, offers to write ``aitos.env``, and checks that Ollama, any other
+configured provider, and Tika are reachable. Missing models from the prompts
+and the catalog can be pulled. ``--check`` prints status and writes nothing.
+The API key value is never printed.
 """
 
 import asyncio
@@ -16,21 +17,27 @@ import typer
 from aitos.cli.paths import config_dir, data_dir, user_env_file
 from aitos.cli.settings import load_cli_settings
 from aitos.config import Settings
+from aitos.gateways.llm import LLMProvider
 from aitos.gateways.ollama import OllamaGateway
 from aitos.gateways.tika import TikaClient
 from aitos.services.catalog import ModelCatalog
 from aitos.services.errors import PromptError
 from aitos.services.prompts import load_prompt
+from aitos.services.providers import ProviderRegistry, build_registry
 
 _PULL_SIZE_WARNING = "The download can be several gigabytes."
+_OLLAMA_ID = "ollama"
+_COMPAT_ID = "openai-compatible"
+_KEY_FILE_HINT = "A suggested path is $XDG_CONFIG_HOME/aitos/secrets/openai_compat_api_key, or under AITOS_HOME."
 
 
 def setup_command(check: bool = False, yes: bool = False, models: list[str] | None = None) -> None:
-    """Write the user env file, then check Ollama and Tika.
+    """Write the user env file, then check providers and Tika.
 
     ``check`` prints status and changes nothing. It exits 1 when Ollama is
     unreachable. ``yes`` accepts every confirmation. ``models`` limits which
-    missing models are pulled.
+    missing models are pulled. Each configured provider is listed with its id,
+    its label, and whether it is reachable. The API key value is never printed.
 
     Args:
         check: Print status and change nothing.
@@ -150,18 +157,87 @@ async def _prepare_ollama(
 ) -> bool:
     gateway = build_ollama_gateway(settings.ollama_url)
     try:
-        if not await gateway.healthy():
-            _echo_ollama_down(settings.ollama_url)
-            return False
-        typer.echo(f"Ollama is reachable at {settings.ollama_url}.")
-        installed = _installed_names(await gateway.list_models())
-        available = _collect_models(settings.prompts_path, mlx=settings.ollama_mlx)
-        _echo_unknown_models(available, models)
-        for name in _select_models(available, models):
-            await _pull_if_missing(gateway, name, installed, check=check, yes=yes)
-        return True
+        registry = build_registry(settings, gateway)
+        try:
+            if not await gateway.healthy():
+                _echo_ollama_down(settings.ollama_url)
+                ollama_up = False
+            else:
+                typer.echo(f"Ollama is reachable at {settings.ollama_url}.")
+                installed = _installed_names(await gateway.list_models())
+                available = _collect_models(settings.prompts_path, mlx=settings.ollama_mlx)
+                _echo_unknown_models(available, models)
+                for name in _select_models(available, models):
+                    await _pull_if_missing(gateway, name, installed, check=check, yes=yes)
+                ollama_up = True
+            await _echo_providers(settings, registry, ollama_reachable=ollama_up)
+            return ollama_up
+        finally:
+            await _aclose_other_providers(registry)
     finally:
         await gateway.aclose()
+
+
+async def _echo_providers(settings: Settings, registry: ProviderRegistry, *, ollama_reachable: bool) -> None:
+    """Print each provider id, label, and whether it is reachable.
+
+    Ollama was already checked on the injected client. That result is reused
+    here, and ``healthy`` is not called again for that id. Every other
+    provider is checked with ``healthy``. A configured key file path is
+    printed. The key value is never read or printed.
+
+    Args:
+        settings: CLI settings. The key file path and the compatible URL come
+            from here.
+        registry: Providers built for this run.
+        ollama_reachable: Result of the Ollama health check already performed.
+    """
+    saw_compat = False
+    for provider in registry.all():
+        info = provider.info
+        if info.id == _COMPAT_ID:
+            saw_compat = True
+        if info.id == _OLLAMA_ID:
+            reachable = ollama_reachable
+        else:
+            reachable = await _provider_reachable(provider)
+        state = "reachable" if reachable else "not reachable"
+        line = f"Provider {info.id} ({info.label}): {state}."
+        if info.id == _COMPAT_ID and settings.openai_compat_url:
+            line = f"{line} URL: {settings.openai_compat_url}."
+        typer.echo(line)
+    if settings.openai_compat_api_key_file:
+        typer.echo(f"OpenAI-compatible API key file: {settings.openai_compat_api_key_file}")
+    elif saw_compat:
+        typer.echo(f"OpenAI-compatible API key file is unset. {_KEY_FILE_HINT}")
+
+
+async def _provider_reachable(provider: LLMProvider) -> bool:
+    """Return whether ``provider`` answered ``healthy``.
+
+    An exception counts as not reachable. The exception text is not printed,
+    so a gateway error cannot reveal an API key.
+
+    Args:
+        provider: Configured provider to check.
+
+    Returns:
+        True when ``healthy`` returns True. False when it returns False or
+        raises.
+    """
+    try:
+        return bool(await provider.healthy())
+    except Exception:
+        return False
+
+
+async def _aclose_other_providers(registry: ProviderRegistry) -> None:
+    for provider in registry.all():
+        if provider.info.id == _OLLAMA_ID:
+            continue
+        closer = getattr(provider, "aclose", None)
+        if closer is not None:
+            await closer()
 
 
 def _echo_ollama_down(base_url: str) -> None:

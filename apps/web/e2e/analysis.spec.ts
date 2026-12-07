@@ -122,3 +122,56 @@ test('analyzes a CV, reloads the report, and deletes it', async ({ page }) => {
 	await expect(page.getByRole('link', { name: filename, exact: true })).toHaveCount(0);
 	await expect(page.getByText(title, { exact: true })).toHaveCount(0);
 });
+
+test('confirms a cloud model and shows provider ollama on the report', async ({ page }) => {
+	test.setTimeout(240_000);
+
+	const suffix = uniqueId();
+	const filename = `e2e-cloud-${suffix}.pdf`;
+	const title = `E2E Cloud Role ${suffix}`;
+	const description = `Cloud scoring for ${suffix}.`;
+	const model = 'gemma3:cloud';
+	const analyzePosts: unknown[] = [];
+	page.on('request', (request) => {
+		if (request.method() !== 'POST' || !request.url().includes('/api/analyze')) return;
+		analyzePosts.push(request.postDataJSON());
+	});
+
+	await openApp(page);
+	await uploadCv(page, filename);
+	await createJob(page, title, description);
+	await gotoSection(page, 'New Analysis');
+
+	await chooseModel(page, model);
+	await page
+		.getByRole('radiogroup', { name: 'Select CV' })
+		.getByRole('radio', { name: filename, exact: true })
+		.check();
+	await page
+		.getByRole('radiogroup', { name: 'Select Job Description' })
+		.getByRole('radio', { name: title, exact: true })
+		.check();
+
+	const start = page.getByRole('button', { name: 'Start Analysis' });
+	await expect(start).toBeEnabled();
+	await start.click();
+
+	const dialog = page.getByRole('alertdialog', { name: 'Send this resume to Ollama?' });
+	await expect(dialog).toBeVisible();
+	await expect(dialog).toContainText('Ollama');
+	await dialog.getByRole('button', { name: 'Cancel' }).click();
+	await expect(dialog).toBeHidden();
+	expect(analyzePosts).toEqual([]);
+	await expect(
+		page.getByRole('heading', { level: 1, name: 'Start a New Analysis', exact: true })
+	).toBeVisible();
+
+	await start.click();
+	await expect(dialog).toBeVisible();
+	await dialog.getByRole('button', { name: 'Continue' }).click();
+	await expect(page).toHaveURL(/\/reports\/[0-9a-f-]{36}$/i, { timeout: analysisTimeoutMs });
+	expect(analyzePosts).toEqual([expect.objectContaining({ model, provider: 'ollama' })]);
+	await expect(page.getByRole('heading', { level: 1, name: 'Report', exact: true })).toBeVisible();
+	await expect(page.getByRole('definition').filter({ hasText: model })).toBeVisible();
+	await expect(page.getByRole('definition').filter({ hasText: /^ollama$/ })).toBeVisible();
+});

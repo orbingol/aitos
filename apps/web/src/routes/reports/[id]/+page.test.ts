@@ -4,7 +4,9 @@ import { tick } from 'svelte';
 import { toast } from 'svelte-sonner';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiError } from '#lib/api/client';
-import { deleteReport, getReport, reanalyzeReport, type Report } from '#lib/api/report';
+import { listProviderModels, listProviders, type Provider } from '#lib/api/providers';
+import { deleteReport, getReport, type Report } from '#lib/api/report';
+import { submitReanalyze } from '../reanalyze';
 import { load } from './+page';
 import ReportPage from './+page.svelte';
 
@@ -27,8 +29,16 @@ vi.mock('#lib/api/report', () => ({
 	analyzeCV: vi.fn(),
 	listReports: vi.fn(),
 	getReport: vi.fn(),
-	reanalyzeReport: vi.fn(),
 	deleteReport: vi.fn()
+}));
+
+vi.mock('#lib/api/providers', () => ({
+	listProviders: vi.fn(),
+	listProviderModels: vi.fn()
+}));
+
+vi.mock('../reanalyze', () => ({
+	submitReanalyze: vi.fn()
 }));
 
 vi.mock('svelte-sonner', () => ({
@@ -60,12 +70,37 @@ function report(overrides: Partial<Report> = {}): Report {
 			content: 'Build reliable systems',
 			createdAt: '2024-02-01T00:00:00.000Z'
 		},
+		provider: 'ollama',
 		...overrides
 	};
 }
 
-async function renderReport(value: Report) {
-	const view = render(ReportPage, { props: { data: { report: value } } });
+function ollamaProvider(overrides: Partial<Provider> = {}): Provider {
+	return {
+		id: 'ollama',
+		label: 'Ollama',
+		kind: 'ollama',
+		remote: false,
+		canPull: true,
+		canDelete: true,
+		healthy: true,
+		...overrides
+	};
+}
+
+async function renderReport(
+	value: Report,
+	extra: { remote?: boolean; providerLabel?: string } = {}
+) {
+	const view = render(ReportPage, {
+		props: {
+			data: {
+				report: value,
+				remote: extra.remote ?? false,
+				providerLabel: extra.providerLabel ?? 'Ollama'
+			}
+		}
+	});
 	await tick();
 	return view;
 }
@@ -78,13 +113,69 @@ describe('report load', () => {
 	it('loads the report for the route id', async () => {
 		const fixture = report();
 		vi.mocked(getReport).mockResolvedValue(fixture);
+		vi.mocked(listProviders).mockResolvedValue({ providers: [ollamaProvider()] });
+		vi.mocked(listProviderModels).mockResolvedValue({
+			models: [{ name: 'llama3', remote: false }]
+		});
 		const depends = vi.fn();
 		const fetchImpl = vi.fn() as unknown as typeof fetch;
 		await expect(load({ fetch: fetchImpl, depends, params: { id: 'report-1' } })).resolves.toEqual({
-			report: fixture
+			report: fixture,
+			remote: false,
+			providerLabel: 'Ollama'
 		});
 		expect(depends).toHaveBeenCalledWith('app:reports');
 		expect(getReport).toHaveBeenCalledWith('report-1', fetchImpl);
+		expect(listProviders).toHaveBeenCalledWith(fetchImpl);
+		expect(listProviderModels).toHaveBeenCalledWith('ollama', fetchImpl);
+	});
+
+	it('marks the report remote when the model or the provider is remote', async () => {
+		vi.mocked(getReport).mockResolvedValue(report({ model: 'gemma3:cloud' }));
+		vi.mocked(listProviders).mockResolvedValue({ providers: [ollamaProvider()] });
+		vi.mocked(listProviderModels).mockResolvedValue({
+			models: [{ name: 'gemma3:cloud', remote: true }]
+		});
+		const depends = vi.fn();
+		const fetchImpl = vi.fn() as unknown as typeof fetch;
+		await expect(
+			load({ fetch: fetchImpl, depends, params: { id: 'report-1' } })
+		).resolves.toMatchObject({ remote: true, providerLabel: 'Ollama' });
+
+		vi.mocked(getReport).mockResolvedValue(
+			report({ provider: 'openai-compatible', model: 'mock-compat' })
+		);
+		vi.mocked(listProviders).mockResolvedValue({
+			providers: [
+				ollamaProvider({
+					id: 'openai-compatible',
+					label: 'OpenAI-compatible',
+					kind: 'openai-compatible',
+					remote: true,
+					canPull: false,
+					canDelete: false
+				})
+			]
+		});
+		vi.mocked(listProviderModels).mockResolvedValue({
+			models: [{ name: 'mock-compat', remote: false }]
+		});
+		await expect(
+			load({ fetch: fetchImpl, depends, params: { id: 'report-1' } })
+		).resolves.toMatchObject({ remote: true, providerLabel: 'OpenAI-compatible' });
+	});
+
+	it('still loads the report when the provider list fails', async () => {
+		const fixture = report();
+		vi.mocked(getReport).mockResolvedValue(fixture);
+		vi.mocked(listProviders).mockRejectedValue(new ApiError(500, 'providers down'));
+		const depends = vi.fn();
+		const fetchImpl = vi.fn() as unknown as typeof fetch;
+		await expect(load({ fetch: fetchImpl, depends, params: { id: 'report-1' } })).resolves.toEqual({
+			report: fixture,
+			remote: false,
+			providerLabel: 'ollama'
+		});
 	});
 });
 
@@ -92,7 +183,7 @@ describe('Report page', () => {
 	beforeEach(() => {
 		vi.mocked(goto).mockResolvedValue(undefined);
 		vi.mocked(invalidate).mockResolvedValue(undefined);
-		vi.mocked(reanalyzeReport).mockResolvedValue({ id: 'report-1', status: 'ok' });
+		vi.mocked(submitReanalyze).mockResolvedValue({ id: 'report-1', status: 'ok' });
 		vi.mocked(deleteReport).mockResolvedValue({ ok: true });
 	});
 
@@ -112,6 +203,7 @@ describe('Report page', () => {
 		expect(screen.getByText('Great fit for the role.')).toBeTruthy();
 		expect(screen.getByText('report-1')).toBeTruthy();
 		expect(screen.getByText('llama3')).toBeTruthy();
+		expect(screen.getByText('ollama')).toBeTruthy();
 		expect(screen.getByText('Ada Lovelace.pdf')).toBeTruthy();
 		expect(screen.getByRole('heading', { name: 'Staff Engineer' })).toBeTruthy();
 		expect(screen.getByRole('region', { name: 'Resume' }).textContent).toContain('Mathematician');
@@ -144,7 +236,7 @@ describe('Report page', () => {
 
 	it('reanalyzes with the report model', async () => {
 		let finish: (value: { id: string; status: string }) => void = () => {};
-		vi.mocked(reanalyzeReport).mockImplementation(
+		vi.mocked(submitReanalyze).mockImplementation(
 			() =>
 				new Promise((resolve) => {
 					finish = resolve;
@@ -163,8 +255,29 @@ describe('Report page', () => {
 		await vi.waitFor(() => {
 			expect(toast.success).toHaveBeenCalledWith('Report reanalyzed');
 		});
-		expect(reanalyzeReport).toHaveBeenCalledWith('report-1', 'llama3');
+		expect(submitReanalyze).toHaveBeenCalledWith('report-1', 'llama3', 'ollama');
 		expect(invalidate).toHaveBeenCalledWith('app:reports');
+	});
+
+	it('asks before reanalyzing a remote model and does not send until confirm', async () => {
+		await renderReport(report({ model: 'gemma3:cloud', provider: 'ollama' }), {
+			remote: true,
+			providerLabel: 'Ollama'
+		});
+
+		await fireEvent.click(screen.getByRole('button', { name: 'Reanalyze' }));
+		expect(submitReanalyze).not.toHaveBeenCalled();
+		expect(screen.getByText('Send this resume to Ollama?')).toBeTruthy();
+		expect(screen.getByText(/gemma3:cloud runs outside this machine through Ollama/)).toBeTruthy();
+
+		await fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+		expect(submitReanalyze).not.toHaveBeenCalled();
+
+		await fireEvent.click(screen.getByRole('button', { name: 'Reanalyze' }));
+		await fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
+		await vi.waitFor(() => {
+			expect(submitReanalyze).toHaveBeenCalledWith('report-1', 'gemma3:cloud', 'ollama');
+		});
 	});
 
 	it('deletes the report after confirmation and returns to the list', async () => {

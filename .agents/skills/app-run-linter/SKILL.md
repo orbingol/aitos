@@ -30,8 +30,8 @@ The frontend ESLint hook covers `.js`, `.ts`, and `.svelte`, and installs depend
 ## Backend ruff
 
 ```bash
-COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml scripts/container.sh run --rm backend uv run ruff check src tests
-COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml scripts/container.sh run --rm backend uv run ruff format src tests
+COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml scripts/container.sh run --rm backend uv run ruff check src tests migrations
+COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml scripts/container.sh run --rm backend uv run ruff format src tests migrations
 ```
 
 `pyproject.toml` excludes `src/aitos/api/schemas/generated.py`.

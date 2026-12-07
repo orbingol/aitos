@@ -31,11 +31,15 @@ function onlyCall(calls: FetchCall[]): FetchCall {
 describe('report api', () => {
 	it('analyzeCV posts cvId, jdId, and model', async () => {
 		const { fetchFn, calls } = setup();
-		await expect(analyzeCV('cv/1', 'jd/2', 'llama3', fetchFn)).resolves.toEqual(responseBody);
+		await expect(analyzeCV('cv/1', 'jd/2', 'llama3', 'ollama', fetchFn)).resolves.toEqual(
+			responseBody
+		);
 		const call = onlyCall(calls);
 		expect(call.input).toBe('/api/analyze');
 		expect(call.init?.method).toBe('POST');
-		expect(call.init?.body).toBe(JSON.stringify({ cvId: 'cv/1', jdId: 'jd/2', model: 'llama3' }));
+		expect(call.init?.body).toBe(
+			JSON.stringify({ cvId: 'cv/1', jdId: 'jd/2', model: 'llama3', provider: 'ollama' })
+		);
 	});
 
 	it('listReports gets /api/report', async () => {
@@ -58,11 +62,13 @@ describe('report api', () => {
 
 	it('reanalyzeReport posts the model', async () => {
 		const { fetchFn, calls } = setup();
-		await expect(reanalyzeReport('re/3', 'llama3', fetchFn)).resolves.toEqual(responseBody);
+		await expect(reanalyzeReport('re/3', 'llama3', 'ollama', fetchFn)).resolves.toEqual(
+			responseBody
+		);
 		const call = onlyCall(calls);
 		expect(call.input).toBe('/api/report/re%2F3/reanalyze');
 		expect(call.init?.method).toBe('POST');
-		expect(call.init?.body).toBe(JSON.stringify({ model: 'llama3' }));
+		expect(call.init?.body).toBe(JSON.stringify({ model: 'llama3', provider: 'ollama' }));
 	});
 
 	it('deleteReport deletes an encoded id', async () => {

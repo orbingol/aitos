@@ -7,7 +7,7 @@
 	import RefreshCw from '@lucide/svelte/icons/refresh-cw';
 	import Trash2 from '@lucide/svelte/icons/trash-2';
 	import { ApiError } from '#lib/api/client';
-	import { deleteReport, reanalyzeReport, type Report } from '#lib/api/report';
+	import { deleteReport, type Report } from '#lib/api/report';
 	import ConfirmDialog from '#lib/components/ConfirmDialog.svelte';
 	import PageHeader from '#lib/components/PageHeader.svelte';
 	import ScoreRing from '#lib/components/ScoreRing.svelte';
@@ -18,13 +18,21 @@
 	import { scoreLabel } from '#lib/utils/score';
 	import { cleanAnalysisContent } from '#lib/utils/textCleaner';
 	import { toast } from 'svelte-sonner';
+	import { submitReanalyze } from '../reanalyze';
 
-	let { data }: { data: { report: Report } } = $props();
+	let { data }: { data: { report: Report; remote: boolean; providerLabel: string } } = $props();
 
 	let reportTab = $state('human');
 	let reanalyzing = $state(false);
 	let deleting = $state(false);
 	let deleteOpen = $state(false);
+	let remoteOpen = $state(false);
+
+	const confirmTitle = $derived(`Send this resume to ${data.providerLabel}?`);
+	const confirmDescription = $derived(
+		`${data.report.model} runs outside this machine through ${data.providerLabel}. ` +
+			'The resume text is sent to that provider.'
+	);
 
 	const score = $derived(overallScore(data.report.jsonReport));
 	const human = $derived(humanText(data.report.humanReport));
@@ -41,11 +49,20 @@
 		return cleaned;
 	}
 
-	async function reanalyze() {
+	function requestReanalyze() {
+		if (reanalyzing || deleting) return;
+		if (data.remote) {
+			remoteOpen = true;
+			return;
+		}
+		void runReanalyze();
+	}
+
+	async function runReanalyze() {
 		if (reanalyzing || deleting) return;
 		reanalyzing = true;
 		try {
-			await reanalyzeReport(data.report.id, data.report.model);
+			await submitReanalyze(data.report.id, data.report.model, data.report.provider);
 			toast.success('Report reanalyzed');
 			await invalidate(invalidateKeys.reports);
 		} catch (error) {
@@ -89,7 +106,7 @@
 				<Button
 					type="button"
 					variant="outline"
-					onclick={reanalyze}
+					onclick={requestReanalyze}
 					disabled={reanalyzing || deleting}
 				>
 					<RefreshCw aria-hidden="true" />
@@ -124,6 +141,10 @@
 		<div class="space-y-1">
 			<dt class="text-muted-foreground text-sm">Model</dt>
 			<dd class="font-medium">{data.report.model}</dd>
+		</div>
+		<div class="space-y-1">
+			<dt class="text-muted-foreground text-sm">Provider</dt>
+			<dd class="font-medium">{data.report.provider}</dd>
 		</div>
 		<div class="space-y-1">
 			<dt class="text-muted-foreground text-sm">Resume</dt>
@@ -178,6 +199,16 @@
 		<pre class="bg-muted max-h-96 overflow-auto rounded-md p-4 text-sm whitespace-pre-wrap">{data
 				.report.jobDescription.content}</pre>
 	</section>
+
+	<ConfirmDialog
+		bind:open={remoteOpen}
+		title={confirmTitle}
+		description={confirmDescription}
+		confirmLabel="Continue"
+		onConfirm={() => {
+			void runReanalyze();
+		}}
+	/>
 
 	<ConfirmDialog
 		bind:open={deleteOpen}

@@ -32,9 +32,11 @@ publishes port 8080. The other services use the Compose network.
      |-- POST /api/analyze
      |     AnalysisService
      |       +--> PromptBuilder
-     |       +--> Analyzer --> Ollama
+     |       +--> ProviderRegistry
+     |             +--> OllamaGateway --> Ollama
+     |             +--> OpenAICompatGateway --> optional server
      |       +--> ResponseParser
-     |       +--> SQLite table reports
+     |       +--> SQLite table reports (includes provider)
      |
      v
    JSON, back through nginx to the browser
@@ -64,10 +66,14 @@ process.
   default it calls the Tika gateway at ``http://tika:9998``. See
   :doc:`extraction`.
 - **AnalysisService** loads the stored resume and job description, asks
-  **PromptBuilder** for the prompt, and asks **Analyzer** to run it.
-- **Analyzer** calls the Ollama gateway at ``http://ollama:11434`` (unless
-  you point ``OLLAMA_URL`` somewhere else) and hands the reply to
-  **ResponseParser**.
+  **PromptBuilder** for the prompt, and asks **ProviderRegistry** for the
+  provider named on the request. The default id is ``ollama``.
+- **ProviderRegistry** holds **OllamaGateway** and, when
+  ``OPENAI_COMPAT_URL`` is set, **OpenAICompatGateway**. See
+  :doc:`providers`.
+- **Analyzer** calls the selected gateway and hands the reply to
+  **ResponseParser**. Ollama's default URL is ``http://ollama:11434``
+  unless ``OLLAMA_URL`` points somewhere else.
 - **ResponseParser** takes the first JSON object in the reply as the scores
   and treats the text after it as the human report.
 - **SQLite** stores the resume text, the job description, and the report.
@@ -77,7 +83,9 @@ process.
 On startup the API waits for Tika, creates the SQLite file if needed, and
 runs the migrations before it listens. The container is marked healthy when
 ``/health`` answers. That response reports the database, Tika, and Ollama as
-separate flags. nginx starts the site after the container is healthy, which
+separate flags, and adds a ``providers`` map for every configured provider.
+A provider other than Ollama can be down without changing those three
+flags. nginx starts the site after the container is healthy, which
 can be before a model is pulled.
 
 The model name you pick in **New Analysis** is the name sent to Ollama.
@@ -89,8 +97,9 @@ the web app sends. :doc:`prompts-and-models` covers that split.
 **Reanalyze** loads the same resume and job description rows, so a text edit
 you saved is included, and updates that report row.
 
-The CLI uses the extractor, the prompt files, and Ollama directly. It does
-not go through nginx, and it does not write SQLite:
+The CLI uses the extractor, the prompt files, and the same provider registry.
+It does not go through nginx, and it does not write SQLite. ``--provider``
+selects the id. The default is ``ollama``:
 
 ::
 
@@ -98,7 +107,7 @@ not go through nginx, and it does not write SQLite:
      |
      +--> ExtractorService --> Tika, or a local reader
      +--> prompt YAML
-     +--> Analyzer --> Ollama
+     +--> ProviderRegistry --> Ollama, or an OpenAI-compatible server
      +--> ResponseParser
      |
      v
@@ -112,4 +121,5 @@ Tika and Ollama by the same hostnames as the API. See
 .. seealso::
 
    Settings that change the URLs: :doc:`configuration`.
+   Cloud models and another server: :doc:`providers`.
    Calling the HTTP API: :doc:`rest-api`.

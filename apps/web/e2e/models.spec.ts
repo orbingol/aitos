@@ -1,11 +1,16 @@
 import { expect, test } from '@playwright/test';
 import { gotoSection, openApp } from './helpers';
 
-test('lists the mock Ollama models', async ({ page }) => {
+test('lists models for Ollama and the OpenAI-compatible provider', async ({ page }) => {
 	await openApp(page);
 	await gotoSection(page, 'Manage AI Models');
 
-	await expect(page.getByRole('heading', { name: 'Installed models' })).toBeVisible();
-	await expect(page.getByRole('heading', { name: 'gemma3:latest', exact: true })).toBeVisible();
-	await expect(page.getByRole('heading', { name: 'qwen3:latest', exact: true })).toBeVisible();
+	const ollama = page.getByRole('region', { name: 'Ollama' });
+	await expect(ollama.getByRole('heading', { name: 'gemma3:latest', exact: true })).toBeVisible();
+	await expect(ollama.getByRole('heading', { name: 'qwen3:latest', exact: true })).toBeVisible();
+
+	const compatible = page.getByRole('region', { name: 'OpenAI-compatible' });
+	await expect(compatible.getByRole('heading', { name: 'mock-compat', exact: true })).toBeVisible();
+	await expect(compatible.getByRole('button', { name: 'Install', exact: true })).toHaveCount(0);
+	await expect(compatible.getByRole('button', { name: /^Delete / })).toHaveCount(0);
 });

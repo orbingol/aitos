@@ -16,6 +16,7 @@ from aitos.services.errors import (
     EmptyTextError,
     ExtractionFailedError,
     InputFileError,
+    ProviderOperationError,
     UnsupportedFileError,
 )
 
@@ -80,6 +81,7 @@ class ErrorHandlers:
             app: Application that should render errors as ``{"error": "..."}``.
         """
         app.add_exception_handler(AppError, self.app_error)
+        app.add_exception_handler(ProviderOperationError, self.provider_operation)
         for error_type in _CLIENT_EXTRACTION_ERRORS:
             app.add_exception_handler(error_type, self.extraction_rejected)
         app.add_exception_handler(ExtractionFailedError, self.extraction_failed)
@@ -98,6 +100,18 @@ class ErrorHandlers:
             The error body, using the exception message and status.
         """
         return JSONResponse({"error": exc.message}, status_code=exc.status_code)
+
+    async def provider_operation(self, request: Request, exc: ProviderOperationError) -> JSONResponse:
+        """Render a refused provider operation as status 409.
+
+        Args:
+            request: Request being handled.
+            exc: Pull or delete that this provider cannot perform.
+
+        Returns:
+            The error body, with the exception text.
+        """
+        return JSONResponse({"error": str(exc)}, status_code=409)
 
     async def extraction_rejected(self, request: Request, exc: Exception) -> JSONResponse:
         """Render a rejected upload as status 400.
