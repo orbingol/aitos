@@ -44,9 +44,7 @@
 	let confirmOpen = $state(false);
 
 	const choices = $derived(modelChoices(data.groups));
-	const modelItems = $derived(
-		choices.map((choice) => ({ value: choice.key, label: choice.name }))
-	);
+	const modelItems = $derived(choices.map((choice) => ({ value: choice.key, label: choice.name })));
 	const selected = $derived(choices.find((choice) => choice.key === selectedKey) ?? null);
 	const selectedCv = $derived(data.cvs.find((cv) => cv.id === selectedCvId) ?? null);
 	const selectedJd = $derived(data.jds.find((jd) => jd.id === selectedJdId) ?? null);
@@ -59,7 +57,7 @@
 	const confirmDescription = $derived(
 		selected
 			? `${selected.name} runs outside this machine through ${selected.providerLabel}. ` +
-				'The resume text is sent to that provider.'
+					'The resume text is sent to that provider.'
 			: 'This model runs outside this machine. The resume text is sent to that provider.'
 	);
 

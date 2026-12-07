@@ -398,8 +398,11 @@ describe('models page', () => {
 			return { models: [model] };
 		});
 
-		let resolvePull: (value: { success: boolean; message: string; status: string }) => void =
-			() => {};
+		let resolvePull: (value: {
+			success: boolean;
+			message: string;
+			status: string;
+		}) => void = () => {};
 		pullModel.mockImplementation(
 			() =>
 				new Promise((resolve) => {
@@ -516,7 +519,9 @@ describe('models page', () => {
 
 		await fireEvent.click(screen.getByRole('button', { name: 'Delete gemma4:e4b' }));
 		expect(screen.getByRole('alertdialog')).toBeTruthy();
-		expect(screen.getByText('gemma4:e4b will be removed from Ollama on this machine.')).toBeTruthy();
+		expect(
+			screen.getByText('gemma4:e4b will be removed from Ollama on this machine.')
+		).toBeTruthy();
 		const confirm = screen.getByRole('button', { name: (name) => name === 'Delete' });
 		expect(confirm.className).toContain('text-destructive');
 

@@ -230,7 +230,10 @@
 				{#if section.provider.canPull}
 					<Card>
 						<CardHeader>
-							<h3 id={`install-${section.provider.id}`} class="text-lg font-semibold tracking-tight">
+							<h3
+								id={`install-${section.provider.id}`}
+								class="text-lg font-semibold tracking-tight"
+							>
 								Install a model
 							</h3>
 						</CardHeader>
