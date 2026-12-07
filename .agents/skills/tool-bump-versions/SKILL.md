@@ -23,6 +23,7 @@ Files:
 - [`.github/workflows/pre-commit.yml`](../../../.github/workflows/pre-commit.yml)
 - [`.github/workflows/release-wheel.yml`](../../../.github/workflows/release-wheel.yml)
 - [`.github/workflows/build-docs.yml`](../../../.github/workflows/build-docs.yml)
+- [`.github/workflows/zizmor.yml`](../../../.github/workflows/zizmor.yml)
 
 Each action is pinned as `uses: owner/repo@<40-hex-sha> # vX.Y.Z`. Update the SHA and the version comment together. Keep the SHA pin.
 
@@ -32,6 +33,15 @@ For each `uses` line:
 2. Resolve that tag to a commit: `gh api repos/<owner>/<repo>/git/ref/tags/<tag> --jq .object.sha`
 3. If the object type is `tag` (annotated), follow it once: `gh api repos/<owner>/<repo>/git/tags/<sha> --jq .object.sha`
 4. Replace the SHA and set the comment to that tag.
+
+[`.github/dependabot.yml`](../../../.github/dependabot.yml) opens one grouped pull request a week for these action SHAs, after a 7-day cooldown.
+Review that pull request. When you bump a pin by hand, still update the SHA and the version comment together.
+
+Keep these three on the same zizmor release:
+
+- the `zizmorcore/zizmor-pre-commit` `rev` in [`.pre-commit-config.yaml`](../../../.pre-commit-config.yaml)
+- the `version:` input in [`.github/workflows/zizmor.yml`](../../../.github/workflows/zizmor.yml)
+- the `ghcr.io/zizmorcore/zizmor` tag in [`app-run-linter`](../app-run-linter/SKILL.md)
 
 ## Pre-commit
 

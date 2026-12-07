@@ -57,6 +57,30 @@ repos:
       # Format Python under src, tests, and migrations.
       - id: ruff-format
         files: ^(src|tests|migrations)/
+  - repo: https://github.com/zizmorcore/zizmor-pre-commit
+    # Keep this rev, the version input in .github/workflows/zizmor.yml,
+    # and the ghcr.io/zizmorcore/zizmor tag in app-run-linter on the same zizmor release.
+    rev: v1.33.1
+    hooks:
+      # Offline. Fail on medium severity and medium confidence or higher.
+      - id: zizmor
+        args:
+          - --no-progress
+          - --offline
+          - --min-severity
+          - medium
+          - --min-confidence
+          - medium
+      # Offline. The release workflow is held to the pedantic persona.
+      - id: zizmor
+        alias: zizmor-release
+        name: zizmor (release)
+        files: ^\.github/workflows/release-wheel\.yml$
+        args:
+          - --no-progress
+          - --offline
+          - --persona
+          - pedantic
   - repo: local
     hooks:
       # docker compose config in docker:29.10.1-cli. Skips when the Docker CLI is absent.

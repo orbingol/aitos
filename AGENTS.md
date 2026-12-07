@@ -141,6 +141,9 @@ The spec is served at `/api/openapi.json` and `/api/openapi.yaml`.
 - `tests/fixtures/cli/` — CLI fixtures
 - `.examples/data/` — sample resumes and job descriptions
 - `.github/workflows/release-wheel.yml` — wheel and sdist on a published GitHub release
+- `.github/workflows/zizmor.yml` — zizmor SARIF upload to the Security tab
+- `.github/zizmor.yml` — hash-pin policy for every action
+- `.github/dependabot.yml` — weekly grouped GitHub Actions updates with a 7-day cooldown
 - `contracts/openapi.yaml` — the published OpenAPI 3.2 contract
 - `src/aitos/migrations/` — Alembic revisions packaged with the wheel. `aitos db create` and `aitos db upgrade` apply them
 - `apps/web/src/routes/` — SvelteKit pages
@@ -201,6 +204,8 @@ The spec is served at `/api/openapi.json` and `/api/openapi.yaml`.
   ```
 
 - Workflows: `actionlint` in a container, as described in `app-run-linter`
+- zizmor: the pre-commit hooks fail on medium severity and medium confidence or higher, and on any pedantic finding in `release-wheel.yml`.
+  `.github/workflows/zizmor.yml` uploads every finding to the Security tab. Run the offline audit as described in `app-run-linter`.
 - Production smoke: `COMPOSE_FILE=docker-compose.yml scripts/container.sh up --build`.
   Open <http://localhost:8080>, reload a deep link, and run one analysis.
   Open <http://localhost:8080/api/docs> and <http://localhost:8080/docs/>.
@@ -212,20 +217,23 @@ GitHub Actions: [`.github/workflows/tests-webapp.yml`](.github/workflows/tests-w
 [`.github/workflows/tests-wheel.yml`](.github/workflows/tests-wheel.yml),
 [`.github/workflows/pre-commit.yml`](.github/workflows/pre-commit.yml),
 [`.github/workflows/build-docs.yml`](.github/workflows/build-docs.yml),
-and [`.github/workflows/release-wheel.yml`](.github/workflows/release-wheel.yml).
+[`.github/workflows/release-wheel.yml`](.github/workflows/release-wheel.yml),
+and [`.github/workflows/zizmor.yml`](.github/workflows/zizmor.yml).
 The `build` job in `build-package.yml` builds one wheel with `SETUPTOOLS_SCM_PRETEND_VERSION=0.0.0`.
 The `test` job installs that wheel and runs the unit tests on Python 3.12, 3.13, 3.14, and 3.15.
 `tests-wheel.yml` is called from that workflow. Its `test` job installs the same wheel on `python:3.12-slim`, `python:3.13-slim`, `python:3.14-slim`, and `python:3.15-slim`.
 The checks are `aitos --version`, `aitos analyze --help`, the prompts resource, `import fastapi` failing, and `aitos setup --check` exiting non-zero and mentioning Ollama.
 `app-build-cli-wheel` runs those checks locally, plus a check of the wheel's files, license, and metadata against the source tree.
 `release-wheel.yml` builds the wheel and sdist with `uv` and uploads the wheel, the sdist, and `SHA256SUMS` with `gh release upload` on a published release.
+`zizmor.yml` runs the online audits and uploads SARIF. It does not fail the workflow on findings.
+`.github/dependabot.yml` opens one grouped pull request a week for the action pins, after a 7-day cooldown.
 `workflow_dispatch` takes a `version` input and does not upload.
 
 ## Skills
 
 - `app-start-dev-server` — start, logs, stop, and rebuild after a lockfile change. The dev set includes the docs service on port 3002
 - `app-run-tests` — `scripts/run-tests.sh`, pytest markers, frontend Vitest, Playwright, and the Python 3.12 to 3.15 matrix
-- `app-run-linter` — pre-commit, ruff `D`, doc8, ESLint, actionlint
+- `app-run-linter` — pre-commit, ruff `D`, doc8, ESLint, actionlint, zizmor
 - `app-build-docs` — build the Sphinx guide through V11, serve it on port 3002 and at `/docs/`, add a page, and follow the Google docstring rules
 - `app-manage-database` — Alembic upgrade, a new revision, resetting the data volume
 - `app-regenerate-api-models` — edit the OpenAPI 3.2 contract, regenerate Pydantic models for Python 3.12, and run `gen:api`

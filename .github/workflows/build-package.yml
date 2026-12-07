@@ -102,4 +102,4 @@ jobs:
 
   wheel:
     needs: build
-    uses: ./.github/workflows/tests-wheel.yml
+    uses: ./.github/workflows/tests-wheel.yml # zizmor: ignore[self-repository] actionlint 1.7.12 rejects the $/ syntax

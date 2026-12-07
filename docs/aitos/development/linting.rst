@@ -40,6 +40,9 @@ The hooks in ``.pre-commit-config.yaml`` are:
 - ``docker compose config``, which skips inside the lint image because that
   image has no Docker CLI (GitHub Actions runs it)
 - ESLint for ``apps/web`` through ``scripts/pre-commit-eslint.sh``
+- zizmor, offline, failing at medium severity and medium confidence or higher
+- zizmor again, with the pedantic persona, only on
+  ``.github/workflows/release-wheel.yml``
 
 ``check-yaml`` skips ``docker-compose.dev.yml`` and ``docker-compose.test.yml``
 because those files use Compose tags PyYAML does not know. The ruff hook
@@ -136,8 +139,47 @@ The workflows are :repo:`.github/workflows/tests-webapp.yml`,
 :repo:`.github/workflows/build-package.yml`,
 :repo:`.github/workflows/tests-wheel.yml`,
 :repo:`.github/workflows/pre-commit.yml`,
-:repo:`.github/workflows/release-wheel.yml`, and
-:repo:`.github/workflows/build-docs.yml`.
+:repo:`.github/workflows/release-wheel.yml`,
+:repo:`.github/workflows/build-docs.yml`, and
+:repo:`.github/workflows/zizmor.yml`.
+
+zizmor
+------
+
+Two pre-commit hooks run zizmor offline, so the lint service and
+:repo:`.github/workflows/pre-commit.yml` fail on the same findings.
+The first hook reports medium severity and medium confidence or higher,
+across every workflow, :repo:`.github/dependabot.yml`, and
+``.pre-commit-config.yaml``.
+The second hook is the pedantic persona and only reads
+:repo:`.github/workflows/release-wheel.yml`.
+
+:repo:`.github/workflows/zizmor.yml` runs the online audits and uploads SARIF
+to the repository Security tab. That workflow does not fail on findings.
+A pull request from a fork cannot upload, because that token has no
+``security-events: write``.
+
+:repo:`.github/zizmor.yml` requires a commit SHA for every action.
+:repo:`.github/dependabot.yml` opens one grouped pull request a week for
+those pins, after a seven-day cooldown.
+The reusable workflow call in ``build-package.yml`` stays on ``./``.
+actionlint 1.7.12 rejects the ``$/`` syntax, so that line ignores
+``self-repository``.
+
+You run the same offline audit in a container. opossum does not run this
+one-off image. You use Docker or Apple ``container``.
+
+.. code-block:: bash
+
+   docker run --rm -v "$PWD:/repo" -w /repo \
+     ghcr.io/zizmorcore/zizmor:1.33.1 --offline .
+
+Pass ``GH_TOKEN`` when you want the online audits. Do not print the token.
+
+.. code-block:: bash
+
+   docker run --rm -e GH_TOKEN -v "$PWD:/repo" -w /repo \
+     ghcr.io/zizmorcore/zizmor:1.33.1 .
 
 .. seealso::
 
