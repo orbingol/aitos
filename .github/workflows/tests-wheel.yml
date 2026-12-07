@@ -1,0 +1,55 @@
+# Install the wheel built by build-package.yml. That workflow calls this one.
+
+name: Test wheel
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-26.04
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.12", "3.13", "3.14", "3.15"]
+    steps:
+      - name: Download the wheel
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          name: wheel
+          path: dist
+
+      - name: Install the wheel and smoke test the CLI
+        run: |
+          docker run --rm --interactive \
+            --volume "$PWD/dist:/src/dist:ro" \
+            "python:${{ matrix.python }}-slim" \
+            sh -s <<'EOF'
+          set -eu
+          pip install /src/dist/aitos-*.whl
+          aitos --version
+          aitos analyze --help
+          python -c "import importlib.resources as r; assert (r.files('aitos')/'prompts'/'cv-analyzer-default.yaml').is_file()"
+          if python -c "import fastapi" >/dev/null 2>&1; then
+            echo "fastapi imported from the base install" >&2
+            exit 1
+          fi
+          setup_status=0
+          setup_output="$(aitos setup --check 2>&1)" || setup_status=$?
+          if [ "$setup_status" -eq 0 ]; then
+            echo "aitos setup --check exited 0" >&2
+            printf '%s\n' "$setup_output" >&2
+            exit 1
+          fi
+          case "$setup_output" in
+            *Ollama*) ;;
+            *)
+              echo "aitos setup --check output did not mention Ollama" >&2
+              printf '%s\n' "$setup_output" >&2
+              exit 1
+              ;;
+          esac
+          EOF

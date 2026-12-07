@@ -43,8 +43,9 @@ COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml scripts/container.sh exec
 
 ## Python matrix
 
-GitHub Actions job `python-matrix` in `.github/workflows/tests-app.yml` runs the same unit tests on Python 3.12, 3.13, 3.14, and 3.15.
-The job uses `uv run --frozen --extra server pytest -m "not integration"` with `AITOS_SKIP_TIKA_WAIT=1`.
+GitHub Actions job `build` in `.github/workflows/build-package.yml` builds one wheel.
+The `test` job installs that wheel and runs the same unit tests on Python 3.12, 3.13, 3.14, and 3.15.
+It uses `uv run --no-sync pytest -m "not integration"` with `AITOS_SKIP_TIKA_WAIT=1`.
 
 On this machine, for each `v` in 3.12, 3.13, 3.14, and 3.15:
 

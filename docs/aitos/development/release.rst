@@ -43,7 +43,7 @@ the UI, and the docs. ``uv build`` stays in the command above.
 Smoke test
 ----------
 
-You repeat the smoke test in ``python:3.12-slim`` and in ``python:3.15-slim``.
+You repeat the smoke test on Python 3.12, 3.13, 3.14, and 3.15.
 The install happens inside the container. ``aitos setup --check`` is part of
 that script. It is expected to exit non-zero and to mention Ollama, because
 the slim image has no Ollama daemon.
@@ -75,18 +75,20 @@ the slim image has no Ollama daemon.
    esac
    EOF
 
-You run the same script with ``python:3.15-slim`` in place of
-``python:3.12-slim``. The checks are:
+You run the same script with ``python:3.13-slim``, ``python:3.14-slim``, and
+``python:3.15-slim`` in place of ``python:3.12-slim``. The checks are:
 
 - ``aitos --version`` and ``aitos analyze --help`` succeed
 - ``aitos/prompts/cv-analyzer-default.yaml`` is in the installed package
 - ``import fastapi`` fails
 - ``aitos setup --check`` exits non-zero and its output mentions Ollama
 
-The ``wheel`` job in :repo:`.github/workflows/tests-app.yml` runs ``uv build``
-with ``SETUPTOOLS_SCM_PRETEND_VERSION=0.0.0`` on ``ubuntu-26.04``, then runs
-this smoke test with ``docker run`` on those two images. It does not upload
-the artifacts.
+The ``build`` job in :repo:`.github/workflows/build-package.yml` runs
+``uv build`` with ``SETUPTOOLS_SCM_PRETEND_VERSION=0.0.0`` on ``ubuntu-26.04``.
+:repo:`.github/workflows/tests-wheel.yml` is called from that workflow. Its
+``test`` job installs that same wheel with ``docker run`` on
+``python:3.12-slim``, ``python:3.13-slim``, ``python:3.14-slim``, and
+``python:3.15-slim``. It does not publish the wheel.
 
 Publish
 -------

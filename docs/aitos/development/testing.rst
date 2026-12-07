@@ -131,9 +131,10 @@ and ``apps/web/src/lib/api/schema.d.ts``.
 Python matrix
 -------------
 
-``requires-python`` is ``>=3.12``. Images use 3.12. The ``python-matrix`` job
-in :repo:`.github/workflows/tests-app.yml` runs the unit tests on 3.12, 3.13,
-3.14, and 3.15. For each ``v``:
+``requires-python`` is ``>=3.12``. Images use 3.12. The ``build`` job in
+:repo:`.github/workflows/build-package.yml` builds one wheel. The ``test``
+job installs that wheel and runs the unit tests on 3.12, 3.13, 3.14, and
+3.15. For each ``v``:
 
 .. code-block:: bash
 

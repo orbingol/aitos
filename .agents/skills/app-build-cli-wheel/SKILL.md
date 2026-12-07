@@ -105,10 +105,10 @@ container run --rm -v "$PWD/dist:/dist:ro" \
 ## Smoke test
 
 [`scripts/smoke_test.sh`](scripts/smoke_test.sh) installs the wheel in a clean image without Ollama, Tika, or the `[server]` extra.
-Run it on the lowest and the highest supported Python:
+Run it on each supported Python:
 
 ```bash
-for image in python:3.12-slim python:3.15-slim; do
+for image in python:3.12-slim python:3.13-slim python:3.14-slim python:3.15-slim; do
   container run --rm -v "$PWD/dist:/dist:ro" \
     -v "$PWD/.agents/skills/app-build-cli-wheel/scripts/smoke_test.sh:/smoke_test.sh:ro" \
     "$image" sh /smoke_test.sh || break
@@ -127,7 +127,8 @@ It checks:
 - `aitos serve` exits 1 and points to `aitos[server]`
 - `aitos setup --check` exits non-zero and mentions Ollama
 
-It ends with `smoke test passed`. The `wheel` job in `.github/workflows/tests-app.yml` runs a shorter form of these checks.
+It ends with `smoke test passed`. `build-package.yml` builds one wheel, and the `test` job in `.github/workflows/tests-wheel.yml`
+installs that wheel and runs a shorter form of these checks on Python 3.12, 3.13, 3.14, and 3.15.
 
 [`scripts/smoke_test_server.sh`](scripts/smoke_test_server.sh) installs the same wheel with the `[server]` extra on `python:3.12-slim`.
 It checks that `aitos db check` reports a missing database without creating the file, that `aitos db create` creates the schema,

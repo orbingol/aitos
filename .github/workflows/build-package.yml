@@ -1,0 +1,101 @@
+# Build one wheel, run the unit tests from it, and hand that file to the wheel smoke tests.
+
+name: Build package
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - 'tests/**'
+      - 'pyproject.toml'
+      - 'uv.lock'
+      - 'alembic.ini'
+      - 'MANIFEST.in'
+      - 'LICENSE'
+      - 'README.md'
+      - 'README.project.md'
+      - '.github/workflows/build-package.yml'
+      - '.github/workflows/tests-wheel.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - 'tests/**'
+      - 'pyproject.toml'
+      - 'uv.lock'
+      - 'alembic.ini'
+      - 'MANIFEST.in'
+      - 'LICENSE'
+      - 'README.md'
+      - 'README.project.md'
+      - '.github/workflows/build-package.yml'
+      - '.github/workflows/tests-wheel.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-package-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-26.04
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          # Default cache saves need actions: write. This workflow grants contents: read only.
+          enable-cache: false
+
+      - name: Build the wheel
+        env:
+          SETUPTOOLS_SCM_PRETEND_VERSION: "0.0.0"
+        run: uv build
+
+      - name: Upload the wheel
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: wheel
+          path: dist/*.whl
+          if-no-files-found: error
+
+  test:
+    needs: build
+    runs-on: ubuntu-26.04
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.12", "3.13", "3.14", "3.15"]
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Download the wheel
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          name: wheel
+          path: dist
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: ${{ matrix.python }}
+          # Default cache saves need actions: write. This workflow grants contents: read only.
+          enable-cache: false
+
+      - name: Run unit tests
+        env:
+          AITOS_SKIP_TIKA_WAIT: "1"
+        run: |
+          uv sync --frozen --extra server --no-install-project
+          uv pip install --no-deps dist/*.whl
+          uv run --no-sync pytest -m "not integration"
+
+  wheel:
+    needs: build
+    uses: ./.github/workflows/tests-wheel.yml
