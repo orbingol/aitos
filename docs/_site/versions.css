@@ -1,0 +1,257 @@
+/* Version picker. Tokens match Furo; the stylesheet does not import furo.css. */
+
+:root {
+  color-scheme: light;
+  --color-brand-primary: #0a4bff;
+  --color-brand-content: #2757dd;
+  --color-background-primary: #fff;
+  --color-background-secondary: #f8f9fb;
+  --color-background-hover: #efeff4;
+  --color-background-border: #eeebee;
+  --color-foreground-primary: #000;
+  --color-foreground-secondary: #5a5c63;
+  --color-foreground-muted: #6b6f76;
+  --font-stack: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
+  --font-stack--monospace: "SFMono-Regular", Menlo, Consolas, Monaco, "Liberation Mono", "Lucida Console", monospace;
+}
+
+body[data-theme="dark"] {
+  color-scheme: dark;
+  --color-brand-primary: #3d94ff;
+  --color-brand-content: #5ca5ff;
+  --color-background-primary: #131416;
+  --color-background-secondary: #1a1c1e;
+  --color-background-hover: #1e2124;
+  --color-background-border: #303335;
+  --color-foreground-primary: #cfd0d0;
+  --color-foreground-secondary: #9ca0a5;
+  --color-foreground-muted: #81868d;
+}
+
+@media (prefers-color-scheme: dark) {
+  body:not([data-theme="light"]) {
+    color-scheme: dark;
+    --color-brand-primary: #3d94ff;
+    --color-brand-content: #5ca5ff;
+    --color-background-primary: #131416;
+    --color-background-secondary: #1a1c1e;
+    --color-background-hover: #1e2124;
+    --color-background-border: #303335;
+    --color-foreground-primary: #cfd0d0;
+    --color-foreground-secondary: #9ca0a5;
+    --color-foreground-muted: #81868d;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--color-background-primary);
+  color: var(--color-foreground-primary);
+  font-family: var(--font-stack);
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.7rem 1.25rem;
+  background: var(--color-background-secondary);
+  border-bottom: 1px solid var(--color-background-border);
+}
+
+.brand {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+  border: 1px solid var(--color-background-border);
+  border-radius: 0.5rem;
+  background: transparent;
+  color: var(--color-foreground-primary);
+  cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.theme-toggle:hover {
+  background: var(--color-background-hover);
+}
+
+.theme-toggle .icon {
+  display: none;
+  width: 1.15rem;
+  height: 1.15rem;
+}
+
+.theme-toggle[data-theme="auto"] .icon-auto,
+.theme-toggle[data-theme="light"] .icon-sun,
+.theme-toggle[data-theme="dark"] .icon-moon {
+  display: block;
+}
+
+main {
+  flex: 1;
+  width: min(46rem, 100%);
+  margin: 0 auto;
+  padding: 2.5rem 1.25rem 3rem;
+}
+
+h1 {
+  margin: 0;
+  font-size: 2rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.subtitle {
+  margin: 0.6rem 0 0;
+  color: var(--color-foreground-secondary);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin: 1.5rem 0 2.25rem;
+}
+
+.actions .btn {
+  flex: 1 1 14rem;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid transparent;
+  border-radius: 0.5rem;
+  padding: 0.85rem 1.15rem;
+  color: var(--color-foreground-primary);
+  font: inherit;
+  line-height: 1.3;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+
+.btn:focus-visible,
+.theme-toggle:focus-visible {
+  outline: 2px solid var(--color-brand-primary);
+  outline-offset: 2px;
+}
+
+.btn-primary {
+  background: var(--color-brand-primary);
+  color: #fff;
+}
+
+.btn-primary:hover {
+  background: var(--color-brand-content);
+}
+
+.btn-secondary {
+  background: transparent;
+  border-color: var(--color-background-border);
+}
+
+.btn-secondary:hover {
+  background: var(--color-background-hover);
+}
+
+.releases h2 {
+  margin: 0 0 0.85rem;
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+
+.versions {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+  gap: 0.75rem;
+}
+
+.btn-version {
+  flex-direction: column;
+  gap: 0.35rem;
+  min-height: 3.25rem;
+  padding: 0.7rem 0.5rem;
+  background: transparent;
+  border-color: var(--color-background-border);
+  font-family: var(--font-stack--monospace);
+  font-size: 0.92rem;
+}
+
+.btn-version:hover {
+  background: var(--color-background-hover);
+}
+
+.version-name {
+  overflow-wrap: anywhere;
+}
+
+.badge {
+  display: inline-block;
+  padding: 0.05rem 0.45rem;
+  border: 1px solid var(--color-background-border);
+  border-radius: 999px;
+  background: var(--color-background-secondary);
+  color: var(--color-foreground-secondary);
+  font-family: var(--font-stack);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.empty {
+  margin: 0;
+  color: var(--color-foreground-muted);
+}
+
+.footer {
+  padding: 1.25rem;
+  color: var(--color-foreground-muted);
+  font-size: 0.9rem;
+}
+
+.footer a {
+  color: var(--color-foreground-muted);
+}
+
+.footer a:hover {
+  color: var(--color-foreground-secondary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn,
+  .theme-toggle {
+    transition: none;
+  }
+}
+
+@media (max-width: 30rem) {
+  h1 {
+    font-size: 1.7rem;
+  }
+}
