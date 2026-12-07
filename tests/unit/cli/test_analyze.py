@@ -107,15 +107,7 @@ class CliHarness:
 
 
 def _analyzer_yaml(model: str) -> str:
-    return (
-        'last_update: "2026-01-25T12:00:00Z"\n'
-        f"model: {model}\n"
-        "tag: latest\n"
-        "prompt: |\n"
-        "  TEST PROMPT\n"
-        "  Resume: {{RESUME}}\n"
-        "  JD: {{JD}}\n"
-    )
+    return f'last_update: "2026-01-25T12:00:00Z"\nmodel: {model}\ntag: latest\nprompt: |\n  TEST PROMPT\n  Resume: {{{{RESUME}}}}\n  JD: {{{{JD}}}}\n'
 
 
 def _write_docx(path: Path, text: str) -> None:

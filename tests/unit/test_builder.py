@@ -105,19 +105,7 @@ async def test_examples_use_the_bash_format(tmp_path: Path) -> None:
         ExamplePair(index=2, cv=first_cv, job=first_job),
         ExamplePair(index=4, cv=second_cv, job=second_job),
     ]
-    expected = (
-        "\n=== EXAMPLE 2 ===\n\n"
-        "-- CV 2 --\n"
-        "First CV\n\n"
-        "-- JOB 2 --\n"
-        "First job\n\n"
-        "\n=== EXAMPLE 4 ===\n\n"
-        "-- CV 4 --\n"
-        "Second CV\n\n"
-        "-- JOB 4 --\n"
-        "Line A\n\n"
-        "Line B\n\n"
-    )
+    expected = "\n=== EXAMPLE 2 ===\n\n-- CV 2 --\nFirst CV\n\n-- JOB 2 --\nFirst job\n\n\n=== EXAMPLE 4 ===\n\n-- CV 4 --\nSecond CV\n\n-- JOB 4 --\nLine A\n\nLine B\n\n"
     gateway = FakeOllamaGateway()
 
     with respx.mock():
