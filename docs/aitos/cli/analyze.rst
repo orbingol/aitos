@@ -60,7 +60,9 @@ narrative. You review it yourself. It is not a hiring decision.
        ``aitos.env``, then ``.env``, then the environment. Tika is used when
        the extractor mode selects it. Ollama generates the report.
    * - **Writes**
-     - Nothing on disk. The report goes to stdout.
+     - One UTF-8 text file in the working directory. The default path is
+       ``./ats_report_<YYYY-mm-dd_HH-MM-SS>.txt``. ``--output`` replaces it.
+       The same text is printed on stdout.
    * - **Exit codes**
      - ``0`` success. ``1`` a handled error on stderr. ``2`` a usage error.
 
@@ -74,9 +76,11 @@ When the run finishes, stdout is four parts, in this order:
 2. ``Job description extractor:`` and the reader for the job file.
 3. ``Running ATS analysis with model:`` and the model tag that ran.
 4. The JSON object, then the human-readable report.
+5. ``Output saved to:`` and the report path.
 
 ``--text-only`` keeps the two extractor lines, the model line, and the
-narrative. It skips the JSON.
+narrative. It skips the JSON in both stdout and the file. The file still
+holds the narrative.
 
 The default prompt, ``cv-analyzer-default.yaml``, asks the model for
 ``parsing_clarity_score``, ``keyword_match_score``,
@@ -129,6 +133,7 @@ the flag to keep the prompt's model. The templates and the catalog are
 .. code-block:: bash
 
    aitos analyze resume.pdf job.txt --text-only
+   aitos analyze resume.pdf job.txt --output report.txt
    aitos analyze resume.pdf job.txt --extractor local
    aitos analyze resume.pdf job.txt --model gemma4:e4b
    aitos analyze resume.pdf job.txt --prompt cv-analyzer-gpt-oss.yaml

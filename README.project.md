@@ -3,7 +3,7 @@
 `aitos` scores a resume against a job description with a local Ollama model.
 It can also write a tailored CV from numbered example pairs.
 
-Compare one resume or CV with one job description:
+Compare one resume or CV with one job description. The report is printed and saved in the working directory:
 
 ```bash
 aitos analyze my_cv.docx job_desc.txt

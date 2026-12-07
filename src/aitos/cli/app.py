@@ -1,8 +1,9 @@
 """The aitos command line.
 
 ``analyze`` reads a resume and a job description, asks Ollama for a score, and
-prints the report. ``generate`` reads example pairs and writes a tailored CV.
-``setup`` checks Ollama and Tika and writes the user env file. ``db`` creates
+writes the report in the working directory. ``generate`` reads example pairs
+and writes a tailored CV. ``setup`` checks Ollama and Tika and writes the user
+env file. ``db`` creates
 and migrates the API database. ``serve`` runs the HTTP API when the server
 extra is installed and the database schema is current.
 """
@@ -48,6 +49,12 @@ _DATABASE_INSTALL = "The database dependencies are not installed. Install them w
 
 _ANALYZER_PROMPT = "cv-analyzer-default.yaml"
 _BUILDER_PROMPT = "cv-builder-default.yaml"
+_PROMPT = Annotated[str | None, typer.Option("--prompt", help="Prompt file name or path.")]
+_MODEL = Annotated[str | None, typer.Option("--model", help="Model name, with an optional tag.")]
+_EXTRACTOR = Annotated[ExtractorMode, typer.Option("--extractor", help="Reader: auto, tika, or local.")]
+_POPPLER = Annotated[bool, typer.Option("--poppler", help="Use the local reader.")]
+_TIKA_URL = Annotated[str | None, typer.Option("--tika-url", help="Tika base URL.")]
+_OLLAMA_URL = Annotated[str | None, typer.Option("--ollama-url", help="Ollama base URL.")]
 _RESUME_EMPTY = "Extraction failed: Resulting file is empty"
 _JOB_EMPTY = "Job description extraction failed: Resulting file is empty"
 _RESUME_FORMAT = "Unsupported file format"
@@ -79,12 +86,13 @@ def _root(
         typer.Option("--version", callback=_show_version, is_eager=True, help="Show the version and exit."),
     ] = False,
 ) -> None:
-    """Analyze resumes and build tailored CVs with local models.
+    """Analyze resumes and generate tailored CVs with local models.
 
-    ``analyze`` scores one resume against one job. ``generate`` writes a tailored
-    CV from example pairs. ``setup`` checks Ollama and Tika and writes the user
-    config. ``db`` creates and migrates the API database. ``serve`` runs the
-    HTTP API once that schema is current.
+    ``analyze`` scores one resume against one job and writes the report in the
+    working directory. ``generate`` writes a tailored CV from example pairs.
+    ``setup`` checks Ollama and Tika and writes the user config. ``db`` creates
+    and migrates the API database. ``serve`` runs the HTTP API once that schema
+    is current.
     """
 
 
@@ -171,10 +179,35 @@ def _require_file(path: Path, message: str) -> None:
         raise InputFileError(f"{message}: {path}")
 
 
-def _default_output_path() -> Path:
-    """Return ``./cv_output_<local YYYY-mm-dd_HH-MM-SS>.txt``."""
+def _stamped_output(prefix: str) -> Path:
+    """Return ``./<prefix>_<local YYYY-mm-dd_HH-MM-SS>.txt`` in the working directory.
+
+    Args:
+        prefix: File name before the timestamp, such as ``ats_report`` or ``cv_output``.
+
+    Returns:
+        The path the command writes when ``--output`` is omitted.
+    """
     stamp = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
-    return Path.cwd() / f"cv_output_{stamp}.txt"
+    return Path.cwd() / f"{prefix}_{stamp}.txt"
+
+
+def _write_output(path: Path, text: str) -> None:
+    """Write ``text`` as UTF-8, adding a final newline when it has none.
+
+    Args:
+        path: Destination file. Parent directories are not created.
+        text: Report or CV text.
+
+    Raises:
+        AitosError: The file could not be written. The message names ``path``.
+    """
+    if not text.endswith("\n"):
+        text = f"{text}\n"
+    try:
+        path.write_text(text, encoding="utf-8")
+    except OSError as exc:
+        raise AitosError(f"Could not write {path}: {exc}") from exc
 
 
 async def _read_input(extractor: ExtractorService, path: Path, *, job: bool) -> ExtractionResult:
@@ -191,12 +224,20 @@ async def _read_input(extractor: ExtractorService, path: Path, *, job: bool) -> 
         raise ExtractionFailedError(f"Extraction failed: {exc}") from exc
 
 
-def _print_analysis(result: AnalysisResult, *, text_only: bool) -> None:
+def _analysis_text(result: AnalysisResult, *, text_only: bool) -> str:
+    """Return the report text, JSON and narrative, or the narrative alone.
+
+    Args:
+        result: Scores and narrative from the analyzer.
+        text_only: When true, omit the JSON object.
+
+    Returns:
+        The text written to the report file and printed after the status lines.
+    """
     if text_only:
-        typer.echo(result.human)
-        return
-    typer.echo(json.dumps(result.payload, indent=2, ensure_ascii=False))
-    typer.echo(result.human)
+        return result.human
+    payload = json.dumps(result.payload, indent=2, ensure_ascii=False)
+    return f"{payload}\n{result.human}"
 
 
 class _ReportingExtractor:
@@ -254,6 +295,7 @@ async def _analyze(
     prompt: str | None,
     model: str | None,
     text_only: bool,
+    output: Path | None,
     extractor: ExtractorMode,
     poppler: bool,
     tika_url: str | None,
@@ -278,7 +320,11 @@ async def _analyze(
         typer.echo(f"Resume extractor: {resume_text.backend}")
         typer.echo(f"Job description extractor: {job_text.backend}")
         typer.echo(f"Running ATS analysis with model: {model_name}")
-        _print_analysis(result, text_only=text_only)
+        report = _analysis_text(result, text_only=text_only)
+        typer.echo(report)
+        destination = output if output is not None else _stamped_output("ats_report")
+        _write_output(destination, report)
+        typer.echo(f"Output saved to: {destination}")
     finally:
         await _aclose(gateway)
         await _aclose(getattr(reader, "_tika", None))
@@ -312,8 +358,8 @@ async def _generate(
         model_name = apply_model_override(template, model)
         builder = CvBuilder(_ReportingExtractor(reader, target_job), gateway)
         text = await builder.build(pairs, target_job, story, template, model_name)
-        destination = output if output is not None else _default_output_path()
-        destination.write_text(text, encoding="utf-8")
+        destination = output if output is not None else _stamped_output("cv_output")
+        _write_output(destination, text)
         typer.echo(f"Loaded {len(pairs)} CV+job pair(s)")
         typer.echo(f"Generating CV with model: {model_name}")
         if story is not None:
@@ -328,18 +374,21 @@ async def _generate(
 def analyze(
     resume: Annotated[Path, typer.Argument(help="Resume file.")],
     job: Annotated[Path, typer.Argument(help="Job description file.")],
-    prompt: Annotated[str | None, typer.Option("--prompt", help="Prompt file name or path.")] = None,
-    model: Annotated[str | None, typer.Option("--model", help="Model name, with an optional tag.")] = None,
-    text_only: Annotated[bool, typer.Option("--text-only", help="Print only the human report.")] = False,
-    extractor: Annotated[ExtractorMode, typer.Option("--extractor", help="Reader: auto, tika, or local.")] = "auto",
-    poppler: Annotated[bool, typer.Option("--poppler", help="Use the local reader.")] = False,
-    tika_url: Annotated[str | None, typer.Option("--tika-url", help="Tika base URL.")] = None,
-    ollama_url: Annotated[str | None, typer.Option("--ollama-url", help="Ollama base URL.")] = None,
+    prompt: _PROMPT = None,
+    model: _MODEL = None,
+    text_only: Annotated[bool, typer.Option("--text-only", help="Print and save only the human report.")] = False,
+    output: Annotated[Path | None, typer.Option("--output", help="Where to write the report.")] = None,
+    extractor: _EXTRACTOR = "auto",
+    poppler: _POPPLER = False,
+    tika_url: _TIKA_URL = None,
+    ollama_url: _OLLAMA_URL = None,
 ) -> None:
     """Score a resume against a job description.
 
     Reads both files, fills the analyzer prompt, and prints the model report.
-    Exits 1 when a file, a prompt, or the model call fails.
+    Writes that report to ``--output`` or to
+    ``./ats_report_<local YYYY-mm-dd_HH-MM-SS>.txt``. Exits 1 when a file, a
+    prompt, the model call, or the report write fails.
     """
     try:
         asyncio.run(
@@ -349,6 +398,7 @@ def analyze(
                 prompt=prompt,
                 model=model,
                 text_only=text_only,
+                output=output,
                 extractor=extractor,
                 poppler=poppler,
                 tika_url=tika_url,
@@ -364,13 +414,13 @@ def generate(
     data_dir: Annotated[Path, typer.Argument(help="Directory of cvN and jobN pairs.")],
     target_job: Annotated[Path, typer.Argument(help="Target job description.")],
     story: Annotated[Path | None, typer.Option("--story", help="Optional story file.")] = None,
-    prompt: Annotated[str | None, typer.Option("--prompt", help="Prompt file name or path.")] = None,
-    model: Annotated[str | None, typer.Option("--model", help="Model name, with an optional tag.")] = None,
+    prompt: _PROMPT = None,
+    model: _MODEL = None,
     output: Annotated[Path | None, typer.Option("--output", help="Where to write the CV.")] = None,
-    extractor: Annotated[ExtractorMode, typer.Option("--extractor", help="Reader: auto, tika, or local.")] = "auto",
-    poppler: Annotated[bool, typer.Option("--poppler", help="Use the local reader.")] = False,
-    tika_url: Annotated[str | None, typer.Option("--tika-url", help="Tika base URL.")] = None,
-    ollama_url: Annotated[str | None, typer.Option("--ollama-url", help="Ollama base URL.")] = None,
+    extractor: _EXTRACTOR = "auto",
+    poppler: _POPPLER = False,
+    tika_url: _TIKA_URL = None,
+    ollama_url: _OLLAMA_URL = None,
 ) -> None:
     """Write a tailored CV from example pairs and a target job.
 
