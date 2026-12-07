@@ -28,7 +28,7 @@ named volumes.
 .. code-block:: bash
 
    uv run poe setup-ollama
-   uv run poe cli analyze cv1.docx job1.pdf
+   uv run poe cli analyze my_cv.docx job_desc.txt
 
 ``setup-ollama`` sets ``COMPOSE_PROFILES=init`` and leaves ``COMPOSE_FILE``
 alone. ``cli`` does the same with profile ``tools``. Extra arguments are
@@ -65,7 +65,7 @@ Profiles omit ``COMPOSE_FILE``. They read ``docker-compose.yml``.
 .. code-block:: bash
 
    COMPOSE_PROFILES=tools scripts/container.sh run --rm lint
-   COMPOSE_PROFILES=tools scripts/container.sh run --rm cli analyze cv1.docx job1.pdf
+   COMPOSE_PROFILES=tools scripts/container.sh run --rm cli analyze my_cv.docx job_desc.txt
    COMPOSE_PROFILES=init scripts/container.sh run --rm ollama-init
 
 The dev CLI image mounts ``./src``. You export the dev ``COMPOSE_FILE`` and
@@ -75,7 +75,7 @@ still set the ``tools`` profile:
 
    COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml \
      COMPOSE_PROFILES=tools \
-     scripts/container.sh run --rm cli analyze cv1.docx job1.pdf
+     scripts/container.sh run --rm cli analyze my_cv.docx job_desc.txt
 
 ``AITOS_CLI_DATA`` is the host directory mounted at ``/data``. When it is
 unset, Compose uses the named volume ``cli_data``.

@@ -82,7 +82,7 @@ which is the tag the default setup pulls:
 
 .. code-block:: bash
 
-   docker compose run --rm cli analyze cv1.docx job2.txt \
+   docker compose run --rm cli analyze my_cv.docx job_desc.txt \
      --prompt cv-analyzer-qwen.yaml --model gemma4:31b
 
 ``AITOS_PROMPTS_DIR`` (alias ``PROMPTS_DIR``) replaces the packaged directory

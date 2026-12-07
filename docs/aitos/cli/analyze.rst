@@ -19,10 +19,9 @@ uses the named volume ``cli_data``.
 
 .. code-block:: bash
 
-   docker compose --profile tools run --rm cli analyze cv1.docx job2.txt
+   docker compose --profile tools run --rm cli analyze my_cv.docx job_desc.txt
 
-Point the mount at your own directory when the samples are not the files
-you want:
+Point the mount at the folder that holds the files:
 
 .. code-block:: bash
 
@@ -37,7 +36,7 @@ with ``uv sync --all-extras``.
 
 .. code-block:: bash
 
-   uv run poe cli analyze cv1.docx job2.txt
+   uv run poe cli analyze my_cv.docx job_desc.txt
 
 .. important::
 

@@ -36,10 +36,10 @@ unset, Compose uses the named volume ``cli_data``.
 
 .. code-block:: bash
 
-   docker compose --profile tools run --rm cli analyze cv1.docx job2.txt
+   docker compose --profile tools run --rm cli analyze my_cv.docx job_desc.txt
    docker compose --profile tools run --rm cli --help
 
-``cv1.docx`` and ``job2.txt`` are paths inside the mount. The service depends
+``my_cv.docx`` and ``job_desc.txt`` are paths inside the mount. The service depends
 on Tika and Ollama, so the first run starts those containers too.
 
 .. important::
@@ -64,7 +64,7 @@ to ``aitos``.
 .. code-block:: bash
 
    uv sync --all-extras
-   uv run poe cli analyze cv1.docx job2.txt
+   uv run poe cli analyze my_cv.docx job_desc.txt
 
 ``uv run poe cli`` is the source form of the Docker command above. It does
 not set ``COMPOSE_FILE``. With that variable unset, you get the production

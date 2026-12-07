@@ -5,11 +5,11 @@ You see how a resume file becomes the text that scoring uses, and which
 reader runs. Job descriptions you paste in the web app are stored as you
 typed them. The CLI extracts a job file the same way it extracts a resume.
 
-Run a sample after the stack is up:
+Score one resume after the stack is up:
 
 .. code-block:: bash
 
-   docker compose run --rm cli analyze cv1.docx job2.txt
+   docker compose run --rm cli analyze my_cv.docx job_desc.txt
 
 The first lines name the reader:
 
@@ -18,7 +18,7 @@ The first lines name the reader:
    Resume extractor: tika
    Job description extractor: text
 
-``cv1.docx`` goes through Tika. ``job2.txt`` is plain text, so the reader is
+``my_cv.docx`` goes through Tika. ``job_desc.txt`` is plain text, so the reader is
 ``text`` even when Tika is enabled. The label is ``tika``, ``local``, or
 ``text``.
 
@@ -40,12 +40,12 @@ extraction fails, the upload fails. The CLI default is different: see below.
 From source with uv and poe
 ---------------------------
 
-``uv run poe up --prod`` uses that same Compose setting. To run the sample
+``uv run poe up --prod`` uses that same Compose setting. To run that command
 through the ``cli`` task:
 
 .. code-block:: bash
 
-   uv run poe cli analyze cv1.docx job2.txt
+   uv run poe cli analyze my_cv.docx job_desc.txt
 
 A ``.env`` file, or the environment of ``aitos serve``, can set
 ``TIKA_ENABLE`` and ``TIKA_URL`` when you run the API outside Compose. See

@@ -44,17 +44,17 @@ AITOS_CLI_DATA=./my-files COMPOSE_PROFILES=tools scripts/container.sh run --rm c
 ```
 
 ```bash
-COMPOSE_PROFILES=tools scripts/container.sh run --rm cli build . job2.txt
+COMPOSE_PROFILES=tools scripts/container.sh run --rm cli build . job_desc.txt
 ```
 
 Working tree:
 
 ```bash
-COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml COMPOSE_PROFILES=tools scripts/container.sh run --rm cli analyze cv1.docx job2.txt
+COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml COMPOSE_PROFILES=tools scripts/container.sh run --rm cli analyze my_cv.docx job_desc.txt
 ```
 
 ```bash
-COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml COMPOSE_PROFILES=tools scripts/container.sh run --rm cli build . job2.txt
+COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml COMPOSE_PROFILES=tools scripts/container.sh run --rm cli build . job_desc.txt
 ```
 
 `run` starts Tika and Ollama when they are not already up.

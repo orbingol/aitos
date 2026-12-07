@@ -19,7 +19,7 @@ container is ``/data``, so ``.`` is the mounted data directory.
 
 .. code-block:: bash
 
-   docker compose --profile tools run --rm cli build . job2.txt
+   docker compose --profile tools run --rm cli build . job_desc.txt
 
 The file lands in that same directory. You find
 ``cv_output_<YYYY-mm-dd_HH-MM-SS>.txt`` in the folder you set as
@@ -36,7 +36,7 @@ From source with uv and poe
 .. code-block:: bash
 
    uv sync --all-extras
-   uv run poe cli build . job2.txt
+   uv run poe cli build . job_desc.txt
 
 ``uv run poe cli`` is the source form of
 ``docker compose --profile tools run --rm cli``.

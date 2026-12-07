@@ -1,8 +1,8 @@
 CLI quickstart
 ==============
 
-You score one resume against one job description from the terminal, using the
-samples in the repository. The same command can print only the written report.
+You score one resume against one job description from the terminal. The same
+command can print only the written report.
 
 With Docker
 -----------
@@ -42,14 +42,14 @@ then the written report. ``job_desc.txt`` is plain text, so its reader is
 
 .. code-block:: bash
 
-   docker compose run --rm cli analyze cv1.docx job2.txt --text-only
+   docker compose run --rm cli analyze my_cv.docx job_desc.txt --text-only
 
 ``--model`` selects a tag that is already pulled. A bare name gets ``:latest``.
 ``gemma4:31b`` is the tag in the default prompt.
 
 .. code-block:: bash
 
-   docker compose run --rm cli analyze cv1.docx job2.txt --model gemma4:e4b
+   docker compose run --rm cli analyze my_cv.docx job_desc.txt --model gemma4:e4b
 
 Other flags you will use immediately:
 
@@ -67,12 +67,11 @@ Exit codes are 0 on success, 1 when the command fails (the message goes to
 stderr), and 2 on a usage error.
 
 ``build`` reads numbered ``cvN`` and ``jobN`` pairs and writes a tailored CV.
-The sample directory is four pairs. The target job is a separate file, and it
-can be one of those samples:
+The target job is a separate file:
 
 .. code-block:: bash
 
-   docker compose run --rm cli build . job2.txt
+   docker compose run --rm cli build . job_desc.txt
 
 The command writes ``cv_output_<YYYY-mm-dd_HH-MM-SS>.txt`` in the working
 directory, which is the mounted host folder. ``--output tailored.txt`` changes
@@ -89,10 +88,10 @@ command above:
 
 .. code-block:: bash
 
-   uv run poe cli analyze cv1.docx job2.txt
+   uv run poe cli analyze my_cv.docx job_desc.txt
 
-That is ``docker compose run --rm cli analyze cv1.docx job2.txt``.
-``uv run poe cli build . job2.txt`` is the tailored-CV command. Set
+That is ``docker compose run --rm cli analyze my_cv.docx job_desc.txt``.
+``uv run poe cli build . job_desc.txt`` is the tailored-CV command. Set
 ``AITOS_CLI_DATA`` in the environment the same way as in the Docker section.
 
 ``aitos setup`` checks Ollama and Tika and can write the CLI env file.
