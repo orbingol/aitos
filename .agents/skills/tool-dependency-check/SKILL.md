@@ -28,7 +28,9 @@ A missing `command -v` or a failing `docker compose version` means that tool is 
 
 ## Required
 
-- `git` — `tool-commit-changes`. Install from [git-scm.com/downloads](https://git-scm.com/downloads). On macOS, Xcode Command Line Tools (`xcode-select --install`).
+- `git` 2.31 or later — `tool-commit-changes` and `tool-manage-worktrees`.
+  `scripts/worktree.sh` and `scripts/lib/worktree-env.sh` use `git rev-parse --path-format`, which landed in 2.31.
+  Install from [git-scm.com/downloads](https://git-scm.com/downloads). On macOS, Xcode Command Line Tools (`xcode-select --install`).
 - `gh` — `tool-bump-versions` and pull requests. Install from [cli.github.com](https://cli.github.com/). On macOS, `brew install gh`, then `gh auth login`.
 - `docker compose` or `opossum` — the `app-*` skills and `tool-bump-versions`. One of the two is enough.
   Docker: [docs.docker.com/get-docker](https://docs.docker.com/get-docker/). opossum: [suruseas.github.io/opossum](https://suruseas.github.io/opossum/).

@@ -17,6 +17,11 @@ The `lint` service is behind the `tools` profile, so a normal `up` does not star
 COMPOSE_PROFILES=tools scripts/container.sh run --rm lint
 ```
 
+In a linked worktree, `scripts/container.sh` appends `docker-compose.worktree.yml`.
+That file mounts the git common dir into `lint` at the same absolute path, so pre-commit can run git.
+The main checkout does not add that file.
+Run `scripts/worktree.sh init` first. Without `.env.worktree`, `scripts/container.sh` exits before lint starts.
+
 That runs every hook in `.pre-commit-config.yaml`: whitespace, newlines, YAML, TOML, CRLF, tabs,
 markdownlint, doc8, ruff (including `D`), zizmor, and the frontend ESLint hook.
 The Compose hook resolves the compose files with `docker:29.10.1-cli`.

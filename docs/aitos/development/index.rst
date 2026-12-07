@@ -46,6 +46,13 @@ Production is ``docker-compose.yml`` and publishes only port 8080. Dev is
 ``COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml`` and publishes 3000,
 3001, 3002, 9998, and 11434.
 
+Worktrees
+~~~~~~~~~
+
+:doc:`worktrees` is ``scripts/worktree.sh``. Each linked checkout gets its own
+Compose project, host ports, and image tags. The main checkout keeps the
+ports above.
+
 Testing
 ~~~~~~~
 

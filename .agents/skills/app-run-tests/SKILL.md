@@ -22,8 +22,12 @@ After the health checks it confirms the key is absent from `/health`, `/api/prov
 The mock serves `GET /v1/models` and `POST /v1/chat/completions` with the same canned report as `tests/mock_ollama`.
 When `OPENAI_COMPAT_URL` is set, one integration test analyzes with provider `openai-compatible` and model `mock-compat`. On the dev stack that variable is empty, so the test skips.
 `mock_ollama` also lists `gemma3:cloud`.
-It runs as compose project `aitos-test`, so `down -v` leaves the dev volumes alone. The first run takes longer.
-It waits for the backend, Ollama, and the frontend healthcheck, runs `uv run pytest --cov=aitos` in the backend,
+It runs as compose project `aitos-test` in the main checkout, and `aitos-test-<name>` when `.env.worktree` sets `AITOS_WORKTREE`.
+`down -v` leaves the dev volumes alone. The first run takes longer.
+`docker-compose.test.yml` clears published ports on the backend, frontend, docs, Tika, and Ollama, so a dev stack can keep 3000, 3001, and 11434.
+The script waits with `scripts/container.sh exec` (backend `http://127.0.0.1:3000/health`, Ollama `http://127.0.0.1:11434/api/tags`, frontend `http://127.0.0.1:3001`).
+It does not curl those ports on the host.
+It then runs `uv run pytest --cov=aitos` in the backend,
 then `npm run test:coverage` in the frontend, then the Playwright `e2e` service, and tears the stack down.
 Traces and screenshots from a failed run are in `artifacts/e2e`.
 

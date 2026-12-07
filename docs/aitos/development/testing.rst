@@ -70,13 +70,18 @@ Full stack
 
 ``scripts/run-tests.sh`` is the agent form of ``uv run poe test-stack``. The
 script exports ``COMPOSE_FILE`` and ``COMPOSE_PROJECT_NAME=aitos-test``,
-replacing any values already in the environment.
+replacing any values already in the environment. In a worktree the project
+name is ``aitos-test-<name>``. ``docker-compose.test.yml`` clears published
+ports, so the script waits with ``scripts/container.sh exec`` inside the
+backend, the mock Ollama, and the frontend. Host ports 3000, 3001, and
+11434 stay free for a dev stack. See :doc:`worktrees`.
 
 .. code-block:: bash
 
    scripts/run-tests.sh
 
-It layers ``docker-compose.test.yml`` on the dev set as project ``aitos-test``.
+It layers ``docker-compose.test.yml`` on the dev set as project ``aitos-test``
+(``aitos-test-<name>`` in a worktree). The test set publishes no host ports.
 That file replaces Ollama with the mock in ``tests/mock_ollama`` and adds
 ``mock-openai`` from ``tests/mock_openai``. The backend's
 ``OPENAI_COMPAT_URL`` points at ``http://mock-openai:8000``. Before
@@ -99,7 +104,8 @@ The script waits for the backend, the mocks, and the frontend, then runs:
 - ``npm run test:coverage`` in the frontend
 - Playwright in the ``e2e`` service (profile ``e2e``)
 
-On the way out it runs ``down -v`` for ``aitos-test`` only. The dev project's
+On the way out it runs ``down -v`` for ``aitos-test`` only
+(``aitos-test-<name>`` in a worktree). The dev project's
 volumes stay. Coverage XML is copied to ``artifacts/coverage``. The frontend
 HTML report is copied to ``artifacts/frontend``. A failed browser run leaves
 traces in ``artifacts/e2e``.
