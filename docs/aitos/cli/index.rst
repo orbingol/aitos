@@ -10,15 +10,16 @@ Tika, and start the HTTP API. This page is how you invoke the command. The
 flag lists on :doc:`aitos` are generated from the Typer app in
 :repo:`src/aitos/cli/app.py`.
 
-The commands are :doc:`analyze`, :doc:`build`, :doc:`setup`, and
+The commands are :doc:`analyze`, :doc:`build`, :doc:`setup`, :doc:`db`, and
 :doc:`serve`. ``aitos --version`` prints the installed version and exits 0.
 ``aitos --help`` lists the commands. Shell completion is turned off.
 
 A successful command exits 0. A handled error exits 1. A usage error (a
 missing argument or an unknown option) exits 2, and Typer prints the usage
-text on stderr. :doc:`analyze`, :doc:`build`, and the missing-extra case of
-:doc:`serve` print the handled error on stderr. :doc:`setup` prints its
-status on stdout.
+text on stderr. :doc:`analyze`, :doc:`build`, :doc:`db`, and the missing-extra
+case of :doc:`serve` print the handled error on stderr. :doc:`setup` prints
+its status on stdout. A current :doc:`db` ``check`` prints its status on
+stdout.
 
 With Docker
 -----------
@@ -89,8 +90,12 @@ Commands
   ``cv_output_<YYYY-mm-dd_HH-MM-SS>.txt`` in the working directory.
 - :doc:`setup` prints the config and data directories, offers to write
   ``aitos.env``, and checks Ollama and Tika. ``--check`` changes nothing.
+- :doc:`db` creates and migrates the API database. ``upgrade`` does both
+  the first create and a later schema change. ``check`` reports a missing
+  or outdated database and does not create the file.
 - :doc:`serve` runs the HTTP API. Without the ``server`` extra it prints
-  ``Install aitos[server] to run the API.`` and exits 1.
+  ``pip install 'aitos[server]'`` and exits 1. Without a current
+  schema it names ``aitos db upgrade`` and exits 1.
 
 Swagger UI and the HTTP routes are on :doc:`/guide/rest-api`.
 

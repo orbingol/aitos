@@ -24,7 +24,8 @@ Change `src/aitos/db/models.py`, then generate a revision inside the backend con
 COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml scripts/container.sh exec backend uv run alembic revision --autogenerate -m "describe the change"
 ```
 
-Read the generated file under `migrations/versions/` before relying on it. Autogenerate misses some renames and constraint changes.
+Read the generated file under `src/aitos/migrations/versions/` before relying on it. Autogenerate misses some renames and constraint changes.
+The same revisions are packaged with the wheel. `aitos db upgrade` applies them outside Compose.
 
 ## Reset local data
 

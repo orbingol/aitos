@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from aitos.cli.paths import config_dir, data_dir, user_env_file
+from aitos.cli.paths import config_dir, data_dir, database_file, uploads_directory, user_env_file
 
 pytestmark = pytest.mark.unit
 
@@ -16,6 +16,8 @@ def test_unset_overrides_use_the_home_directories(tmp_path: Path, monkeypatch: p
 
     assert config_dir() == home / ".config" / "aitos"
     assert data_dir() == home / ".local" / "share" / "aitos"
+    assert database_file() == home / ".local" / "share" / "aitos" / "aitos.db"
+    assert uploads_directory() == home / ".local" / "share" / "aitos" / "uploads"
     assert user_env_file() == home / ".config" / "aitos" / "aitos.env"
     assert not config_dir().exists()
     assert not data_dir().exists()

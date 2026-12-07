@@ -2,8 +2,9 @@
 
 ``analyze`` reads a resume and a job description, asks Ollama for a score, and
 prints the report. ``build`` reads example pairs and writes a tailored CV.
-``setup`` checks Ollama and Tika and writes the user env file. ``serve`` runs
-the HTTP API when the server extra is installed.
+``setup`` checks Ollama and Tika and writes the user env file. ``db`` creates
+and migrates the API database. ``serve`` runs the HTTP API when the server
+extra is installed and the database schema is current.
 """
 
 import asyncio
@@ -39,6 +40,11 @@ from aitos.services.prompts import (
 )
 
 app = typer.Typer(add_completion=False, pretty_exceptions_enable=False)
+db_app = typer.Typer(add_completion=False, pretty_exceptions_enable=False)
+app.add_typer(db_app, name="db")
+
+_SERVER_INSTALL = "The API dependencies are not installed. Install them with: pip install 'aitos[server]'"
+_DATABASE_INSTALL = "The database dependencies are not installed. Install them with: pip install 'aitos[server]'"
 
 _ANALYZER_PROMPT = "cv-analyzer-default.yaml"
 _BUILDER_PROMPT = "cv-builder-default.yaml"
@@ -47,6 +53,16 @@ _JOB_EMPTY = "Job description extraction failed: Resulting file is empty"
 _RESUME_FORMAT = "Unsupported file format"
 _JOB_FORMAT = "Unsupported job description file format"
 _TARGET_FORMAT = "Unsupported target job format"
+
+
+def _exit_install(message: str) -> None:
+    """Print how to install the server extra, then stop the command.
+
+    Args:
+        message: The hint. It names ``pip install 'aitos[server]'``.
+    """
+    typer.echo(message, err=True)
+    raise typer.Exit(code=1)
 
 
 def _show_version(value: bool) -> bool:
@@ -67,7 +83,8 @@ def _root(
 
     ``analyze`` scores one resume against one job. ``build`` writes a tailored
     CV from example pairs. ``setup`` checks Ollama and Tika and writes the user
-    config. ``serve`` runs the HTTP API.
+    config. ``db`` creates and migrates the API database. ``serve`` runs the
+    HTTP API once that schema is current.
     """
 
 
@@ -400,25 +417,89 @@ def setup(
     setup_command(check=check, yes=yes, models=model)
 
 
+@db_app.callback()
+def _db() -> None:
+    """Create and migrate the API database.
+
+    ``check`` reports whether the database exists and whether its schema
+    matches the migrations packaged with ``aitos``. ``upgrade`` creates a
+    missing SQLite file and applies those migrations. The first run and a
+    later schema change are the same command. ``serve`` refuses to start
+    until the schema is current.
+    """
+
+
+@db_app.command()
+def check() -> None:
+    """Report whether the API database exists and its schema is current.
+
+    Prints the status and exits 0 when the schema matches the packaged
+    migrations. Exits 1 when the database is missing, has no schema, is
+    behind, or cannot be opened. Does not create the database file.
+    """
+    try:
+        from aitos.cli.database import inspect_database
+
+        report = inspect_database(Settings())
+    except ImportError:
+        _exit_install(_DATABASE_INSTALL)
+    typer.echo(report.message(), err=not report.ready)
+    if not report.ready:
+        raise typer.Exit(code=1)
+
+
+@db_app.command()
+def upgrade() -> None:
+    """Create the API database and apply the packaged migrations.
+
+    Creates the SQLite file when it is missing, including its parent
+    directory, then runs Alembic to head. Prints the current revision and
+    exits 0. Exits 1 when the upgrade fails.
+    """
+    try:
+        from aitos.cli.database import DatabaseOperationError, upgrade_database
+
+        report = upgrade_database(Settings())
+    except ImportError:
+        _exit_install(_DATABASE_INSTALL)
+    except DatabaseOperationError as exc:
+        typer.echo(str(exc), err=True)
+        raise typer.Exit(code=1) from None
+    typer.echo(report.message())
+
+
 @app.command()
 def serve(
     host: Annotated[str, typer.Option("--host", help="Bind address.")] = "0.0.0.0",
     port: Annotated[int, typer.Option("--port", help="Bind port.")] = 3000,
     reload: Annotated[bool, typer.Option("--reload", help="Restart when source changes.")] = False,
 ) -> None:
-    """Run the HTTP API. Requires the server extra.
+    """Run the HTTP API. Requires the server extra and a current schema.
 
     Starts uvicorn on ``--host`` and ``--port``. ``--reload`` restarts the
     process when the source changes. Exits 1 when the server extra is not
-    installed.
+    installed, and prints ``pip install 'aitos[server]'``. It also exits 1
+    when the database is missing or behind the packaged migrations. It does
+    not create the database. Run ``aitos db upgrade`` first.
     """
     try:
         import uvicorn
+    except ImportError:
+        _exit_install(_SERVER_INSTALL)
+    try:
+        from aitos.cli.database import inspect_database
 
+        report = inspect_database(Settings())
+    except ImportError:
+        _exit_install(_SERVER_INSTALL)
+    if not report.ready:
+        typer.echo(report.message(), err=True)
+        raise typer.Exit(code=1)
+    try:
         from aitos.main import app as api_app
     except ImportError:
-        typer.echo("Install aitos[server] to run the API.", err=True)
-        raise typer.Exit(code=1) from None
+        _exit_install(_SERVER_INSTALL)
+
     # Reload watches an import string. An app object cannot be reloaded.
     uvicorn.run("aitos.main:app" if reload else api_app, host=host, port=port, reload=reload)
 

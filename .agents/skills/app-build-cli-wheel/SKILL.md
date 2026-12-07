@@ -18,19 +18,21 @@ The commands use Apple `container`. With Docker, replace `container run` with `d
 
 The wheel ships only the `aitos` package from `src/aitos` and its `dist-info`:
 
-- every module under `src/aitos`, including `api`, `db`, and `app.py`, which the `[server]` extra uses for `aitos serve`
+- every module under `src/aitos`, including `api`, `db`, `app.py`, and `migrations/`, which the `[server]` extra uses for `aitos serve` and `aitos db`
 - the prompt templates in `src/aitos/prompts/*.yaml` (package data)
+- `src/aitos/contracts/openapi.yaml`, the same document as `contracts/openapi.yaml`
 - `dist-info/licenses/LICENSE`, plus `License-Expression: MIT` and `License-File: LICENSE` in `METADATA`
 - the `aitos = aitos.cli.app:main` console script in `entry_points.txt`
 - `README.project.md` as the long description
 
-It must not hold `tests/`, `docs/`, `contracts/`, `migrations/`, `apps/`, `scripts/`, `docker/`, `.examples/`, `__pycache__`, or `.pyc` files.
-The CLI does not read `contracts/openapi.yaml`. Only `aitos serve` does, through `OPENAPI_PATH` or `openapi.yaml` in the working directory.
+It must not hold `tests/`, `docs/`, `apps/`, `scripts/`, `docker/`, `.examples/`, `__pycache__`, or `.pyc` files.
+The repository directories `contracts/` and `migrations/` stay out of the wheel. The packaged copies live under `aitos/`.
+`aitos serve` reads the packaged contract when `OPENAPI_PATH`, `./openapi.yaml`, and the checkout copy are all absent.
 
 ## What the sdist holds
 
 The sdist is the Python package's source, so anyone who rebuilds it can also run its unit tests.
-`MANIFEST.in` lists what goes in: `src/`, `tests/`, `migrations/`, `contracts/openapi.yaml`, `alembic.ini`, `uv.lock`,
+`MANIFEST.in` lists what goes in: `src/` (including the migrations and the contract), `tests/`, `contracts/openapi.yaml`, `alembic.ini`, `uv.lock`,
 `pyproject.toml`, `LICENSE`, `README.md`, and `README.project.md`. setuptools adds `PKG-INFO`, `setup.cfg`, and `MANIFEST.in`.
 It prunes `apps/`, `docs/`, `docker/`, `scripts/`, `.agents/`, `.github/`, `.examples/`, the Compose files, and the root dotfiles.
 
@@ -88,7 +90,7 @@ container run --rm -v "$PWD:/src:ro" -w /src python:3.12-slim \
 ```
 
 It fails when a top-level entry is outside the list in "What the sdist holds", when bytecode is present,
-or when a file under `src/aitos`, `tests`, or `migrations`, or `contracts/openapi.yaml`, `alembic.ini`, `LICENSE`, `README.project.md`, or `PKG-INFO` is missing.
+or when a file under `src/aitos` or `tests`, or `contracts/openapi.yaml`, `alembic.ini`, `LICENSE`, `README.project.md`, or `PKG-INFO` is missing.
 
 To confirm the bundled tests run, extract the sdist in the uv image and run the unit tests there:
 
@@ -117,7 +119,7 @@ It checks:
 
 - `/dist` holds exactly one wheel, it installs, and `pip check` finds no broken requirements
 - `aitos --version` and `python -m aitos.cli --version` work
-- `--help` works for `analyze`, `build`, `setup`, and `serve`
+- `--help` works for `analyze`, `build`, `setup`, `serve`, and `db` (`check` and `upgrade`)
 - the installed metadata says `License-Expression: MIT`, and the installed `LICENSE` file has the MIT text
 - every packaged prompt loads as a YAML mapping through `importlib.resources`
 - the CLI, service, gateway, and utility modules import without loading FastAPI, SQLAlchemy, Alembic, Starlette, or uvicorn
@@ -127,11 +129,21 @@ It checks:
 
 It ends with `smoke test passed`. The `wheel` job in `.github/workflows/tests-app.yml` runs a shorter form of these checks.
 
+[`scripts/smoke_test_server.sh`](scripts/smoke_test_server.sh) installs the same wheel with the `[server]` extra on `python:3.12-slim`.
+It checks that `aitos db check` reports a missing database without creating the file, that `aitos db upgrade` creates the schema,
+and that `aitos serve` answers `/health` with the database up and serves the packaged OpenAPI document.
+
+```bash
+container run --rm -v "$PWD/dist:/dist:ro" \
+  -v "$PWD/.agents/skills/app-build-cli-wheel/scripts/smoke_test_server.sh:/smoke_test_server.sh:ro" \
+  python:3.12-slim sh /smoke_test_server.sh
+```
+
 ## When a check fails
 
 - A module or prompt is missing: check `[tool.setuptools.packages.find]` and `[tool.setuptools.package-data]` in `pyproject.toml`.
   A new non-Python file under `src/aitos` needs a `package-data` pattern.
-  The checker expects only `.py` files and `prompts/*.yaml`, so extend `source_files` in `check_wheel.py` when that changes.
+  The checker expects the `.py` files, `prompts/*.yaml`, `contracts/*.yaml`, and the migration files, so extend `source_files` in `check_wheel.py` when that changes.
 - An excluded directory shows up in the wheel: something under `src/` imports or packages it. Move it out of `src/aitos`.
 - The sdist has an unexpected top-level entry: add a `prune` or `exclude` line to `MANIFEST.in`.
   When the new entry belongs in the sdist, add it to `MANIFEST.in` and to `ALLOWED_TOP_LEVEL` in `check_sdist.py`.

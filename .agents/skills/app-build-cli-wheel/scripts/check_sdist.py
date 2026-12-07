@@ -19,7 +19,6 @@ ALLOWED_TOP_LEVEL = {
     "README.project.md",
     "alembic.ini",
     "contracts",
-    "migrations",
     "pyproject.toml",
     "setup.cfg",
     "src",
@@ -27,7 +26,7 @@ ALLOWED_TOP_LEVEL = {
     "uv.lock",
 }
 REQUIRED = ["LICENSE", "PKG-INFO", "pyproject.toml", "README.project.md", "contracts/openapi.yaml", "alembic.ini"]
-TREES = ["src/aitos", "tests", "migrations"]
+TREES = ["src/aitos", "tests"]
 
 
 def tree_files(root: Path, tree: str) -> set[str]:

@@ -13,7 +13,29 @@ from pathlib import Path
 from pydantic import AliasChoices, Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+from aitos.cli.paths import database_file, uploads_directory
+
 _BACKEND_ROOT = Path(__file__).resolve().parents[2]
+
+
+def _default_database_url() -> str:
+    """Return the SQLite URL of ``aitos.db`` in the data directory."""
+    return f"sqlite+aiosqlite:///{database_file().as_posix()}"
+
+
+def _default_uploads_dir() -> str:
+    """Return the ``uploads`` directory inside the data directory."""
+    return uploads_directory().as_posix()
+
+
+def _packaged_openapi() -> Path:
+    """Return the OpenAPI document packaged with ``aitos``.
+
+    Returns:
+        ``contracts/openapi.yaml`` inside the installed package. The file is
+        absent until the package is built or the checkout contains it.
+    """
+    return Path(str(files("aitos").joinpath("contracts", "openapi.yaml")))
 
 
 def _existing_file(candidates: list[Path]) -> Path:
@@ -40,7 +62,11 @@ class Settings(BaseSettings):
     Attributes:
         backend_port: Configured listen port for the API.
         database_url: SQLAlchemy URL for resumes, job descriptions, and reports.
-        uploads_dir: Directory where uploaded files are stored.
+            Defaults to ``aitos.db`` in the data directory. ``DATABASE_URL`` in
+            the environment or in ``.env`` overrides it.
+        uploads_dir: Directory where uploaded files are stored. Defaults to
+            ``uploads`` in the data directory. ``UPLOADS_DIR`` in the
+            environment or in ``.env`` overrides it.
         tika_enable: When true, extraction sends PDF and DOCX bytes to Tika.
             When false, the local readers are used.
         tika_url: Base URL of the Apache Tika server.
@@ -54,8 +80,9 @@ class Settings(BaseSettings):
             ``AITOS_PROMPTS_DIR`` or ``PROMPTS_DIR``.
         openapi_path: Override location of the OpenAPI document. Empty searches
             ``openapi.yaml`` in the working directory, then
-            ``contracts/openapi.yaml`` under the repository root, and uses the
-            working-directory path when neither file exists.
+            ``contracts/openapi.yaml`` under the repository root, then the copy
+            packaged with ``aitos``. The working-directory path is used when
+            none of those files exist.
         swagger_ui_version: swagger-ui-dist release the docs page loads.
     """
 
@@ -66,8 +93,8 @@ class Settings(BaseSettings):
     )
 
     backend_port: int = 3000
-    database_url: str = "sqlite+aiosqlite:///./.data/aitos.db"
-    uploads_dir: str = "./.data/uploads"
+    database_url: str = Field(default_factory=_default_database_url)
+    uploads_dir: str = Field(default_factory=_default_uploads_dir)
     tika_enable: bool = True
     tika_url: str = "http://localhost:9998"
     tika_timeout_ms: int = 10_000
@@ -100,15 +127,22 @@ class Settings(BaseSettings):
 
         ``openapi_path`` when set. Otherwise the first file that exists:
         ``openapi.yaml`` in the working directory, then
-        ``contracts/openapi.yaml`` under the repository root. When neither
-        file exists, the working-directory path is still returned.
+        ``contracts/openapi.yaml`` under the repository root, then the copy
+        packaged with ``aitos``. When none of those files exist, the
+        working-directory path is still returned.
 
         Returns:
             The document the docs router reads.
         """
         if self.openapi_path:
             return Path(self.openapi_path)
-        return _existing_file([Path.cwd() / "openapi.yaml", _BACKEND_ROOT / "contracts" / "openapi.yaml"])
+        return _existing_file(
+            [
+                Path.cwd() / "openapi.yaml",
+                _BACKEND_ROOT / "contracts" / "openapi.yaml",
+                _packaged_openapi(),
+            ]
+        )
 
     @property
     def uploads_path(self) -> Path:

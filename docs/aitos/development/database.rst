@@ -11,8 +11,9 @@ Where the file is
 
 The database is SQLite on the ``backend_data`` volume at ``/app/.data/aitos.db``.
 Compose sets ``DATABASE_URL`` to ``sqlite+aiosqlite:////app/.data/aitos.db``.
-The host default in settings is ``sqlite+aiosqlite:///./.data/aitos.db``, which
-is a different file. You point Alembic at the volume.
+The host default is ``aitos.db`` in the data directory (``~/.local/share/aitos``
+unless ``AITOS_HOME`` or ``XDG_DATA_HOME`` is set), which is a different file.
+You point Alembic at the volume.
 
 The entrypoint creates the upload directory, waits for Tika (unless
 ``AITOS_SKIP_TIKA_WAIT=1``), syncs the environment, runs
@@ -30,10 +31,14 @@ The entrypoint creates the upload directory, waits for Tika (unless
 Tables are ``resumes``, ``job_descriptions``, and ``reports``, mapped in
 ``src/aitos/db/models.py``. ``reports`` stores the model name, the JSON report,
 and the human-readable report, and it references the other two tables with
-``ON DELETE CASCADE``. The first revision is ``migrations/versions/0001_initial.py``.
+``ON DELETE CASCADE``. The first revision is
+``src/aitos/migrations/versions/0001_initial.py``. Those scripts ship inside
+the ``aitos`` package, so ``aitos db upgrade`` can create and migrate a
+database from an installed wheel. The container entrypoint still runs
+``alembic upgrade head`` before ``aitos serve``.
 
-``alembic.ini`` sets ``script_location = migrations`` and
-``prepend_sys_path = src``. ``migrations/env.py`` reads ``Settings`` and
+``alembic.ini`` sets ``script_location = src/aitos/migrations`` and
+``prepend_sys_path = src``. ``src/aitos/migrations/env.py`` reads ``Settings`` and
 rewrites the URL to a synchronous driver. It sets ``render_as_batch=True`` so
 SQLite can rebuild a table when a revision changes columns.
 
@@ -55,8 +60,7 @@ New revision
 ------------
 
 You change ``src/aitos/db/models.py``, then generate a revision. The dev
-service bind-mounts ``src/`` and ``migrations/``, so the new file is in the
-checkout.
+service bind-mounts ``src/``, so the new file is in the checkout.
 
 .. code-block:: bash
 
@@ -66,11 +70,11 @@ checkout.
 
 .. important::
 
-   Read the file under ``migrations/versions/`` before you trust it.
+   Read the file under ``src/aitos/migrations/versions/`` before you trust it.
    Autogenerate misses some renames and constraint changes. You adjust those
    by hand in the revision, then upgrade again.
 
-Ruff ignores ``D`` under ``migrations/``. The revision docstring is the Alembic
+Ruff ignores ``D`` under ``src/aitos/migrations/``. The revision docstring is the Alembic
 header (revision id, parent, and the message you passed).
 
 Reset local data

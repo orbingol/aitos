@@ -36,8 +36,7 @@ The hooks in ``.pre-commit-config.yaml`` are:
   ``docs/Makefile`` (Make recipes need tabs, and the SvelteKit app uses tabs)
 - markdownlint
 - doc8 on ``docs/aitos/**/*.rst`` with ``--max-line-length 120``
-- ruff check ``--fix`` and ruff format on ``src/``, ``tests/``, and
-  ``migrations/``
+- ruff check ``--fix`` and ruff format on ``src/`` and ``tests/``
 - ``docker compose config``, which skips inside the lint image because that
   image has no Docker CLI (GitHub Actions runs it)
 - ESLint for ``apps/web`` through ``scripts/pre-commit-eslint.sh``
@@ -68,13 +67,13 @@ formatter writes.
 
    COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml \
      scripts/container.sh run --rm backend \
-     uv run ruff check src tests migrations
+     uv run ruff check src tests
 
 .. code-block:: bash
 
    COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml \
      scripts/container.sh run --rm backend \
-     uv run ruff format src tests migrations
+     uv run ruff format src tests
 
 Ruff selects ``E``, ``F``, ``I``, ``UP``, ``B``, ``SIM``, and ``D``. The line
 length is 120. ``[tool.ruff.lint.pydocstyle] convention`` is ``google``.
@@ -83,7 +82,7 @@ length is 120. ``[tool.ruff.lint.pydocstyle] convention`` is ``google``.
 you edit:
 
 - ``D107`` is ignored. You document ``__init__`` arguments on the class.
-- ``tests/**`` and ``migrations/**`` ignore ``D``.
+- ``tests/**`` and ``src/aitos/migrations/**`` ignore ``D``.
 - ``src/aitos/api/schemas/generated.py`` is in the ruff exclude list. You
   regenerate that file. You do not hand-edit it. See :doc:`api-contract`.
 

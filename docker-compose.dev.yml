@@ -8,8 +8,8 @@ services:
       - "3000:3000"
     volumes:
       - ./src:/app/src
-      - ./migrations:/app/migrations
-      - ./contracts/openapi.yaml:/app/contracts/openapi.yaml
+      - ./alembic.ini:/app/alembic.ini
+      - ./src/aitos/contracts/openapi.yaml:/app/contracts/openapi.yaml
       - ./tests:/app/tests
       - backend_venv:/app/.venv
     environment:

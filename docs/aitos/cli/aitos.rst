@@ -58,8 +58,8 @@ what it writes, and how it exits.
 - :doc:`setup` talks to Ollama and Tika and can write ``aitos.env``.
   ``--check`` exits 1 when Ollama does not answer.
 - :doc:`serve` binds an HTTP server. Without the ``server`` extra the
-  message is ``Install aitos[server] to run the API.`` and the exit code
-  is 1.
+  message tells you to run ``pip install 'aitos[server]'`` and the exit
+  code is 1.
 
 Usage errors stay on stderr and exit 2: an unknown option, a missing
 argument, or an ``--extractor`` value other than ``auto``, ``tika``, or

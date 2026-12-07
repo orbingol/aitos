@@ -32,12 +32,16 @@ Settings
        Compose listens on 3000 inside the network and does not publish that
        port.
    * - ``DATABASE_URL``
-     - ``sqlite+aiosqlite:///./.data/aitos.db``
-     - SQLite database. Compose sets
+     - ``aitos.db`` in the data directory
+     - SQLite database. Lookup is ``$AITOS_HOME/data``, then
+       ``$XDG_DATA_HOME/aitos``, then ``~/.local/share/aitos``. ``.env`` in
+       the working directory overrides it. Compose sets
        ``sqlite+aiosqlite:////app/.data/aitos.db`` on the volume.
    * - ``UPLOADS_DIR``
-     - ``./.data/uploads``
-     - Original CV files. Compose sets ``/app/.data/uploads``.
+     - ``uploads`` in the data directory
+     - Original CV files, kept next to the database. Not
+       ``~/.cache``. ``.env`` overrides it. Compose sets
+       ``/app/.data/uploads``.
    * - ``TIKA_ENABLE``
      - ``true``
      - ``true`` sends PDF and Word uploads to Tika. ``false`` uses the local
@@ -65,7 +69,7 @@ Settings
      - empty
      - Path to the OpenAPI document. Empty uses ``./openapi.yaml`` when
        that file exists, otherwise ``contracts/openapi.yaml`` under the
-       repository root (two directories above ``config.py``).
+       repository root, otherwise the copy packaged with ``aitos``.
    * - ``SWAGGER_UI_VERSION``
      - ``5.32.2``
      - Swagger UI release loaded by the API docs page.
@@ -150,22 +154,35 @@ with the Compose environment, which wins over a file inside the container.
 ``OLLAMA_URL`` and ``TIKA_URL`` only. Add other keys yourself. Setup asks
 before it overwrites an existing file.
 
-Config directory, first match:
+Directories
+------------
 
-- ``$AITOS_HOME/config`` when ``AITOS_HOME`` is set
-- ``$XDG_CONFIG_HOME/aitos`` when ``XDG_CONFIG_HOME`` is set
-- ``~/.config/aitos``
+Host paths follow the XDG layout. ``AITOS_HOME`` wins over the XDG variables.
+An empty variable is treated as unset, and ``~`` in a value is expanded.
+The working directory does not change these paths. ``.env`` and the
+environment can still point ``DATABASE_URL`` and ``UPLOADS_DIR`` somewhere
+else. A relative path in that override follows the directory you start from.
 
-``aitos.env`` is ``<config directory>/aitos.env``.
+.. list-table::
+   :header-rows: 1
+   :widths: 16 50 34
 
-Data directory, first match. Setup prints it. ``analyze`` does not write
-reports there:
+   * - Role
+     - Lookup, first match
+     - What is stored there
+   * - Config
+     - ``$AITOS_HOME/config``, ``$XDG_CONFIG_HOME/aitos``, ``~/.config/aitos``
+     - ``aitos.env``, written by ``aitos setup``
+   * - Data
+     - ``$AITOS_HOME/data``, ``$XDG_DATA_HOME/aitos``, ``~/.local/share/aitos``
+     - ``aitos.db`` and ``uploads/`` for ``aitos serve``
 
-- ``$AITOS_HOME/data`` when ``AITOS_HOME`` is set
-- ``$XDG_DATA_HOME/aitos`` when ``XDG_DATA_HOME`` is set
-- ``~/.local/share/aitos``
+``aitos.env`` is ``<config directory>/aitos.env``. ``analyze`` and ``build``
+do not write reports in the data directory.
 
-An empty variable is treated as unset. ``~`` in either value is expanded.
+There is no cache directory. ``XDG_CACHE_HOME`` and ``~/.cache/aitos`` are
+not used. The original CV file is kept under ``uploads/``. The database
+stores the extracted text, which cannot rebuild that file.
 
 .. seealso::
 

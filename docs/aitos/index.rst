@@ -38,6 +38,7 @@ the development notes are here too.
    cli/analyze
    cli/build
    cli/setup
+   cli/db
    cli/serve
 
 .. toctree::

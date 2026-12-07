@@ -73,7 +73,7 @@ max-line-length = 180
 where = ["src"]
 
 [tool.setuptools.package-data]
-aitos = ["prompts/*.yaml"]
+aitos = ["prompts/*.yaml", "contracts/*.yaml", "migrations/*.mako", "migrations/versions/*.py"]
 
 [tool.setuptools_scm]
 fallback_version = "0.0.0.dev0"
@@ -95,7 +95,7 @@ convention = "google"
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["D"]
-"migrations/**" = ["D"]
+"src/aitos/migrations/**" = ["D"]
 
 [tool.ruff.lint.isort]
 known-first-party = ["aitos", "tests"]

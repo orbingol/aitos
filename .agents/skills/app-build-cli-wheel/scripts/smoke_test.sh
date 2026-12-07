@@ -21,6 +21,10 @@ python -m aitos.cli --version
 for command in analyze build setup serve; do
   aitos "$command" --help >/dev/null || fail "aitos $command --help failed"
 done
+aitos db --help >/dev/null || fail "aitos db --help failed"
+for command in check upgrade; do
+  aitos db "$command" --help >/dev/null || fail "aitos db $command --help failed"
+done
 
 python - <<'PY'
 import importlib

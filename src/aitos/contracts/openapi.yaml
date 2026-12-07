@@ -1,0 +1,732 @@
+openapi: 3.2.0
+info:
+  title: AiToS API
+  summary: Score resumes against job descriptions with local Ollama models.
+  version: 1.0.0
+servers:
+  - url: /
+tags:
+  - name: health
+    summary: Health
+    description: Report whether the database, Apache Tika, and Ollama are reachable.
+  - name: cv
+    summary: Resumes
+    description: Upload resumes and manage the text extracted from them.
+  - name: jd
+    summary: Job descriptions
+    description: Create and manage job descriptions used for analysis.
+  - name: analysis
+    summary: Analysis
+    description: Score a resume against a job description with an Ollama model.
+  - name: report
+    summary: Reports
+    description: Read, reanalyze, and delete analysis reports.
+  - name: ollama
+    summary: Models
+    description: List, install, and remove Ollama models.
+paths:
+  /health:
+    get:
+      tags: [health]
+      operationId: getHealth
+      summary: Service health
+      responses:
+        "200":
+          description: Reachability of each dependency. A false value means that dependency is down.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+
+  /api/cv:
+    get:
+      tags: [cv]
+      operationId: listCVs
+      summary: List CVs
+      responses:
+        "200":
+          description: CVs newest first, each with a short text preview.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CVListItem"
+        "500":
+          $ref: "#/components/responses/InternalError"
+    post:
+      tags: [cv]
+      operationId: uploadCV
+      summary: Upload a CV
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/CVUploadRequest"
+      responses:
+        "200":
+          description: Stored CV metadata and a text preview.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CVUploadResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "500":
+          $ref: "#/components/responses/InternalError"
+
+  /api/cv/{id}:
+    parameters:
+      - $ref: "#/components/parameters/ResourceId"
+    get:
+      tags: [cv]
+      operationId: getCV
+      summary: Retrieve a CV
+      responses:
+        "200":
+          description: CV metadata and the full extracted text.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CV"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "500":
+          $ref: "#/components/responses/InternalError"
+    put:
+      tags: [cv]
+      operationId: updateCV
+      summary: Update CV text
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CVUpdateRequest"
+      responses:
+        "200":
+          description: The CV text was replaced.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OkResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "500":
+          $ref: "#/components/responses/InternalError"
+    delete:
+      tags: [cv]
+      operationId: deleteCV
+      summary: Delete a CV
+      responses:
+        "200":
+          description: The CV and its reports were deleted.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OkResponse"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "500":
+          $ref: "#/components/responses/InternalError"
+
+  /api/jd:
+    get:
+      tags: [jd]
+      operationId: listJDs
+      summary: List job descriptions
+      responses:
+        "200":
+          description: Job descriptions newest first, each with a short text preview.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/JDListItem"
+        "500":
+          $ref: "#/components/responses/InternalError"
+    post:
+      tags: [jd]
+      operationId: createJD
+      summary: Create a job description
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/JDWriteRequest"
+      responses:
+        "200":
+          description: The created job description id.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JDCreateResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "500":
+          $ref: "#/components/responses/InternalError"
+
+  /api/jd/{id}:
+    parameters:
+      - $ref: "#/components/parameters/ResourceId"
+    get:
+      tags: [jd]
+      operationId: getJD
+      summary: Retrieve a job description
+      responses:
+        "200":
+          description: Job description title and full text.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JD"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "500":
+          $ref: "#/components/responses/InternalError"
+    put:
+      tags: [jd]
+      operationId: updateJD
+      summary: Update a job description
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/JDWriteRequest"
+      responses:
+        "200":
+          description: The job description was replaced.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OkResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "500":
+          $ref: "#/components/responses/InternalError"
+    delete:
+      tags: [jd]
+      operationId: deleteJD
+      summary: Delete a job description
+      responses:
+        "200":
+          description: The job description and its reports were deleted.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OkResponse"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "500":
+          $ref: "#/components/responses/InternalError"
+
+  /api/analyze:
+    post:
+      tags: [analysis]
+      operationId: analyzeCV
+      summary: Analyze a CV against a job description
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AnalyzeRequest"
+      responses:
+        "200":
+          description: The completed report id.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AnalyzeResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "500":
+          $ref: "#/components/responses/InternalError"
+
+  /api/report:
+    get:
+      tags: [report]
+      operationId: listReports
+      summary: List reports
+      responses:
+        "200":
+          description: Reports newest first, with the CV filename, job title, and overall score.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ReportListItem"
+        "500":
+          $ref: "#/components/responses/InternalError"
+
+  /api/report/{id}:
+    parameters:
+      - $ref: "#/components/parameters/ResourceId"
+    get:
+      tags: [report]
+      operationId: getReport
+      summary: Retrieve a report
+      responses:
+        "200":
+          description: Report scores, narrative, and the resume and job description it used.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Report"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "500":
+          $ref: "#/components/responses/InternalError"
+    delete:
+      tags: [report]
+      operationId: deleteReport
+      summary: Delete a report
+      responses:
+        "200":
+          description: The report was deleted.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OkResponse"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "500":
+          $ref: "#/components/responses/InternalError"
+
+  /api/report/{id}/reanalyze:
+    parameters:
+      - $ref: "#/components/parameters/ResourceId"
+    post:
+      tags: [report]
+      operationId: reanalyzeReport
+      summary: Reanalyze a report with another model
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReanalyzeRequest"
+      responses:
+        "200":
+          description: The same report id after its scores were replaced.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReanalyzeResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "500":
+          $ref: "#/components/responses/InternalError"
+
+  /api/ollama/tags:
+    get:
+      tags: [ollama]
+      operationId: listModels
+      summary: List installed Ollama models
+      responses:
+        "200":
+          description: Models installed in the configured Ollama service.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OllamaTagsResponse"
+        "500":
+          $ref: "#/components/responses/InternalError"
+
+  /api/ollama/recommended-models:
+    get:
+      tags: [ollama]
+      operationId: listRecommendedModels
+      summary: List recommended models
+      responses:
+        "200":
+          description: Model tags suggested by the backend prompt catalog.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RecommendedModelsResponse"
+        "500":
+          $ref: "#/components/responses/InternalError"
+
+  /api/ollama/pull:
+    post:
+      tags: [ollama]
+      operationId: pullModel
+      summary: Install an Ollama model
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ModelNameRequest"
+      responses:
+        "200":
+          description: The model finished installing.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ModelPullResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "500":
+          $ref: "#/components/responses/InternalError"
+
+  /api/ollama/delete:
+    delete:
+      tags: [ollama]
+      operationId: deleteModel
+      summary: Delete an Ollama model
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ModelNameRequest"
+      responses:
+        "200":
+          description: The model was deleted.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ModelDeleteResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "500":
+          $ref: "#/components/responses/InternalError"
+
+components:
+  parameters:
+    ResourceId:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: string
+  responses:
+    BadRequest:
+      description: The request is missing a required value or is otherwise invalid.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+    NotFound:
+      description: No record exists for the given id.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+    InternalError:
+      description: The server or a downstream dependency failed.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+  schemas:
+    ErrorResponse:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: string
+    OkResponse:
+      type: object
+      required: [ok]
+      properties:
+        ok:
+          type: boolean
+    HealthStatus:
+      type: object
+      required: [database, tika, ollama]
+      properties:
+        database:
+          type: boolean
+        tika:
+          type: boolean
+        ollama:
+          type: boolean
+    CVUploadRequest:
+      type: object
+      required: [file]
+      properties:
+        file:
+          type: string
+          format: binary
+    CVUploadResponse:
+      type: object
+      required: [id, filename, preview]
+      properties:
+        id:
+          type: string
+        filename:
+          type: string
+        preview:
+          type: string
+    CVListItem:
+      type: object
+      required: [id, filename, createdAt, preview]
+      properties:
+        id:
+          type: string
+        filename:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        preview:
+          type: string
+    CV:
+      type: object
+      required: [id, filename, content, text, createdAt]
+      properties:
+        id:
+          type: string
+        filename:
+          type: string
+        content:
+          type: string
+        text:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+    CVUpdateRequest:
+      type: object
+      required: [content]
+      properties:
+        content:
+          type: string
+    JDWriteRequest:
+      type: object
+      required: [title, text]
+      properties:
+        title:
+          type: string
+        text:
+          type: string
+    JDCreateResponse:
+      type: object
+      required: [id]
+      properties:
+        id:
+          type: string
+    JDListItem:
+      type: object
+      required: [id, title, preview, createdAt]
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        preview:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+    JD:
+      type: object
+      required: [id, title, text, createdAt]
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        text:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+    AnalyzeRequest:
+      type: object
+      required: [cvId, jdId, model]
+      properties:
+        cvId:
+          type: string
+        jdId:
+          type: string
+        model:
+          type: string
+    AnalyzeResponse:
+      type: object
+      required: [reportId]
+      properties:
+        reportId:
+          type: string
+    ReportListItem:
+      type: object
+      required: [id, model, createdAt, resumeId, jobDescriptionId, cvFilename, jdTitle, score]
+      properties:
+        id:
+          type: string
+        model:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        resumeId:
+          type: string
+        jobDescriptionId:
+          type: string
+        cvFilename:
+          type: string
+        jdTitle:
+          type: string
+        score:
+          type: number
+    ReportResume:
+      type: object
+      required: [id, filename, content, createdAt]
+      properties:
+        id:
+          type: string
+        filename:
+          type: string
+        content:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+    ReportJobDescription:
+      type: object
+      required: [id, title, content, createdAt]
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        content:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+    Report:
+      type: object
+      required:
+        - id
+        - model
+        - jsonReport
+        - humanReport
+        - createdAt
+        - updatedAt
+        - resumeId
+        - jobDescriptionId
+        - resume
+        - jobDescription
+      properties:
+        id:
+          type: string
+        model:
+          type: string
+        jsonReport:
+          type: object
+          additionalProperties: true
+        humanReport:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        resumeId:
+          type: string
+        jobDescriptionId:
+          type: string
+        resume:
+          $ref: "#/components/schemas/ReportResume"
+        jobDescription:
+          $ref: "#/components/schemas/ReportJobDescription"
+    ReanalyzeRequest:
+      type: object
+      required: [model]
+      properties:
+        model:
+          type: string
+    ReanalyzeResponse:
+      type: object
+      required: [id, status]
+      properties:
+        id:
+          type: string
+        status:
+          type: string
+    ModelDetails:
+      type: object
+      properties:
+        family:
+          type: string
+        format:
+          type: string
+        parameter_size:
+          type: string
+        parent_model:
+          type: string
+    OllamaModel:
+      type: object
+      required: [name, size, modified_at, details]
+      properties:
+        name:
+          type: string
+        size:
+          type: integer
+        modified_at:
+          type: string
+          format: date-time
+        details:
+          $ref: "#/components/schemas/ModelDetails"
+    OllamaTagsResponse:
+      type: object
+      required: [models]
+      properties:
+        models:
+          type: array
+          items:
+            $ref: "#/components/schemas/OllamaModel"
+    RecommendedModel:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+    RecommendedModelsResponse:
+      type: object
+      required: [models]
+      properties:
+        models:
+          type: array
+          items:
+            $ref: "#/components/schemas/RecommendedModel"
+    ModelNameRequest:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+    ModelPullResponse:
+      type: object
+      required: [success, message, status]
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+        status:
+          type: string
+    ModelDeleteResponse:
+      type: object
+      required: [success, message]
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string

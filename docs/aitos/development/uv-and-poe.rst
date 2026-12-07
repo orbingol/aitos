@@ -124,8 +124,7 @@ and :doc:`api-contract`.
    * - ``pre-commit``
      - Alias of ``lint``.
    * - ``format``
-     - ``ruff format`` and then ``ruff check --fix`` on ``src``, ``tests``,
-       and ``migrations``.
+     - ``ruff format`` and then ``ruff check --fix`` on ``src`` and ``tests``.
    * - ``api-models``
      - ``datamodel-codegen``, using ``[tool.datamodel-codegen]``.
 

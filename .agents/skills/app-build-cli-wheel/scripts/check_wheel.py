@@ -17,7 +17,8 @@ from pathlib import Path, PurePosixPath
 
 PACKAGE = "aitos"
 ENTRY_POINT = "aitos = aitos.cli.app:main"
-FORBIDDEN_PARTS = {"tests", "docs", "contracts", "migrations", "apps", "scripts", "docker", ".examples", "__pycache__"}
+FORBIDDEN_PARTS = {"tests", "docs", "apps", "scripts", "docker", ".examples", "__pycache__"}
+FORBIDDEN_TOP_LEVEL = {"contracts", "migrations"}
 FORBIDDEN_SUFFIXES = (".pyc", ".pyo")
 
 
@@ -40,12 +41,14 @@ def source_files(root: Path) -> set[str]:
         root: Repository root.
 
     Returns:
-        Wheel-relative paths of every module and packaged prompt under ``src/aitos``.
+        Wheel-relative paths of every module, prompt, contract, and migration file under ``src/aitos``.
     """
     package = root / "src" / PACKAGE
     modules = {path for path in package.rglob("*.py") if "__pycache__" not in path.parts}
     prompts = set((package / "prompts").glob("*.yaml"))
-    return {path.relative_to(root / "src").as_posix() for path in modules | prompts}
+    contracts = set((package / "contracts").glob("*.yaml"))
+    migrations = {path for path in (package / "migrations").rglob("*") if path.is_file() and "__pycache__" not in path.parts and path.name != ".DS_Store"}
+    return {path.relative_to(root / "src").as_posix() for path in modules | prompts | contracts | migrations}
 
 
 def check(wheel_path: Path, root: Path) -> list[str]:
@@ -81,7 +84,9 @@ def check(wheel_path: Path, root: Path) -> list[str]:
 
         for name in sorted(names):
             path = PurePosixPath(name)
-            if FORBIDDEN_PARTS.intersection(path.parts) or name.endswith(FORBIDDEN_SUFFIXES) or ".egg-info" in name:
+            forbidden_top = path.parts[0] in FORBIDDEN_TOP_LEVEL
+            forbidden_part = bool(FORBIDDEN_PARTS.intersection(path.parts))
+            if forbidden_top or forbidden_part or name.endswith(FORBIDDEN_SUFFIXES) or ".egg-info" in name:
                 errors.append(f"file must not be in the wheel: {name}")
 
         packaged = {name for name in names if name.startswith(f"{PACKAGE}/")}

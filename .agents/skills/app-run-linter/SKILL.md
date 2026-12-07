@@ -30,14 +30,14 @@ The frontend ESLint hook covers `.js`, `.ts`, and `.svelte`, and installs depend
 ## Backend ruff
 
 ```bash
-COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml scripts/container.sh run --rm backend uv run ruff check src tests migrations
-COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml scripts/container.sh run --rm backend uv run ruff format src tests migrations
+COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml scripts/container.sh run --rm backend uv run ruff check src tests
+COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml scripts/container.sh run --rm backend uv run ruff format src tests
 ```
 
 `pyproject.toml` excludes `src/aitos/api/schemas/generated.py`.
 Ruff selects `D` with the Google convention (`[tool.ruff.lint.pydocstyle] convention = "google"`).
 `D107` is ignored because `__init__` arguments live on the class docstring.
-`tests/**` and `migrations/**` ignore `D`.
+`tests/**` and `src/aitos/migrations/**` ignore `D`.
 
 ## reStructuredText
 

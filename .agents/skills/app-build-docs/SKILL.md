@@ -71,7 +71,7 @@ Rebuild with the V11 command and read the warnings before you finish.
 
 Google style, enforced by ruff `D`. `D107` is ignored because `__init__` arguments live on the class docstring.
 Every module, class, and public function in `src/aitos/` needs a docstring.
-`src/aitos/api/schemas/generated.py` stays excluded. `tests/` and `migrations/` ignore `D`.
+`src/aitos/api/schemas/generated.py` stays excluded. `tests/` and `src/aitos/migrations/` ignore `D`.
 
 Write one summary line, then a few lines on how the module fits the request flow.
 Use `Args`, `Returns`, `Raises`, `Yields`, and `Attributes` where they help.

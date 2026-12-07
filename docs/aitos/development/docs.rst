@@ -155,7 +155,7 @@ You follow this shape:
                ExtractionError: The file is empty after extraction.
            """
 
-``tests/`` and ``migrations/`` ignore ``D``. The API reference pages are the
+``tests/`` and ``src/aitos/migrations/`` ignore ``D``. The API reference pages are the
 place those docstrings are collected. Swagger UI remains the view of the HTTP
 contract. See :doc:`api-contract`.
 

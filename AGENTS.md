@@ -46,7 +46,7 @@ Edit the source here and run it through containers.
 
 Google style, enforced by ruff `D`. `D107` is ignored because `__init__` arguments live on the class docstring.
 Every module, class, and public function in `src/aitos/` gets one. `src/aitos/api/schemas/generated.py` stays excluded.
-`tests/` and `migrations/` ignore `D`.
+`tests/` and `src/aitos/migrations/` ignore `D`.
 
 ## Frontend
 
@@ -142,7 +142,7 @@ The spec is served at `/api/openapi.json` and `/api/openapi.yaml`.
 - `.examples/data/` — sample resumes and job descriptions
 - `.github/workflows/release.yml` — wheel and sdist on a published GitHub release
 - `contracts/openapi.yaml` — the published OpenAPI 3.2 contract
-- `migrations/` — Alembic
+- `src/aitos/migrations/` — Alembic revisions packaged with the wheel. `aitos db upgrade` applies them
 - `apps/web/src/routes/` — SvelteKit pages
 - `apps/web/src/lib/` — API client, shared components, and utilities
 - `apps/web/e2e/` — Playwright specs

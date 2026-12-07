@@ -131,8 +131,8 @@ ref = "lint"
 [tool.poe.tasks.format]
 help = "Format and lint Python with ruff."
 sequence = [
-  { cmd = "ruff format src tests migrations" },
-  { cmd = "ruff check --fix src tests migrations" },
+  { cmd = "ruff format src tests" },
+  { cmd = "ruff check --fix src tests" },
 ]
 
 [tool.poe.tasks.api-models]

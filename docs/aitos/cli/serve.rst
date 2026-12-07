@@ -75,12 +75,30 @@ install does not include it. The API image does.
 
 .. code-block:: text
 
-   Install aitos[server] to run the API.
+   The API dependencies are not installed. Install them with: pip install 'aitos[server]'
 
-That line is printed on stderr, and the process exits 1. ``uv sync
---all-extras``, or ``uv sync --extra server``, installs what the import
-needs: FastAPI, SQLAlchemy, Alembic, aiosqlite, uvicorn, and
-python-multipart.
+That line is printed on stderr, and the process exits 1. The same hint is
+printed when FastAPI, SQLAlchemy, Alembic, aiosqlite, or python-multipart
+is missing, not only uvicorn. From a checkout, ``uv sync --extra server``
+installs that extra into the project environment.
+
+Database
+--------
+
+``aitos serve`` checks the database before it binds the port. It does not
+create the file. A missing SQLite file, a file with no schema, or a schema
+behind the migrations packaged with ``aitos`` is printed on stderr and the
+process exits 1. The message names ``aitos db upgrade``. Create or update
+the database, then start the API:
+
+.. code-block:: bash
+
+   aitos db upgrade
+   aitos serve
+
+:doc:`db` covers ``check`` and ``upgrade``. The container entrypoint still
+runs ``alembic upgrade head`` before this command, so a Compose stack is
+already migrated and does not print that error.
 
 Bind address and reload
 -----------------------

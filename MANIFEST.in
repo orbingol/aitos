@@ -2,7 +2,6 @@ include LICENSE README.md README.project.md pyproject.toml uv.lock alembic.ini
 include contracts/openapi.yaml
 graft src
 graft tests
-graft migrations
 
 prune .agents
 prune .cursor

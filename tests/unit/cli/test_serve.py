@@ -12,7 +12,7 @@ from aitos.cli.app import app
 pytestmark = pytest.mark.unit
 
 _RUNNER = CliRunner()
-_INSTALL = "Install aitos[server] to run the API."
+_INSTALL = "The API dependencies are not installed. Install them with: pip install 'aitos[server]'"
 
 
 def _run(*args: str):
@@ -32,8 +32,16 @@ def _isolate(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     monkeypatch.setenv("AITOS_HOME", str(tmp_path / "aitos-home"))
 
 
-def test_serve_uses_the_app_object_by_default(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+def _ready(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     _isolate(monkeypatch, tmp_path)
+    from aitos.cli.database import upgrade_database
+    from aitos.config import Settings
+
+    upgrade_database(Settings())
+
+
+def test_serve_uses_the_app_object_by_default(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    _ready(monkeypatch, tmp_path)
     import uvicorn
 
     from aitos.main import app as api_app
@@ -55,7 +63,7 @@ def test_serve_uses_the_app_object_by_default(monkeypatch: pytest.MonkeyPatch, t
 
 
 def test_serve_reload_uses_the_import_string(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
-    _isolate(monkeypatch, tmp_path)
+    _ready(monkeypatch, tmp_path)
     import uvicorn
 
     calls: dict[str, object] = {}
@@ -108,6 +116,35 @@ def test_serve_without_the_server_extra_exits_with_the_install_message(monkeypat
     assert result.exit_code == 1
     assert result.stderr.strip() == _INSTALL
     assert called is False
+
+
+def test_serve_without_the_api_package_exits_with_the_install_message(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    _ready(monkeypatch, tmp_path)
+    real_import = builtins.__import__
+
+    def blocked(name: str, *args: object, **kwargs: object) -> object:
+        if name == "aitos.main":
+            raise ModuleNotFoundError("fastapi")
+        return real_import(name, *args, **kwargs)
+
+    monkeypatch.setattr(builtins, "__import__", blocked)
+
+    result = _run("serve")
+
+    assert result.exit_code == 1
+    assert result.stderr.strip() == _INSTALL
+
+
+def test_serve_refuses_a_missing_database(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    _isolate(monkeypatch, tmp_path)
+    database = tmp_path / "aitos.db"
+
+    result = _run("serve")
+
+    assert result.exit_code == 1
+    assert f"Database does not exist at {database}" in result.stderr
+    assert "aitos db upgrade" in result.stderr
+    assert database.exists() is False
 
 
 def test_serve_help() -> None:

@@ -45,8 +45,8 @@ SQLite has three tables.
 Deleting a resume in the UI deletes that row and its reports. Deleting a job
 description deletes that row and its reports. Deleting a report deletes only
 that row. None of those actions delete the file under ``uploads``. The file
-remains until the volume is removed. A failed upload can leave a file behind
-as well, because the file is written before extraction, and a failed
+remains until the directory is removed. A failed upload can leave a file
+behind as well, because the file is written before extraction, and a failed
 extraction does not insert a row.
 
 ``ollama_data`` is mounted at ``/root/.ollama`` in the Ollama container,
@@ -104,20 +104,26 @@ prints to the terminal and does not store a report. ``build`` writes a text
 file in the working directory, or at ``--output``.
 
 ``aitos setup`` prints a config directory and a data directory. The config
-directory is where ``aitos.env`` is written. Lookup is ``$AITOS_HOME/config``,
-then ``$XDG_CONFIG_HOME/aitos``, then ``~/.config/aitos``. The data directory
-is ``$AITOS_HOME/data``, then ``$XDG_DATA_HOME/aitos``, then
-``~/.local/share/aitos``. Setup does not put analyses there. Details are in
-:doc:`configuration`.
+directory holds ``aitos.env``. The data directory holds ``aitos.db`` and
+``uploads/`` when you run ``aitos serve`` outside Compose. ``analyze`` and
+``build`` do not write reports there. The lookup, and why uploads are not
+under ``~/.cache``, is in :doc:`configuration`.
 
 Models for the wheel are whatever Ollama ``OLLAMA_URL`` points at, often the
 Ollama install on that machine. Removing ``~/.config/aitos`` removes
 ``aitos.env``. It does not remove those models.
 
-Outside Compose, an API you start with ``aitos serve`` uses the defaults
-``./.data/aitos.db`` and ``./.data/uploads`` in the working directory, unless
-``DATABASE_URL`` and ``UPLOADS_DIR`` say otherwise. Deleting that ``.data``
-directory drops those files. The Docker volumes are a different store.
+Outside Compose, an API you start with ``aitos serve`` uses ``aitos.db`` and
+``uploads/`` in the data directory. Changing the working directory does not
+move those files. ``DATABASE_URL`` and ``UPLOADS_DIR`` in the environment, or
+in ``.env`` in the directory you start from, override the defaults. A relative
+path in that override follows the working directory, so use an absolute path.
+``aitos serve`` does not create the database. When the file is missing, or the
+schema is behind the migrations packaged with ``aitos``, it prints that on
+stderr and exits 1. ``aitos db upgrade`` creates the file and applies the
+migrations. ``aitos db check`` reports the same state and changes nothing.
+Deleting the data directory drops those files. The Docker volumes are a
+different store.
 
 .. seealso::
 
