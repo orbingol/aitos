@@ -10,22 +10,30 @@ on:
         required: true
         type: string
 
-permissions:
-  contents: write
+permissions: {}
+
+# A second release for the same ref waits. Cancelling would interrupt the upload.
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false # zizmor: ignore[concurrency-limits] a release upload must run to completion
 
 jobs:
   release:
+    name: Build and upload the wheel
     runs-on: ubuntu-26.04
+    permissions:
+      contents: write # Publishes the wheel, the sdist, and SHA256SUMS.
     steps:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           fetch-depth: 0
 
       - name: Set up uv
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
-          # Default cache saves need actions: write. This workflow grants contents: write only.
+          # A release must not read the Actions cache. Cache saves also need actions: write.
           enable-cache: false
 
       - name: Build the wheel and sdist
@@ -47,10 +55,7 @@ jobs:
 
       - name: Upload release assets
         if: github.event_name == 'release'
-        uses: svenstaro/upload-release-action@29e53e917877a24fad85510ded594ab3c9ca12de # v2.11.5
-        with:
-          repo_token: ${{ secrets.GITHUB_TOKEN }}
-          tag: ${{ github.ref_name }}
-          file: "dist/*"
-          file_glob: true
-          overwrite: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: gh release upload "$TAG" dist/* --clobber

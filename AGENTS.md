@@ -218,7 +218,7 @@ The `test` job installs that wheel and runs the unit tests on Python 3.12, 3.13,
 `tests-wheel.yml` is called from that workflow. Its `test` job installs the same wheel on `python:3.12-slim`, `python:3.13-slim`, `python:3.14-slim`, and `python:3.15-slim`.
 The checks are `aitos --version`, `aitos analyze --help`, the prompts resource, `import fastapi` failing, and `aitos setup --check` exiting non-zero and mentioning Ollama.
 `app-build-cli-wheel` runs those checks locally, plus a check of the wheel's files, license, and metadata against the source tree.
-`release-wheel.yml` builds the wheel and sdist with `uv` and uploads the wheel, the sdist, and `SHA256SUMS` on a published release.
+`release-wheel.yml` builds the wheel and sdist with `uv` and uploads the wheel, the sdist, and `SHA256SUMS` with `gh release upload` on a published release.
 `workflow_dispatch` takes a `version` input and does not upload.
 
 ## Skills
