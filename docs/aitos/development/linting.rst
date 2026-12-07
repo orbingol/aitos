@@ -136,7 +136,7 @@ The workflows are :repo:`.github/workflows/tests-app.yml`,
 :repo:`.github/workflows/build-package.yml`,
 :repo:`.github/workflows/tests-wheel.yml`,
 :repo:`.github/workflows/pre-commit.yml`,
-:repo:`.github/workflows/release.yml`, and
+:repo:`.github/workflows/release-wheel.yml`, and
 :repo:`.github/workflows/build-docs.yml`.
 
 .. seealso::

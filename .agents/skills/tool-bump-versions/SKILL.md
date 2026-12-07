@@ -21,7 +21,7 @@ Files:
 - [`.github/workflows/build-package.yml`](../../../.github/workflows/build-package.yml)
 - [`.github/workflows/tests-wheel.yml`](../../../.github/workflows/tests-wheel.yml)
 - [`.github/workflows/pre-commit.yml`](../../../.github/workflows/pre-commit.yml)
-- [`.github/workflows/release.yml`](../../../.github/workflows/release.yml)
+- [`.github/workflows/release-wheel.yml`](../../../.github/workflows/release-wheel.yml)
 - [`.github/workflows/build-docs.yml`](../../../.github/workflows/build-docs.yml)
 
 Each action is pinned as `uses: owner/repo@<40-hex-sha> # vX.Y.Z`. Update the SHA and the version comment together. Keep the SHA pin.
@@ -57,7 +57,7 @@ stay on those tags unless the request names them.
 The docs image is `python:3.12-slim` plus `nginxinc/nginx-unprivileged:1.31-alpine`.
 `docker/Dockerfile.docs` copies uv from `ghcr.io/astral-sh/uv:latest`.
 Local wheel builds use `ghcr.io/astral-sh/uv:python3.12-bookworm-slim` (`app-build-cli-wheel`).
-`release.yml` installs uv with the setup-uv action. Bump that action SHA with the workflow list above.
+`release-wheel.yml` installs uv with the setup-uv action. Bump that action SHA with the workflow list above.
 
 The Playwright image in `docker-compose.test.yml` (`mcr.microsoft.com/playwright`) follows the `@playwright/test` version.
 The Compose pre-commit hook uses `docker:29.10.1-cli` in `scripts/pre-commit-compose-config.sh`.

@@ -13,7 +13,7 @@ Edit the source here and run it through containers.
 - Do not commit unless the user asks. Do not open a pull request on `origin` unless the user asks.
   When asked, open a draft and leave the merge to the user. Never merge a pull request.
 - Do not push tags or publish a GitHub release unless the user asks.
-  `.github/workflows/release.yml` builds and uploads the wheel and the sdist when a release is published.
+  `.github/workflows/release-wheel.yml` builds and uploads the wheel and the sdist when a release is published.
   A package index publish belongs in that workflow.
 - Always use a branch. Do not push to the default branch.
   If the checkout is the default branch, ask whether the agent should create the branch or the user will.
@@ -140,7 +140,7 @@ The spec is served at `/api/openapi.json` and `/api/openapi.yaml`.
 - `tests/unit/cli/` — CLI unit tests
 - `tests/fixtures/cli/` — CLI fixtures
 - `.examples/data/` — sample resumes and job descriptions
-- `.github/workflows/release.yml` — wheel and sdist on a published GitHub release
+- `.github/workflows/release-wheel.yml` — wheel and sdist on a published GitHub release
 - `contracts/openapi.yaml` — the published OpenAPI 3.2 contract
 - `src/aitos/migrations/` — Alembic revisions packaged with the wheel. `aitos db create` and `aitos db upgrade` apply them
 - `apps/web/src/routes/` — SvelteKit pages
@@ -212,13 +212,13 @@ GitHub Actions: [`.github/workflows/tests-app.yml`](.github/workflows/tests-app.
 [`.github/workflows/tests-wheel.yml`](.github/workflows/tests-wheel.yml),
 [`.github/workflows/pre-commit.yml`](.github/workflows/pre-commit.yml),
 [`.github/workflows/build-docs.yml`](.github/workflows/build-docs.yml),
-and [`.github/workflows/release.yml`](.github/workflows/release.yml).
+and [`.github/workflows/release-wheel.yml`](.github/workflows/release-wheel.yml).
 The `build` job in `build-package.yml` builds one wheel with `SETUPTOOLS_SCM_PRETEND_VERSION=0.0.0`.
 The `test` job installs that wheel and runs the unit tests on Python 3.12, 3.13, 3.14, and 3.15.
 `tests-wheel.yml` is called from that workflow. Its `test` job installs the same wheel on `python:3.12-slim`, `python:3.13-slim`, `python:3.14-slim`, and `python:3.15-slim`.
 The checks are `aitos --version`, `aitos analyze --help`, the prompts resource, `import fastapi` failing, and `aitos setup --check` exiting non-zero and mentioning Ollama.
 `app-build-cli-wheel` runs those checks locally, plus a check of the wheel's files, license, and metadata against the source tree.
-`release.yml` builds the wheel and sdist with `uv` and uploads the wheel, the sdist, and `SHA256SUMS` on a published release.
+`release-wheel.yml` builds the wheel and sdist with `uv` and uploads the wheel, the sdist, and `SHA256SUMS` on a published release.
 `workflow_dispatch` takes a `version` input and does not upload.
 
 ## Skills

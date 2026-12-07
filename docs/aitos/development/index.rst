@@ -82,5 +82,5 @@ Release
 ~~~~~~~
 
 :doc:`release` builds the wheel in a container and follows
-``.github/workflows/release.yml``. You keep the wheel off the agent machine.
+``.github/workflows/release-wheel.yml``. You keep the wheel off the agent machine.
 The smoke test installs it inside a Python image.
