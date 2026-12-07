@@ -7,6 +7,15 @@ The web app is a Python FastAPI backend and a SvelteKit frontend.
 The `aitos` package in `src/aitos` serves the API (`[server]` extra) and the CLI, and the CLI ships as a wheel on GitHub Releases.
 Edit the source here and run it through containers.
 
+## Local instructions (optional)
+
+If an `AGENTS.local.md` file exists at the repository root, agents should also read it as supplementary guidance.
+
+- `AGENTS.local.md` is additive only. It must not override, weaken, or contradict the rules in `AGENTS.md`. If a conflict appears, `AGENTS.md` wins.
+- Treat it as personal or machine-local notes (shortcuts, environment quirks, in-flight context).
+- If the file is absent, ignore it silently. Do not ask the user to create one.
+- A starter template is committed at [`AGENTS.local.md-example`](AGENTS.local.md-example). Copy it to `AGENTS.local.md` and edit it (`cp AGENTS.local.md-example AGENTS.local.md`).
+
 ## Guardrails
 
 - Do not assume. Ask when a choice is open. If these instructions conflict with the user prompt, say so and offer options.

@@ -158,6 +158,9 @@ docs/_build/
 # Cursor / Grok Build
 .cursor
 
+# Local agent notes (template AGENTS.local.md-example is tracked)
+AGENTS.local.md
+
 # Local directories. Sample CVs and job descriptions under .examples/data are tracked.
 .examples/*
 !.examples/data/

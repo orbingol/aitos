@@ -1,0 +1,49 @@
+# AGENTS.local.md (example)
+
+This is an example template for a personal `AGENTS.local.md` file. To use it, copy this file to `AGENTS.local.md` at the repository root and edit it:
+
+```bash
+cp AGENTS.local.md-example AGENTS.local.md
+```
+
+`AGENTS.local.md` is gitignored (see `.gitignore`), so local notes stay out of source control. Do not commit it.
+
+## Ground rules
+
+- This file is additive only. It must not override, weaken, or contradict the rules in `AGENTS.md`. If a conflict arises, `AGENTS.md` wins.
+- Keep entries scoped to the local environment, in-flight work, or personal preferences. Nothing that should ship to the team belongs here.
+- Delete sections you do not use. Agents read whatever is present.
+
+## Local shortcuts
+
+Document aliases or shell helpers so agents can follow the same workflow.
+
+- `AITOS_COMPOSE_RUNTIME` selects `docker` or `opossum`.
+- Dev stack: `COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml scripts/container.sh up`
+
+## Environment quirks
+
+Note non-default paths and OS-specific quirks. Do not put provider keys, tokens, or secret file contents here. Keys come from files only.
+
+- Frontend is <http://localhost:3001>, the API is <http://localhost:3000>, and the guide is <http://localhost:3002>.
+- …
+
+## In-flight context
+
+Brief context for the task in progress, so an agent picking up mid-session has the same picture.
+
+- Branch:
+- Goal:
+- Open questions:
+
+## Scratch tasks / TODOs
+
+Personal task list. Agents may consult this, and they still follow an explicit request over this list.
+
+- [ ] …
+
+## Notes
+
+Free-form notes that do not fit elsewhere.
+
+-
