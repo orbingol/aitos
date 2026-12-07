@@ -1,5 +1,5 @@
-Your first analysis
-===================
+Your first run
+==============
 
 You upload a resume, add a job description, and read the score the local model
 returns. Reanalyze runs that pair again and replaces the report.
