@@ -65,13 +65,13 @@ formatter writes.
 
    COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml \
      scripts/container.sh run --rm backend \
-     uv run ruff check src tests
+     uv run ruff check src tests migrations
 
 .. code-block:: bash
 
    COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml \
      scripts/container.sh run --rm backend \
-     uv run ruff format src tests
+     uv run ruff format src tests migrations
 
 Ruff selects ``E``, ``F``, ``I``, ``UP``, ``B``, ``SIM``, and ``D``. The line
 length is 120. ``[tool.ruff.lint.pydocstyle] convention`` is ``google``.
