@@ -12,11 +12,14 @@ Edit the source here and run it through containers.
 - Do not assume. Ask when a choice is open. If these instructions conflict with the user prompt, say so and offer options.
 - Do not commit unless the user asks. Do not open a pull request on `origin` unless the user asks.
   When asked, open a draft and leave the merge to the user. Never merge a pull request.
+- Do not push tags or publish a GitHub release unless the user asks.
+  `.github/workflows/release.yml` builds and uploads the wheel and the sdist when a release is published.
+  A package index publish belongs in that workflow.
 - Always use a branch. Do not push to the default branch.
   If the checkout is the default branch, ask whether the agent should create the branch or the user will.
   Verify that the branch exists.
 - Do not install software on the host. Use a container. The host tools are Docker Compose or Apple `container` with [opossum](https://suruseas.github.io/opossum/).
-- Do not install the `aitos` wheel or run `aitos setup` on the host. Test the wheel in containers (`app-release-cli-wheel`).
+- Do not install the `aitos` wheel or run `aitos setup` on the host. Test the wheel in containers (`app-build-cli-wheel`).
 - When something fails, report it and suggest how to fix it.
 - Keep the final report brief, and include the important details.
 
@@ -211,7 +214,7 @@ and [`.github/workflows/release.yml`](.github/workflows/release.yml).
 The `python-matrix` job in `tests-app.yml` runs the unit tests on Python 3.12, 3.13, 3.14, and 3.15.
 The `wheel` job builds with `SETUPTOOLS_SCM_PRETEND_VERSION=0.0.0` and smoke-tests `python:3.12-slim` and `python:3.15-slim`.
 The checks are `aitos --version`, `aitos analyze --help`, the prompts resource, `import fastapi` failing, and `aitos setup --check` exiting non-zero and mentioning Ollama.
-Steps are in `app-release-cli-wheel`.
+`app-build-cli-wheel` runs those checks locally, plus a check of the wheel's files, license, and metadata against the source tree.
 `release.yml` builds the wheel and sdist with `uv` and uploads the wheel, the sdist, and `SHA256SUMS` on a published release.
 `workflow_dispatch` takes a `version` input and does not upload.
 
@@ -224,7 +227,8 @@ Steps are in `app-release-cli-wheel`.
 - `app-manage-database` — Alembic upgrade, a new revision, resetting the data volume
 - `app-regenerate-api-models` — edit the OpenAPI 3.2 contract, regenerate Pydantic models for Python 3.12, and run `gen:api`
 - `app-start-cli-services` — Tika, Ollama, and the `cli` service for the aitos CLI
-- `app-release-cli-wheel` — build and smoke-test the CLI wheel in containers, and the GitHub Release flow
+- `app-build-cli-wheel` — build the wheel and sdist in a container, check their files against the source tree and `MANIFEST.in`, and smoke-test the CLI
+ on Python 3.12 and 3.15
 - `app-bump-versions` — uv lock and npm, the `docs` group, `poethepoet` in `dev`, the ruff-pre-commit rev, and where a new dependency goes
 - `app-add-ui-component` — add or update shadcn-svelte components
 - `tool-bump-versions` — action SHAs (including `build-docs.yml`), pre-commit revisions, and image tags, including `docker/Dockerfile.docs`, nginx, and Playwright

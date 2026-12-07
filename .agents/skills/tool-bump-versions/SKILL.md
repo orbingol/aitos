@@ -54,7 +54,7 @@ Base images named in `docker/Dockerfile.backend`, `docker/Dockerfile.web`, `dock
 stay on those tags unless the request names them.
 The docs image is `python:3.12-slim` plus `nginxinc/nginx-unprivileged:1.31-alpine`.
 `docker/Dockerfile.docs` copies uv from `ghcr.io/astral-sh/uv:latest`.
-Local wheel builds use `ghcr.io/astral-sh/uv:python3.12-bookworm-slim` (`app-release-cli-wheel`).
+Local wheel builds use `ghcr.io/astral-sh/uv:python3.12-bookworm-slim` (`app-build-cli-wheel`).
 `release.yml` installs uv with the setup-uv action. Bump that action SHA with the workflow list above.
 
 The Playwright image in `docker-compose.test.yml` (`mcr.microsoft.com/playwright`) follows the `@playwright/test` version.
