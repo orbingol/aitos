@@ -4,7 +4,7 @@ description: >-
   Builds the aitos wheel and sdist locally in a container, checks the wheel's files, license, and metadata and the sdist's files
   against the source tree, and smoke-tests the installed CLI on Python 3.12 and 3.15. Use when building the wheel locally,
   checking what the wheel or sdist contains, editing MANIFEST.in, or testing the CLI from a built wheel.
-  Publishing stays in `.github/workflows/release-wheel.yml`.
+  Publishing stays in `.github/workflows/publish-wheel.yml`.
 ---
 
 # Build and check the CLI wheel
@@ -36,7 +36,7 @@ The sdist is the Python package's source, so anyone who rebuilds it can also run
 `pyproject.toml`, `LICENSE`, `README.md`, and `README.project.md`. setuptools adds `PKG-INFO`, `setup.cfg`, and `MANIFEST.in`.
 It prunes `apps/`, `docs/`, `docker/`, `scripts/`, `.agents/`, `.github/`, `.examples/`, the Compose files, and the root dotfiles.
 
-The prune lines matter in `.github/workflows/release-wheel.yml`, where git is available and setuptools-scm adds every tracked file.
+The prune lines matter in `.github/workflows/publish-wheel.yml`, where git is available and setuptools-scm adds every tracked file.
 Without them the release sdist is the whole repository, frontend included.
 The uv image has no git, so a local build relies on the `include` and `graft` lines instead. Both paths give the same file list.
 
@@ -53,7 +53,7 @@ container run --rm -v "$PWD:/src" -w /src \
 ```
 
 The output is `dist/aitos-0.0.0-py3-none-any.whl` and `dist/aitos-0.0.0.tar.gz`. `dist/` is git-ignored.
-`uv build` builds the sdist first and the wheel from it, the same way `.github/workflows/release-wheel.yml` does.
+`uv build` builds the sdist first and the wheel from it, the same way `.github/workflows/publish-wheel.yml` does.
 
 To build with the release version, pass the latest tag without the `v`:
 `-e SETUPTOOLS_SCM_PRETEND_VERSION="$(git describe --tags --abbrev=0 | sed 's/^v//')"`.
@@ -159,5 +159,5 @@ Report the failing line and the suggested fix to the user.
 
 - Never install the wheel on the host unless the user asks.
 - Never run `aitos setup` on the host.
-- Do not push tags or publish a release. `.github/workflows/release-wheel.yml` uploads the wheel and the sdist
+- Do not push tags or publish a release. `.github/workflows/publish-wheel.yml` uploads the wheel and the sdist
   after a GitHub release is published. A package index publish belongs in that workflow.

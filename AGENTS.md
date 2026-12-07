@@ -22,7 +22,7 @@ If an `AGENTS.local.md` file exists at the repository root, agents should also r
 - Do not commit unless the user asks. Do not open a pull request on `origin` unless the user asks.
   When asked, open a draft and leave the merge to the user. Never merge a pull request.
 - Do not push tags or publish a GitHub release unless the user asks.
-  `.github/workflows/release-wheel.yml` builds and uploads the wheel and the sdist when a release is published.
+  `.github/workflows/publish-wheel.yml` builds and uploads the wheel and the sdist when a release is published.
   A package index publish belongs in that workflow.
 - Always use a branch. Do not push to the default branch.
   If the checkout is the default branch, ask whether the agent should create the branch or the user will.
@@ -202,7 +202,7 @@ The spec is served at `/api/openapi.json` and `/api/openapi.yaml`.
 - `src/aitos/prompts/` holds the YAML prompt templates, shared by the backend and the CLI
 - `src/aitos/cli/` — analyze, generate, config, setup, db, serve
 - `tests/unit/cli/` — CLI unit tests. They write resume and job text from `tests/cli_texts.py`
-- `.github/workflows/release-wheel.yml` — wheel and sdist on a published GitHub release
+- `.github/workflows/publish-wheel.yml` — wheel and sdist on a published GitHub release
 - `.github/workflows/zizmor.yml` — zizmor SARIF upload to the Security tab
 - `.github/zizmor.yml` — hash-pin policy for every action
 - `.github/dependabot.yml` — weekly grouped GitHub Actions updates with a 7-day cooldown
@@ -269,7 +269,7 @@ The spec is served at `/api/openapi.json` and `/api/openapi.yaml`.
   ```
 
 - Workflows: `actionlint` in a container, as described in `app-run-linter`
-- zizmor: the pre-commit hooks fail on medium severity and medium confidence or higher, and on any pedantic finding in `release-wheel.yml`.
+- zizmor: the pre-commit hooks fail on medium severity and medium confidence or higher, and on any pedantic finding in `publish-wheel.yml`.
   `.github/workflows/zizmor.yml` uploads every finding to the Security tab. Run the offline audit as described in `app-run-linter`.
 - Production smoke: `COMPOSE_FILE=docker-compose.yml scripts/container.sh up --build`.
   Open <http://localhost:8080>, reload a deep link, and run one analysis.
@@ -282,14 +282,14 @@ GitHub Actions: [`.github/workflows/tests-webapp.yml`](.github/workflows/tests-w
 [`.github/workflows/tests-wheel.yml`](.github/workflows/tests-wheel.yml),
 [`.github/workflows/pre-commit.yml`](.github/workflows/pre-commit.yml),
 [`.github/workflows/build-docs.yml`](.github/workflows/build-docs.yml),
-[`.github/workflows/release-wheel.yml`](.github/workflows/release-wheel.yml),
+[`.github/workflows/publish-wheel.yml`](.github/workflows/publish-wheel.yml),
 and [`.github/workflows/zizmor.yml`](.github/workflows/zizmor.yml).
 The `build` job in `build-package.yml` builds one wheel with `SETUPTOOLS_SCM_PRETEND_VERSION=0.0.0`.
 The `test` job installs that wheel and runs the unit tests on Python 3.12, 3.13, 3.14, and 3.15.
 `tests-wheel.yml` is called from that workflow. Its `test` job installs the same wheel on `python:3.12-slim`, `python:3.13-slim`, `python:3.14-slim`, and `python:3.15-slim`.
 The checks are `aitos --version`, `aitos analyze --help`, the prompts resource, `import fastapi` failing, and `aitos setup --check` exiting non-zero and mentioning Ollama.
 `app-build-cli-wheel` runs those checks locally, plus a check of the wheel's files, license, and metadata against the source tree.
-`release-wheel.yml` builds the wheel and sdist with `uv` and uploads the wheel, the sdist, and `SHA256SUMS` with `gh release upload` on a published release.
+`publish-wheel.yml` builds the wheel and sdist with `uv` and uploads the wheel, the sdist, and `SHA256SUMS` with `gh release upload` on a published release.
 `zizmor.yml` runs the online audits and uploads SARIF. It does not fail the workflow on findings.
 `.github/dependabot.yml` opens one grouped pull request a week for the action pins, after a 7-day cooldown.
 `workflow_dispatch` takes a `version` input and does not upload.

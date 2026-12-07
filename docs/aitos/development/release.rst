@@ -94,7 +94,7 @@ Publish
 -------
 
 You publish a GitHub release when you want a tag's artifacts attached to it.
-:repo:`.github/workflows/release-wheel.yml` runs on that ``published`` release, on
+:repo:`.github/workflows/publish-wheel.yml` runs on that ``published`` release, on
 ``ubuntu-26.04``. It checks out with ``fetch-depth: 0`` so setuptools-scm can
 see the tag, and it does not persist git credentials. It installs uv and runs
 ``uv build``. It writes ``SHA256SUMS`` in ``dist/`` and uploads every file
