@@ -7,3 +7,10 @@ MD024:
 
 # Existing tables mix tight separators with spaced cells.
 MD060: false
+
+# The README uses a figure for the dashboard image.
+MD033:
+  allowed_elements:
+    - figure
+    - img
+    - figcaption
