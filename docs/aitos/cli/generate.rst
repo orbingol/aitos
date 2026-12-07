@@ -1,7 +1,7 @@
 .. _cli-generate:
 
 ``aitos generate``
-===============
+==================
 
 You write one tailored CV from example resume and job pairs plus a target
 job. The command extracts those files, fills the builder prompt, and saves
