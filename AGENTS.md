@@ -115,7 +115,7 @@ COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml COMPOSE_PROFILES=tools sc
 
 Config lookup is `$AITOS_HOME/config`, then `$XDG_CONFIG_HOME/aitos`, then `~/.config/aitos`.
 Data lookup is `$AITOS_HOME/data`, then `$XDG_DATA_HOME/aitos`, then `~/.local/share/aitos`.
-The user env file is `aitos.env` in the config directory. `.env.example` is the tracked template.
+The user env file is `aitos.env` in the config directory. `.env-example` is the tracked template.
 A `.env` in the working directory overrides `aitos.env`. That file is gitignored.
 Later files win. Environment variables win over both.
 
