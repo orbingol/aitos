@@ -1,0 +1,7 @@
+# scripts/container.sh appends this file only in a linked worktree.
+# AITOS_GIT_COMMON_DIR is the git common dir, mounted at the same absolute
+# path so the worktree .git file's gitdir pointer resolves inside lint.
+services:
+  lint:
+    volumes:
+      - "${AITOS_GIT_COMMON_DIR:?set by scripts/container.sh}:${AITOS_GIT_COMMON_DIR:?set by scripts/container.sh}"

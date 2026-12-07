@@ -8,14 +8,14 @@
 # `config` succeeds when the file is missing. `up` of backend does not.
 # docker-compose.config.yml keeps a real key commented, so a dev or
 # production up does not require a key file.
+# Published ports are cleared. scripts/run-tests.sh probes with exec.
 services:
   ollama:
     build:
       context: ./tests/mock_ollama
-    image: aitos-mock-ollama
+    image: aitos-mock-ollama:latest${AITOS_IMAGE_SUFFIX:-}
     volumes: !reset []
-    ports:
-      - "11434:11434"
+    ports: !reset []
     healthcheck:
       test:
         [
@@ -31,7 +31,7 @@ services:
   mock-openai:
     build:
       context: ./tests/mock_openai
-    image: aitos-mock-openai
+    image: aitos-mock-openai:latest${AITOS_IMAGE_SUFFIX:-}
     healthcheck:
       test:
         [
@@ -46,9 +46,11 @@ services:
 
   backend:
     environment:
+      OLLAMA_URL: http://ollama:11434
       OPENAI_COMPAT_URL: http://mock-openai:8000
       OPENAI_COMPAT_REMOTE: "true"
       OPENAI_COMPAT_API_KEY_FILE: /run/secrets/openai_compat_api_key
+    ports: !reset []
     secrets:
       - openai_compat_api_key
     depends_on:
@@ -72,6 +74,15 @@ services:
       - sh
       - -c
       - npm ci && node e2e/fixtures/generate.mjs && npx playwright test
+
+  frontend:
+    ports: !reset []
+
+  docs:
+    ports: !reset []
+
+  tika:
+    ports: !reset []
 
 volumes:
   e2e_node_modules:
