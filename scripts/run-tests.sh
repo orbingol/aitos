@@ -2,12 +2,18 @@
 set -euo pipefail
 
 # AiToS containerized test runner.
-# Layers docker-compose.test.yml on the dev set as project aitos-test.
+# Layers docker-compose.test.yml on the dev set as project aitos-test,
+# or aitos-test-<name> when .env.worktree sets AITOS_WORKTREE.
+# The test set publishes no host ports. Readiness uses exec.
 
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 
+# shellcheck source=lib/worktree-env.sh
+source "$(dirname "${BASH_SOURCE[0]}")/lib/worktree-env.sh"
+aitos_worktree_env "$(pwd)"
+
+export COMPOSE_PROJECT_NAME="aitos-test${AITOS_WORKTREE:+-$AITOS_WORKTREE}"
 export COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml:docker-compose.test.yml
-export COMPOSE_PROJECT_NAME=aitos-test
 
 provider_key=""
 key_check_files=()
@@ -41,10 +47,25 @@ scripts/container.sh up --build
 
 wait_for_service() {
   local name=$1
-  local url=$2
   local attempts=0
+  local -a probe
+  case "$name" in
+    backend)
+      probe=(python3 -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:3000/health', timeout=2)")
+      ;;
+    ollama)
+      probe=(python3 -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:11434/api/tags', timeout=2)")
+      ;;
+    frontend)
+      probe=(node -e "fetch('http://127.0.0.1:3001').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))")
+      ;;
+    *)
+      echo "Unknown service: ${name}" >&2
+      exit 1
+      ;;
+  esac
   echo "Waiting for ${name}..."
-  until curl -fsS "$url" >/dev/null 2>&1 || [ "$attempts" -ge 90 ]; do
+  until scripts/container.sh exec "$name" "${probe[@]}" >/dev/null 2>&1 || [ "$attempts" -ge 90 ]; do
     attempts=$((attempts + 1))
     echo "  waiting for ${name} (attempt ${attempts})"
     sleep 2
@@ -56,9 +77,9 @@ wait_for_service() {
   fi
 }
 
-wait_for_service backend http://localhost:3000/health
-wait_for_service ollama http://localhost:11434/api/tags
-wait_for_service frontend http://localhost:3001
+wait_for_service backend
+wait_for_service ollama
+wait_for_service frontend
 
 reject_provider_key() {
   local label=$1
@@ -92,8 +113,12 @@ check_provider_key() {
   logs="$(mktemp)"
   inspect="$(mktemp)"
   key_check_files=("$health" "$providers" "$logs" "$inspect")
-  curl -fsS http://localhost:3000/health > "$health"
-  curl -fsS http://localhost:3000/api/providers > "$providers"
+  scripts/container.sh exec backend python3 -c \
+    "import urllib.request; print(urllib.request.urlopen('http://127.0.0.1:3000/health', timeout=2).read().decode())" \
+    > "$health"
+  scripts/container.sh exec backend python3 -c \
+    "import urllib.request; print(urllib.request.urlopen('http://127.0.0.1:3000/api/providers', timeout=2).read().decode())" \
+    > "$providers"
   scripts/container.sh logs backend > "$logs" 2>&1
   capture_backend_inspect > "$inspect"
   actual="$(
@@ -146,16 +171,17 @@ echo "Running end-to-end tests..."
 e2e_status=0
 runtime="$(scripts/container.sh runtime)"
 if [[ "$runtime" == "docker" ]]; then
-  docker rm -f aitos-test-e2e >/dev/null 2>&1 || true
-  COMPOSE_PROFILES=e2e scripts/container.sh run --name aitos-test-e2e e2e || e2e_status=$?
+  e2e_name="${COMPOSE_PROJECT_NAME}-e2e"
+  docker rm -f "$e2e_name" >/dev/null 2>&1 || true
+  COMPOSE_PROFILES=e2e scripts/container.sh run --name "$e2e_name" e2e || e2e_status=$?
   if [[ "$e2e_status" -ne 0 ]]; then
     mkdir -p artifacts/e2e
-    if ! docker cp "aitos-test-e2e:/app/artifacts/e2e/." artifacts/e2e/ \
-      && ! docker cp "aitos-test-e2e:/artifacts/e2e/." artifacts/e2e/; then
+    if ! docker cp "${e2e_name}:/app/artifacts/e2e/." artifacts/e2e/ \
+      && ! docker cp "${e2e_name}:/artifacts/e2e/." artifacts/e2e/; then
       copy_e2e_artifacts || echo "Could not copy artifacts/e2e from the e2e container." >&2
     fi
   fi
-  docker rm -f aitos-test-e2e >/dev/null 2>&1 || true
+  docker rm -f "$e2e_name" >/dev/null 2>&1 || true
 else
   COMPOSE_PROFILES=e2e scripts/container.sh run --rm e2e || e2e_status=$?
   if [[ "$e2e_status" -ne 0 ]]; then

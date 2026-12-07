@@ -5,10 +5,21 @@
 # Both runtimes discover docker-compose.yml (production).
 # Dev: COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml
 # Tests: scripts/run-tests.sh
+# In a linked worktree, scripts/lib/worktree-env.sh loads .env.worktree and
+# appends docker-compose.worktree.yml. Without that file, every command
+# except runtime exits 1.
 set -euo pipefail
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$root"
+
+# shellcheck source=lib/worktree-env.sh
+source "$root/scripts/lib/worktree-env.sh"
+if ! aitos_worktree_env "$root"; then
+  if [[ "${1:-}" != "runtime" ]]; then
+    exit 1
+  fi
+fi
 
 # setuptools-scm reads this when the image cannot see .git. The latest tag wins; 1.0.0 is the default.
 if [[ -z "${SETUPTOOLS_SCM_PRETEND_VERSION:-}" ]]; then
