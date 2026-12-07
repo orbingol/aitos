@@ -27,6 +27,10 @@ If an `AGENTS.local.md` file exists at the repository root, agents should also r
 - Always use a branch. Do not push to the default branch.
   If the checkout is the default branch, ask whether the agent should create the branch or the user will.
   Verify that the branch exists.
+- Ask before changing anything listed in `.gitignore`.
+  Do not edit that pattern, add a negation for it, or stage the path it ignores until the user agrees.
+  The ignored path does not have to start with `.`.
+  `git add -A`, `git add .`, and `git commit -a` count. Check `git status` first.
 - Do not install software on the host. Use a container. The host tools are Docker Compose or Apple `container` with [opossum](https://suruseas.github.io/opossum/).
 - Do not install the `aitos` wheel or run `aitos setup` on the host. Test the wheel in containers (`app-build-cli-wheel`).
 - When something fails, report it and suggest how to fix it.
