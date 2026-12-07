@@ -8,8 +8,7 @@ starts. A second run should be clean, because the hooks may rewrite files.
 Pre-commit
 ----------
 
-``uv run poe lint`` and ``uv run poe pre-commit`` are the same task.
-``pre-commit`` is an alias.
+``uv run poe lint`` runs every hook.
 
 .. code-block:: bash
 
@@ -36,7 +35,7 @@ The hooks in ``.pre-commit-config.yaml`` are:
   ``docs/Makefile`` (Make recipes need tabs, and the SvelteKit app uses tabs)
 - markdownlint
 - doc8 on ``docs/aitos/**/*.rst`` with ``--max-line-length 120``
-- ruff check ``--fix`` and ruff format on ``src/`` and ``tests/``
+- ruff check ``--fix`` and ruff format on ``src/``, ``tests/``, and ``migrations/``
 - ``docker compose config``, which skips inside the lint image because that
   image has no Docker CLI (GitHub Actions runs it)
 - ESLint for ``apps/web`` through ``scripts/pre-commit-eslint.sh``
@@ -55,15 +54,11 @@ hooks.
 Ruff and the ``D`` rules
 ------------------------
 
-``uv run poe format`` rewrites Python on the host. It runs ``ruff format`` and
-then ``ruff check --fix`` on ``src``, ``tests``, and ``migrations``.
+``uv run poe lint`` formats Python. The ruff hooks run ``ruff format`` and
+``ruff check --fix`` on ``src/``, ``tests/``, and ``migrations/``.
 
-.. code-block:: bash
-
-   uv run poe format
-
-Agents run ruff in the dev backend container. The dev file installs the
-``dev`` group, which is where ruff lives, and it bind-mounts the tree the
+Agents run ruff by itself in the dev backend container. The dev file installs
+the ``dev`` group, which is where ruff lives, and it bind-mounts the tree the
 formatter writes.
 
 .. code-block:: bash

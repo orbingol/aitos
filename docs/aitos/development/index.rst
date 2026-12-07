@@ -63,7 +63,7 @@ API contract
 ~~~~~~~~~~~~
 
 :doc:`api-contract` is how you edit ``contracts/openapi.yaml``, regenerate the Pydantic
-models with ``poe api-models``, and regenerate the TypeScript types with
+models with ``poe generate-models``, and regenerate the TypeScript types with
 ``npm run gen:api``.
 
 Database
