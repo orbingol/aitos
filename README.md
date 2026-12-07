@@ -5,11 +5,6 @@
 AiToS is a full-stack web application and CLI tool that analyzes resumes against job descriptions using local AI models via Ollama,
 simulating Applicant Tracking System (ATS) behavior to help job seekers understand how their resume may be scored.
 
-<figure>
-  <img src="docs/_static/aitos-ui.png" alt="The AiToS dashboard">
-  <figcaption>AiToS web app UI</figcaption>
-</figure>
-
 ## Features
 
 - Upload and analyze resumes (PDF, DOCX) against job descriptions
