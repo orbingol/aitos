@@ -1,11 +1,11 @@
 """The aitos command line.
 
-``analyze`` reads a resume and a job description, asks Ollama for a score, and
-prints the report. ``generate`` reads example pairs and writes a tailored CV.
-``setup`` checks Ollama and Tika and writes the user env file. ``config``
-prints the settings those commands use. ``db`` creates and migrates the API
-database. ``serve`` runs the HTTP API when the server extra is installed and
-the database schema is current.
+``analyze`` reads a resume and a job description, asks the selected provider
+for a score, and prints the report. ``generate`` reads example pairs and writes
+a tailored CV. ``setup`` checks each configured provider and Tika and writes
+the user env file. ``config`` prints the settings those commands use. ``db``
+creates and migrates the API database. ``serve`` runs the HTTP API when the
+server extra is installed and the database schema is current.
 """
 
 import asyncio
@@ -29,6 +29,7 @@ from aitos.services.errors import (
     EmptyTextError,
     ExtractionFailedError,
     InputFileError,
+    UnknownProviderError,
     UnsupportedFileError,
 )
 from aitos.services.extractor import ExtractionResult, ExtractorMode, ExtractorService
@@ -39,6 +40,7 @@ from aitos.services.prompts import (
     load_prompt,
     resolve_prompt_path,
 )
+from aitos.services.providers import ProviderRegistry, build_registry
 
 app = typer.Typer(add_completion=False, pretty_exceptions_enable=False)
 config_app = typer.Typer(add_completion=False, pretty_exceptions_enable=False, invoke_without_command=True)
@@ -62,6 +64,8 @@ _EXTRACTOR = Annotated[ExtractorMode, typer.Option("--extractor", help="Reader: 
 _POPPLER = Annotated[bool, typer.Option("--poppler", help="Use the local reader.")]
 _TIKA_URL = Annotated[str | None, typer.Option("--tika-url", help="Tika base URL.")]
 _OLLAMA_URL = Annotated[str | None, typer.Option("--ollama-url", help="Ollama base URL.")]
+_DEFAULT_PROVIDER = "ollama"
+_PROVIDER = Annotated[str, typer.Option("--provider", help=f"Provider id. Defaults to {_DEFAULT_PROVIDER}.")]
 
 
 def _exit_install(message: str) -> None:
@@ -91,10 +95,11 @@ def _root(
     """Analyze resumes and generate tailored CVs with local models.
 
     ``analyze`` scores one resume against one job. ``generate`` writes a tailored
-    CV from example pairs. ``setup`` checks Ollama and Tika and writes the user
-    config. ``config`` prints the settings those commands use. ``db`` creates
-    and migrates the API database. ``serve`` runs the HTTP API once that schema
-    is current.
+    CV from example pairs. Both accept ``--provider``. The default id is
+    ``ollama``. ``setup`` checks the configured providers and Tika and writes
+    the user config. ``config`` prints the settings those commands use. ``db``
+    creates and migrates the API database. ``serve`` runs the HTTP API once
+    that schema is current.
     """
 
 
@@ -169,6 +174,42 @@ async def _aclose(client: object) -> None:
     closer = getattr(client, "aclose", None)
     if closer is not None:
         await closer()
+
+
+def _generation_client(registry: ProviderRegistry, provider_id: str, ollama: OllamaGateway) -> object:
+    """Return the client that runs generation for ``provider_id``.
+
+    ``ollama`` uses the object ``build_ollama`` returned. Any other configured
+    id uses that provider from ``registry``.
+
+    Args:
+        registry: Providers built for this command.
+        provider_id: Id from ``--provider``.
+        ollama: Ollama client already constructed for this command.
+
+    Returns:
+        The client passed to the analyzer or the builder.
+
+    Raises:
+        AitosError: ``provider_id`` is not a configured provider. The message
+            names that id.
+    """
+    if provider_id == _DEFAULT_PROVIDER:
+        return ollama
+    try:
+        provider = registry.get(provider_id)
+    except UnknownProviderError:
+        raise AitosError(f"Unknown provider: {provider_id}.") from None
+    if provider.info.id == _DEFAULT_PROVIDER:
+        return ollama
+    return provider
+
+
+async def _aclose_other_providers(registry: ProviderRegistry) -> None:
+    for provider in registry.all():
+        if provider.info.id == _DEFAULT_PROVIDER:
+            continue
+        await _aclose(provider)
 
 
 def _fail(error: AitosError) -> None:
@@ -296,6 +337,7 @@ async def _analyze(
     *,
     prompt: str | None,
     model: str | None,
+    provider: str,
     text_only: bool,
     output: Path | None,
     extractor: ExtractorMode,
@@ -312,21 +354,26 @@ async def _analyze(
         poppler=poppler,
     )
     try:
-        prompt_path = resolve_prompt_path(prompt, _prompts_dir(settings), _ANALYZER_PROMPT)
-        template = load_prompt(prompt_path)
-        model_name = apply_model_override(template, model)
-        resume_text = await _read_input(reader, resume, job=False)
-        job_text = await _read_input(reader, job, job=True)
-        rendered = template.render(RESUME=resume_text.text, JD=job_text.text)
-        result = await Analyzer(gateway, ResponseParser()).run(model_name, rendered)
-        typer.echo(f"Resume extractor: {resume_text.backend}")
-        typer.echo(f"Job description extractor: {job_text.backend}")
-        typer.echo(f"Running ATS analysis with model: {model_name}")
-        report = _analysis_text(result, text_only=text_only)
-        typer.echo(report)
-        destination = output if output is not None else _stamped_output("ats_report")
-        _write_output(destination, report)
-        typer.echo(f"Output saved to: {destination}")
+        registry = build_registry(settings, gateway)
+        try:
+            client = _generation_client(registry, provider, gateway)
+            prompt_path = resolve_prompt_path(prompt, _prompts_dir(settings), _ANALYZER_PROMPT)
+            template = load_prompt(prompt_path)
+            model_name = apply_model_override(template, model)
+            resume_text = await _read_input(reader, resume, job=False)
+            job_text = await _read_input(reader, job, job=True)
+            rendered = template.render(RESUME=resume_text.text, JD=job_text.text)
+            result = await Analyzer(gateway, ResponseParser()).run(model_name, rendered, client=client)
+            typer.echo(f"Resume extractor: {resume_text.backend}")
+            typer.echo(f"Job description extractor: {job_text.backend}")
+            typer.echo(f"Running ATS analysis with model: {model_name}")
+            report = _analysis_text(result, text_only=text_only)
+            typer.echo(report)
+            destination = output if output is not None else _stamped_output("ats_report")
+            _write_output(destination, report)
+            typer.echo(f"Output saved to: {destination}")
+        finally:
+            await _aclose_other_providers(registry)
     finally:
         await _aclose(gateway)
         await _aclose(getattr(reader, "_tika", None))
@@ -339,6 +386,7 @@ async def _generate(
     story: Path | None,
     prompt: str | None,
     model: str | None,
+    provider: str,
     output: Path | None,
     extractor: ExtractorMode,
     poppler: bool,
@@ -352,21 +400,26 @@ async def _generate(
         poppler=poppler,
     )
     try:
-        pairs, warnings = collect_pairs(data_dir)
-        for warning in warnings:
-            typer.echo(warning)
-        prompt_path = resolve_prompt_path(prompt, _prompts_dir(settings), _BUILDER_PROMPT)
-        template = load_prompt(prompt_path)
-        model_name = apply_model_override(template, model)
-        builder = CvBuilder(_ReportingExtractor(reader, target_job), gateway)
-        text = await builder.build(pairs, target_job, story, template, model_name)
-        destination = output if output is not None else _stamped_output("cv_output")
-        _write_output(destination, text)
-        typer.echo(f"Loaded {len(pairs)} CV+job pair(s)")
-        typer.echo(f"Generating CV with model: {model_name}")
-        if story is not None:
-            typer.echo(f"Story file loaded: {story}")
-        typer.echo(f"Output saved to: {destination}")
+        registry = build_registry(settings, gateway)
+        try:
+            client = _generation_client(registry, provider, gateway)
+            pairs, warnings = collect_pairs(data_dir)
+            for warning in warnings:
+                typer.echo(warning)
+            prompt_path = resolve_prompt_path(prompt, _prompts_dir(settings), _BUILDER_PROMPT)
+            template = load_prompt(prompt_path)
+            model_name = apply_model_override(template, model)
+            builder = CvBuilder(_ReportingExtractor(reader, target_job), gateway)
+            text = await builder.build(pairs, target_job, story, template, model_name, client=client)
+            destination = output if output is not None else _stamped_output("cv_output")
+            _write_output(destination, text)
+            typer.echo(f"Loaded {len(pairs)} CV+job pair(s)")
+            typer.echo(f"Generating CV with model: {model_name}")
+            if story is not None:
+                typer.echo(f"Story file loaded: {story}")
+            typer.echo(f"Output saved to: {destination}")
+        finally:
+            await _aclose_other_providers(registry)
     finally:
         await _aclose(gateway)
         await _aclose(getattr(reader, "_tika", None))
@@ -378,6 +431,7 @@ def analyze(
     job: Annotated[Path, typer.Argument(help="Job description file.")],
     prompt: _PROMPT = None,
     model: _MODEL = None,
+    provider: _PROVIDER = _DEFAULT_PROVIDER,
     text_only: Annotated[bool, typer.Option("--text-only", help="Print and save only the human report.")] = False,
     output: Annotated[Path | None, typer.Option("--output", help="Where to write the report.")] = None,
     extractor: _EXTRACTOR = "auto",
@@ -388,9 +442,10 @@ def analyze(
     """Score a resume against a job description.
 
     Reads both files, fills the analyzer prompt, and prints the model report.
+    ``--provider`` chooses the provider id. The default id is ``ollama``.
     Writes that report to ``--output`` or to
     ``./ats_report_<local YYYY-mm-dd_HH-MM-SS>.txt``. Exits 1 when a file, a
-    prompt, the model call, or the report write fails.
+    prompt, the provider id, the model call, or the report write fails.
     """
     try:
         asyncio.run(
@@ -399,6 +454,7 @@ def analyze(
                 job,
                 prompt=prompt,
                 model=model,
+                provider=provider,
                 text_only=text_only,
                 output=output,
                 extractor=extractor,
@@ -418,6 +474,7 @@ def generate(
     story: Annotated[Path | None, typer.Option("--story", help="Optional story file.")] = None,
     prompt: _PROMPT = None,
     model: _MODEL = None,
+    provider: _PROVIDER = _DEFAULT_PROVIDER,
     output: Annotated[Path | None, typer.Option("--output", help="Where to write the CV.")] = None,
     extractor: _EXTRACTOR = "auto",
     poppler: _POPPLER = False,
@@ -426,10 +483,11 @@ def generate(
 ) -> None:
     """Write a tailored CV from example pairs and a target job.
 
-    Loads ``cvN`` and ``jobN`` pairs from the data directory, asks Ollama for
-    a CV aimed at the target job, and writes that text to ``--output`` or to
-    ``./cv_output_<local YYYY-mm-dd_HH-MM-SS>.txt``. Exits 1 when a file, a
-    prompt, or the model call fails.
+    Loads ``cvN`` and ``jobN`` pairs from the data directory, asks the selected
+    provider for a CV aimed at the target job, and writes that text to
+    ``--output`` or to ``./cv_output_<local YYYY-mm-dd_HH-MM-SS>.txt``.
+    ``--provider`` chooses the provider id. The default id is ``ollama``.
+    Exits 1 when a file, a prompt, the provider id, or the model call fails.
     """
     try:
         asyncio.run(
@@ -439,6 +497,7 @@ def generate(
                 story=story,
                 prompt=prompt,
                 model=model,
+                provider=provider,
                 output=output,
                 extractor=extractor,
                 poppler=poppler,
@@ -462,9 +521,13 @@ def setup(
     """Check Ollama and Tika, and write the user config.
 
     Prints the config and data directories, offers to write ``aitos.env``, and
-    reports whether Ollama and Tika are reachable. Missing models from the
-    prompts and the catalog can be pulled. ``--check`` prints the same status
-    and changes nothing, and exits 1 when Ollama is unreachable.
+    reports whether each configured provider is reachable. Ollama's model
+    checks stay, and Tika is still checked. Missing models from the prompts
+    and the catalog can be pulled. ``--check`` prints the same status and
+    changes nothing, and exits 1 when Ollama is unreachable. The
+    OpenAI-compatible API key is read from a file. A suggested path is
+    ``$XDG_CONFIG_HOME/aitos/secrets/openai_compat_api_key``, or under
+    ``AITOS_HOME``. The key value is never printed.
     """
     setup_command(check=check, yes=yes, models=model)
 

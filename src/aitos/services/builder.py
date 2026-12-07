@@ -1,12 +1,15 @@
-"""Collect example CV and job pairs and ask Ollama for a tailored CV.
+"""Collect example CV and job pairs and ask a model for a tailored CV.
 
 ``aitos generate`` calls this module. Numbered ``cvN`` and ``jobN`` files are
-extracted, the builder prompt is filled, and Ollama returns the new CV text.
+extracted, the builder prompt is filled, and the selected provider returns the
+new CV text. The Ollama client from the constructor is used unless ``build``
+is given another client.
 """
 
 from dataclasses import dataclass
 from pathlib import Path
 
+from aitos.gateways.llm import LLMProvider
 from aitos.gateways.ollama import OllamaClient
 from aitos.services.errors import InputFileError, OllamaError
 from aitos.services.extractor import ExtractorService
@@ -71,11 +74,12 @@ def collect_pairs(data_dir: Path) -> tuple[list[ExamplePair], list[str]]:
 
 
 class CvBuilder:
-    """Extract the example files, fill the builder prompt, and ask Ollama for a CV.
+    """Extract the example files, fill the builder prompt, and ask a model for a CV.
 
     Args:
         extractor: Reader for each example, the target job, and the story.
-        ollama: Client that generates the CV text.
+        ollama: Client that generates the CV text when ``build`` is given no
+            other client.
     """
 
     def __init__(self, extractor: ExtractorService, ollama: OllamaClient) -> None:
@@ -89,6 +93,8 @@ class CvBuilder:
         story: Path | None,
         template: PromptTemplate,
         model: str,
+        *,
+        client: LLMProvider | None = None,
     ) -> str:
         """Return the CV text produced by ``model``.
 
@@ -108,7 +114,9 @@ class CvBuilder:
                 empty.
             template: Builder prompt. It is rendered with ``EXAMPLES``,
                 ``TARGET_JD``, and ``STORY``.
-            model: Ollama model id passed to generation.
+            model: Model id passed to generation.
+            client: Provider that generates the CV. ``None`` uses the Ollama
+                client passed to the constructor.
 
         Returns:
             The CV text from the model.
@@ -139,7 +147,7 @@ class CvBuilder:
             TARGET_JD=await self._extract(target_job),
             STORY="" if story is None else await self._extract(story),
         )
-        return await self._generate(model, prompt)
+        return await self._generate(model, prompt, client=client)
 
     async def _examples(self, pairs: list[ExamplePair]) -> str:
         sections: list[tuple[int, str, str]] = []
@@ -153,9 +161,10 @@ class CvBuilder:
         text = await self._extractor.extract(path, path.name)
         return text.rstrip("\n")
 
-    async def _generate(self, model: str, prompt: str) -> str:
+    async def _generate(self, model: str, prompt: str, *, client: LLMProvider | None = None) -> str:
+        generator = self._ollama if client is None else client
         try:
-            text = await self._ollama.generate(model, prompt)
+            text = await generator.generate(model, prompt)
         except OllamaError:
             raise
         except Exception as exc:
