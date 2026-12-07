@@ -1,7 +1,6 @@
 """Builder command cases ported from the bash CLI runner."""
 
 import re
-import shutil
 from dataclasses import dataclass
 from datetime import datetime
 from importlib.metadata import version
@@ -11,12 +10,10 @@ import pytest
 from typer.testing import CliRunner
 
 from aitos.cli.app import app
+from tests.cli_texts import JOB_TEXT, RESUME_TEXT
 
 pytestmark = pytest.mark.unit
 
-_FIXTURES = Path(__file__).resolve().parents[2] / "fixtures" / "cli"
-_RESUME = _FIXTURES / "resume.txt"
-_JOB = _FIXTURES / "job.txt"
 _RUNNER = CliRunner()
 _CV_TEXT = "Generated CV output body.\n"
 _UNSUPPORTED = "Unsupported file type: unsupported. Enable Tika or upload PDF/DOCX."
@@ -117,10 +114,10 @@ def _plain(text: str) -> str:
 def _pair_dir(work: Path) -> tuple[Path, Path]:
     data = work / "builder-data"
     data.mkdir()
-    shutil.copy(_RESUME, data / "cv1.txt")
-    shutil.copy(_JOB, data / "job1.txt")
+    (data / "cv1.txt").write_text(RESUME_TEXT, encoding="utf-8")
+    (data / "job1.txt").write_text(JOB_TEXT, encoding="utf-8")
     target = work / "target-job.txt"
-    shutil.copy(_JOB, target)
+    target.write_text(JOB_TEXT, encoding="utf-8")
     return data, target
 
 
@@ -141,8 +138,6 @@ def cli_env(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> CliHarness:
 
     monkeypatch.setattr("aitos.cli.app.build_ollama", lambda base_url: ollama)
     monkeypatch.setattr("aitos.cli.app.build_tika_client", OfflineTika)
-    assert _RESUME.is_file()
-    assert _JOB.is_file()
     return CliHarness(work, ollama)
 
 
@@ -282,7 +277,7 @@ def test_23_builder_missing_story_file(cli_env: CliHarness) -> None:
 
 def test_24_builder_missing_data_dir(cli_env: CliHarness) -> None:
     target = cli_env.work / "target-job.txt"
-    shutil.copy(_JOB, target)
+    target.write_text(JOB_TEXT, encoding="utf-8")
 
     result = _run("generate", str(cli_env.work / "missing-data"), str(target))
 
@@ -303,7 +298,7 @@ def test_26_builder_no_pairs_found(cli_env: CliHarness) -> None:
     empty = cli_env.work / "empty-data"
     empty.mkdir()
     target = cli_env.work / "target-job.txt"
-    shutil.copy(_JOB, target)
+    target.write_text(JOB_TEXT, encoding="utf-8")
 
     result = _run("generate", str(empty), str(target))
 
@@ -340,7 +335,7 @@ def test_28_builder_prompt_missing_model(cli_env: CliHarness, monkeypatch: pytes
 def test_29_builder_target_unsupported_format(cli_env: CliHarness) -> None:
     data, _target = _pair_dir(cli_env.work)
     unsupported = cli_env.work / "target.unsupported"
-    shutil.copy(_JOB, unsupported)
+    unsupported.write_text(JOB_TEXT, encoding="utf-8")
 
     result = _run("generate", str(data), str(unsupported))
 

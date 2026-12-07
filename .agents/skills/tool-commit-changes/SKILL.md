@@ -50,6 +50,7 @@ shadcn files in `apps/web/src/lib/components/ui/` belong with the component add.
 Prompt edits live in `src/aitos/prompts/`. Commit the templates there.
 
 Leave secrets out (credentials and keys). Warn the user if they asked to commit those files.
+Leave `AGENTS.local.md` untracked. It is gitignored. The template `AGENTS.local.md-example` is tracked.
 Do not add ignored paths. A formatting-only pass from pre-commit (newlines, trailing whitespace, markdownlint) is its own commit, separate from the migration.
 
 ## Message

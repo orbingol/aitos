@@ -21,4 +21,3 @@ dist
 *.db-journal
 .env
 .env.*
-!.env.example

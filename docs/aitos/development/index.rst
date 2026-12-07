@@ -78,6 +78,12 @@ Documentation
 :doc:`docs` builds and serves this Sphinx site, adds a page, and states the
 Google docstring rules the API reference renders.
 
+Agent notes
+~~~~~~~~~~~
+
+:doc:`agents` is :repo:`AGENTS.md` and the optional :repo:`AGENTS.local.md-example`
+template. Local notes stay gitignored.
+
 Release
 ~~~~~~~
 

@@ -43,6 +43,7 @@ here too.
    development/api-contract
    development/database
    development/docs
+   development/agents
    development/release
 
 .. toctree::

@@ -90,8 +90,10 @@ project name ``aitos-test``. See :doc:`testing`.
 :repo:`docker-compose.yml` includes :repo:`docker-compose.config.yml`.
 That file sets the OpenAI-compatible provider on the backend. The URL
 defaults to empty. The API key stays a commented secret. The test file
-points ``OPENAI_COMPAT_URL`` at ``mock-openai``. See
-:doc:`/guide/providers`.
+points ``OPENAI_COMPAT_URL`` at ``mock-openai``.
+``scripts/run-tests.sh`` writes a dummy key before ``up``.
+:repo:`docker-compose.test.yml` mounts that key.
+See :doc:`/guide/providers` and :doc:`testing`.
 
 .. list-table::
    :header-rows: 1

@@ -52,7 +52,9 @@ Coverage uses the same shape:
 ``tests/unit/test_import_boundaries.py`` runs with the unit tests. It imports
 the service and gateway modules and checks that FastAPI, SQLAlchemy, Alembic,
 and Starlette stay out of ``sys.modules``. CLI tests under ``tests/unit/cli/``
-run here too. Fixtures live in ``tests/fixtures/cli/``.
+run here too. They write the resume and job text from ``tests/cli_texts.py``
+into a temporary directory. ``*.txt`` is gitignored, so those strings are not
+stored as files.
 
 Against a dev stack that is already up, integration tests use the URLs Compose
 injected (``http://tika:9998`` and ``http://ollama:11434``):
@@ -77,11 +79,23 @@ replacing any values already in the environment.
 It layers ``docker-compose.test.yml`` on the dev set as project ``aitos-test``.
 That file replaces Ollama with the mock in ``tests/mock_ollama`` and adds
 ``mock-openai`` from ``tests/mock_openai``. The backend's
-``OPENAI_COMPAT_URL`` points at ``http://mock-openai:8000``. The script
-waits for the backend, the mocks, and the frontend, then runs:
+``OPENAI_COMPAT_URL`` points at ``http://mock-openai:8000``. Before
+``up``, the script writes a random dummy key to
+``.secrets/ci_openai_compat_api_key`` with mode 600.
+:repo:`docker-compose.test.yml` mounts the key at
+``/run/secrets/openai_compat_api_key``. After the health checks, the
+script confirms the key is absent from ``/health``, ``/api/providers``,
+the backend logs, and the container environment. The key file is removed
+on the way out. :repo:`docker-compose.config.yml` keeps a real key
+commented, so a dev or production ``up`` does not require one.
+
+The script waits for the backend, the mocks, and the frontend, then runs:
 
 - ``uv run pytest --cov=aitos`` in the backend, with no marker filter.
-  Integration tests call the mock. Unit tests keep their in-process fakes.
+  Integration tests call the mock. One analyzes with provider
+  ``openai-compatible`` and model ``mock-compat`` when
+  ``OPENAI_COMPAT_URL`` is set, and skips that case on the dev stack,
+  where the variable is empty. Unit tests keep their in-process fakes.
 - ``npm run test:coverage`` in the frontend
 - Playwright in the ``e2e`` service (profile ``e2e``)
 

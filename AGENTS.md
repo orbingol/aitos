@@ -7,6 +7,15 @@ The web app is a Python FastAPI backend and a SvelteKit frontend.
 The `aitos` package in `src/aitos` serves the API (`[server]` extra) and the CLI, and the CLI ships as a wheel on GitHub Releases.
 Edit the source here and run it through containers.
 
+## Local instructions (optional)
+
+If an `AGENTS.local.md` file exists at the repository root, agents should also read it as supplementary guidance.
+
+- `AGENTS.local.md` is additive only. It must not override, weaken, or contradict the rules in `AGENTS.md`. If a conflict appears, `AGENTS.md` wins.
+- Treat it as personal or machine-local notes (shortcuts, environment quirks, in-flight context).
+- If the file is absent, ignore it silently. Do not ask the user to create one.
+- A starter template is committed at [`AGENTS.local.md-example`](AGENTS.local.md-example). Copy it to `AGENTS.local.md` and edit it (`cp AGENTS.local.md-example AGENTS.local.md`).
+
 ## Guardrails
 
 - Do not assume. Ask when a choice is open. If these instructions conflict with the user prompt, say so and offer options.
@@ -85,6 +94,7 @@ Commands for the backend, the frontend, and end-to-end tests set `COMPOSE_FILE`.
 The dev docs service is part of the dev set, so commands that start the dev stack keep the dev prefix.
 Production is `COMPOSE_FILE=docker-compose.yml`, or no `COMPOSE_FILE` at all. It publishes only port 8080.
 Tests are `COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml:docker-compose.test.yml` with `COMPOSE_PROJECT_NAME=aitos-test`. Only `scripts/run-tests.sh` uses that set.
+Before `up`, that script writes a dummy key. `docker-compose.test.yml` mounts it for the provider-key check.
 
 `scripts/container.sh` commands: `up` (`--build`, `--foreground`), `run`, `logs`, `ps`, `stop`, `down`, `exec`, `cp`, `config`, and `runtime` (prints `docker` or `opossum`).
 
@@ -105,7 +115,8 @@ COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml COMPOSE_PROFILES=tools sc
 
 Config lookup is `$AITOS_HOME/config`, then `$XDG_CONFIG_HOME/aitos`, then `~/.config/aitos`.
 Data lookup is `$AITOS_HOME/data`, then `$XDG_DATA_HOME/aitos`, then `~/.local/share/aitos`.
-The user env file is `aitos.env` in the config directory, then `.env` in the working directory.
+The user env file is `aitos.env` in the config directory. `.env-example` is the tracked template.
+A `.env` in the working directory overrides `aitos.env`. That file is gitignored.
 Later files win. Environment variables win over both.
 
 ## Preview
@@ -139,9 +150,7 @@ The spec is served at `/api/openapi.json` and `/api/openapi.yaml`.
 - `src/aitos/utilities/` — plain functions
 - `src/aitos/prompts/` holds the YAML prompt templates, shared by the backend and the CLI
 - `src/aitos/cli/` — analyze, generate, config, setup, db, serve
-- `tests/unit/cli/` — CLI unit tests
-- `tests/fixtures/cli/` — CLI fixtures
-- `.examples/data/` — sample resumes and job descriptions
+- `tests/unit/cli/` — CLI unit tests. They write resume and job text from `tests/cli_texts.py`
 - `.github/workflows/release-wheel.yml` — wheel and sdist on a published GitHub release
 - `.github/workflows/zizmor.yml` — zizmor SARIF upload to the Security tab
 - `.github/zizmor.yml` — hash-pin policy for every action
@@ -156,13 +165,13 @@ The spec is served at `/api/openapi.json` and `/api/openapi.yaml`.
 - `docker-compose.yml` — production base, found without `COMPOSE_FILE`; also `lint`, `cli` (profile `tools`), and `ollama-init` (profile `init`)
 - `docker-compose.dev.yml` — dev override
 - `docker-compose.config.yml` — OpenAI-compatible settings included by `docker-compose.yml`. The API key stays a commented secret
-- `docker-compose.test.yml` — mock Ollama, `tests/mock_openai/`, and Playwright on top of dev
+- `docker-compose.test.yml` — mock Ollama, `tests/mock_openai/`, Playwright, and the dummy-key mount `scripts/run-tests.sh` writes
 
 ## Verification
 
 - Backend unit tests. They include the import-boundaries test: `tests/unit/test_import_boundaries.py` imports the service and gateway
   modules and asserts that FastAPI, SQLAlchemy, Alembic, and Starlette stay out of `sys.modules`.
-  CLI unit tests in `tests/unit/cli/` run with that command. Fixtures are in `tests/fixtures/cli/`.
+  CLI unit tests in `tests/unit/cli/` run with that command. They write resume and job text from `tests/cli_texts.py`.
 
   ```bash
   export COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml

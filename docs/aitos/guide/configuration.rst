@@ -14,7 +14,7 @@ A working ``.env`` in the directory where you start the API can hold:
    TIKA_ENABLE=true
 
 Those names are the :repo:`src/aitos/config.py` fields in upper snake case.
-Unknown keys are ignored. :repo:`.env.example` lists the same names.
+Unknown keys are ignored. :repo:`.env-example` lists the same names.
 
 Settings
 --------
@@ -113,7 +113,7 @@ A root ``.env`` is used for Compose interpolation. It does
 not replace those assignments. ``OLLAMA_URL=...`` in that file does not
 change the API. Set ``AITOS_OLLAMA_URL`` instead. The same split applies to
 ``OLLAMA_MLX`` and ``AITOS_OLLAMA_MLX``. Outside Compose, the
-``OPENAI_COMPAT_*`` names in ``.env`` are settings. :repo:`.env.example`
+``OPENAI_COMPAT_*`` names in ``.env`` are settings. :repo:`.env-example`
 lists them commented out.
 
 .. code-block:: bash
