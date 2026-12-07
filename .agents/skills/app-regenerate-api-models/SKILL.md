@@ -1,7 +1,7 @@
 ---
 name: app-regenerate-api-models
 description: >-
-  Regenerates Pydantic models from openapi.yaml, regenerates the frontend API types, and runs the spec and contract tests.
+  Regenerates Pydantic models from contracts/openapi.yaml, regenerates the frontend API types, and runs the spec and contract tests.
   Use when editing the API contract, adding a field, or changing a response.
   The datamodel-codegen target is Python 3.12.
 ---
@@ -12,7 +12,7 @@ From the repository root. Do not edit `src/aitos/api/schemas/generated.py` by ha
 
 ## Edit the contract
 
-`openapi.yaml` is OpenAPI 3.2.0. Stay within what Swagger UI renders:
+`contracts/openapi.yaml` is OpenAPI 3.2.0. Stay within what Swagger UI renders:
 
 - `info.summary`
 - tags with `summary` and `description`

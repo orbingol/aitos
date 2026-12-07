@@ -7,7 +7,7 @@ import yaml
 
 pytestmark = pytest.mark.unit
 
-SPEC_PATH = Path(__file__).resolve().parents[2] / "openapi.yaml"
+SPEC_PATH = Path(__file__).resolve().parents[2] / "contracts" / "openapi.yaml"
 FORBIDDEN_KEYS = {"$self", "itemSchema", "additionalOperations"}
 
 

@@ -1,4 +1,10 @@
-"""Turn an uploaded resume into plain text."""
+"""Turn an uploaded resume into plain text.
+
+CV upload calls ``ExtractorService`` before the resume text is stored. The CLI
+uses the same reader for a resume, a job description, and the files in a
+tailored CV. ``.txt`` files are decoded as UTF-8. PDF and DOCX go to
+Tika or to pypdf and mammoth, depending on the mode.
+"""
 
 from dataclasses import dataclass
 from http import HTTPStatus
@@ -24,7 +30,13 @@ _SERVER_ERROR_REASONS = {status.phrase for status in HTTPStatus if status >= 500
 
 @dataclass(frozen=True)
 class ExtractionResult:
-    """Text from one file and the reader that produced it."""
+    """Text from one file and the reader that produced it.
+
+    Args:
+        text: Extracted text. Empty input is rejected before a result is built.
+        backend: ``text`` for a UTF-8 file, ``tika`` for Apache Tika, and
+            ``local`` for pypdf or mammoth.
+    """
 
     text: str
     backend: Literal["tika", "local", "text"]
@@ -37,6 +49,14 @@ class ExtractorService:
     Apache Tika. ``local`` reads PDF with pypdf and DOCX with mammoth. ``auto``
     checks ``TikaClient.healthy`` once on the first extraction and caches that
     result, then uses Tika or the local readers.
+
+    Args:
+        tika: Client used when the mode selects Apache Tika.
+        mode: ``auto``, ``tika``, or ``local``.
+
+    Raises:
+        ValueError: ``mode`` is not one of those three values. The message
+            starts with ``Unknown extractor mode``.
     """
 
     def __init__(self, tika: TikaClient, mode: ExtractorMode) -> None:
@@ -47,8 +67,28 @@ class ExtractorService:
         self._tika_healthy: bool | None = None
 
     async def extract(self, path: Path, original_name: str | None = None) -> str:
-        """Return the text of ``path``. ``original_name`` supplies the extension."""
+        """Return the text of ``path``.
 
+        ``original_name`` supplies the extension.
+
+        Args:
+            path: File to read.
+            original_name: Name whose suffix selects the reader. The comparison
+                is case-insensitive. ``None`` uses the name of ``path``.
+
+        Returns:
+            The extracted text.
+
+        Raises:
+            InputFileError: The path is missing, not a file, unreadable, or not
+                valid UTF-8.
+            UnsupportedFileError: The suffix is not txt, pdf, or docx while
+                Tika is not used, or Tika refused the file.
+            EmptyTextError: Extraction produced no text after stripping
+                whitespace.
+            ExtractionFailedError: Tika, pypdf, or mammoth failed while reading
+                the file.
+        """
         return (await self.extract_result(path, original_name)).text
 
     async def extract_result(
@@ -56,8 +96,29 @@ class ExtractorService:
         path: Path,
         original_name: str | None = None,
     ) -> ExtractionResult:
-        """Return the text and the reader that produced it."""
+        """Return the text and the reader that produced it.
 
+        ``original_name`` supplies the extension.
+
+        Args:
+            path: File to read.
+            original_name: Name whose suffix selects the reader. The comparison
+                is case-insensitive. ``None`` uses the name of ``path``.
+
+        Returns:
+            The extracted text and the reader name: ``text``, ``tika``, or
+            ``local``.
+
+        Raises:
+            InputFileError: The path is missing, not a file, unreadable, or not
+                valid UTF-8.
+            UnsupportedFileError: The suffix is not txt, pdf, or docx while
+                Tika is not used, or Tika refused the file.
+            EmptyTextError: Extraction produced no text after stripping
+                whitespace.
+            ExtractionFailedError: Tika, pypdf, or mammoth failed while reading
+                the file.
+        """
         use_tika = await self._use_tika()
         extension = _extension(path, original_name)
         if extension == "txt":

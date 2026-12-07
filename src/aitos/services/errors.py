@@ -1,6 +1,9 @@
 """Errors raised by the services.
 
-Nothing in this module imports the API or the database.
+Upload, analysis, and the CLI raise these when a file, a prompt, or a model
+run cannot be used. The API maps the extraction errors to HTTP responses, and
+the CLI prints the message and exits. Nothing in this module imports the API
+or the database.
 """
 
 

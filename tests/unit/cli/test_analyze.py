@@ -107,15 +107,7 @@ class CliHarness:
 
 
 def _analyzer_yaml(model: str) -> str:
-    return (
-        'last_update: "2026-01-25T12:00:00Z"\n'
-        f"model: {model}\n"
-        "tag: latest\n"
-        "prompt: |\n"
-        "  TEST PROMPT\n"
-        "  Resume: {{RESUME}}\n"
-        "  JD: {{JD}}\n"
-    )
+    return f'last_update: "2026-01-25T12:00:00Z"\nmodel: {model}\ntag: latest\nprompt: |\n  TEST PROMPT\n  Resume: {{{{RESUME}}}}\n  JD: {{{{JD}}}}\n'
 
 
 def _write_docx(path: Path, text: str) -> None:
@@ -345,6 +337,7 @@ def test_07a_analyzer_help() -> None:
     assert result.exit_code == 0
     assert "Usage" in help_text
     assert "--text-only" in help_text
+    assert "--output" in help_text
     assert "{resume}" in help_text
     assert "{job}" in help_text
 
@@ -443,16 +436,31 @@ def test_13_analyzer_prompt_missing_model(cli_env: CliHarness, monkeypatch: pyte
     assert "Prompt file must define a model" in result.stderr
 
 
-def test_14_analyzer_plain_text_does_not_create_extracted_files(cli_env: CliHarness) -> None:
+def test_14_analyzer_writes_the_report_in_the_working_directory(cli_env: CliHarness) -> None:
     before = {path.name for path in _FIXTURES.iterdir()}
-    work_before = {path.name for path in cli_env.work.iterdir()}
 
     result = _run("analyze", str(_RESUME), str(_JOB))
 
+    reports = list(cli_env.work.glob("ats_report_*.txt"))
     assert result.exit_code == 0
     assert {path.name for path in _FIXTURES.iterdir()} == before
     assert list(_FIXTURES.glob(f"{_RESUME.name}_*.txt")) == []
-    assert {path.name for path in cli_env.work.iterdir()} == work_before
+    assert len(reports) == 1
+    assert "status" in reports[0].read_text(encoding="utf-8")
+    assert f"Output saved to: {reports[0]}" in result.stdout
+
+
+def test_14b_analyzer_output_flag_replaces_the_default_path(cli_env: CliHarness) -> None:
+    destination = cli_env.work / "score.txt"
+
+    result = _run("analyze", "--output", str(destination), "--text-only", str(_RESUME), str(_JOB))
+
+    assert result.exit_code == 0
+    assert destination.is_file()
+    assert "Parsing clarity" in destination.read_text(encoding="utf-8")
+    assert "status" not in destination.read_text(encoding="utf-8")
+    assert list(cli_env.work.glob("ats_report_*.txt")) == []
+    assert f"Output saved to: {destination}" in result.stdout
 
 
 def test_15_analyzer_pdf_extraction(cli_env: CliHarness, monkeypatch: pytest.MonkeyPatch) -> None:

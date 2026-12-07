@@ -6,8 +6,7 @@ on:
     paths:
       - 'src/**'
       - 'tests/**'
-      - 'migrations/**'
-      - 'openapi.yaml'
+      - 'contracts/openapi.yaml'
       - 'alembic.ini'
       - 'pyproject.toml'
       - 'uv.lock'
@@ -19,14 +18,13 @@ on:
       - 'docker-compose.test.yml'
       - 'scripts/run-tests.sh'
       - 'scripts/container.sh'
-      - '.github/workflows/tests-app.yml'
+      - '.github/workflows/tests-webapp.yml'
   pull_request:
     branches: [main]
     paths:
       - 'src/**'
       - 'tests/**'
-      - 'migrations/**'
-      - 'openapi.yaml'
+      - 'contracts/openapi.yaml'
       - 'alembic.ini'
       - 'pyproject.toml'
       - 'uv.lock'
@@ -38,7 +36,7 @@ on:
       - 'docker-compose.test.yml'
       - 'scripts/run-tests.sh'
       - 'scripts/container.sh'
-      - '.github/workflows/tests-app.yml'
+      - '.github/workflows/tests-webapp.yml'
 
 permissions:
   contents: read
@@ -74,7 +72,7 @@ jobs:
       - name: Regenerate models and compare
         run: |
           docker run --rm --entrypoint uv \
-            -v "$PWD/openapi.yaml:/app/openapi.yaml" \
+            -v "$PWD/src/aitos/contracts/openapi.yaml:/app/contracts/openapi.yaml" \
             -v "$PWD/src:/app/src" \
             -w /app \
             aitos-backend:dev \
@@ -87,7 +85,7 @@ jobs:
             -e DATABASE_URL=sqlite+aiosqlite:////tmp/contract.db \
             -v "$PWD/src:/app/src" \
             -v "$PWD/tests:/app/tests" \
-            -v "$PWD/openapi.yaml:/app/openapi.yaml" \
+            -v "$PWD/src/aitos/contracts/openapi.yaml:/app/contracts/openapi.yaml" \
             -w /app \
             aitos-backend:dev \
             run pytest tests/unit/test_openapi_spec.py tests/unit/test_openapi_contract.py
@@ -129,28 +127,6 @@ jobs:
         with:
           name: backend-unit-coverage
           path: artifacts/coverage/coverage.xml
-
-  python-matrix:
-    runs-on: ubuntu-26.04
-    strategy:
-      fail-fast: false
-      matrix:
-        python: ["3.12", "3.13", "3.14", "3.15"]
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - name: Set up uv
-        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
-        with:
-          python-version: ${{ matrix.python }}
-          # Default cache saves need actions: write. This workflow grants contents: read only.
-          enable-cache: false
-
-      - name: Run unit tests
-        env:
-          AITOS_SKIP_TIKA_WAIT: "1"
-        run: uv run --frozen --extra server pytest -m "not integration"
 
   backend-image:
     runs-on: ubuntu-26.04
@@ -227,7 +203,9 @@ jobs:
             --name aitos-frontend-runtime \
             --publish 8080:8080 \
             --add-host backend:127.0.0.1 \
+            --add-host docs:127.0.0.1 \
             --env BACKEND_URL=http://backend:3000 \
+            --env DOCS_URL=http://docs:3002 \
             aitos-frontend:runtime
 
       - name: Check health and a deep link
@@ -288,56 +266,3 @@ jobs:
       - name: Stop services
         if: always()
         run: docker compose -p aitos-test -f docker-compose.yml -f docker-compose.dev.yml -f docker-compose.test.yml --profile e2e down -v
-
-  wheel:
-    runs-on: ubuntu-26.04
-    strategy:
-      fail-fast: false
-      matrix:
-        image: ["python:3.12-slim", "python:3.15-slim"]
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - name: Set up uv
-        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
-        with:
-          # Default cache saves need actions: write. This workflow grants contents: read only.
-          enable-cache: false
-
-      - name: Build the wheel
-        env:
-          SETUPTOOLS_SCM_PRETEND_VERSION: "0.0.0"
-        run: uv build
-
-      - name: Smoke test the wheel
-        run: |
-          docker run --rm --interactive \
-            --volume "$PWD/dist:/src/dist:ro" \
-            "${{ matrix.image }}" \
-            sh -s <<'EOF'
-          set -eu
-          pip install /src/dist/aitos-*.whl
-          aitos --version
-          aitos analyze --help
-          python -c "import importlib.resources as r; assert (r.files('aitos')/'prompts'/'cv-analyzer-default.yaml').is_file()"
-          if python -c "import fastapi" >/dev/null 2>&1; then
-            echo "fastapi imported from the base install" >&2
-            exit 1
-          fi
-          setup_status=0
-          setup_output="$(aitos setup --check 2>&1)" || setup_status=$?
-          if [ "$setup_status" -eq 0 ]; then
-            echo "aitos setup --check exited 0" >&2
-            printf '%s\n' "$setup_output" >&2
-            exit 1
-          fi
-          case "$setup_output" in
-            *Ollama*) ;;
-            *)
-              echo "aitos setup --check output did not mention Ollama" >&2
-              printf '%s\n' "$setup_output" >&2
-              exit 1
-              ;;
-          esac
-          EOF

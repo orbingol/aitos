@@ -1,4 +1,8 @@
-"""Job description routes."""
+"""Job description routes.
+
+``/api/jd`` stores a title and body text. The other methods list, read, replace,
+or delete that text so a resume can be scored against it.
+"""
 
 from fastapi import Depends
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -13,7 +17,10 @@ from aitos.container import ServiceContainer
 
 
 class JDRouter(BaseRouter):
-    """Create, list, read, update, and delete job descriptions."""
+    """Create, list, read, update, and delete job descriptions.
+
+    The text is stored as written. Analysis later scores a resume against it.
+    """
 
     prefix = "/api/jd"
     tags = ["jd"]
@@ -23,6 +30,7 @@ class JDRouter(BaseRouter):
         super().__init__()
 
     def configure(self) -> None:
+        """Register the job description routes."""
         self.add(
             "",
             self.list_jds,
@@ -74,6 +82,15 @@ class JDRouter(BaseRouter):
         session: AsyncSession = Depends(get_session),
         container: ServiceContainer = Depends(get_container),
     ) -> list[JDListItem]:
+        """List the most recent job descriptions.
+
+        Args:
+            session: Database session for the job repository.
+            container: Services that open the repository.
+
+        Returns:
+            Recent job descriptions with title, creation time, and a short text preview.
+        """
         jobs = await container.jobs(session).list_recent()
         return [
             JDListItem(
@@ -91,6 +108,19 @@ class JDRouter(BaseRouter):
         session: AsyncSession = Depends(get_session),
         container: ServiceContainer = Depends(get_container),
     ) -> JDCreateResponse:
+        """Store a job description.
+
+        Args:
+            body: Title and text to store.
+            session: Database session for the new job row.
+            container: Services that open the repository.
+
+        Returns:
+            The id of the stored job description.
+
+        Raises:
+            BadRequestError: The text or the title is missing.
+        """
         self._require_text(body)
         job = await container.jobs(session).create(body.title, body.text)
         return JDCreateResponse(id=job.id)
@@ -101,6 +131,19 @@ class JDRouter(BaseRouter):
         session: AsyncSession = Depends(get_session),
         container: ServiceContainer = Depends(get_container),
     ) -> JD:
+        """Return one stored job description.
+
+        Args:
+            id: Job description to read.
+            session: Database session for the job repository.
+            container: Services that open the repository.
+
+        Returns:
+            The title, text, and creation time.
+
+        Raises:
+            NotFoundError: No job description exists for ``id``.
+        """
         job = await container.jobs(session).get(id)
         if job is None:
             raise NotFoundError("Job Description not found")
@@ -118,6 +161,21 @@ class JDRouter(BaseRouter):
         session: AsyncSession = Depends(get_session),
         container: ServiceContainer = Depends(get_container),
     ) -> OkResponse:
+        """Replace the title and text of one job description.
+
+        Args:
+            id: Job description to update.
+            body: Replacement title and text.
+            session: Database session for the job repository.
+            container: Services that open the repository.
+
+        Returns:
+            Confirmation that the job description was updated.
+
+        Raises:
+            BadRequestError: The text or the title is missing.
+            NotFoundError: No job description exists for ``id``.
+        """
         self._require_text(body)
         updated = await container.jobs(session).update(id, body.title, body.text)
         if updated is None:
@@ -130,6 +188,19 @@ class JDRouter(BaseRouter):
         session: AsyncSession = Depends(get_session),
         container: ServiceContainer = Depends(get_container),
     ) -> OkResponse:
+        """Delete one stored job description.
+
+        Args:
+            id: Job description to delete.
+            session: Database session for the job repository.
+            container: Services that open the repository.
+
+        Returns:
+            Confirmation that the job description was deleted.
+
+        Raises:
+            NotFoundError: No job description exists for ``id``.
+        """
         job = await container.jobs(session).get(id)
         if job is None:
             raise NotFoundError("Job Description not found")

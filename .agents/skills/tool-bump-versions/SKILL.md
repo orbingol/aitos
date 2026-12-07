@@ -3,6 +3,7 @@ name: tool-bump-versions
 description: >-
   Bumps pinned versions in GitHub Actions workflows, .pre-commit-config.yaml, and Compose image tags.
   Use when updating action SHAs, pre-commit hook revisions, or Dockerfile and Compose base images.
+  Workflows include build-docs.yml. The docs image is python:3.12-slim plus nginxinc/nginx-unprivileged:1.31-alpine.
   Python and npm bumps belong to app-bump-versions.
 ---
 
@@ -16,9 +17,12 @@ Leave `runs-on` labels unchanged unless the request names them. Do not add image
 
 Files:
 
-- [`.github/workflows/tests-app.yml`](../../../.github/workflows/tests-app.yml)
+- [`.github/workflows/tests-webapp.yml`](../../../.github/workflows/tests-webapp.yml)
+- [`.github/workflows/build-package.yml`](../../../.github/workflows/build-package.yml)
+- [`.github/workflows/tests-wheel.yml`](../../../.github/workflows/tests-wheel.yml)
 - [`.github/workflows/pre-commit.yml`](../../../.github/workflows/pre-commit.yml)
-- [`.github/workflows/release.yml`](../../../.github/workflows/release.yml)
+- [`.github/workflows/release-wheel.yml`](../../../.github/workflows/release-wheel.yml)
+- [`.github/workflows/build-docs.yml`](../../../.github/workflows/build-docs.yml)
 
 Each action is pinned as `uses: owner/repo@<40-hex-sha> # vX.Y.Z`. Update the SHA and the version comment together. Keep the SHA pin.
 
@@ -47,10 +51,13 @@ Bump pulled `image:` tags in `docker-compose.yml`, `docker-compose.dev.yml`, and
 The Tika and Ollama images are in `docker-compose.yml`.
 Confirm the tag exists before writing it.
 
-Base images named in `docker/Dockerfile.backend`, `docker/Dockerfile.web`, and `docker/Dockerfile.lint` (`python:3.12-slim`, `node:26-slim`, `node:26-bookworm`,
-`nginxinc/nginx-unprivileged`, `ghcr.io/astral-sh/uv`) stay on those tags unless the request names them.
-Local wheel builds use `ghcr.io/astral-sh/uv:python3.12-bookworm-slim` (`app-release-cli-wheel`).
-`release.yml` installs uv with the setup-uv action. Bump that action SHA with the workflow list above.
+Base images named in `docker/Dockerfile.backend`, `docker/Dockerfile.web`, `docker/Dockerfile.lint`, and `docker/Dockerfile.docs`
+(`python:3.12-slim`, `node:26-slim`, `node:26-bookworm`, `nginxinc/nginx-unprivileged:1.31-alpine`, `ghcr.io/astral-sh/uv`)
+stay on those tags unless the request names them.
+The docs image is `python:3.12-slim` plus `nginxinc/nginx-unprivileged:1.31-alpine`.
+`docker/Dockerfile.docs` copies uv from `ghcr.io/astral-sh/uv:latest`.
+Local wheel builds use `ghcr.io/astral-sh/uv:python3.12-bookworm-slim` (`app-build-cli-wheel`).
+`release-wheel.yml` installs uv with the setup-uv action. Bump that action SHA with the workflow list above.
 
 The Playwright image in `docker-compose.test.yml` (`mcr.microsoft.com/playwright`) follows the `@playwright/test` version.
 The Compose pre-commit hook uses `docker:29.10.1-cli` in `scripts/pre-commit-compose-config.sh`.

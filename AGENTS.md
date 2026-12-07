@@ -12,31 +12,41 @@ Edit the source here and run it through containers.
 - Do not assume. Ask when a choice is open. If these instructions conflict with the user prompt, say so and offer options.
 - Do not commit unless the user asks. Do not open a pull request on `origin` unless the user asks.
   When asked, open a draft and leave the merge to the user. Never merge a pull request.
+- Do not push tags or publish a GitHub release unless the user asks.
+  `.github/workflows/release-wheel.yml` builds and uploads the wheel and the sdist when a release is published.
+  A package index publish belongs in that workflow.
 - Always use a branch. Do not push to the default branch.
   If the checkout is the default branch, ask whether the agent should create the branch or the user will.
   Verify that the branch exists.
 - Do not install software on the host. Use a container. The host tools are Docker Compose or Apple `container` with [opossum](https://suruseas.github.io/opossum/).
-- Do not install the `aitos` wheel or run `aitos setup` on the host. Test the wheel in containers (`app-release-cli-wheel`).
+- Do not install the `aitos` wheel or run `aitos setup` on the host. Test the wheel in containers (`app-build-cli-wheel`).
 - When something fails, report it and suggest how to fix it.
 - Keep the final report brief, and include the important details.
 
 ## Stack
 
 - Backend: Python 3.12+ (`requires-python >=3.12`; images use 3.12; CI tests 3.12 to 3.15), FastAPI, Pydantic, SQLAlchemy 2, Alembic, uv.
-  The published contract is `openapi.yaml` (OpenAPI 3.2.0).
+  The published contract is `contracts/openapi.yaml` (OpenAPI 3.2.0).
   Generated models are `src/aitos/api/schemas/generated.py`.
 - Packaging: the base dependencies are the services and the Typer CLI. The console script is `aitos`.
   The `[server]` extra holds FastAPI, SQLAlchemy, Alembic, aiosqlite, uvicorn, and python-multipart.
   The images install `--extra server`. Prompts are package data in `src/aitos/prompts`.
 - Frontend: SvelteKit 3 (Svelte 5), TypeScript ~6.0.3, Vite 8, Tailwind 4, shadcn-svelte 1.8.2 (vega style, neutral base color, lucide icons), npm (`apps/web/package-lock.json`).
   Static single-page app through `@sveltejs/adapter-static`.
-  Types are generated from `openapi.yaml` into `apps/web/src/lib/api/schema.d.ts`.
+  Types are generated from `contracts/openapi.yaml` into `apps/web/src/lib/api/schema.d.ts`.
   JSON stays camelCase.
-- Images: `python:3.12-slim` for the API, `node:26-slim` for the frontend dev and build stages,
+- Images: `python:3.12-slim` for the API and the docs image, `node:26-slim` for the frontend dev and build stages,
   and `node:26-bookworm` for the lint image.
-  `nginxinc/nginx-unprivileged:1.31-alpine` serves the frontend runtime.
+  `nginxinc/nginx-unprivileged:1.31-alpine` serves the frontend runtime and the docs runtime.
   `mcr.microsoft.com/playwright:v1.65.2-noble` runs end-to-end tests.
   Local wheel builds use `ghcr.io/astral-sh/uv:python3.12-bookworm-slim`. GitHub Actions installs uv with the setup-uv action.
+- Docs: Sphinx and Furo. Pages are in `docs/aitos/`. The `docs` group holds the Sphinx packages. `poethepoet` is in the `dev` group.
+
+## Docstrings
+
+Google style, enforced by ruff `D`. `D107` is ignored because `__init__` arguments live on the class docstring.
+Every module, class, and public function in `src/aitos/` gets one. `src/aitos/api/schemas/generated.py` stays excluded.
+`tests/` and `src/aitos/migrations/` ignore `D`.
 
 ## Frontend
 
@@ -45,7 +55,7 @@ Edit the source here and run it through containers.
 - Do not add `svelte.config.js`. SvelteKit 3 errors if that file exists.
   The adapter and the Vite settings live in `apps/web/vite.config.ts`.
 - `#lib` is the alias for `apps/web/src/lib`. `apps/web/package.json` declares it under `imports`.
-- After changing `openapi.yaml`, run `npm run gen:api`.
+- After changing `contracts/openapi.yaml`, run `npm run gen:api`.
   That writes `apps/web/src/lib/api/schema.d.ts`.
   `openapi-typescript@7.13.0` runs through `npx`, not as a devDependency.
   OpenAPI 3.2.0 is accepted directly.
@@ -60,15 +70,17 @@ Edit the source here and run it through containers.
 
 ## Execution
 
-Run dev, test, lint, and database commands with [`scripts/container.sh`](scripts/container.sh).
-Leave Node, npm, uv, Python, and pre-commit uninstalled on the host.
+Agents run every command through [`scripts/container.sh`](scripts/container.sh) and install nothing on the host.
+People working from source may use `uv run poe`; see [`docs/aitos/development/uv-and-poe.rst`](docs/aitos/development/uv-and-poe.rst).
 
 `AITOS_COMPOSE_RUNTIME=docker` or `AITOS_COMPOSE_RUNTIME=opossum` selects the runtime. When unset, the script uses `docker compose` if it runs, otherwise opossum.
 
 Without `COMPOSE_FILE`, both runtimes use `docker-compose.yml` (production).
 Dev is `COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml`.
-That set publishes the backend on 3000, the Vite frontend on 3001, Tika on 9998, and Ollama on 11434.
-`lint` stays under the `tools` profile and needs no prefix.
+That set publishes the backend on 3000, the Vite frontend on 3001, the docs service on 3002, Tika on 9998, and Ollama on 11434.
+Commands for the backend, the frontend, and end-to-end tests set `COMPOSE_FILE`.
+`lint`, `cli`, and `ollama-init` may omit it when they use the production image.
+The dev docs service is part of the dev set, so commands that start the dev stack keep the dev prefix.
 Production is `COMPOSE_FILE=docker-compose.yml`, or no `COMPOSE_FILE` at all. It publishes only port 8080.
 Tests are `COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml:docker-compose.test.yml` with `COMPOSE_PROJECT_NAME=aitos-test`. Only `scripts/run-tests.sh` uses that set.
 
@@ -77,10 +89,10 @@ Tests are `COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml:docker-compose
 The `lint` service is behind the `tools` profile. Enable it with `COMPOSE_PROFILES=tools`.
 
 The `cli` service is behind the `tools` profile. Without `COMPOSE_FILE` it runs the runtime image.
-`AITOS_CLI_DATA` is the host directory mounted at `/data`. The default is `./.examples/data`.
+`AITOS_CLI_DATA` is the host directory mounted at `/data`. When it is unset, Compose uses the `cli_data` volume.
 
 ```bash
-AITOS_CLI_DATA=./.examples/data COMPOSE_PROFILES=tools scripts/container.sh run --rm cli analyze <resume> <job>
+AITOS_CLI_DATA=./my-files COMPOSE_PROFILES=tools scripts/container.sh run --rm cli analyze <resume> <job>
 ```
 
 The dev prefix runs the working tree (`aitos-backend:dev` and a `./src` mount):
@@ -100,18 +112,20 @@ Dev set (`COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml`):
 
 - Frontend: <http://localhost:3001>
 - Backend and Swagger UI: <http://localhost:3000/api/docs> (`/` redirects there). The frontend proxies the same page at <http://localhost:3001/api/docs>.
+- Docs: <http://localhost:3002>
 - Ollama: <http://localhost:11434>
 - Tika: <http://localhost:9998>
 
-`COMPOSE_FILE=docker-compose.yml scripts/container.sh up --build` serves everything on <http://localhost:8080>, with Swagger at `/api/docs`; no other port is published.
+`COMPOSE_FILE=docker-compose.yml scripts/container.sh up --build` serves everything on <http://localhost:8080>.
+Swagger is at `/api/docs`. The guide is at <http://localhost:8080/docs/>. No other port is published.
 
 Docker Compose and opossum both honor `COMPOSE_FILE`.
 `scripts/container.sh` takes the subcommand first, so do not pass `-f` to the script.
 
-Swagger UI is served from `openapi.yaml`.
+Swagger UI is served from `contracts/openapi.yaml`.
 It uses the 3.2 features Swagger UI renders (`info.summary`, tag `summary` and `description`).
 Do not add `QUERY`, `in: querystring`, `itemSchema`, `$self`, or tag `parent` / `kind`.
-Keep `servers` relative (`/`) in `openapi.yaml`, so Swagger works on both ports.
+Keep `servers` relative (`/`) in `contracts/openapi.yaml`, so Swagger works on both ports.
 The spec is served at `/api/openapi.json` and `/api/openapi.yaml`.
 
 ## Surfaces
@@ -122,15 +136,17 @@ The spec is served at `/api/openapi.json` and `/api/openapi.yaml`.
 - `src/aitos/db/` — models, database, repositories
 - `src/aitos/utilities/` — plain functions
 - `src/aitos/prompts/` holds the YAML prompt templates, shared by the backend and the CLI
-- `src/aitos/cli/` — analyze, build, setup, serve
+- `src/aitos/cli/` — analyze, generate, config, setup, db, serve
 - `tests/unit/cli/` — CLI unit tests
 - `tests/fixtures/cli/` — CLI fixtures
 - `.examples/data/` — sample resumes and job descriptions
-- `.github/workflows/release.yml` — wheel and sdist on a published GitHub release
-- `migrations/` — Alembic
+- `.github/workflows/release-wheel.yml` — wheel and sdist on a published GitHub release
+- `contracts/openapi.yaml` — the published OpenAPI 3.2 contract
+- `src/aitos/migrations/` — Alembic revisions packaged with the wheel. `aitos db create` and `aitos db upgrade` apply them
 - `apps/web/src/routes/` — SvelteKit pages
 - `apps/web/src/lib/` — API client, shared components, and utilities
 - `apps/web/e2e/` — Playwright specs
+- `docs/` — Sphinx guide and API reference (`docs/aitos/`), `docs/conf.py`, and `docs/Makefile`
 - `docker/` — the Dockerfiles, `docker/backend/docker-entrypoint.sh`, and `docker/nginx/nginx.conf`
 - `docker-compose.yml` — production base, found without `COMPOSE_FILE`; also `lint`, `cli` (profile `tools`), and `ollama-init` (profile `init`)
 - `docker-compose.dev.yml` — dev override
@@ -171,35 +187,54 @@ The spec is served at `/api/openapi.json` and `/api/openapi.yaml`.
 
 - Full stack, including Playwright: `scripts/run-tests.sh` (separate `aitos-test` project)
 - Lint: `COMPOSE_PROFILES=tools scripts/container.sh run --rm lint` (a second run should be clean)
+- Docs build (V11), as described in `app-build-docs`.
+  The image is `ghcr.io/astral-sh/uv:python3.14-bookworm` because it ships `make`.
+  `SPHINXOPTS` is `-W --keep-going`. The shell runs `uv sync --frozen --all-extras` and then `uv run poe docs`.
+
+  ```bash
+  container run --rm -v "$PWD:/src" -w /src \
+    -e UV_PROJECT_ENVIRONMENT=/tmp/venv \
+    -e SETUPTOOLS_SCM_PRETEND_VERSION=0.0.0 \
+    -e SPHINXOPTS="-W --keep-going" \
+    ghcr.io/astral-sh/uv:python3.14-bookworm \
+    sh -c 'uv sync --frozen --all-extras && uv run poe docs'
+  ```
+
 - Workflows: `actionlint` in a container, as described in `app-run-linter`
 - Production smoke: `COMPOSE_FILE=docker-compose.yml scripts/container.sh up --build`.
   Open <http://localhost:8080>, reload a deep link, and run one analysis.
-  Open <http://localhost:8080/api/docs>.
+  Open <http://localhost:8080/api/docs> and <http://localhost:8080/docs/>.
 - UI: <http://localhost:3001> can upload a CV, create a job description, analyze, open a report, toggle dark mode, and reload a direct link.
   Swagger is at <http://localhost:3000/api/docs>.
 
-GitHub Actions: [`.github/workflows/tests-app.yml`](.github/workflows/tests-app.yml),
+GitHub Actions: [`.github/workflows/tests-webapp.yml`](.github/workflows/tests-webapp.yml),
+[`.github/workflows/build-package.yml`](.github/workflows/build-package.yml),
+[`.github/workflows/tests-wheel.yml`](.github/workflows/tests-wheel.yml),
 [`.github/workflows/pre-commit.yml`](.github/workflows/pre-commit.yml),
-and [`.github/workflows/release.yml`](.github/workflows/release.yml).
-The `python-matrix` job in `tests-app.yml` runs the unit tests on Python 3.12, 3.13, 3.14, and 3.15.
-The `wheel` job builds with `SETUPTOOLS_SCM_PRETEND_VERSION=0.0.0` and smoke-tests `python:3.12-slim` and `python:3.15-slim`.
+[`.github/workflows/build-docs.yml`](.github/workflows/build-docs.yml),
+and [`.github/workflows/release-wheel.yml`](.github/workflows/release-wheel.yml).
+The `build` job in `build-package.yml` builds one wheel with `SETUPTOOLS_SCM_PRETEND_VERSION=0.0.0`.
+The `test` job installs that wheel and runs the unit tests on Python 3.12, 3.13, 3.14, and 3.15.
+`tests-wheel.yml` is called from that workflow. Its `test` job installs the same wheel on `python:3.12-slim`, `python:3.13-slim`, `python:3.14-slim`, and `python:3.15-slim`.
 The checks are `aitos --version`, `aitos analyze --help`, the prompts resource, `import fastapi` failing, and `aitos setup --check` exiting non-zero and mentioning Ollama.
-Steps are in `app-release-cli-wheel`.
-`release.yml` builds the wheel and sdist with `uv` and uploads the wheel, the sdist, and `SHA256SUMS` on a published release.
+`app-build-cli-wheel` runs those checks locally, plus a check of the wheel's files, license, and metadata against the source tree.
+`release-wheel.yml` builds the wheel and sdist with `uv` and uploads the wheel, the sdist, and `SHA256SUMS` on a published release.
 `workflow_dispatch` takes a `version` input and does not upload.
 
 ## Skills
 
-- `app-start-dev-server` — start, logs, stop, and rebuild after a lockfile change
+- `app-start-dev-server` — start, logs, stop, and rebuild after a lockfile change. The dev set includes the docs service on port 3002
 - `app-run-tests` — `scripts/run-tests.sh`, pytest markers, frontend Vitest, Playwright, and the Python 3.12 to 3.15 matrix
-- `app-run-linter` — pre-commit, ruff, ESLint, actionlint
+- `app-run-linter` — pre-commit, ruff `D`, doc8, ESLint, actionlint
+- `app-build-docs` — build the Sphinx guide through V11, serve it on port 3002 and at `/docs/`, add a page, and follow the Google docstring rules
 - `app-manage-database` — Alembic upgrade, a new revision, resetting the data volume
 - `app-regenerate-api-models` — edit the OpenAPI 3.2 contract, regenerate Pydantic models for Python 3.12, and run `gen:api`
 - `app-start-cli-services` — Tika, Ollama, and the `cli` service for the aitos CLI
-- `app-release-cli-wheel` — build and smoke-test the CLI wheel in containers, and the GitHub Release flow
-- `app-bump-versions` — uv lock and npm, the ruff-pre-commit rev, and where a new dependency goes
+- `app-build-cli-wheel` — build the wheel and sdist in a container, check their files against the source tree and `MANIFEST.in`, and smoke-test the CLI
+ on Python 3.12 and 3.15
+- `app-bump-versions` — uv lock and npm, the `docs` group, `poethepoet` in `dev`, the ruff-pre-commit rev, and where a new dependency goes
 - `app-add-ui-component` — add or update shadcn-svelte components
-- `tool-bump-versions` — action SHAs, pre-commit revisions, and image tags, including nginx and Playwright
+- `tool-bump-versions` — action SHAs (including `build-docs.yml`), pre-commit revisions, and image tags, including `docker/Dockerfile.docs`, nginx, and Playwright
 - `tool-commit-changes` — split work into ordered commits on a branch
 - `tool-create-pull-request` — open a draft pull request after pre-commit passes, push follow-up commits when one exists, and leave the merge to the user
 - `tool-dependency-check` — host git, GitHub CLI, and a container runtime

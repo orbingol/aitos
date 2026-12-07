@@ -44,13 +44,13 @@ Do not use `git add -i`, `git rebase -i`, or other interactive git commands.
 
 Commit generated files with the change that produced them.
 `apps/web/package-lock.json` belongs with `apps/web/package.json`.
-`apps/web/src/lib/api/schema.d.ts` belongs with `openapi.yaml`.
+`apps/web/src/lib/api/schema.d.ts` belongs with `contracts/openapi.yaml`.
 shadcn files in `apps/web/src/lib/components/ui/` belong with the component add.
 `uv.lock` belongs with `pyproject.toml`.
 Prompt edits live in `src/aitos/prompts/`. Commit the templates there.
 
-Leave secrets out (`.env`, credentials, keys). Warn the user if they asked to commit those files.
-Leave `.cursor/` untracked. A formatting-only pass from pre-commit (newlines, trailing whitespace, markdownlint) is its own commit, separate from the migration.
+Leave secrets out (credentials and keys). Warn the user if they asked to commit those files.
+Do not add ignored paths. A formatting-only pass from pre-commit (newlines, trailing whitespace, markdownlint) is its own commit, separate from the migration.
 
 ## Message
 

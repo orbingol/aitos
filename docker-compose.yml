@@ -55,6 +55,7 @@ services:
       - "8080:8080"
     environment:
       BACKEND_URL: http://backend:3000
+      DOCS_URL: http://docs:3002
     healthcheck:
       test:
         [
@@ -70,6 +71,18 @@ services:
     depends_on:
       backend:
         condition: service_healthy
+      docs:
+        condition: service_started
+
+  # Sphinx HTML. Dev publishes it on port 3002. Production reaches it through nginx at /docs/.
+  docs:
+    image: aitos-docs:runtime
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.docs
+      target: runtime
+    expose:
+      - "3002"
 
   tika:
     image: apache/tika:latest-full
@@ -132,7 +145,7 @@ services:
     entrypoint: ["aitos"]
     working_dir: /data
     volumes:
-      - ${AITOS_CLI_DATA:-./.examples/data}:/data
+      - ${AITOS_CLI_DATA:-cli_data}:/data
     environment:
       TIKA_URL: http://tika:9998
       OLLAMA_URL: ${AITOS_OLLAMA_URL:-http://ollama:11434}
@@ -161,6 +174,7 @@ services:
       done'
 
 volumes:
+  cli_data:
   ollama_data:
   backend_data:
   lint_precommit:

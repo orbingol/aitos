@@ -151,6 +151,9 @@ Thumbs.db
 *.pdf
 *.txt
 
+# Sphinx build output
+docs/_build/
+
 # Cursor / Grok Build
 .cursor
 

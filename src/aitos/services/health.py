@@ -1,4 +1,9 @@
-"""Reachability checks for the database, Tika, and Ollama."""
+"""Reachability checks for the database, Tika, and Ollama.
+
+The health route calls ``HealthService.check`` and returns the three booleans
+to the client. Each dependency is probed on its own, and a failed probe is
+reported as false.
+"""
 
 from sqlalchemy import func, select
 
@@ -9,7 +14,16 @@ from aitos.gateways.tika import TikaClient
 
 
 class HealthService:
-    """Collect a boolean for each dependency. A failure stays local to that check."""
+    """Collect a boolean for each dependency.
+
+    A failure stays local to that check.
+
+    Args:
+        database: Application database. The check counts rows in the resume
+            table.
+        tika: Client whose health probe is reported as ``tika``.
+        ollama: Client whose health probe is reported as ``ollama``.
+    """
 
     def __init__(self, database: Database, tika: TikaClient, ollama: OllamaClient) -> None:
         self._database = database
@@ -17,6 +31,12 @@ class HealthService:
         self._ollama = ollama
 
     async def check(self) -> dict[str, bool]:
+        """Return reachability for the database, Tika, and Ollama.
+
+        Returns:
+            ``database``, ``tika``, and ``ollama``. A value is true when that
+            check succeeded.
+        """
         return {
             "database": await self._database_ok(),
             "tika": await self._tika.healthy(),

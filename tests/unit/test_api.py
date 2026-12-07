@@ -1,7 +1,10 @@
 """HTTP routes against the in-process app and the fake Ollama gateway."""
 
+from pathlib import Path
+
 import httpx
 import pytest
+import respx
 
 from tests.fakes import FakeOllamaGateway
 from tests.pdf_fixture import build_resume_pdf
@@ -17,7 +20,7 @@ async def test_health_reports_every_dependency(client: httpx.AsyncClient) -> Non
 
 
 @pytest.mark.asyncio
-async def test_cv_upload_list_update_and_delete(client: httpx.AsyncClient) -> None:
+async def test_cv_upload_list_update_and_delete(client: httpx.AsyncClient, tmp_path: Path) -> None:
     empty = await client.get("/api/cv")
     assert empty.status_code == 200
     assert empty.json() == []
@@ -53,6 +56,24 @@ async def test_cv_upload_list_update_and_delete(client: httpx.AsyncClient) -> No
     deleted = await client.delete(f"/api/cv/{cv_id}")
     assert deleted.status_code == 200
     assert (await client.get(f"/api/cv/{cv_id}")).status_code == 404
+    assert list((tmp_path / "uploads").iterdir()) == []
+
+
+@pytest.mark.asyncio
+async def test_failed_extraction_keeps_the_uploaded_file(
+    client: httpx.AsyncClient,
+    tika_mock: respx.MockRouter,
+    tmp_path: Path,
+) -> None:
+    tika_mock.put("http://tika.test/tika").respond(500)
+
+    uploaded = await client.post(
+        "/api/cv",
+        files={"file": ("resume.pdf", build_resume_pdf(), "application/pdf")},
+    )
+
+    assert uploaded.status_code == 502
+    assert list((tmp_path / "uploads").iterdir())
 
 
 @pytest.mark.asyncio
