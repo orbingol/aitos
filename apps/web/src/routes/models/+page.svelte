@@ -6,6 +6,7 @@
 	import Loader2 from '@lucide/svelte/icons/loader-2';
 	import RefreshCw from '@lucide/svelte/icons/refresh-cw';
 	import Trash2 from '@lucide/svelte/icons/trash-2';
+	import { SvelteMap } from 'svelte/reactivity';
 	import { toast } from 'svelte-sonner';
 	import { ApiError } from '#lib/api/client';
 	import { deleteModel, pullModel } from '#lib/api/ollama';
@@ -53,7 +54,7 @@
 			: 'The model will be removed from Ollama on this machine.'
 	);
 	const visibleByProvider = $derived.by(() => {
-		const map = new Map<string, ProviderModel[]>();
+		const map = new SvelteMap<string, ProviderModel[]>();
 		for (const section of data.sections) {
 			map.set(section.provider.id, modelsFor(section));
 		}
