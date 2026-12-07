@@ -132,7 +132,7 @@ image. You use Docker or Apple ``container``:
 
    docker run --rm -v "$PWD:/repo" -w /repo rhysd/actionlint:1.7.12
 
-The workflows are :repo:`.github/workflows/tests-app.yml`,
+The workflows are :repo:`.github/workflows/tests-webapp.yml`,
 :repo:`.github/workflows/build-package.yml`,
 :repo:`.github/workflows/tests-wheel.yml`,
 :repo:`.github/workflows/pre-commit.yml`,

@@ -17,7 +17,7 @@ Leave `runs-on` labels unchanged unless the request names them. Do not add image
 
 Files:
 
-- [`.github/workflows/tests-app.yml`](../../../.github/workflows/tests-app.yml)
+- [`.github/workflows/tests-webapp.yml`](../../../.github/workflows/tests-webapp.yml)
 - [`.github/workflows/build-package.yml`](../../../.github/workflows/build-package.yml)
 - [`.github/workflows/tests-wheel.yml`](../../../.github/workflows/tests-wheel.yml)
 - [`.github/workflows/pre-commit.yml`](../../../.github/workflows/pre-commit.yml)

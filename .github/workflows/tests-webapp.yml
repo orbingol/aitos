@@ -18,7 +18,7 @@ on:
       - 'docker-compose.test.yml'
       - 'scripts/run-tests.sh'
       - 'scripts/container.sh'
-      - '.github/workflows/tests-app.yml'
+      - '.github/workflows/tests-webapp.yml'
   pull_request:
     branches: [main]
     paths:
@@ -36,7 +36,7 @@ on:
       - 'docker-compose.test.yml'
       - 'scripts/run-tests.sh'
       - 'scripts/container.sh'
-      - '.github/workflows/tests-app.yml'
+      - '.github/workflows/tests-webapp.yml'
 
 permissions:
   contents: read

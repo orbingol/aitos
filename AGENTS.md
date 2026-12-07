@@ -207,7 +207,7 @@ The spec is served at `/api/openapi.json` and `/api/openapi.yaml`.
 - UI: <http://localhost:3001> can upload a CV, create a job description, analyze, open a report, toggle dark mode, and reload a direct link.
   Swagger is at <http://localhost:3000/api/docs>.
 
-GitHub Actions: [`.github/workflows/tests-app.yml`](.github/workflows/tests-app.yml),
+GitHub Actions: [`.github/workflows/tests-webapp.yml`](.github/workflows/tests-webapp.yml),
 [`.github/workflows/build-package.yml`](.github/workflows/build-package.yml),
 [`.github/workflows/tests-wheel.yml`](.github/workflows/tests-wheel.yml),
 [`.github/workflows/pre-commit.yml`](.github/workflows/pre-commit.yml),
