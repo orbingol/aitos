@@ -151,3 +151,7 @@ exec bash scripts/container.sh run --rm ollama-init
 args = [
   { name = "models", options = ["--models"], default = "", help = "Space-separated model names. Sets OLLAMA_INIT_MODELS." },
 ]
+
+[tool.poe.tasks.ollama-signin]
+help = "Run ollama signin in the ollama service. The stack must already be running."
+cmd = "bash scripts/container.sh exec ollama ollama signin"

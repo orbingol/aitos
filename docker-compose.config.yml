@@ -1,0 +1,33 @@
+# Tunable Compose settings. Edit the values in this file.
+# docker-compose.yml includes it. The test file overrides the URL when the
+# mock OpenAI-compatible server is in the stack.
+#
+# The API key stays commented. Uncomment it only when the OpenAI-compatible
+# server requires a bearer token. An empty OPENAI_COMPAT_URL leaves that
+# provider off, so no key is required. Compose refuses to start when the
+# secret file is missing, and this file is part of dev, tests, and CI.
+# Leave the secret commented in git.
+#
+# To enable the key on your machine:
+# 1. Create the file with mode 600. Its only contents are the key.
+#    The default path is .secrets/openai_compat_api_key.
+#    AITOS_OPENAI_COMPAT_API_KEY_FILE in .env selects another path.
+# 2. Set OPENAI_COMPAT_API_KEY_FILE to /run/secrets/openai_compat_api_key.
+# 3. Uncomment the service secrets list and the top-level secrets block.
+
+services:
+  backend:
+    environment:
+      # Empty disables the OpenAI-compatible provider.
+      OPENAI_COMPAT_URL: ""
+      OPENAI_COMPAT_LABEL: OpenAI-compatible
+      # true asks for confirmation before a CV is sent to this provider.
+      OPENAI_COMPAT_REMOTE: "true"
+      OPENAI_COMPAT_API_KEY_FILE: ""
+      LLM_TIMEOUT_S: "600"
+    # secrets:
+    #   - openai_compat_api_key
+
+# secrets:
+#   openai_compat_api_key:
+#     file: ${AITOS_OPENAI_COMPAT_API_KEY_FILE:-./.secrets/openai_compat_api_key}
