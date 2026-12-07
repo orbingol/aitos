@@ -44,7 +44,7 @@ Do not use `git add -i`, `git rebase -i`, or other interactive git commands.
 
 Commit generated files with the change that produced them.
 `apps/web/package-lock.json` belongs with `apps/web/package.json`.
-`apps/web/src/lib/api/schema.d.ts` belongs with `openapi.yaml`.
+`apps/web/src/lib/api/schema.d.ts` belongs with `contracts/openapi.yaml`.
 shadcn files in `apps/web/src/lib/components/ui/` belong with the component add.
 `uv.lock` belongs with `pyproject.toml`.
 Prompt edits live in `src/aitos/prompts/`. Commit the templates there.

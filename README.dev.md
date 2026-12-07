@@ -53,7 +53,7 @@ Build the docs with `uv run poe docs` from a source checkout, or open the `docs`
 
 - [Containers](docs/aitos/development/docker.rst) — Compose sets, ports, and profiles
 - [Testing](docs/aitos/development/testing.rst) — pytest, the frontend, Playwright, and the Python matrix
-- [API contract](docs/aitos/development/api-contract.rst) — `openapi.yaml` and generated models
+- [API contract](docs/aitos/development/api-contract.rst) — `contracts/openapi.yaml` and generated models
 - [Database](docs/aitos/development/database.rst) — SQLite and Alembic
 - [Documentation](docs/aitos/development/docs.rst) — Sphinx and the Google docstring rules
 - [Release](docs/aitos/development/release.rst) — building the wheel in a container

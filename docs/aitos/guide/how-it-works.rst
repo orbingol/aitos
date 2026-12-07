@@ -54,7 +54,7 @@ The proxy waits up to five minutes, which covers a slow model.
 
 Swagger UI is the API itself, at ``/api/docs``, so it uses the ``/api/``
 proxy. The spec is the repository file
-:repo:`openapi.yaml`, served as ``/api/openapi.yaml`` and
+:repo:`contracts/openapi.yaml`, served as ``/api/openapi.yaml`` and
 ``/api/openapi.json``. FastAPI's generated schema is not served.
 
 FastAPI routes call services. A service calls a gateway when it needs another

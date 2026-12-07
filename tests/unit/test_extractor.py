@@ -258,7 +258,7 @@ async def local_client(
         tika_timeout_ms=1000,
         ollama_url="http://ollama.test",
         prompts_dir=str(_REPO_ROOT / "src" / "aitos" / "prompts"),
-        openapi_path=str(_REPO_ROOT / "openapi.yaml"),
+        openapi_path=str(_REPO_ROOT / "contracts" / "openapi.yaml"),
     )
     app = AitosApplication(settings).build()
     async with app.router.lifespan_context(app):

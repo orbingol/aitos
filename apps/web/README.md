@@ -109,7 +109,7 @@ That removes the `web_node_modules` volume.
 COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml scripts/container.sh down -v
 ```
 
-After `openapi.yaml` at the repository root changes, regenerate the client types.
+After `contracts/openapi.yaml` changes, regenerate the client types.
 The frontend container does not mount the repository root, so this runs in the lint image:
 
 ```bash

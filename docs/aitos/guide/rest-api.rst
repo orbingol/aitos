@@ -67,7 +67,7 @@ Swagger and the contract
 ------------------------
 
 Swagger UI reads ``/api/openapi.json``. ``/api/openapi.yaml`` is
-:repo:`openapi.yaml` unchanged. The JSON copy sets ``info.version`` from
+:repo:`contracts/openapi.yaml` unchanged. The JSON copy sets ``info.version`` from
 the installed package. Field names are camelCase. How to edit the file is
 :doc:`/development/api-contract`.
 

@@ -1,4 +1,4 @@
-"""The running app's OpenAPI 3.1 schema stays aligned with openapi.yaml."""
+"""The running app's OpenAPI 3.1 schema stays aligned with contracts/openapi.yaml."""
 
 from pathlib import Path
 from typing import Any
@@ -10,7 +10,7 @@ from fastapi import FastAPI
 
 pytestmark = pytest.mark.unit
 
-SPEC_PATH = Path(__file__).resolve().parents[2] / "openapi.yaml"
+SPEC_PATH = Path(__file__).resolve().parents[2] / "contracts" / "openapi.yaml"
 HTTP_METHODS = {"get", "post", "put", "delete", "patch", "options", "head", "trace"}
 
 

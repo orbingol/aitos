@@ -53,8 +53,9 @@ class Settings(BaseSettings):
             Empty uses the templates in ``aitos.prompts``. Read from
             ``AITOS_PROMPTS_DIR`` or ``PROMPTS_DIR``.
         openapi_path: Override location of the OpenAPI document. Empty searches
-            ``openapi.yaml`` in the working directory, then in the repository
-            root, and uses the working-directory path when neither file exists.
+            ``openapi.yaml`` in the working directory, then
+            ``contracts/openapi.yaml`` under the repository root, and uses the
+            working-directory path when neither file exists.
         swagger_ui_version: swagger-ui-dist release the docs page loads.
     """
 
@@ -97,8 +98,9 @@ class Settings(BaseSettings):
     def openapi_file(self) -> Path:
         """OpenAPI document served at ``/api/openapi.yaml`` and ``/api/openapi.json``.
 
-        ``openapi_path`` when set. Otherwise the first ``openapi.yaml`` that
-        exists in the working directory or the repository root. When neither
+        ``openapi_path`` when set. Otherwise the first file that exists:
+        ``openapi.yaml`` in the working directory, then
+        ``contracts/openapi.yaml`` under the repository root. When neither
         file exists, the working-directory path is still returned.
 
         Returns:
@@ -106,7 +108,7 @@ class Settings(BaseSettings):
         """
         if self.openapi_path:
             return Path(self.openapi_path)
-        return _existing_file([Path.cwd() / "openapi.yaml", _BACKEND_ROOT / "openapi.yaml"])
+        return _existing_file([Path.cwd() / "openapi.yaml", _BACKEND_ROOT / "contracts" / "openapi.yaml"])
 
     @property
     def uploads_path(self) -> Path:

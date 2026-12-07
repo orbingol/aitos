@@ -1,7 +1,7 @@
 API contract
 ============
 
-You edit ``openapi.yaml``, then regenerate the Python models and the
+You edit ``contracts/openapi.yaml``, then regenerate the Python models and the
 TypeScript types. ``uv run poe api-models`` is the source form of the Python
 step. Agents run ``datamodel-codegen`` in the dev backend container. You do
 not edit ``src/aitos/api/schemas/generated.py`` by hand.
@@ -9,7 +9,7 @@ not edit ``src/aitos/api/schemas/generated.py`` by hand.
 The contract
 ------------
 
-``openapi.yaml`` is OpenAPI 3.2.0. Swagger UI is served from that file.
+``contracts/openapi.yaml`` is OpenAPI 3.2.0. Swagger UI is served from that file.
 FastAPI's own schema is off (``openapi_url=None`` in ``src/aitos/app.py``), so
 a route docstring does not change ``/api/openapi.json``.
 
@@ -48,12 +48,12 @@ Python models
    uv run poe api-models
 
 That runs ``datamodel-codegen``. The flags live in
-``[tool.datamodel-codegen]`` in ``pyproject.toml``: input ``openapi.yaml``,
+``[tool.datamodel-codegen]`` in ``pyproject.toml``: input ``contracts/openapi.yaml``,
 output ``src/aitos/api/schemas/generated.py``, Pydantic v2, ``snake-case-field``,
 ``target-python-version`` ``3.12``, and base class
 ``aitos.api.schemas.base.APIModel``.
 
-The dev backend container bind-mounts ``openapi.yaml`` and ``src/``, so the
+The dev backend container bind-mounts ``contracts/openapi.yaml`` and ``src/``, so the
 generated file lands in the checkout. The runtime image does not install the
 ``dev`` group, and datamodel-code-generator lives there.
 

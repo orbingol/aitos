@@ -146,7 +146,7 @@ Starting the dev frontend also starts ``docs``. The base ``depends_on`` stays
 in place, and Vite proxies ``/api`` only, so the guide stays on port 3002.
 
 The dev backend image is ``aitos-backend:dev``. It bind-mounts ``src/``,
-``migrations/``, ``openapi.yaml``, and ``tests/``. Its command is
+``migrations/``, ``contracts/openapi.yaml``, and ``tests/``. Its command is
 ``uv run aitos serve --host 0.0.0.0 --port 3000 --reload``. The runtime image
 runs ``uv run --no-default-groups aitos serve --host 0.0.0.0 --port 3000``
 with no ``--reload``. Production leaves port 3000 unpublished.

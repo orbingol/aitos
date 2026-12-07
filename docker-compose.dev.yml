@@ -9,7 +9,7 @@ services:
     volumes:
       - ./src:/app/src
       - ./migrations:/app/migrations
-      - ./openapi.yaml:/app/openapi.yaml
+      - ./contracts/openapi.yaml:/app/contracts/openapi.yaml
       - ./tests:/app/tests
       - backend_venv:/app/.venv
     environment:

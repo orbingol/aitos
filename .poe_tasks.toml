@@ -136,7 +136,7 @@ sequence = [
 ]
 
 [tool.poe.tasks.api-models]
-help = "Regenerate the Pydantic models from openapi.yaml."
+help = "Regenerate the Pydantic models from contracts/openapi.yaml."
 cmd = "datamodel-codegen"
 
 [tool.poe.tasks.setup-ollama]

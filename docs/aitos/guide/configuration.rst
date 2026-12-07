@@ -63,9 +63,9 @@ Settings
        templates packaged with ``aitos``.
    * - ``OPENAPI_PATH``
      - empty
-     - Path to ``openapi.yaml``. Empty uses ``./openapi.yaml`` when that
-       file exists, otherwise the copy two directories above ``config.py``
-       (the repository root in a source checkout).
+     - Path to the OpenAPI document. Empty uses ``./openapi.yaml`` when
+       that file exists, otherwise ``contracts/openapi.yaml`` under the
+       repository root (two directories above ``config.py``).
    * - ``SWAGGER_UI_VERSION``
      - ``5.32.2``
      - Swagger UI release loaded by the API docs page.

@@ -23,14 +23,14 @@ Edit the source here and run it through containers.
 ## Stack
 
 - Backend: Python 3.12+ (`requires-python >=3.12`; images use 3.12; CI tests 3.12 to 3.15), FastAPI, Pydantic, SQLAlchemy 2, Alembic, uv.
-  The published contract is `openapi.yaml` (OpenAPI 3.2.0).
+  The published contract is `contracts/openapi.yaml` (OpenAPI 3.2.0).
   Generated models are `src/aitos/api/schemas/generated.py`.
 - Packaging: the base dependencies are the services and the Typer CLI. The console script is `aitos`.
   The `[server]` extra holds FastAPI, SQLAlchemy, Alembic, aiosqlite, uvicorn, and python-multipart.
   The images install `--extra server`. Prompts are package data in `src/aitos/prompts`.
 - Frontend: SvelteKit 3 (Svelte 5), TypeScript ~6.0.3, Vite 8, Tailwind 4, shadcn-svelte 1.8.2 (vega style, neutral base color, lucide icons), npm (`apps/web/package-lock.json`).
   Static single-page app through `@sveltejs/adapter-static`.
-  Types are generated from `openapi.yaml` into `apps/web/src/lib/api/schema.d.ts`.
+  Types are generated from `contracts/openapi.yaml` into `apps/web/src/lib/api/schema.d.ts`.
   JSON stays camelCase.
 - Images: `python:3.12-slim` for the API and the docs image, `node:26-slim` for the frontend dev and build stages,
   and `node:26-bookworm` for the lint image.
@@ -52,7 +52,7 @@ Every module, class, and public function in `src/aitos/` gets one. `src/aitos/ap
 - Do not add `svelte.config.js`. SvelteKit 3 errors if that file exists.
   The adapter and the Vite settings live in `apps/web/vite.config.ts`.
 - `#lib` is the alias for `apps/web/src/lib`. `apps/web/package.json` declares it under `imports`.
-- After changing `openapi.yaml`, run `npm run gen:api`.
+- After changing `contracts/openapi.yaml`, run `npm run gen:api`.
   That writes `apps/web/src/lib/api/schema.d.ts`.
   `openapi-typescript@7.13.0` runs through `npx`, not as a devDependency.
   OpenAPI 3.2.0 is accepted directly.
@@ -119,10 +119,10 @@ Swagger is at `/api/docs`. The guide is at <http://localhost:8080/docs/>. No oth
 Docker Compose and opossum both honor `COMPOSE_FILE`.
 `scripts/container.sh` takes the subcommand first, so do not pass `-f` to the script.
 
-Swagger UI is served from `openapi.yaml`.
+Swagger UI is served from `contracts/openapi.yaml`.
 It uses the 3.2 features Swagger UI renders (`info.summary`, tag `summary` and `description`).
 Do not add `QUERY`, `in: querystring`, `itemSchema`, `$self`, or tag `parent` / `kind`.
-Keep `servers` relative (`/`) in `openapi.yaml`, so Swagger works on both ports.
+Keep `servers` relative (`/`) in `contracts/openapi.yaml`, so Swagger works on both ports.
 The spec is served at `/api/openapi.json` and `/api/openapi.yaml`.
 
 ## Surfaces
@@ -138,6 +138,7 @@ The spec is served at `/api/openapi.json` and `/api/openapi.yaml`.
 - `tests/fixtures/cli/` — CLI fixtures
 - `.examples/data/` — sample resumes and job descriptions
 - `.github/workflows/release.yml` — wheel and sdist on a published GitHub release
+- `contracts/openapi.yaml` — the published OpenAPI 3.2 contract
 - `migrations/` — Alembic
 - `apps/web/src/routes/` — SvelteKit pages
 - `apps/web/src/lib/` — API client, shared components, and utilities

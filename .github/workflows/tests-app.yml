@@ -7,7 +7,7 @@ on:
       - 'src/**'
       - 'tests/**'
       - 'migrations/**'
-      - 'openapi.yaml'
+      - 'contracts/openapi.yaml'
       - 'alembic.ini'
       - 'pyproject.toml'
       - 'uv.lock'
@@ -26,7 +26,7 @@ on:
       - 'src/**'
       - 'tests/**'
       - 'migrations/**'
-      - 'openapi.yaml'
+      - 'contracts/openapi.yaml'
       - 'alembic.ini'
       - 'pyproject.toml'
       - 'uv.lock'
@@ -74,7 +74,7 @@ jobs:
       - name: Regenerate models and compare
         run: |
           docker run --rm --entrypoint uv \
-            -v "$PWD/openapi.yaml:/app/openapi.yaml" \
+            -v "$PWD/contracts/openapi.yaml:/app/contracts/openapi.yaml" \
             -v "$PWD/src:/app/src" \
             -w /app \
             aitos-backend:dev \
@@ -87,7 +87,7 @@ jobs:
             -e DATABASE_URL=sqlite+aiosqlite:////tmp/contract.db \
             -v "$PWD/src:/app/src" \
             -v "$PWD/tests:/app/tests" \
-            -v "$PWD/openapi.yaml:/app/openapi.yaml" \
+            -v "$PWD/contracts/openapi.yaml:/app/contracts/openapi.yaml" \
             -w /app \
             aitos-backend:dev \
             run pytest tests/unit/test_openapi_spec.py tests/unit/test_openapi_contract.py
