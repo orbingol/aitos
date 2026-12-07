@@ -1,9 +1,12 @@
 """Resume routes.
 
 ``/api/cv`` accepts an upload, extracts its text, and stores the resume. The
-other methods list, read, replace, or delete that stored text for later analysis.
+original file is removed once that row is stored. The other methods list,
+read, replace, or delete that stored text for later analysis.
 """
 
+import logging
+from pathlib import Path
 from uuid import uuid4
 
 from fastapi import Depends, File, UploadFile
@@ -23,12 +26,15 @@ from aitos.api.schemas.generated import (
 )
 from aitos.container import ServiceContainer
 
+logger = logging.getLogger(__name__)
+
 
 class CVRouter(BaseRouter):
     """Upload, list, read, update, and delete resumes.
 
-    Uploads are written under the uploads directory, extracted to plain text,
-    and stored. Later routes read or change that stored text.
+    Uploads are written under the uploads directory and extracted to plain text.
+    The file is removed once the resume row is stored. Later routes read or
+    change that stored text.
     """
 
     prefix = "/api/cv"
@@ -120,7 +126,8 @@ class CVRouter(BaseRouter):
         """Store an uploaded resume and its extracted text.
 
         The file is saved under the uploads directory, then the extractor reads
-        it. Extraction failures propagate to the error handlers.
+        it. The file is removed after the resume row commits. Extraction
+        failures propagate to the error handlers and leave the file in place.
 
         Args:
             file: Resume file from the multipart body.
@@ -141,6 +148,8 @@ class CVRouter(BaseRouter):
         destination.write_bytes(await file.read())
         content = (await container.extractor.extract(destination, file.filename)).strip()
         resume = await container.resumes(session).create(file.filename, content)
+        await session.commit()
+        _discard_upload(destination)
         return CVUploadResponse(id=resume.id, filename=resume.filename, preview=content[:500])
 
     async def get_cv(
@@ -230,3 +239,16 @@ class CVRouter(BaseRouter):
         if dot == -1:
             return ""
         return filename[dot:]
+
+
+def _discard_upload(path: Path) -> None:
+    """Remove an uploaded file after its text has been stored.
+
+    Args:
+        path: File written for extraction. A missing file is ignored. Any other
+            failure is logged and does not undo the stored resume.
+    """
+    try:
+        path.unlink(missing_ok=True)
+    except OSError:
+        logger.warning("Uploaded file %s could not be removed after it was stored.", path)

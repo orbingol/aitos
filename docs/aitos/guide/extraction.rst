@@ -29,9 +29,9 @@ The API container sets ``TIKA_ENABLE`` to true and ``TIKA_URL`` to
 ``http://tika:9998``. The Tika service is ``apache/tika:latest-full``. The
 host does not publish port 9998. The API and the ``cli`` service talk to it.
 
-An upload to ``/api/cv`` writes the original file, then extracts. The stored
-resume is the extracted text. The UI page for that CV is where you correct
-it. Analysis reads the saved text, not the file again.
+An upload to ``/api/cv`` writes the original file, extracts it, stores the
+text, and deletes the file. The UI page for that CV is where you correct the
+text. Analysis reads the saved text, not the file.
 
 ``TIKA_ENABLE=false`` switches the API to the local readers. The API does not
 fall back to them while Tika is enabled. If Tika is enabled and the

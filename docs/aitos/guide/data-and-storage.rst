@@ -44,10 +44,9 @@ SQLite has three tables.
 
 Deleting a resume in the UI deletes that row and its reports. Deleting a job
 description deletes that row and its reports. Deleting a report deletes only
-that row. None of those actions delete the file under ``uploads``. The file
-remains until the directory is removed. A failed upload can leave a file
-behind as well, because the file is written before extraction, and a failed
-extraction does not insert a row.
+that row. A successful upload removes its file after the resume row is stored.
+A failed extraction can leave a file under ``uploads``, because the file is
+written before extraction and a failed extraction does not insert a row.
 
 ``ollama_data`` is mounted at ``/root/.ollama`` in the Ollama container,
 unless ``OLLAMA_MODELS_PATH`` names another host path or volume. Pulled tags

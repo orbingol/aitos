@@ -181,8 +181,8 @@ else. A relative path in that override follows the directory you start from.
 do not write reports in the data directory.
 
 There is no cache directory. ``XDG_CACHE_HOME`` and ``~/.cache/aitos`` are
-not used. The original CV file is kept under ``uploads/``. The database
-stores the extracted text, which cannot rebuild that file.
+not used. A successful upload deletes its file from ``uploads/`` after the
+resume row is stored. A failed extraction can leave that file behind.
 
 .. seealso::
 
