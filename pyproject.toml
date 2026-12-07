@@ -6,7 +6,9 @@ build-backend = "setuptools.build_meta"
 name = "aitos"
 dynamic = ["version"]
 description = "AiToS API for resume analysis with local Ollama models"
-readme = "README.md"
+readme = "README.project.md"
+license = "MIT"
+license-files = ["LICENSE"]
 requires-python = ">=3.12"
 classifiers = [
     "Programming Language :: Python :: 3.12",
@@ -46,29 +48,54 @@ dev = [
     "pytest-asyncio>=0.25",
     "pytest-cov>=6.0",
     "pytest-mock>=3.14",
+    "poethepoet>=0.48",
     "respx>=0.22",
     "ruff>=0.8",
 ]
+docs = [
+    "furo>=2025.12.19",
+    "sphinx>=9.1",
+    "sphinx-autobuild>=2025.8.25",
+    "sphinx-copybutton>=0.5.2",
+    "sphinxcontrib-typer>=0.9.1",
+]
+
+[tool.uv]
+default-groups = ["dev", "docs"]
+
+[tool.poe]
+include = ".poe_tasks.toml"
+
+[tool.doc8]
+max-line-length = 180
 
 [tool.setuptools.packages.find]
 where = ["src"]
 
 [tool.setuptools.package-data]
-aitos = ["prompts/*.yaml"]
+aitos = ["prompts/*.yaml", "contracts/*.yaml", "migrations/*.mako", "migrations/versions/*.py"]
 
 [tool.setuptools_scm]
-fallback_version = "1.0.0"
+fallback_version = "0.0.0.dev0"
 
 [tool.ruff]
 target-version = "py312"
-line-length = 120
+line-length = 180
 src = ["src", "tests"]
 exclude = ["src/aitos/api/schemas/generated.py"]
 
 [tool.ruff.lint]
-select = ["E", "F", "I", "UP", "B", "SIM"]
+select = ["E", "F", "I", "UP", "B", "SIM", "D"]
 # FastAPI declares dependencies with Depends() and File() in parameter defaults.
-ignore = ["B008"]
+# D107: __init__ arguments are documented on the class, not on __init__.
+ignore = ["B008", "D107"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["D"]
+"src/aitos/migrations/**" = ["D"]
 
 [tool.ruff.lint.isort]
 known-first-party = ["aitos", "tests"]
@@ -94,7 +121,7 @@ show_missing = true
 skip_empty = true
 
 [tool.datamodel-codegen]
-input = "openapi.yaml"
+input = "contracts/openapi.yaml"
 input-file-type = "openapi"
 schema-version = "3.2"
 output = "src/aitos/api/schemas/generated.py"

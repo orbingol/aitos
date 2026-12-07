@@ -30,6 +30,7 @@ Usage: scripts/container.sh <command> [args]
   exec [args...]
   cp [args...]
   config [args...]
+  build [args...]                            build images and exit
   runtime                                    print docker or opossum
 
 AITOS_COMPOSE_RUNTIME=docker|opossum selects the runtime.
@@ -131,7 +132,7 @@ main() {
   RUNTIME="$(select_runtime)"
   case "$cmd" in
     up) cmd_up "$@" ;;
-    run | logs | ps | stop | down | exec | cp | config) cmd_pass "$cmd" "$@" ;;
+    run | logs | ps | stop | down | exec | cp | config | build) cmd_pass "$cmd" "$@" ;;
     runtime)
       printf '%s\n' "$RUNTIME"
       ;;

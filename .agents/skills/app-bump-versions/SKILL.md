@@ -5,7 +5,8 @@ description: >-
   Use when updating pyproject.toml, uv.lock, apps/web/package.json, or apps/web/package-lock.json.
   Also keeps the ruff-pre-commit rev aligned with the locked ruff version.
   Base dependencies must stay usable without the API stack. Typer stays in the base dependencies.
-  API-only packages go in the [server] extra.
+  API-only packages go in the [server] extra. poethepoet stays in the dev group.
+  Sphinx and Furo stay in the docs group.
 ---
 
 # Bump application versions
@@ -26,6 +27,15 @@ COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml scripts/container.sh run 
 ```
 
 When the locked `ruff` version changes, set the `astral-sh/ruff-pre-commit` `rev` in `.pre-commit-config.yaml` to `v` plus that version (for example `v0.17.6`).
+
+## Docs group and poethepoet
+
+`poethepoet` stays in the `dev` group. It is the `poe` runner (`uv run poe`).
+Sphinx, Furo, sphinx-autobuild, sphinx-copybutton, and sphinxcontrib-typer stay in the `docs` group.
+`[tool.uv] default-groups` is `["dev", "docs"]`.
+The API image syncs with `--no-default-groups --extra server`, so the docs group stays out of the runtime image.
+The docs image syncs `--no-default-groups --group docs --extra server`.
+Do not move those packages into the base dependencies or the `[server]` extra.
 
 ## Frontend
 

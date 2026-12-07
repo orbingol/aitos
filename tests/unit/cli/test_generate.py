@@ -144,7 +144,7 @@ def cli_env(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> CliHarness:
 def test_16_builder_default_prompt(cli_env: CliHarness) -> None:
     data, target = _pair_dir(cli_env.work)
 
-    result = _run("build", str(data), str(target))
+    result = _run("generate", str(data), str(target))
 
     assert result.exit_code == 0
     assert "Loaded 1 CV+job pair" in result.stdout
@@ -161,7 +161,7 @@ def test_17_builder_writes_output_file(cli_env: CliHarness, monkeypatch: pytest.
     data, target = _pair_dir(cli_env.work)
     monkeypatch.setattr("aitos.cli.app.datetime", _FrozenDateTime)
 
-    result = _run("build", str(data), str(target))
+    result = _run("generate", str(data), str(target))
 
     output = cli_env.work / "cv_output_2026-12-06_15-30-45.txt"
     assert result.exit_code == 0
@@ -182,7 +182,7 @@ def test_18_builder_custom_prompt_with_story(cli_env: CliHarness, monkeypatch: p
     output = cli_env.work / "custom.txt"
 
     result = _run(
-        "build",
+        "generate",
         "--prompt",
         "test-builder.yaml",
         "--story",
@@ -209,7 +209,7 @@ def test_18a_builder_packaged_prompt_directory(cli_env: CliHarness, monkeypatch:
     (prompts / "packaged-builder.yaml").write_text(_builder_yaml("test-builder"), encoding="utf-8")
     monkeypatch.setenv("AITOS_PROMPTS_DIR", str(prompts))
 
-    result = _run("build", "--prompt", "packaged-builder.yaml", str(data), str(target))
+    result = _run("generate", "--prompt", "packaged-builder.yaml", str(data), str(target))
 
     assert result.exit_code == 0
     assert "Generating CV with model: test-builder:latest" in result.stdout
@@ -217,14 +217,14 @@ def test_18a_builder_packaged_prompt_directory(cli_env: CliHarness, monkeypatch:
 
 
 def test_19_builder_missing_story_value() -> None:
-    result = _run("build", "--story")
+    result = _run("generate", "--story")
 
     assert result.exit_code == 2
     assert result.stderr
 
 
 def test_20_builder_missing_prompt_value() -> None:
-    result = _run("build", "--prompt")
+    result = _run("generate", "--prompt")
 
     assert result.exit_code == 2
     assert result.stderr
@@ -233,21 +233,21 @@ def test_20_builder_missing_prompt_value() -> None:
 def test_21_builder_unknown_option(cli_env: CliHarness) -> None:
     data, target = _pair_dir(cli_env.work)
 
-    result = _run("build", "--bogus", str(data), str(target))
+    result = _run("generate", "--bogus", str(data), str(target))
 
     assert result.exit_code == 2
     assert result.stderr
 
 
 def test_22_builder_missing_args() -> None:
-    result = _run("build")
+    result = _run("generate")
 
     assert result.exit_code == 2
     assert "Usage" in result.stderr
 
 
 def test_22a_builder_help() -> None:
-    result = _run("build", "--help")
+    result = _run("generate", "--help")
 
     help_text = _plain(result.stdout)
     assert result.exit_code == 0
@@ -268,7 +268,7 @@ def test_23_builder_missing_story_file(cli_env: CliHarness) -> None:
     data, target = _pair_dir(cli_env.work)
     missing = cli_env.work / "missing-story.txt"
 
-    result = _run("build", "--story", str(missing), str(data), str(target))
+    result = _run("generate", "--story", str(missing), str(data), str(target))
 
     assert result.exit_code == 1
     assert "Story file not found" in result.stderr
@@ -279,7 +279,7 @@ def test_24_builder_missing_data_dir(cli_env: CliHarness) -> None:
     target = cli_env.work / "target-job.txt"
     shutil.copy(_JOB, target)
 
-    result = _run("build", str(cli_env.work / "missing-data"), str(target))
+    result = _run("generate", str(cli_env.work / "missing-data"), str(target))
 
     assert result.exit_code == 1
     assert "Data directory not found" in result.stderr
@@ -288,7 +288,7 @@ def test_24_builder_missing_data_dir(cli_env: CliHarness) -> None:
 def test_25_builder_missing_target_job(cli_env: CliHarness) -> None:
     data, _target = _pair_dir(cli_env.work)
 
-    result = _run("build", str(data), str(cli_env.work / "missing-target.txt"))
+    result = _run("generate", str(data), str(cli_env.work / "missing-target.txt"))
 
     assert result.exit_code == 1
     assert "Target job description file not found" in result.stderr
@@ -300,7 +300,7 @@ def test_26_builder_no_pairs_found(cli_env: CliHarness) -> None:
     target = cli_env.work / "target-job.txt"
     shutil.copy(_JOB, target)
 
-    result = _run("build", str(empty), str(target))
+    result = _run("generate", str(empty), str(target))
 
     assert result.exit_code == 1
     assert "No cv+job pairs found" in result.stderr
@@ -309,7 +309,7 @@ def test_26_builder_no_pairs_found(cli_env: CliHarness) -> None:
 def test_27_builder_prompt_file_not_found(cli_env: CliHarness) -> None:
     data, target = _pair_dir(cli_env.work)
 
-    result = _run("build", "--prompt", "does-not-exist.yaml", str(data), str(target))
+    result = _run("generate", "--prompt", "does-not-exist.yaml", str(data), str(target))
 
     assert result.exit_code == 1
     assert "Prompt file not found" in result.stderr
@@ -325,7 +325,7 @@ def test_28_builder_prompt_missing_model(cli_env: CliHarness, monkeypatch: pytes
     )
     monkeypatch.setenv("AITOS_PROMPTS_DIR", str(prompts))
 
-    result = _run("build", "--prompt", "invalid-builder-model.yaml", str(data), str(target))
+    result = _run("generate", "--prompt", "invalid-builder-model.yaml", str(data), str(target))
 
     assert result.exit_code == 1
     assert "Prompt file must define a model" in result.stderr
@@ -337,7 +337,7 @@ def test_29_builder_target_unsupported_format(cli_env: CliHarness) -> None:
     unsupported = cli_env.work / "target.unsupported"
     shutil.copy(_JOB, unsupported)
 
-    result = _run("build", str(data), str(unsupported))
+    result = _run("generate", str(data), str(unsupported))
 
     assert result.exit_code == 1
     assert result.stderr.strip() == f"Unsupported target job format: {_UNSUPPORTED}"
@@ -354,7 +354,7 @@ def test_30_builder_ollama_failure(cli_env: CliHarness, monkeypatch: pytest.Monk
         lambda base_url: ScriptedOllama(RuntimeError("simulated failure")),
     )
 
-    result = _run("build", "--prompt", "fail-builder.yaml", str(data), str(target))
+    result = _run("generate", "--prompt", "fail-builder.yaml", str(data), str(target))
 
     assert result.exit_code == 1
     assert result.stderr.strip() == "simulated failure"

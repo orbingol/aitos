@@ -1,4 +1,9 @@
-"""SQLite tables for resumes, job descriptions, and reports."""
+"""SQLite tables for resumes, job descriptions, and reports.
+
+An upload stores a ``Resume`` or a ``JobDescription``. Analysis inserts a
+``Report`` that points at both. Deleting a resume or a job description deletes
+its reports.
+"""
 
 from datetime import UTC, datetime
 from uuid import uuid4
@@ -18,7 +23,15 @@ def _utcnow() -> datetime:
 
 
 class Resume(Base):
-    """A stored resume and the text extracted from its file."""
+    """A stored resume and the text extracted from its file.
+
+    Attributes:
+        id: Primary key assigned when the row is inserted.
+        filename: Original file name from the upload.
+        content: Plain text extracted from the file.
+        created_at: When the row was inserted, in UTC.
+        reports: Analyses that used this resume. Deleting the resume deletes them.
+    """
 
     __tablename__ = "resumes"
 
@@ -30,7 +43,15 @@ class Resume(Base):
 
 
 class JobDescription(Base):
-    """A job description used as the other side of an analysis."""
+    """A job description used as the other side of an analysis.
+
+    Attributes:
+        id: Primary key assigned when the row is inserted.
+        title: Short label. Empty when the caller did not set one.
+        content: Plain text of the job description.
+        created_at: When the row was inserted, in UTC.
+        reports: Analyses that used this job description. Deleting the job deletes them.
+    """
 
     __tablename__ = "job_descriptions"
 
@@ -45,7 +66,20 @@ class JobDescription(Base):
 
 
 class Report(Base):
-    """One model run of a resume against a job description."""
+    """One model run of a resume against a job description.
+
+    Attributes:
+        id: Primary key assigned when the row is inserted.
+        model: Ollama model tag used for the run.
+        json_report: JSON object from the model, stored as text.
+        human_report: Narrative that followed the JSON object.
+        created_at: When the row was inserted, in UTC.
+        updated_at: When the row was last written, in UTC.
+        resume_id: Resume this report scores.
+        job_description_id: Job description this report scores against.
+        resume: The resume row.
+        job_description: The job description row.
+    """
 
     __tablename__ = "reports"
 

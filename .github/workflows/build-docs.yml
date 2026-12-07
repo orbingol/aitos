@@ -1,0 +1,37 @@
+# Build Sphinx docs.
+
+name: Build docs
+
+on:
+  push:
+    branches:
+      - "**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docs-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  docs:
+    runs-on: ubuntu-26.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          # Default cache saves need actions: write. This workflow grants contents: read only.
+          enable-cache: false
+
+      - name: Install package
+        run: uv sync --frozen --all-extras
+
+      - name: Build Sphinx HTML
+        env:
+          SPHINXOPTS: "-W --keep-going"
+        run: uv run poe docs

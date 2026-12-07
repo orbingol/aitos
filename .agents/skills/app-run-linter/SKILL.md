@@ -1,8 +1,8 @@
 ---
 name: app-run-linter
 description: >-
-  Runs pre-commit, ruff, frontend ESLint, svelte-check, and actionlint.
-  Use when linting, formatting, or checking GitHub workflows.
+  Runs pre-commit, ruff (including the D docstring rules), doc8, frontend ESLint, svelte-check, and actionlint.
+  Use when linting, formatting, checking reStructuredText, or checking GitHub workflows.
 ---
 
 # Lint and format
@@ -18,7 +18,7 @@ COMPOSE_PROFILES=tools scripts/container.sh run --rm lint
 ```
 
 That runs every hook in `.pre-commit-config.yaml`: whitespace, newlines, YAML, TOML, CRLF, tabs,
-markdownlint, ruff, and the frontend ESLint hook.
+markdownlint, doc8, ruff (including `D`), and the frontend ESLint hook.
 The Compose hook resolves the compose files with `docker:29.10.1-cli`.
 The lint image has no Docker CLI, so that hook skips there. GitHub Actions runs it.
 Hooks may modify the working tree. Run it a second time to confirm it is clean.
@@ -30,11 +30,20 @@ The frontend ESLint hook covers `.js`, `.ts`, and `.svelte`, and installs depend
 ## Backend ruff
 
 ```bash
-COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml scripts/container.sh run --rm backend uv run ruff check src tests migrations
-COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml scripts/container.sh run --rm backend uv run ruff format src tests migrations
+COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml scripts/container.sh run --rm backend uv run ruff check src tests
+COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml scripts/container.sh run --rm backend uv run ruff format src tests
 ```
 
 `pyproject.toml` excludes `src/aitos/api/schemas/generated.py`.
+Ruff selects `D` with the Google convention (`[tool.ruff.lint.pydocstyle] convention = "google"`).
+`D107` is ignored because `__init__` arguments live on the class docstring.
+`tests/**` and `src/aitos/migrations/**` ignore `D`.
+
+## reStructuredText
+
+doc8 checks `docs/aitos/**/*.rst` with `--max-line-length 180`.
+The pre-commit hook runs it. The same limit is `[tool.doc8]` in `pyproject.toml`.
+The page rules are in `app-build-docs`.
 
 ## Frontend
 
@@ -58,4 +67,6 @@ docker run --rm -v "$PWD:/repo" -w /repo rhysd/actionlint:1.7.12
 ```
 
 Use a pinned `rhysd/actionlint` tag. opossum cannot run that one-off image; use Docker or Apple `container` for this check.
-Workflow files are `.github/workflows/tests-app.yml`, `.github/workflows/pre-commit.yml`, and `.github/workflows/release.yml`.
+Workflow files are `.github/workflows/tests-webapp.yml`, `.github/workflows/build-package.yml`,
+`.github/workflows/tests-wheel.yml`, `.github/workflows/pre-commit.yml`,
+`.github/workflows/build-docs.yml`, and `.github/workflows/release-wheel.yml`.

@@ -1,0 +1,16 @@
+include LICENSE README.md README.project.md pyproject.toml uv.lock alembic.ini
+include contracts/openapi.yaml
+graft src
+graft tests
+
+prune .agents
+prune .cursor
+prune .examples
+prune .github
+prune apps
+prune docker
+prune docs
+prune scripts
+exclude .* AGENTS.md README.dev.md docker-compose*.yml
+
+global-exclude __pycache__ *.py[cod] .DS_Store

@@ -1,4 +1,10 @@
-"""Check Ollama and Tika and write the CLI user env file."""
+"""Check Ollama and Tika and write the CLI user env file.
+
+``aitos setup`` calls ``setup_command``. The command prints the config and data
+directories, offers to write ``aitos.env``, and checks that Ollama and Tika are
+reachable. Missing models from the prompts and the catalog can be pulled.
+``--check`` prints status and writes nothing.
+"""
 
 import asyncio
 import threading
@@ -25,8 +31,15 @@ def setup_command(check: bool = False, yes: bool = False, models: list[str] | No
     ``check`` prints status and changes nothing. It exits 1 when Ollama is
     unreachable. ``yes`` accepts every confirmation. ``models`` limits which
     missing models are pulled.
-    """
 
+    Args:
+        check: Print status and change nothing.
+        yes: Accept every confirmation.
+        models: Limit which missing models are pulled. ``None`` considers every known model.
+
+    Raises:
+        typer.Exit: ``check`` is set and Ollama is unreachable.
+    """
     typer.echo(f"Config directory: {config_dir()}")
     typer.echo(f"Data directory: {data_dir()}")
     settings = load_cli_settings()
@@ -38,14 +51,27 @@ def setup_command(check: bool = False, yes: bool = False, models: list[str] | No
 
 
 def build_ollama_gateway(base_url: str) -> OllamaGateway:
-    """Return the Ollama gateway for ``base_url``."""
+    """Return the Ollama gateway for ``base_url``.
 
+    Args:
+        base_url: Ollama server URL.
+
+    Returns:
+        A gateway ``setup`` uses to list models and pull the ones that are missing.
+    """
     return OllamaGateway(base_url)
 
 
 def build_tika_client(base_url: str, timeout_ms: int) -> TikaClient:
-    """Return the Tika client for ``base_url``."""
+    """Return the Tika client for ``base_url``.
 
+    Args:
+        base_url: Tika server URL.
+        timeout_ms: How long a Tika request may run, in milliseconds.
+
+    Returns:
+        A client ``setup`` uses to check that Tika is reachable.
+    """
     return TikaClient(base_url, timeout_ms)
 
 
@@ -54,8 +80,13 @@ def _run_async[T](coro: Coroutine[object, object, T]) -> T:
 
     A private thread is used when this thread already has a running loop, which
     happens under pytest-asyncio. ``asyncio.run`` would refuse in that case.
-    """
 
+    Args:
+        coro: Coroutine to run to completion.
+
+    Returns:
+        The coroutine's result. An exception from the coroutine propagates.
+    """
     try:
         asyncio.get_running_loop()
     except RuntimeError:
@@ -91,10 +122,7 @@ def _offer_env_file(settings: Settings, *, check: bool, yes: bool) -> None:
         else:
             typer.echo(f"User env file is absent: {path}")
         return
-    if path.is_file():
-        message = f"Overwrite {path} with OLLAMA_URL and TIKA_URL?"
-    else:
-        message = f"Write {path} with OLLAMA_URL and TIKA_URL?"
+    message = f"Overwrite {path} with OLLAMA_URL and TIKA_URL?" if path.is_file() else f"Write {path} with OLLAMA_URL and TIKA_URL?"
     if not _confirmed(yes, message):
         typer.echo(f"Skipped {path}.")
         return
@@ -149,8 +177,14 @@ def _collect_models(prompts_dir: Path, *, mlx: bool) -> list[str]:
 
     Prompt files are read in name order. Files that are not prompts, including
     the catalog, are skipped. A name already collected is not repeated.
-    """
 
+    Args:
+        prompts_dir: Directory of YAML prompt templates.
+        mlx: When true, a catalog entry with an Apple tag uses that tag instead of ``name``.
+
+    Returns:
+        Model tags, prompt files first, with duplicates removed.
+    """
     names: list[str] = []
     seen: set[str] = set()
 

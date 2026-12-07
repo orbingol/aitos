@@ -5,8 +5,9 @@ from pathlib import Path
 
 import pytest
 
-from aitos.cli.paths import user_env_file
+from aitos.cli.paths import database_file, uploads_directory, user_env_file
 from aitos.cli.settings import load_cli_settings
+from aitos.config import Settings
 
 pytestmark = pytest.mark.unit
 
@@ -64,6 +65,36 @@ def test_missing_env_files_keep_defaults(tmp_path: Path, monkeypatch: pytest.Mon
     assert not user_env_file().exists()
     assert not (work / ".env").exists()
     assert not user_env_file().parent.exists()
+
+
+def test_database_and_uploads_stay_in_the_data_directory(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    _prepare(tmp_path, monkeypatch)
+
+    settings = Settings()
+    elsewhere = tmp_path / "elsewhere"
+    elsewhere.mkdir()
+    monkeypatch.chdir(elsewhere)
+    moved = Settings()
+
+    assert settings.database_url == f"sqlite+aiosqlite:///{database_file().as_posix()}"
+    assert settings.uploads_dir == uploads_directory().as_posix()
+    assert moved.database_url == settings.database_url
+    assert moved.uploads_dir == settings.uploads_dir
+    assert settings.database_url.endswith("/aitos-home/data/aitos.db")
+
+
+def test_dotenv_overrides_the_database_and_uploads(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    work = _prepare(tmp_path, monkeypatch)
+    (work / ".env").write_text(
+        "DATABASE_URL=sqlite+aiosqlite:////srv/custom.db\nUPLOADS_DIR=/srv/uploads\n",
+        encoding="utf-8",
+    )
+
+    settings = Settings()
+
+    assert settings.database_url == "sqlite+aiosqlite:////srv/custom.db"
+    assert settings.uploads_dir == "/srv/uploads"
+    assert load_cli_settings().database_url == settings.database_url
 
 
 def _prepare(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:

@@ -1,4 +1,8 @@
-"""Report routes."""
+"""Report routes.
+
+``/api/report`` lists and reads stored analyses, deletes one, or runs the same
+resume and job again with another model.
+"""
 
 from fastapi import Depends
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -22,7 +26,11 @@ from aitos.db.models import Report as ReportRow
 
 
 class ReportRouter(BaseRouter):
-    """List, read, reanalyze, and delete reports."""
+    """List, read, reanalyze, and delete reports.
+
+    A report ties one resume to one job description. Reading it returns the
+    stored score, the narrative, and the resume and job used to produce them.
+    """
 
     prefix = "/api/report"
     tags = ["report"]
@@ -32,6 +40,7 @@ class ReportRouter(BaseRouter):
         super().__init__()
 
     def configure(self) -> None:
+        """Register the report routes."""
         self.add(
             "",
             self.list_reports,
@@ -74,6 +83,15 @@ class ReportRouter(BaseRouter):
         session: AsyncSession = Depends(get_session),
         container: ServiceContainer = Depends(get_container),
     ) -> list[ReportListItem]:
+        """List the most recent reports.
+
+        Args:
+            session: Database session for the report repository.
+            container: Services that open the repository.
+
+        Returns:
+            Recent reports with the resume filename, job title, and overall score.
+        """
         reports = await container.reports(session).list_recent()
         return [self._list_item(report) for report in reports]
 
@@ -83,6 +101,19 @@ class ReportRouter(BaseRouter):
         session: AsyncSession = Depends(get_session),
         container: ServiceContainer = Depends(get_container),
     ) -> Report:
+        """Return one stored report and the resume and job it used.
+
+        Args:
+            id: Report to read.
+            session: Database session for the report repository.
+            container: Services that open the repository.
+
+        Returns:
+            The score, narrative, model, and the related resume and job description.
+
+        Raises:
+            NotFoundError: No report exists for ``id``.
+        """
         report = await self._require(session, container, id)
         return Report(
             id=report.id,
@@ -113,6 +144,19 @@ class ReportRouter(BaseRouter):
         session: AsyncSession = Depends(get_session),
         container: ServiceContainer = Depends(get_container),
     ) -> OkResponse:
+        """Delete one stored report.
+
+        Args:
+            id: Report to delete.
+            session: Database session for the report repository.
+            container: Services that open the repository.
+
+        Returns:
+            Confirmation that the report was deleted.
+
+        Raises:
+            NotFoundError: No report exists for ``id``.
+        """
         report = await self._require(session, container, id)
         await container.reports(session).delete(report)
         return OkResponse(ok=True)
@@ -124,6 +168,21 @@ class ReportRouter(BaseRouter):
         session: AsyncSession = Depends(get_session),
         container: ServiceContainer = Depends(get_container),
     ) -> ReanalyzeResponse:
+        """Score the report's resume and job again with another model.
+
+        Args:
+            id: Report to replace.
+            body: Model to run for the new score.
+            session: Database session for the report and the new analysis.
+            container: Services that run the analysis.
+
+        Returns:
+            The same report id and a status of ``updated``.
+
+        Raises:
+            BadRequestError: The model is missing.
+            NotFoundError: No report exists for ``id``.
+        """
         if not body.model:
             raise BadRequestError("Model is required")
         report = await container.analysis(session).reanalyze(id, body.model)

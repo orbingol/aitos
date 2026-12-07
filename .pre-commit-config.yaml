@@ -29,15 +29,23 @@ repos:
       - id: remove-crlf
       # Reject tab indentation. The SvelteKit app is formatted with Prettier tabs.
       - id: forbid-tabs
-        exclude: ^apps/web/
+        exclude: ^apps/web/|^docs/Makefile$
       # Rewrite tabs as spaces. The SvelteKit app is formatted with Prettier tabs.
+      # Make requires tabs in recipe lines.
       - id: remove-tabs
-        exclude: ^apps/web/
+        exclude: ^apps/web/|^docs/Makefile$
   - repo: https://github.com/DavidAnson/markdownlint-cli2
     rev: v0.24.2
     hooks:
       # Lint Markdown. Rules live in .markdownlint.yaml.
       - id: markdownlint-cli2
+  - repo: https://github.com/PyCQA/doc8
+    rev: v2.0.0
+    hooks:
+      # Lint the Sphinx guide. Line length matches ruff.
+      - id: doc8
+        files: ^docs/aitos/.*\.rst$
+        args: [--max-line-length, "180"]
   - repo: https://github.com/astral-sh/ruff-pre-commit
     # Keep this rev on the ruff version in uv.lock (dependency-group dev).
     rev: v0.17.6

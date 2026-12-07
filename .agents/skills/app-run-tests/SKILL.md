@@ -3,7 +3,7 @@ name: app-run-tests
 description: >-
   Runs the AiToS test stack, backend pytest, frontend Vitest, and Playwright.
   Use when running tests, coverage, the mock Ollama stack, a single pytest marker, or the Python 3.12 to 3.15 matrix.
-  CLI unit tests run with the backend unit tests. The wheel smoke test is app-release-cli-wheel.
+  CLI unit tests run with the backend unit tests. The wheel content check and smoke test are app-build-cli-wheel.
 ---
 
 # Tests
@@ -33,7 +33,7 @@ COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml scripts/container.sh run 
 `tests/unit/test_import_boundaries.py` runs with those unit tests.
 It imports the service and gateway modules and asserts that FastAPI, SQLAlchemy, Alembic, and Starlette are not loaded.
 CLI unit tests in `tests/unit/cli/` run with that command. Fixtures are in `tests/fixtures/cli/`.
-Do not install the wheel on the host. The wheel smoke test is `app-release-cli-wheel`.
+Do not install the wheel on the host. The wheel content check and smoke test are `app-build-cli-wheel`.
 
 Integration tests call the Tika and Ollama URLs from the environment. Run them inside the stack from `scripts/run-tests.sh`, or against an already running stack:
 
@@ -43,8 +43,9 @@ COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml scripts/container.sh exec
 
 ## Python matrix
 
-GitHub Actions job `python-matrix` in `.github/workflows/tests-app.yml` runs the same unit tests on Python 3.12, 3.13, 3.14, and 3.15.
-The job uses `uv run --frozen --extra server pytest -m "not integration"` with `AITOS_SKIP_TIKA_WAIT=1`.
+GitHub Actions job `build` in `.github/workflows/build-package.yml` builds one wheel.
+The `test` job installs that wheel and runs the same unit tests on Python 3.12, 3.13, 3.14, and 3.15.
+It uses `uv run --no-sync pytest -m "not integration"` with `AITOS_SKIP_TIKA_WAIT=1`.
 
 On this machine, for each `v` in 3.12, 3.13, 3.14, and 3.15:
 
