@@ -145,7 +145,7 @@ services:
     entrypoint: ["aitos"]
     working_dir: /data
     volumes:
-      - ${AITOS_CLI_DATA:-./.examples/data}:/data
+      - ${AITOS_CLI_DATA:-cli_data}:/data
     environment:
       TIKA_URL: http://tika:9998
       OLLAMA_URL: ${AITOS_OLLAMA_URL:-http://ollama:11434}
@@ -174,6 +174,7 @@ services:
       done'
 
 volumes:
+  cli_data:
   ollama_data:
   backend_data:
   lint_precommit:

@@ -10,7 +10,7 @@ description: >-
 From the repository root. Use `scripts/container.sh`. Leave the wheel off the host.
 
 The `cli` service is profile `tools` in `docker-compose.yml`. Entrypoint is `aitos`. Working directory is `/data`.
-The volume is `${AITOS_CLI_DATA:-./.examples/data}`.
+The volume is `${AITOS_CLI_DATA:-cli_data}`.
 It sets `TIKA_URL` to `http://tika:9998` and `OLLAMA_URL` from `AITOS_OLLAMA_URL` (default `http://ollama:11434`).
 It depends on Tika (healthy) and Ollama (started). It publishes no ports.
 Without `COMPOSE_FILE` the image is `aitos-backend:runtime`.
@@ -35,13 +35,12 @@ COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml scripts/container.sh up t
 
 ## Run the CLI
 
-`AITOS_CLI_DATA` is the host directory mounted at `/data`. The default is `./.examples/data`.
-Samples in that directory include `cv1.docx` and `job2.txt`.
+`AITOS_CLI_DATA` is the host directory mounted at `/data`. When it is unset, Compose uses the `cli_data` volume.
 
 Runtime image:
 
 ```bash
-AITOS_CLI_DATA=./.examples/data COMPOSE_PROFILES=tools scripts/container.sh run --rm cli analyze cv1.docx job2.txt
+AITOS_CLI_DATA=./my-files COMPOSE_PROFILES=tools scripts/container.sh run --rm cli analyze my_cv.docx job_desc.txt
 ```
 
 ```bash
