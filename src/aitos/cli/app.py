@@ -1,4 +1,10 @@
-"""The aitos command line."""
+"""The aitos command line.
+
+``analyze`` reads a resume and a job description, asks Ollama for a score, and
+prints the report. ``build`` reads example pairs and writes a tailored CV.
+``setup`` checks Ollama and Tika and writes the user env file. ``serve`` runs
+the HTTP API when the server extra is installed.
+"""
 
 import asyncio
 import json
@@ -57,21 +63,50 @@ def _root(
         typer.Option("--version", callback=_show_version, is_eager=True, help="Show the version and exit."),
     ] = False,
 ) -> None:
-    """Analyze resumes and build tailored CVs with local models."""
+    """Analyze resumes and build tailored CVs with local models.
+
+    ``analyze`` scores one resume against one job. ``build`` writes a tailored
+    CV from example pairs. ``setup`` checks Ollama and Tika and writes the user
+    config. ``serve`` runs the HTTP API.
+    """
 
 
 def build_tika_client(base_url: str, timeout_ms: int) -> TikaClient:
-    """Return the Tika client for ``base_url``."""
+    """Return the Tika client for ``base_url``.
+
+    Args:
+        base_url: Tika server URL.
+        timeout_ms: How long a Tika request may run, in milliseconds.
+
+    Returns:
+        A client aimed at ``base_url``.
+    """
     return TikaClient(base_url, timeout_ms)
 
 
 def build_extractor(base_url: str, timeout_ms: int, mode: ExtractorMode) -> ExtractorService:
-    """Return an extractor that reads through ``build_tika_client``."""
+    """Return an extractor that reads through ``build_tika_client``.
+
+    Args:
+        base_url: Tika server URL.
+        timeout_ms: How long a Tika request may run, in milliseconds.
+        mode: ``auto``, ``tika``, or ``local``.
+
+    Returns:
+        The extractor ``analyze`` and ``build`` use to read files.
+    """
     return ExtractorService(build_tika_client(base_url, timeout_ms), mode)
 
 
 def build_ollama(base_url: str) -> OllamaGateway:
-    """Return the Ollama gateway for ``base_url``."""
+    """Return the Ollama gateway for ``base_url``.
+
+    Args:
+        base_url: Ollama server URL.
+
+    Returns:
+        A gateway aimed at ``base_url``.
+    """
     return OllamaGateway(base_url)
 
 
@@ -148,13 +183,43 @@ def _print_analysis(result: AnalysisResult, *, text_only: bool) -> None:
 
 
 class _ReportingExtractor:
-    """Forward reads and label an unsupported target job with the extractor's error."""
+    """Forward reads and label an unsupported target job with the extractor's error.
+
+    Args:
+        inner: Extractor that reads each file.
+        target: Job description whose unsupported-format error is relabeled.
+    """
 
     def __init__(self, inner: ExtractorService, target: Path) -> None:
         self._inner = inner
         self._target = target
 
     async def extract(self, path: Path, original_name: str | None = None) -> str:
+        """Return the text of ``path`` and print which reader handled it.
+
+        ``original_name`` supplies the extension. A successful read prints the
+        reader using the name of ``path``.
+
+        Args:
+            path: File to read. When this path is the target job, an unsupported
+                format error is relabeled.
+            original_name: Name whose suffix selects the reader. The comparison
+                is case-insensitive. ``None`` uses the name of ``path``.
+
+        Returns:
+            The extracted text.
+
+        Raises:
+            InputFileError: The path is missing, not a file, unreadable, or not
+                valid UTF-8.
+            UnsupportedFileError: The suffix is not txt, pdf, or docx while Tika
+                is not used, or Tika refused the file. When ``path`` is the target
+                job, the message says that format is unsupported.
+            EmptyTextError: Extraction produced no text after stripping
+                whitespace.
+            ExtractionFailedError: Tika, pypdf, or mammoth failed while reading
+                the file.
+        """
         try:
             result = await self._inner.extract_result(path, original_name)
         except UnsupportedFileError as exc:
@@ -254,7 +319,11 @@ def analyze(
     tika_url: Annotated[str | None, typer.Option("--tika-url", help="Tika base URL.")] = None,
     ollama_url: Annotated[str | None, typer.Option("--ollama-url", help="Ollama base URL.")] = None,
 ) -> None:
-    """Score a resume against a job description."""
+    """Score a resume against a job description.
+
+    Reads both files, fills the analyzer prompt, and prints the model report.
+    Exits 1 when a file, a prompt, or the model call fails.
+    """
     try:
         asyncio.run(
             _analyze(
@@ -286,7 +355,13 @@ def build(
     tika_url: Annotated[str | None, typer.Option("--tika-url", help="Tika base URL.")] = None,
     ollama_url: Annotated[str | None, typer.Option("--ollama-url", help="Ollama base URL.")] = None,
 ) -> None:
-    """Write a tailored CV from example pairs and a target job."""
+    """Write a tailored CV from example pairs and a target job.
+
+    Loads ``cvN`` and ``jobN`` pairs from the data directory, asks Ollama for
+    a CV aimed at the target job, and writes that text to ``--output`` or to
+    ``./cv_output_<local YYYY-mm-dd_HH-MM-SS>.txt``. Exits 1 when a file, a
+    prompt, or the model call fails.
+    """
     try:
         asyncio.run(
             _build(
@@ -315,7 +390,13 @@ def setup(
         typer.Option("--model", help="Model to pull. Repeat to pull more than one."),
     ] = None,
 ) -> None:
-    """Check Ollama and Tika, and write the user config."""
+    """Check Ollama and Tika, and write the user config.
+
+    Prints the config and data directories, offers to write ``aitos.env``, and
+    reports whether Ollama and Tika are reachable. Missing models from the
+    prompts and the catalog can be pulled. ``--check`` prints the same status
+    and changes nothing, and exits 1 when Ollama is unreachable.
+    """
     setup_command(check=check, yes=yes, models=model)
 
 
@@ -325,7 +406,12 @@ def serve(
     port: Annotated[int, typer.Option("--port", help="Bind port.")] = 3000,
     reload: Annotated[bool, typer.Option("--reload", help="Restart when source changes.")] = False,
 ) -> None:
-    """Run the HTTP API. Requires the server extra."""
+    """Run the HTTP API. Requires the server extra.
+
+    Starts uvicorn on ``--host`` and ``--port``. ``--reload`` restarts the
+    process when the source changes. Exits 1 when the server extra is not
+    installed.
+    """
     try:
         import uvicorn
 
@@ -338,5 +424,8 @@ def serve(
 
 
 def main() -> None:
-    """Run the command line."""
+    """Run the command line.
+
+    The ``aitos`` console script and ``python -m aitos.cli`` both call this.
+    """
     app()

@@ -1,4 +1,8 @@
-"""Ollama model routes."""
+"""Ollama model routes.
+
+``/api/ollama`` lists models installed on the configured Ollama service, returns
+the recommended set from the prompt catalog, and installs or deletes a model.
+"""
 
 from datetime import UTC, datetime
 
@@ -21,12 +25,17 @@ from aitos.container import ServiceContainer
 
 
 class OllamaRouter(BaseRouter):
-    """List, install, and delete models on the configured Ollama service."""
+    """List, install, and delete models on the configured Ollama service.
+
+    The recommended-model route reads the prompt catalog. The other routes call
+    the Ollama gateway, and a gateway failure becomes status 500.
+    """
 
     prefix = "/api/ollama"
     tags = ["ollama"]
 
     def configure(self) -> None:
+        """Register the model routes."""
         self.add(
             "/tags",
             self.list_models,
@@ -68,6 +77,17 @@ class OllamaRouter(BaseRouter):
         self,
         container: ServiceContainer = Depends(get_container),
     ) -> OllamaTagsResponse:
+        """List the models installed on Ollama.
+
+        Args:
+            container: Services that call Ollama.
+
+        Returns:
+            Installed models. A missing modification time is filled with the current time.
+
+        Raises:
+            AppError: The model list could not be fetched. The response status is 500.
+        """
         try:
             listed = await container.ollama.list_models()
         except Exception as exc:
@@ -79,6 +99,17 @@ class OllamaRouter(BaseRouter):
         self,
         container: ServiceContainer = Depends(get_container),
     ) -> RecommendedModelsResponse:
+        """List the models the prompt catalog recommends.
+
+        Args:
+            container: Services that read the catalog.
+
+        Returns:
+            Recommended model names.
+
+        Raises:
+            AppError: The catalog could not be loaded. The response status is 500.
+        """
         try:
             names = container.catalog.recommended()
         except Exception as exc:
@@ -90,6 +121,19 @@ class OllamaRouter(BaseRouter):
         body: ModelNameRequest,
         container: ServiceContainer = Depends(get_container),
     ) -> ModelPullResponse:
+        """Install a model on Ollama.
+
+        Args:
+            body: Model name to install.
+            container: Services that call Ollama.
+
+        Returns:
+            Confirmation that the install finished, plus the status text from Ollama.
+
+        Raises:
+            BadRequestError: The model name is missing.
+            AppError: The model could not be installed. The response status is 500.
+        """
         if not body.name:
             raise BadRequestError("Model name is required")
         try:
@@ -107,6 +151,19 @@ class OllamaRouter(BaseRouter):
         body: ModelNameRequest,
         container: ServiceContainer = Depends(get_container),
     ) -> ModelDeleteResponse:
+        """Delete a model from Ollama.
+
+        Args:
+            body: Model name to delete.
+            container: Services that call Ollama.
+
+        Returns:
+            Confirmation that the model was deleted.
+
+        Raises:
+            BadRequestError: The model name is missing.
+            AppError: The model could not be deleted. The response status is 500.
+        """
         if not body.name:
             raise BadRequestError("Model name is required")
         try:

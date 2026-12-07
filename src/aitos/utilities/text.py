@@ -1,4 +1,9 @@
-"""Text cleanup ported from the previous extractor and report parser."""
+"""Text cleanup ported from the previous extractor and report parser.
+
+``clean_extracted_text`` runs on Apache Tika output before that text is stored
+or sent to the model. ``clean_report_text`` runs on the narrative that follows
+the score JSON, before the report is saved or printed.
+"""
 
 import re
 
@@ -21,7 +26,18 @@ _EMPTY_BULLET = re.compile(r"^\s*[-*+]\s*$", re.MULTILINE)
 
 
 def clean_extracted_text(text: str | None) -> str:
-    """Normalize text returned by Apache Tika."""
+    """Normalize text returned by Apache Tika.
+
+    Tags and entities are removed, a lowercase-to-uppercase boundary gains a
+    space, and bullets are split onto their own lines. A short heading-like
+    line is separated from the surrounding body.
+
+    Args:
+        text: Raw Tika text. ``None`` and empty input yield an empty string.
+
+    Returns:
+        Cleaned text with surrounding whitespace removed.
+    """
     if not text:
         return ""
     cleaned = _HTML_ENTITY.sub(" ", text)
@@ -51,7 +67,16 @@ def clean_extracted_text(text: str | None) -> str:
 
 
 def clean_report_text(text: str | None) -> str:
-    """Remove markdown fences and stray markup from a model narrative."""
+    """Remove markdown fences and stray markup from a model narrative.
+
+    Args:
+        text: Narrative after the JSON object. ``None``, empty text, and
+            non-text input yield an empty string.
+
+    Returns:
+        The narrative with fences, backticks, tildes, and empty bullets
+        removed, and with surrounding whitespace stripped.
+    """
     if not text or not isinstance(text, str):
         return ""
     cleaned = _CODE_FENCE.sub("", text)

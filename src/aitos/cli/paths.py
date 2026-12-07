@@ -1,7 +1,8 @@
 """Directories for the CLI's user configuration and data.
 
 Lookup follows the environment, including when the chosen directory does not exist.
-Nothing here creates directories.
+Nothing here creates directories. ``setup`` writes ``aitos.env`` in the config
+directory. ``analyze`` and ``build`` read that file before they call Tika or Ollama.
 """
 
 import os

@@ -1,4 +1,8 @@
-"""Collect example CV and job pairs and ask Ollama for a tailored CV."""
+"""Collect example CV and job pairs and ask Ollama for a tailored CV.
+
+``aitos build`` calls this module. Numbered ``cvN`` and ``jobN`` files are
+extracted, the builder prompt is filled, and Ollama returns the new CV text.
+"""
 
 from dataclasses import dataclass
 from pathlib import Path
@@ -16,7 +20,13 @@ _CV_EXTENSIONS = ("pdf", "docx", "txt")
 
 @dataclass(frozen=True)
 class ExamplePair:
-    """One example CV and the job description it was written for."""
+    """One example CV and the job description it was written for.
+
+    Args:
+        index: Number taken from the ``cvN`` and ``jobN`` file names.
+        cv: Example CV file.
+        job: Job description paired with that CV.
+    """
 
     index: int
     cv: Path
@@ -31,10 +41,17 @@ def collect_pairs(data_dir: Path) -> tuple[list[ExamplePair], list[str]]:
     A job with no CV is skipped and recorded in the warning list. Indexes stay
     on the file number, so a skipped ``job1`` leaves the next pair at index 2.
 
-    Raises ``InputFileError`` when ``data_dir`` is not a directory. The message
-    contains ``Data directory not found``. An empty pair list is returned when
-    nothing matched, warnings included; ``CvBuilder.build`` reports
-    ``No cv+job pairs found`` for that case.
+    Args:
+        data_dir: Directory that holds the numbered example files.
+
+    Returns:
+        The pairs and the warning lines. An empty pair list is returned when
+        nothing matched, warnings included; ``CvBuilder.build`` reports
+        ``No cv+job pairs found`` for that case.
+
+    Raises:
+        InputFileError: ``data_dir`` is not a directory. The message contains
+            ``Data directory not found``.
     """
     if not data_dir.is_dir():
         raise InputFileError(f"Data directory not found: {data_dir}")
@@ -54,7 +71,12 @@ def collect_pairs(data_dir: Path) -> tuple[list[ExamplePair], list[str]]:
 
 
 class CvBuilder:
-    """Extract the example files, fill the builder prompt, and ask Ollama for a CV."""
+    """Extract the example files, fill the builder prompt, and ask Ollama for a CV.
+
+    Args:
+        extractor: Reader for each example, the target job, and the story.
+        ollama: Client that generates the CV text.
+    """
 
     def __init__(self, extractor: ExtractorService, ollama: OllamaClient) -> None:
         self._extractor = extractor
@@ -79,11 +101,31 @@ class CvBuilder:
         ``EXAMPLES`` uses the bash block: ``=== EXAMPLE i ===``, ``-- CV i --``,
         and ``-- JOB i --``. ``i`` is ``ExamplePair.index``.
 
-        Raises ``InputFileError`` when the story path is missing
-        (``Story file not found``), the target job is missing
-        (``Target job description file not found``), or ``pairs`` is empty
-        (``No cv+job pairs found``). Raises ``OllamaError`` when generation
-        fails or the model returns nothing.
+        Args:
+            pairs: Numbered CV and job examples. An empty list is rejected.
+            target_job: Job description the new CV should answer.
+            story: Optional background narrative. ``None`` leaves ``STORY``
+                empty.
+            template: Builder prompt. It is rendered with ``EXAMPLES``,
+                ``TARGET_JD``, and ``STORY``.
+            model: Ollama model id passed to generation.
+
+        Returns:
+            The CV text from the model.
+
+        Raises:
+            InputFileError: The story path is missing
+                (``Story file not found``), the target job is missing
+                (``Target job description file not found``), ``pairs`` is
+                empty (``No cv+job pairs found``), or an extracted file is
+                missing or unreadable.
+            UnsupportedFileError: One of the files is not txt, pdf, or docx, or
+                Tika refused it.
+            EmptyTextError: One of the files produced no text after stripping
+                whitespace.
+            ExtractionFailedError: Tika, pypdf, or mammoth failed on one of the
+                files.
+            OllamaError: Generation failed or the model returned nothing.
         """
         if story is not None and not story.is_file():
             raise InputFileError(f"Story file not found: {story}")

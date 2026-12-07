@@ -1,4 +1,11 @@
-"""Runtime settings loaded from the environment."""
+"""Runtime settings loaded from the environment.
+
+The API builds ``Settings`` in ``main`` before constructing the application.
+The CLI builds its own ``Settings`` for analyze, build, and setup. Those
+objects choose the database, the upload directory, and the Tika and Ollama
+servers. ``sync_database_url`` gives Alembic a synchronous URL for the same
+database.
+"""
 
 from importlib.resources import files
 from pathlib import Path
@@ -10,6 +17,14 @@ _BACKEND_ROOT = Path(__file__).resolve().parents[2]
 
 
 def _existing_file(candidates: list[Path]) -> Path:
+    """Return the first candidate that exists on disk.
+
+    Args:
+        candidates: Paths to try, in order.
+
+    Returns:
+        The first path that is a file, or the first candidate when none exist.
+    """
     for candidate in candidates:
         if candidate.is_file():
             return candidate
@@ -21,6 +36,26 @@ class Settings(BaseSettings):
 
     Environment variables use the field names in upper snake case, for example
     ``TIKA_URL`` and ``OLLAMA_URL``.
+
+    Attributes:
+        backend_port: Configured listen port for the API.
+        database_url: SQLAlchemy URL for resumes, job descriptions, and reports.
+        uploads_dir: Directory where uploaded files are stored.
+        tika_enable: When true, extraction sends PDF and DOCX bytes to Tika.
+            When false, the local readers are used.
+        tika_url: Base URL of the Apache Tika server.
+        tika_timeout_ms: How long one Tika request may run, in milliseconds.
+        ollama_url: Base URL of the Ollama server.
+        ollama_mlx: When true, recommended models use the Apple Silicon tag
+            from ``recommended-models.yaml``. Use this only when ``ollama_url``
+            points at native Ollama on Apple Silicon.
+        prompts_dir: Directory that overrides the packaged prompt templates.
+            Empty uses the templates in ``aitos.prompts``. Read from
+            ``AITOS_PROMPTS_DIR`` or ``PROMPTS_DIR``.
+        openapi_path: Override location of the OpenAPI document. Empty searches
+            ``openapi.yaml`` in the working directory, then in the repository
+            root, and uses the working-directory path when neither file exists.
+        swagger_ui_version: swagger-ui-dist release the docs page loads.
     """
 
     model_config = SettingsConfigDict(
@@ -46,21 +81,47 @@ class Settings(BaseSettings):
 
     @property
     def prompts_path(self) -> Path:
+        """Directory of YAML prompt templates.
+
+        ``prompts_dir`` when that override is set, otherwise the ``prompts``
+        directory packaged with ``aitos``.
+
+        Returns:
+            The directory the prompt builder and the model catalog read.
+        """
         if self.prompts_dir:
             return Path(self.prompts_dir)
         return Path(str(files("aitos").joinpath("prompts")))
 
     @property
     def openapi_file(self) -> Path:
+        """OpenAPI document served at ``/api/openapi.yaml`` and ``/api/openapi.json``.
+
+        ``openapi_path`` when set. Otherwise the first ``openapi.yaml`` that
+        exists in the working directory or the repository root. When neither
+        file exists, the working-directory path is still returned.
+
+        Returns:
+            The document the docs router reads.
+        """
         if self.openapi_path:
             return Path(self.openapi_path)
         return _existing_file([Path.cwd() / "openapi.yaml", _BACKEND_ROOT / "openapi.yaml"])
 
     @property
     def uploads_path(self) -> Path:
+        """Directory where uploaded files are stored."""
         return Path(self.uploads_dir)
 
 
 def sync_database_url(url: str) -> str:
-    """Return a synchronous SQLAlchemy URL for Alembic."""
+    """Return a synchronous SQLAlchemy URL for Alembic.
+
+    Args:
+        url: Async database URL, usually using the ``sqlite+aiosqlite`` driver.
+
+    Returns:
+        The same URL with the first ``sqlite+aiosqlite`` driver replaced by
+        ``sqlite``.
+    """
     return url.replace("sqlite+aiosqlite", "sqlite", 1)

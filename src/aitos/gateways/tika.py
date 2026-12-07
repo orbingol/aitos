@@ -1,10 +1,23 @@
-"""Apache Tika HTTP client."""
+"""Apache Tika HTTP client.
+
+Extraction puts the bytes of an uploaded file on ``/tika`` and reads the
+plain-text body. Health checks request ``/version``. The application creates
+the client from ``tika_url`` and ``tika_timeout_ms``, and closes it when the
+process shuts down.
+"""
 
 import httpx
 
 
 class TikaClient:
-    """Extract plain text by putting a file on Tika's ``/tika`` endpoint."""
+    """Extract plain text by putting a file on Tika's ``/tika`` endpoint.
+
+    Args:
+        base_url: Tika server. A trailing slash is removed.
+        timeout_ms: How long one request may run, in milliseconds.
+        client: HTTP client to use. When omitted, one is opened for this
+            instance and closed by ``aclose``.
+    """
 
     def __init__(
         self,
@@ -18,6 +31,19 @@ class TikaClient:
         self._client = client or httpx.AsyncClient(timeout=timeout)
 
     async def extract_text(self, data: bytes) -> str:
+        """Return the plain text Tika extracted from ``data``.
+
+        Args:
+            data: Contents of the uploaded file.
+
+        Returns:
+            The response body.
+
+        Raises:
+            TimeoutError: The request took longer than ``timeout_ms``.
+            RuntimeError: Tika responded with an error status. The message
+                includes the reason phrase.
+        """
         try:
             response = await self._client.put(
                 f"{self._base_url}/tika",
@@ -34,6 +60,12 @@ class TikaClient:
         return response.text
 
     async def healthy(self) -> bool:
+        """Report whether ``GET /version`` succeeded.
+
+        Returns:
+            True when the status is successful. False when the request fails
+            or the status is an error.
+        """
         try:
             response = await self._client.get(f"{self._base_url}/version")
         except httpx.HTTPError:
@@ -41,5 +73,6 @@ class TikaClient:
         return response.is_success
 
     async def aclose(self) -> None:
+        """Close the HTTP client when this object opened it."""
         if self._owns_client:
             await self._client.aclose()

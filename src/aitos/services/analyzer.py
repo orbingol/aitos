@@ -1,4 +1,9 @@
-"""Call Ollama and split the model response into a score object and a narrative."""
+"""Call Ollama and split the model response into a score object and a narrative.
+
+``AnalysisService`` uses this on the web analyze and reanalyze routes. The CLI
+analyze command calls it after the prompt has been rendered. The raw
+completion is kept alongside the parsed object and the narrative.
+"""
 
 from dataclasses import dataclass
 from typing import Any
@@ -10,7 +15,14 @@ from aitos.services.parser import ResponseParser
 
 @dataclass(frozen=True)
 class AnalysisResult:
-    """One completion: the score object, the narrative, and the raw text."""
+    """One completion: the score object, the narrative, and the raw text.
+
+    Args:
+        payload: JSON object from the start of the completion.
+        human: Narrative that followed that object, with fences and stray
+            markup removed.
+        raw: Completion text before it was split.
+    """
 
     payload: dict[str, Any]
     human: str
@@ -18,7 +30,12 @@ class AnalysisResult:
 
 
 class Analyzer:
-    """Generate a completion and split it with the response parser."""
+    """Generate a completion and split it with the response parser.
+
+    Args:
+        ollama: Client that runs the model.
+        parser: Splitter for the completion text.
+    """
 
     def __init__(self, ollama: OllamaClient, parser: ResponseParser) -> None:
         self._ollama = ollama
@@ -27,8 +44,16 @@ class Analyzer:
     async def run(self, model: str, prompt: str) -> AnalysisResult:
         """Return the parsed completion for ``model`` and ``prompt``.
 
-        Raises ``OllamaError`` when generation fails or returns nothing.
-        A response the parser cannot split still raises the parser's ``ValueError``.
+        Args:
+            model: Ollama model id to run.
+            prompt: Fully rendered prompt.
+
+        Returns:
+            The score object, the narrative, and the raw completion.
+
+        Raises:
+            OllamaError: Generation failed or returned nothing.
+            ValueError: The parser could not split the response.
         """
         try:
             raw = await self._ollama.generate(model, prompt)

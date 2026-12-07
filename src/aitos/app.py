@@ -1,4 +1,11 @@
-"""Build the FastAPI application."""
+"""Build the FastAPI application.
+
+``AitosApplication`` opens the database and the Tika and Ollama clients,
+builds the service container, and registers the routers. Uploaded files are
+mounted at ``/uploads``. A trailing slash is removed before routing, so a
+path and that path without the slash hit the same route. Swagger UI reads the
+checked-in OpenAPI document. FastAPI's generated schema URL stays disabled.
+"""
 
 from contextlib import asynccontextmanager
 from typing import Any
@@ -24,7 +31,17 @@ from aitos.gateways.tika import TikaClient
 
 
 class AitosApplication:
-    """Construct the app, its container, and the routes registered on it."""
+    """Construct the app, its container, and the routes registered on it.
+
+    Args:
+        settings: Process configuration.
+        database: Database to use. When omitted, one is opened from
+            ``settings.database_url``.
+        ollama: Ollama client. When omitted, an ``OllamaGateway`` is opened
+            at ``settings.ollama_url``.
+        tika: Tika client. When omitted, a ``TikaClient`` is opened at
+            ``settings.tika_url`` with ``settings.tika_timeout_ms``.
+    """
 
     def __init__(
         self,
@@ -40,10 +57,28 @@ class AitosApplication:
         self.tika = tika or TikaClient(settings.tika_url, settings.tika_timeout_ms)
 
     def build(self) -> FastAPI:
+        """Build the FastAPI application for this process.
+
+        Registers the routers, mounts ``/uploads``, and installs middleware
+        that strips a trailing slash. The generated schema drops FastAPI's
+        automatic 422 responses. The schema URL itself stays disabled.
+
+        Returns:
+            The application uvicorn should serve.
+        """
         container = ServiceContainer(self.settings, self.database, self.ollama, self.tika)
 
         @asynccontextmanager
         async def lifespan(app: FastAPI):
+            """Create the upload directory, then close clients on shutdown.
+
+            Args:
+                app: Application being started. The container is already on
+                    ``app.state``.
+
+            Yields:
+                Control to the server while it is running.
+            """
             app.state.container.settings.uploads_path.mkdir(parents=True, exist_ok=True)
             yield
             await app.state.container.shutdown()
@@ -78,12 +113,26 @@ class AitosApplication:
 
 
 class StripSlashMiddleware:
-    """Accept ``/api/cv/`` and ``/api/cv`` as the same route without a redirect."""
+    """Accept ``/api/cv/`` and ``/api/cv`` as the same route without a redirect.
+
+    Args:
+        app: The next ASGI application.
+    """
 
     def __init__(self, app) -> None:
         self.app = app
 
     async def __call__(self, scope, receive, send) -> None:
+        """Forward the request after removing a trailing slash.
+
+        An HTTP path longer than ``/`` that ends in ``/`` is rewritten on a
+        copy of the scope. Any other scope is forwarded unchanged.
+
+        Args:
+            scope: ASGI connection scope.
+            receive: ASGI receive callable.
+            send: ASGI send callable.
+        """
         if scope["type"] == "http":
             path = scope.get("path", "")
             if len(path) > 1 and path.endswith("/"):
@@ -93,9 +142,18 @@ class StripSlashMiddleware:
 
 
 def _use_declared_error_responses(app: FastAPI) -> None:
-    """Drop FastAPI's automatic 422 so the generated schema matches ``openapi.yaml``."""
+    """Drop FastAPI's automatic 422 so the generated schema matches ``openapi.yaml``.
+
+    Args:
+        app: Application whose OpenAPI callable is replaced.
+    """
 
     def openapi() -> dict[str, Any]:
+        """Return the schema with FastAPI's automatic 422 responses removed.
+
+        Returns:
+            The schema. The first result is cached on the application.
+        """
         if app.openapi_schema:
             return app.openapi_schema
         schema = get_openapi(title=app.title, version=app.version, routes=app.routes)

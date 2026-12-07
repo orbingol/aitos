@@ -1,4 +1,8 @@
-"""Resume routes."""
+"""Resume routes.
+
+``/api/cv`` accepts an upload, extracts its text, and stores the resume. The
+other methods list, read, replace, or delete that stored text for later analysis.
+"""
 
 from uuid import uuid4
 
@@ -21,7 +25,11 @@ from aitos.container import ServiceContainer
 
 
 class CVRouter(BaseRouter):
-    """Upload, list, read, update, and delete resumes."""
+    """Upload, list, read, update, and delete resumes.
+
+    Uploads are written under the uploads directory, extracted to plain text,
+    and stored. Later routes read or change that stored text.
+    """
 
     prefix = "/api/cv"
     tags = ["cv"]
@@ -31,6 +39,7 @@ class CVRouter(BaseRouter):
         super().__init__()
 
     def configure(self) -> None:
+        """Register the resume routes."""
         self.add(
             "",
             self.list_cvs,
@@ -82,6 +91,15 @@ class CVRouter(BaseRouter):
         session: AsyncSession = Depends(get_session),
         container: ServiceContainer = Depends(get_container),
     ) -> list[CVListItem]:
+        """List the most recent resumes.
+
+        Args:
+            session: Database session for the resume repository.
+            container: Services that open the repository.
+
+        Returns:
+            Recent resumes with filename, creation time, and a short text preview.
+        """
         resumes = await container.resumes(session).list_recent()
         return [
             CVListItem(
@@ -99,6 +117,22 @@ class CVRouter(BaseRouter):
         session: AsyncSession = Depends(get_session),
         container: ServiceContainer = Depends(get_container),
     ) -> CVUploadResponse:
+        """Store an uploaded resume and its extracted text.
+
+        The file is saved under the uploads directory, then the extractor reads
+        it. Extraction failures propagate to the error handlers.
+
+        Args:
+            file: Resume file from the multipart body.
+            session: Database session for the new resume row.
+            container: Services that extract text and store the resume.
+
+        Returns:
+            The new resume id, filename, and a preview of the extracted text.
+
+        Raises:
+            BadRequestError: The upload has no filename.
+        """
         if not file.filename:
             raise BadRequestError("File is required")
         directory = container.settings.uploads_path
@@ -115,6 +149,19 @@ class CVRouter(BaseRouter):
         session: AsyncSession = Depends(get_session),
         container: ServiceContainer = Depends(get_container),
     ) -> CV:
+        """Return one stored resume.
+
+        Args:
+            id: Resume to read.
+            session: Database session for the resume repository.
+            container: Services that open the repository.
+
+        Returns:
+            The stored resume, including its text and creation time.
+
+        Raises:
+            NotFoundError: No resume exists for ``id``.
+        """
         resume = await container.resumes(session).get(id)
         if resume is None:
             raise NotFoundError("CV not found")
@@ -133,6 +180,20 @@ class CVRouter(BaseRouter):
         session: AsyncSession = Depends(get_session),
         container: ServiceContainer = Depends(get_container),
     ) -> OkResponse:
+        """Replace the stored text of one resume.
+
+        Args:
+            id: Resume to update.
+            body: Replacement text for the resume.
+            session: Database session for the resume repository.
+            container: Services that open the repository.
+
+        Returns:
+            Confirmation that the text was replaced.
+
+        Raises:
+            NotFoundError: No resume exists for ``id``.
+        """
         updated = await container.resumes(session).update_content(id, body.content)
         if updated is None:
             raise NotFoundError("CV not found")
@@ -144,6 +205,19 @@ class CVRouter(BaseRouter):
         session: AsyncSession = Depends(get_session),
         container: ServiceContainer = Depends(get_container),
     ) -> OkResponse:
+        """Delete one stored resume.
+
+        Args:
+            id: Resume to delete.
+            session: Database session for the resume repository.
+            container: Services that open the repository.
+
+        Returns:
+            Confirmation that the resume was deleted.
+
+        Raises:
+            NotFoundError: No resume exists for ``id``.
+        """
         resume = await container.resumes(session).get(id)
         if resume is None:
             raise NotFoundError("CV not found")
