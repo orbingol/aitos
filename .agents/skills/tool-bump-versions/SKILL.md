@@ -11,7 +11,7 @@ description: >-
 
 Update only the surfaces the user named. When they ask to bump versions and do not name one, update all of them. Do not commit unless they ask.
 
-Leave `runs-on` labels unchanged unless the request names them. Do not add image digests.
+Leave `runs-on` labels unchanged unless the request names them. Do not add image digests except the hadolint and shellcheck pins in the Images section.
 
 ## GitHub workflows
 
@@ -58,7 +58,8 @@ After autoupdate, if the ruff hook `rev` moved, match it to the `ruff` version f
 
 ## Images
 
-Bump pulled `image:` tags in `docker-compose.yml`, `docker-compose.dev.yml`, and `docker-compose.test.yml` only when the user asks.
+Bump pulled `image:` tags in `docker-compose.yml`, `docker-compose.tools.yml`, `docker-compose.dev.yml`, and `docker-compose.test.yml` only when the user asks.
+hadolint and shellcheck in `docker-compose.tools.yml` are digest pins. Bump those with the list below. Do not replace them with a floating tag.
 The Tika and Ollama images are in `docker-compose.yml`.
 Confirm the tag exists before writing it.
 
@@ -77,3 +78,14 @@ Bump that base image with the other `python:3.12-slim` tags.
 The Compose pre-commit hook uses `docker:29.10.1-cli` in `scripts/pre-commit-compose-config.sh`.
 Bump them together with `app-bump-versions`.
 Do not bump one alone.
+
+`docker-compose.tools.yml` pins these two images by digest. The tag is the comment above the service.
+Update that comment, the `image:` digest, and this list together.
+Resolve the tag's multi-arch index digest (`Docker-Content-Digest`).
+This host has Apple `container` and opossum, not Docker. Pull the tag with `container image pull`, then confirm the digest against the registry.
+
+- `hadolint/hadolint:v2.16.1` at `sha256:e34c5043282e5d76212d5aff8e0cf002fb9348d6ccf19bd487b4a4675a16ff6d`
+- `koalaman/shellcheck:v0.12.0` at `sha256:58f379f5dc85dd049c9795f66706745f7cf9c8638f5149f4a5b87c0d42de4149`
+
+`docker/Dockerfile.lint` pins `ca-certificates=20250419~deb12u2` and `git=1:2.39.5-0+deb12u3` so hadolint DL3008 stays quiet.
+Re-resolve those versions when `node:26-bookworm` moves.

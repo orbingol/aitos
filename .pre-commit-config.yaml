@@ -83,6 +83,12 @@ repos:
           - pedantic
   - repo: local
     hooks:
+      # hadolint and shellcheck via docker-compose.tools.yml. Skips when no container CLI is present.
+      - id: docker-lint
+        name: hadolint and shellcheck
+        language: script
+        entry: scripts/pre-commit-docker-lint.sh
+        files: ^(docker/Dockerfile\.(backend|docs|lint|web)|docker/backend/docker-entrypoint\.sh|scripts/[^/]+\.sh)$
       # docker compose config in docker:29.10.1-cli. Skips when the Docker CLI is absent.
       - id: compose-config
         name: docker compose config

@@ -1,8 +1,11 @@
 # Image for pre-commit. Build from the repository root.
 FROM node:26-bookworm
 
+# Versions are the bookworm packages in node:26-bookworm. Re-resolve them when that tag moves.
 RUN apt-get update -qq \
-    && apt-get install -y -qq --no-install-recommends ca-certificates git \
+    && apt-get install -y -qq --no-install-recommends \
+        ca-certificates=20250419~deb12u2 \
+        git=1:2.39.5-0+deb12u3 \
     && rm -rf /var/lib/apt/lists/*
 
 COPY --from=ghcr.io/astral-sh/uv:latest /uv /uvx /bin/

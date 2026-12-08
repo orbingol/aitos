@@ -23,6 +23,40 @@ services:
         git config --global --add safe.directory /app
         uvx pre-commit run --all-files
 
+  # hadolint/hadolint:v2.16.1
+  # COMPOSE_PROFILES=tools scripts/container.sh run --rm hadolint
+  hadolint:
+    profiles: [tools]
+    image: hadolint/hadolint@sha256:e34c5043282e5d76212d5aff8e0cf002fb9348d6ccf19bd487b4a4675a16ff6d
+    entrypoint: ["/bin/hadolint", "--config", "/work/.hadolint.yaml"]
+    working_dir: /work
+    volumes:
+      - .:/work:ro
+    command:
+      - docker/Dockerfile.backend
+      - docker/Dockerfile.docs
+      - docker/Dockerfile.lint
+      - docker/Dockerfile.web
+
+  # koalaman/shellcheck:v0.12.0
+  # COMPOSE_PROFILES=tools scripts/container.sh run --rm shellcheck
+  # -P SCRIPTDIR -x follows source= directives next to each script.
+  shellcheck:
+    profiles: [tools]
+    image: koalaman/shellcheck@sha256:58f379f5dc85dd049c9795f66706745f7cf9c8638f5149f4a5b87c0d42de4149
+    entrypoint: ["/bin/shellcheck", "-P", "SCRIPTDIR", "-x"]
+    working_dir: /work
+    volumes:
+      - .:/work:ro
+    command:
+      - docker/backend/docker-entrypoint.sh
+      - scripts/container.sh
+      - scripts/pre-commit-compose-config.sh
+      - scripts/pre-commit-docker-lint.sh
+      - scripts/pre-commit-eslint.sh
+      - scripts/run-tests.sh
+      - scripts/worktree.sh
+
 volumes:
   lint_precommit:
   lint_uv:
