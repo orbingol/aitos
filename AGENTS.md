@@ -296,7 +296,9 @@ and [`.github/workflows/zizmor.yml`](.github/workflows/zizmor.yml).
 The `build` job in `build-package.yml` builds one wheel with `SETUPTOOLS_SCM_PRETEND_VERSION=0.0.0`.
 The `test` job installs that wheel and runs the unit tests on Python 3.12, 3.13, 3.14, and 3.15.
 `tests-wheel.yml` is called from that workflow. Its `test` job installs the same wheel on `python:3.12-slim`, `python:3.13-slim`, `python:3.14-slim`, and `python:3.15-slim`.
-Each matrix cell runs the smoke checks (`aitos --version`, `aitos analyze --help`, the prompts resource, `import fastapi` failing, and `aitos setup --check` exiting non-zero and mentioning Ollama), then the CLI subprocess suite against mock Ollama, mock OpenAI, and Tika.
+Each matrix cell runs the smoke checks (`aitos --version`, `aitos analyze --help`, the prompts resource,
+`import fastapi` failing, and `aitos setup --check` exiting non-zero and mentioning Ollama), then the
+CLI subprocess suite against mock Ollama, mock OpenAI, and Tika.
 `app-build-cli-wheel` runs those checks locally, plus a check of the wheel's files, license, and metadata against the source tree.
 `publish-wheel.yml` builds the wheel and sdist with `uv` and uploads the wheel, the sdist, and `SHA256SUMS` with `gh release upload` on a published release.
 `publish-docs.yml` publishes `/docs/dev`, `/docs/latest`, and `/docs/vX.Y.Z` to GitHub Pages through a `gh-pages` branch and never deletes older versions.

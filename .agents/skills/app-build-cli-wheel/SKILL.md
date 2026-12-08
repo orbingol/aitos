@@ -151,7 +151,8 @@ scripts/container.sh run --rm --no-deps -e AITOS_SKIP_TIKA_WAIT=1 backend \
   uv run pytest tests/cli_subprocess -m cli_subprocess -q
 ```
 
-`.secrets/` is gitignored. `docker-compose.test.yml` names that key file so Compose can parse the project. The suite's own provider key is a different file under the temporary home.
+`.secrets/` is gitignored. `docker-compose.test.yml` names that key file so Compose can parse the
+project. The suite's own provider key is a different file under the temporary home.
 
 Coverage of those child processes stays off unless `AITOS_CLI_COVERAGE=1`. That writes a config
 with `parallel = true` (the same switch as `coverage run --parallel-mode`) and sets
