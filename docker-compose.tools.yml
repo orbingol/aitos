@@ -1,0 +1,29 @@
+# Tool services. scripts/container.sh appends this file when COMPOSE_PROFILES
+# contains tools, before docker-compose.worktree.yml.
+# None of these services depend on application services.
+# cli and ollama-init stay in docker-compose.yml.
+
+services:
+  # pre-commit. Kept behind the tools profile so `up` does not start it.
+  # COMPOSE_PROFILES=tools scripts/container.sh run --rm lint
+  lint:
+    profiles: [tools]
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.lint
+    volumes:
+      - .:/app
+      - lint_precommit:/root/.cache/pre-commit
+      - lint_uv:/root/.cache/uv
+      - lint_web_node_modules:/app/apps/web/node_modules
+    command:
+      - sh
+      - -c
+      - |
+        git config --global --add safe.directory /app
+        uvx pre-commit run --all-files
+
+volumes:
+  lint_precommit:
+  lint_uv:
+  lint_web_node_modules:

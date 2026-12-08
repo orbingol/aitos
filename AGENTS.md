@@ -96,7 +96,9 @@ Dev is `COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml`.
 That set publishes the backend on 3000, the Vite frontend on 3001, the docs service on 3002, Tika on 9998, and Ollama on 11434.
 A worktree adds `100 * slot` to those ports. See Worktrees.
 Commands for the backend, the frontend, and end-to-end tests set `COMPOSE_FILE`.
-`lint`, `cli`, and `ollama-init` may omit it when they use the production image.
+`cli` and `ollama-init` may omit it when they use the production image.
+`COMPOSE_PROFILES=tools` makes `scripts/container.sh` append `docker-compose.tools.yml` before the worktree file.
+That file holds the `lint` service. The documented lint command stays `COMPOSE_PROFILES=tools scripts/container.sh run --rm lint`.
 The dev docs service is part of the dev set, so commands that start the dev stack keep the dev prefix.
 Production is `COMPOSE_FILE=docker-compose.yml`, or no `COMPOSE_FILE` at all. It publishes only port 8080.
 Tests are `COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml:docker-compose.test.yml` with `COMPOSE_PROJECT_NAME=aitos-test`
@@ -105,7 +107,7 @@ Before `up`, that script writes a dummy key. `docker-compose.test.yml` mounts it
 
 `scripts/container.sh` commands: `up` (`--build`, `--foreground`), `run`, `logs`, `ps`, `stop`, `down`, `exec`, `cp`, `config`, and `runtime` (prints `docker` or `opossum`).
 
-The `lint` service is behind the `tools` profile. Enable it with `COMPOSE_PROFILES=tools`.
+The `lint` service is behind the `tools` profile, in `docker-compose.tools.yml`. Enable it with `COMPOSE_PROFILES=tools`.
 
 The `cli` service is behind the `tools` profile. Without `COMPOSE_FILE` it runs the runtime image.
 `AITOS_CLI_DATA` is the host directory mounted at `/data`. When it is unset, Compose uses the `cli_data` volume.
@@ -144,7 +146,10 @@ Slot 0 is the main checkout and keeps ports 3000, 3001, 3002, 9998, 11434, and 8
 Slot N (1 through 9) adds `100 * N` to those ports.
 `.env.worktree` sets `COMPOSE_PROJECT_NAME=aitos-<name>` and `AITOS_IMAGE_SUFFIX=-<name>`.
 `scripts/container.sh` exports those values when they are unset, so the caller's environment wins.
-In a linked worktree it also appends `docker-compose.worktree.yml`, which mounts the git common dir into `lint` at the same absolute path.
+When `COMPOSE_PROFILES` contains `tools`, it appends `docker-compose.tools.yml` before the worktree file.
+A linked worktree always appends `docker-compose.worktree.yml`, which mounts the git common dir into `backend` and `cli`.
+The `lint` mount is `docker-compose.worktree-lint.yml`, appended only with the tools profile.
+opossum rejects an imageless `lint` service even when its profile is off, so that mount stays in its own file.
 
 `scripts/run-tests.sh` uses project `aitos-test-<name>` in a worktree.
 The test set publishes no host ports. The script probes containers with `exec`.
@@ -214,11 +219,13 @@ The spec is served at `/api/openapi.json` and `/api/openapi.yaml`.
 - `apps/web/e2e/` — Playwright specs
 - `docs/` — Sphinx guide and API reference (`docs/aitos/`), `docs/conf.py`, and `docs/Makefile`
 - `docker/` — the Dockerfiles, `docker/backend/docker-entrypoint.sh`, and `docker/nginx/nginx.conf`
-- `docker-compose.yml` — production base, found without `COMPOSE_FILE`; also `lint`, `cli` (profile `tools`), and `ollama-init` (profile `init`)
+- `docker-compose.yml` — production base, found without `COMPOSE_FILE`; also `cli` (profile `tools`) and `ollama-init` (profile `init`)
+- `docker-compose.tools.yml` — `lint` service and its volumes (profile `tools`). `scripts/container.sh` appends it when `COMPOSE_PROFILES` contains `tools`
 - `docker-compose.dev.yml` — dev override
 - `docker-compose.config.yml` — OpenAI-compatible settings included by `docker-compose.yml`. The API key stays a commented secret
 - `docker-compose.test.yml` — mock Ollama, `tests/mock_openai/`, Playwright, and the dummy-key mount `scripts/run-tests.sh` writes. The test set publishes no host ports
-- `docker-compose.worktree.yml` — mounts the git common dir into `lint` for a linked worktree. `scripts/container.sh` appends it
+- `docker-compose.worktree.yml` — mounts the git common dir into `backend` and `cli` for a linked worktree. `scripts/container.sh` appends it
+- `docker-compose.worktree-lint.yml` — mounts that directory into `lint`. Appended after the tools file when `COMPOSE_PROFILES` contains `tools`
 - `scripts/worktree.sh` — add, init, list, and remove git worktrees
 
 ## Verification

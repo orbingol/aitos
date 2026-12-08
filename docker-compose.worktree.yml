@@ -1,7 +1,12 @@
 # scripts/container.sh appends this file only in a linked worktree.
 # AITOS_GIT_COMMON_DIR is the git common dir, mounted at the same absolute
-# path so the worktree .git file's gitdir pointer resolves inside lint.
+# path so a worktree .git file's gitdir pointer resolves inside the container.
+# lint is not defined here. opossum rejects a service that has no image even
+# when its profile is disabled. The lint mount is docker-compose.worktree-lint.yml.
 services:
-  lint:
+  backend:
     volumes:
-      - "${AITOS_GIT_COMMON_DIR:?set by scripts/container.sh}:${AITOS_GIT_COMMON_DIR:?set by scripts/container.sh}"
+      - "${AITOS_GIT_COMMON_DIR:?set by scripts/container.sh}:${AITOS_GIT_COMMON_DIR:?set by scripts/container.sh}:ro"
+  cli:
+    volumes:
+      - "${AITOS_GIT_COMMON_DIR:?set by scripts/container.sh}:${AITOS_GIT_COMMON_DIR:?set by scripts/container.sh}:ro"

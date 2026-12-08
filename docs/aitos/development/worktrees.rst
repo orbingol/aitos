@@ -139,10 +139,13 @@ empty, so its tags stay ``aitos-backend:dev`` and ``aitos-backend:runtime``.
 in a worktree, ``aitos-test-<name>``. The test set publishes no host ports.
 Readiness checks run inside the containers.
 
-In a linked worktree, ``scripts/container.sh`` appends
-:repo:`docker-compose.worktree.yml`. That file mounts the git common
-directory into ``lint`` at the same absolute path, so pre-commit can see the
-objects the worktree's ``.git`` file points at.
+A linked worktree always gets :repo:`docker-compose.worktree.yml`. That file
+mounts the git common directory into ``backend`` and ``cli`` at the same
+absolute path, so the worktree's ``.git`` file resolves. When
+``COMPOSE_PROFILES`` contains ``tools``, ``scripts/container.sh`` also appends
+:repo:`docker-compose.tools.yml` and :repo:`docker-compose.worktree-lint.yml`.
+The lint mount is a separate file because opossum rejects a service that has
+no image, including one whose profile is disabled.
 
 Ollama models
 -------------

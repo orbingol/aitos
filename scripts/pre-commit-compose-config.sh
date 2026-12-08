@@ -34,4 +34,7 @@ config() {
 config -f docker-compose.yml
 config -f docker-compose.yml -f docker-compose.dev.yml
 config -f docker-compose.yml -f docker-compose.dev.yml -f docker-compose.test.yml --profile e2e
-config -e AITOS_GIT_COMMON_DIR=/tmp/git -f docker-compose.yml -f docker-compose.worktree.yml --profile tools
+config -f docker-compose.yml -f docker-compose.tools.yml --profile tools
+config -e AITOS_GIT_COMMON_DIR=/tmp/git -f docker-compose.yml -f docker-compose.worktree.yml
+config -e AITOS_GIT_COMMON_DIR=/tmp/git -f docker-compose.yml -f docker-compose.dev.yml -f docker-compose.worktree.yml
+config -e AITOS_GIT_COMMON_DIR=/tmp/git -f docker-compose.yml -f docker-compose.tools.yml -f docker-compose.worktree.yml -f docker-compose.worktree-lint.yml --profile tools

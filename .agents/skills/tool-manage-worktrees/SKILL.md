@@ -83,7 +83,9 @@ Never run `git worktree prune` or `git gc` inside a container.
 
 `scripts/container.sh` reads `.env.worktree` and exports each key only when it is unset.
 The caller's environment wins. The loader does not `eval` the values.
-In a linked worktree it appends `docker-compose.worktree.yml`, which mounts the git common dir into `lint` at the same absolute path.
+In a linked worktree, `scripts/container.sh` appends `docker-compose.worktree.yml`, which mounts the git common dir into `backend` and `cli`.
+When `COMPOSE_PROFILES` contains `tools`, it appends `docker-compose.tools.yml` first and `docker-compose.worktree-lint.yml` after the worktree file.
+That last file mounts the git common dir into `lint`.
 
 Slot 0 is the main checkout. Slot N adds `100 * N`.
 

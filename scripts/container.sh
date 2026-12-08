@@ -5,8 +5,9 @@
 # Both runtimes discover docker-compose.yml (production).
 # Dev: COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml
 # Tests: scripts/run-tests.sh
-# In a linked worktree, scripts/lib/worktree-env.sh loads .env.worktree and
-# appends docker-compose.worktree.yml. Without that file, every command
+# When COMPOSE_PROFILES contains tools, this script appends
+# docker-compose.tools.yml. A linked worktree then appends
+# docker-compose.worktree.yml. Without .env.worktree, every command
 # except runtime exits 1.
 set -euo pipefail
 
@@ -15,10 +16,26 @@ cd "$root"
 
 # shellcheck source=lib/worktree-env.sh
 source "$root/scripts/lib/worktree-env.sh"
+# Tools file first, then the worktree override, so lint volumes merge in order.
+case ",${COMPOSE_PROFILES:-}," in
+  *,tools,*)
+    aitos_compose_append "docker-compose.tools.yml"
+    ;;
+esac
 if ! aitos_worktree_env "$root"; then
   if [[ "${1:-}" != "runtime" ]]; then
     exit 1
   fi
+fi
+# lint's git mount is a separate file. opossum rejects an imageless lint
+# service even when that service's profile is off, so it cannot live in the
+# worktree file that every command appends.
+if [[ -n "${AITOS_GIT_COMMON_DIR:-}" ]]; then
+  case ",${COMPOSE_PROFILES:-}," in
+    *,tools,*)
+      aitos_compose_append "docker-compose.worktree-lint.yml"
+      ;;
+  esac
 fi
 
 # setuptools-scm reads this when the image cannot see .git. The latest tag wins; 1.0.0 is the default.
@@ -49,6 +66,8 @@ When unset, docker compose is used if it runs, otherwise opossum.
 Both runtimes discover docker-compose.yml (production).
 Dev: COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml
 Tests: scripts/run-tests.sh
+COMPOSE_PROFILES=tools appends docker-compose.tools.yml (the lint service).
+run -e KEY=VALUE works on opossum by exporting KEY. The compose file must reference it.
 EOF
 }
 
@@ -124,12 +143,43 @@ cmd_up() {
   esac
 }
 
+# opossum has no docker compose -e flag. Export KEY=VALUE and drop the flag.
+# Compose files that reference the variable then pass it into the container.
 cmd_pass() {
   local sub="$1"
   shift
   case "$RUNTIME" in
     docker) docker compose "$sub" "$@" ;;
-    opossum) opossum "$sub" "$@" ;;
+    opossum)
+      local -a args=()
+      local pair key value
+      while [[ $# -gt 0 ]]; do
+        case "$1" in
+          -e | --env)
+            if [[ $# -lt 2 ]]; then
+              echo "container.sh: $1 needs a KEY=VALUE argument." >&2
+              return 1
+            fi
+            pair="$2"
+            key="${pair%%=*}"
+            value="${pair#*=}"
+            if [[ ! "$key" =~ ^[A-Za-z_][A-Za-z0-9_]*$ ]]; then
+              echo "container.sh: invalid environment name: $key" >&2
+              return 1
+            fi
+            printf -v "$key" '%s' "$value"
+            # ${key?} is an indirect export of the name in key. The opossum -e path depends on it.
+            export "${key?}"
+            shift 2
+            ;;
+          *)
+            args+=("$1")
+            shift
+            ;;
+        esac
+      done
+      opossum "$sub" ${args[@]+"${args[@]}"}
+      ;;
   esac
 }
 

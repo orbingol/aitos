@@ -1,0 +1,6 @@
+# Appended after docker-compose.tools.yml in a linked worktree when
+# COMPOSE_PROFILES contains tools. Adds the git common dir to lint.
+services:
+  lint:
+    volumes:
+      - "${AITOS_GIT_COMMON_DIR:?set by scripts/container.sh}:${AITOS_GIT_COMMON_DIR:?set by scripts/container.sh}"
