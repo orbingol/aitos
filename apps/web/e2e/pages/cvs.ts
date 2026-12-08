@@ -22,6 +22,9 @@ export class CvPage {
 	async uploadUnsupported(filename: string): Promise<void> {
 		await this.app.gotoSection('Manage CV / Resume');
 		await this.page.getByLabel('Upload CV').setInputFiles(unsupportedFile(filename));
+		await expect(this.page.locator('[data-sonner-toast]')).toBeVisible({
+			timeout: uploadTimeoutMs
+		});
 	}
 
 	async open(filename: string): Promise<void> {

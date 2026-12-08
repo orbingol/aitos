@@ -48,10 +48,10 @@ export function writeResumeFixture() {
 }
 
 export function writeUnsupportedFixture() {
-	// Empty bytes: with Tika enabled, a text-like .bin can still extract. An
-	// empty body fails extraction instead of becoming a stored resume.
-	const file = join(fixtureDirectory(), 'notes.bin');
-	writeFileSync(file, Buffer.alloc(0));
+	// Valid PDF with no extractable text so the input accept list allows the
+	// upload and the extractor raises EmptyTextError.
+	const file = join(fixtureDirectory(), 'notes.pdf');
+	writeFileSync(file, resumePdfBytes(''));
 	return file;
 }
 

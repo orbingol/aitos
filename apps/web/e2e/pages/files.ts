@@ -31,7 +31,7 @@ export function unsupportedFile(filename: string): {
 } {
 	return {
 		name: filename,
-		mimeType: 'application/octet-stream',
+		mimeType: 'application/pdf',
 		buffer: unsupportedBytes
 	};
 }

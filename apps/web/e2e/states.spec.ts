@@ -30,28 +30,33 @@ test('shows empty lists and a rejected upload', async ({ page }) => {
 		page.getByRole('heading', { name: /No reports (available yet|match your filters)/ })
 	).toBeVisible();
 
-	await cvs.uploadUnsupported(`e2e-notes-${suffix}.bin`);
-	await expect(page.getByText(/Extraction produced no text|Unsupported file/i)).toBeVisible();
+	const rejected = `e2e-notes-${suffix}.pdf`;
+	await cvs.uploadUnsupported(rejected);
+	await expect(page.locator('[data-sonner-toast]')).toContainText(
+		/Extraction produced no text|Unsupported|Could not upload/i
+	);
+	await expect(page.getByRole('link', { name: rejected })).toHaveCount(0);
 });
 
 test('shows the error page for a missing CV, job, and report', async ({ page }) => {
 	const app = new AppPage(page);
 	const missing = '00000000-0000-0000-0000-000000000099';
+	const main = page.getByRole('main');
 
 	await page.goto(`/cvs/${missing}`);
 	await expect(app.heading('This page failed')).toBeVisible();
-	await expect(page.getByRole('paragraph')).toContainText(/not found/i);
+	await expect(main.getByText(/CV not found/i)).toBeVisible();
 	await app.reload();
 	await expect(app.heading('This page failed')).toBeVisible();
-	await expect(page.getByRole('paragraph')).toContainText(/not found/i);
+	await expect(main.getByText(/CV not found/i)).toBeVisible();
 
 	await page.goto(`/jds/${missing}`);
 	await expect(app.heading('This page failed')).toBeVisible();
-	await expect(page.getByRole('paragraph')).toContainText(/not found/i);
+	await expect(main.getByText(/Job Description not found/i)).toBeVisible();
 
 	await page.goto(`/reports/${missing}`);
 	await expect(app.heading('This page failed')).toBeVisible();
-	await expect(page.getByRole('paragraph')).toContainText(/not found/i);
+	await expect(main.getByText(/Report not found/i)).toBeVisible();
 	await page.getByRole('link', { name: 'Back to dashboard' }).click();
 	await expect(app.heading('Dashboard')).toBeVisible();
 });
