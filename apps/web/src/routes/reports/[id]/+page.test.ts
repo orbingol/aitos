@@ -193,7 +193,10 @@ describe('report load', () => {
 		vi.mocked(getReport).mockRejectedValue(new ApiError(404, 'Report not found'));
 		await expect(
 			load({ fetch: vi.fn(), depends: vi.fn(), params: { id: 'missing' } })
-		).rejects.toMatchObject({ status: 404, body: { message: 'Report not found' } });
+		).rejects.toMatchObject({
+			status: 404,
+			body: { status: 404, message: 'Report not found' }
+		});
 	});
 
 	it('keeps the provider id when that provider is not listed', async () => {

@@ -70,7 +70,7 @@ describe('job description detail page', () => {
 			} as unknown as Parameters<typeof load>[0])
 		).rejects.toMatchObject({
 			status: 404,
-			body: { message: 'Job Description not found' }
+			body: { status: 404, message: 'Job Description not found' }
 		});
 		expect(depends).toHaveBeenCalledWith('app:jds');
 	});

@@ -8,6 +8,6 @@ export const load: PageLoad = async ({ fetch, params, depends }) => {
 	try {
 		return { cv: await getCV(params.id, fetch) };
 	} catch (err) {
-		rethrowAsHttpError(err);
+		return rethrowAsHttpError(err);
 	}
 };

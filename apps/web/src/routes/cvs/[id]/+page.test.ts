@@ -68,7 +68,10 @@ describe('CV detail page', () => {
 				depends: vi.fn(),
 				params: { id: 'missing' }
 			} as unknown as Parameters<typeof load>[0])
-		).rejects.toMatchObject({ status: 404, body: { message: 'CV not found' } });
+		).rejects.toMatchObject({
+			status: 404,
+			body: { status: 404, message: 'CV not found' }
+		});
 	});
 
 	it('shows the filename, id, created date, and text field', () => {

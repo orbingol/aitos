@@ -22,7 +22,7 @@ export async function load({
 		const context = await providerContext(report, fetch);
 		return { report, ...context };
 	} catch (err) {
-		rethrowAsHttpError(err);
+		return rethrowAsHttpError(err);
 	}
 }
 

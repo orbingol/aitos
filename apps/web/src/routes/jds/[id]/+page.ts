@@ -8,6 +8,6 @@ export const load: PageLoad = async ({ fetch, params, depends }) => {
 	try {
 		return { jd: await getJD(params.id, fetch) };
 	} catch (err) {
-		rethrowAsHttpError(err);
+		return rethrowAsHttpError(err);
 	}
 };
