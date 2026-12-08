@@ -296,7 +296,7 @@ and [`.github/workflows/zizmor.yml`](.github/workflows/zizmor.yml).
 The `build` job in `build-package.yml` builds one wheel with `SETUPTOOLS_SCM_PRETEND_VERSION=0.0.0`.
 The `test` job installs that wheel and runs the unit tests on Python 3.12, 3.13, 3.14, and 3.15.
 `tests-wheel.yml` is called from that workflow. Its `test` job installs the same wheel on `python:3.12-slim`, `python:3.13-slim`, `python:3.14-slim`, and `python:3.15-slim`.
-The checks are `aitos --version`, `aitos analyze --help`, the prompts resource, `import fastapi` failing, and `aitos setup --check` exiting non-zero and mentioning Ollama.
+Each matrix cell runs the smoke checks (`aitos --version`, `aitos analyze --help`, the prompts resource, `import fastapi` failing, and `aitos setup --check` exiting non-zero and mentioning Ollama), then the CLI subprocess suite against mock Ollama, mock OpenAI, and Tika.
 `app-build-cli-wheel` runs those checks locally, plus a check of the wheel's files, license, and metadata against the source tree.
 `publish-wheel.yml` builds the wheel and sdist with `uv` and uploads the wheel, the sdist, and `SHA256SUMS` with `gh release upload` on a published release.
 `publish-docs.yml` publishes `/docs/dev`, `/docs/latest`, and `/docs/vX.Y.Z` to GitHub Pages through a `gh-pages` branch and never deletes older versions.
@@ -314,7 +314,7 @@ The checks are `aitos --version`, `aitos analyze --help`, the prompts resource, 
 - `app-regenerate-api-models` — edit the OpenAPI 3.2 contract, regenerate Pydantic models for Python 3.12, and run `gen:api`
 - `app-start-cli-services` — Tika, Ollama, and the `cli` service for the aitos CLI
 - `app-build-cli-wheel` — build the wheel and sdist in a container, check their files against the source tree and `MANIFEST.in`, and smoke-test the CLI
- on Python 3.12 and 3.15
+ on Python 3.12 to 3.15
 - `app-bump-versions` — uv lock and npm, the `docs` group, `poethepoet` in `dev`, the ruff-pre-commit rev, and where a new dependency goes
 - `app-add-ui-component` — add or update shadcn-svelte components
 - `tool-bump-versions` — action SHAs (including `build-docs.yml`), pre-commit revisions, and image tags, including `docker/Dockerfile.docs`, nginx, and Playwright

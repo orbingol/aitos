@@ -2,7 +2,7 @@
 name: app-build-cli-wheel
 description: >-
   Builds the aitos wheel and sdist locally in a container, checks the wheel's files, license, and metadata and the sdist's files
-  against the source tree, and smoke-tests the installed CLI on Python 3.12 and 3.15. Use when building the wheel locally,
+  against the source tree, and smoke-tests the installed CLI on Python 3.12 to 3.15. Use when building the wheel locally,
   checking what the wheel or sdist contains, editing MANIFEST.in, or testing the CLI from a built wheel.
   Publishing stays in `.github/workflows/publish-wheel.yml`.
 ---
@@ -128,12 +128,11 @@ It checks:
 - `aitos setup --check` exits non-zero and mentions Ollama
 
 It ends with `smoke test passed`. `build-package.yml` builds one wheel, and the `test` job in `.github/workflows/tests-wheel.yml`
-installs that wheel and runs a shorter form of these checks on Python 3.12, 3.13, 3.14, and 3.15.
-The `cli-subprocess` job in that workflow installs the same wheel with the `[server]` extra and runs
-`pytest tests/cli_subprocess -m cli_subprocess` on Python 3.12 and 3.15 only. Those tests call the
-installed `aitos` binary (`AITOS_CLI_SUBPROCESS=binary`) against mock Ollama, mock OpenAI, and Tika
-from `docker-compose.test.yml`. `tests/live` is an opt-in real-Ollama playbook (`pytest --live`) and
-is not part of this job.
+installs that wheel on Python 3.12, 3.13, 3.14, and 3.15. Each matrix cell runs the shorter smoke checks,
+then installs the same wheel with the `[server]` extra and runs
+`pytest tests/cli_subprocess -m cli_subprocess` against mock Ollama, mock OpenAI, and Tika from
+`docker-compose.test.yml` (`AITOS_CLI_SUBPROCESS=binary`). `tests/live` is an opt-in real-Ollama
+playbook (`pytest --live`) and is not part of this job.
 
 Locally, the same suite uses the `cli` service (profile `tools`) when `aitos` is not on `PATH`.
 Start the mock stack, then run pytest inside the backend container on that project's network so

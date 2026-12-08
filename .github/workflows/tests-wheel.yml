@@ -11,11 +11,17 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-26.04
+    timeout-minutes: 40
     strategy:
       fail-fast: false
       matrix:
         python: ["3.12", "3.13", "3.14", "3.15"]
     steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
       - name: Download the wheel
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
@@ -56,27 +62,7 @@ jobs:
           esac
           EOF
 
-  # The subprocess suite runs on the edges of the matrix only. tests/live is
-  # opt-in (--live) and is not collected here.
-  cli-subprocess:
-    runs-on: ubuntu-26.04
-    timeout-minutes: 40
-    strategy:
-      fail-fast: false
-      matrix:
-        python: ["3.12", "3.15"]
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - name: Download the wheel
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: wheel
-          path: dist
-
+      # tests/live is opt-in (--live) and is not collected here.
       - name: Start mock Ollama, mock OpenAI, and Tika
         env:
           PYTHON_VERSION: ${{ matrix.python }}
@@ -101,7 +87,7 @@ jobs:
           network="${COMPOSE_PROJECT_NAME}_default"
           wheel_name="$(basename dist/aitos-*.whl)"
           # python3.15 is not published as ghcr.io/astral-sh/uv:python3.15-*.
-          # Match the smoke job: install uv into python:${version}-slim.
+          # Match the smoke step: install uv into python:${version}-slim.
           docker run --rm \
             --network "$network" \
             --volume "$PWD:/src:ro" \
