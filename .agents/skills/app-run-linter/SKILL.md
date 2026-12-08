@@ -72,7 +72,7 @@ docker run --rm -v "$PWD:/repo" -w /repo rhysd/actionlint:1.7.12
 ```
 
 Use a pinned `rhysd/actionlint` tag. opossum cannot run that one-off image; use Docker or Apple `container` for this check.
-Workflow files are `.github/workflows/tests-webapp.yml`, `.github/workflows/build-package.yml`,
+Workflow files are `.github/workflows/tests-app.yml`, `.github/workflows/build-package.yml`,
 `.github/workflows/tests-wheel.yml`, `.github/workflows/pre-commit.yml`,
 `.github/workflows/build-docs.yml`, `.github/workflows/publish-wheel.yml`,
 `.github/workflows/publish-docs.yml`, and `.github/workflows/zizmor.yml`.
