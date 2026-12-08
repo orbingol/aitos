@@ -1,5 +1,4 @@
 import { expect, test } from '@playwright/test';
-import { AnalyzePage } from './pages/analyze';
 import { AppPage, sectionNames } from './pages/app';
 import { CvPage } from './pages/cvs';
 import { uniqueId } from './pages/files';

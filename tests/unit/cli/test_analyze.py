@@ -15,8 +15,8 @@ from typer.testing import CliRunner
 from aitos.cli.app import _write_output, app
 from aitos.gateways.tika import TikaClient
 from aitos.services.errors import AitosError
-from tests._fixtures.texts import write_text_pair
 from tests._fixtures.pdf import build_resume_pdf
+from tests._fixtures.texts import write_text_pair
 
 pytestmark = pytest.mark.unit
 
