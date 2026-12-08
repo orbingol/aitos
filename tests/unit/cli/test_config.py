@@ -1,6 +1,7 @@
 """Config show command."""
 
 import os
+import re
 from pathlib import Path
 
 import pytest
@@ -11,6 +12,7 @@ from aitos.cli.app import app
 pytestmark = pytest.mark.unit
 
 _RUNNER = CliRunner()
+_SECRET = "sk-test-DoNotPrint-91c4"
 _SETTINGS_ENV = (
     "BACKEND_PORT",
     "DATABASE_URL",
@@ -24,6 +26,12 @@ _SETTINGS_ENV = (
     "PROMPTS_DIR",
     "OPENAPI_PATH",
     "SWAGGER_UI_VERSION",
+    "OPENAI_COMPAT_URL",
+    "OPENAI_COMPAT_LABEL",
+    "OPENAI_COMPAT_REMOTE",
+    "OPENAI_COMPAT_API_KEY_FILE",
+    "OPENAI_API_KEY",
+    "LLM_TIMEOUT_S",
 )
 
 
@@ -39,6 +47,32 @@ def _isolate(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> tuple[Path, Pat
         if key.upper() in _SETTINGS_ENV:
             monkeypatch.delenv(key, raising=False)
     return home, work
+
+
+def _plain(text: str) -> str:
+    """Drop ANSI color so help assertions see the command names."""
+
+    return re.sub(r"\x1b\[[0-9;]*[A-Za-z]", "", text)
+
+
+def test_config_help() -> None:
+    result = _RUNNER.invoke(app, ["config", "--help"])
+
+    text = _plain(result.stdout)
+    assert result.exit_code == 0
+    assert "Usage" in text
+    assert "show" in text
+    assert "aitos.env" in text
+
+
+def test_config_show_help() -> None:
+    result = _RUNNER.invoke(app, ["config", "show", "--help"])
+
+    text = _plain(result.stdout)
+    assert result.exit_code == 0
+    assert "Usage" in text
+    assert "aitos.env" in text
+    assert "Exits 0" in text or "exits 0" in text.lower() or "change nothing" in text.lower()
 
 
 def test_config_show_prints_cli_settings_and_creates_nothing(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -85,3 +119,23 @@ def test_config_show_reads_the_user_env_file_then_dotenv(tmp_path: Path, monkeyp
     assert "Tika URL: http://user.example/tika" in result.stdout
     assert "Ollama URL: http://dotenv.example/ollama" in result.stdout
     assert "Tika enabled: false" in result.stdout
+
+
+def test_config_show_does_not_print_a_provider_key(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture) -> None:
+    home, work = _isolate(tmp_path, monkeypatch)
+    key_file = tmp_path / "secrets" / "openai_compat_api_key"
+    key_file.parent.mkdir()
+    key_file.write_text(f"  {_SECRET}\n", encoding="utf-8")
+    monkeypatch.setenv("OPENAI_COMPAT_URL", "http://compat.example/v1")
+    monkeypatch.setenv("OPENAI_COMPAT_API_KEY_FILE", str(key_file))
+    monkeypatch.setenv("OPENAI_API_KEY", _SECRET)
+    (work / ".env").write_text(f"OPENAI_API_KEY={_SECRET}\nOPENAI_COMPAT_URL=http://compat.example/v1\n", encoding="utf-8")
+
+    result = _RUNNER.invoke(app, ["config", "show"])
+
+    combined = result.stdout + result.stderr + caplog.text
+    assert result.exit_code == 0
+    assert _SECRET not in combined
+    assert "Traceback" not in combined
+    assert f"Config directory: {home / 'config'}" in result.stdout
+    assert key_file.read_text(encoding="utf-8").strip() == _SECRET

@@ -291,6 +291,30 @@ def test_generate_unknown_provider_exits_without_the_key(tmp_path: Path, monkeyp
     assert ollama.closed
 
 
+def test_aliased_ollama_provider_uses_the_ollama_client(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    _isolate(tmp_path, monkeypatch)
+    ollama = _ScriptedOllama(_ANALYSIS)
+    wrapper = _Provider("ollama", "Ollama", AssertionError("aliased ollama must use the ollama client"))
+
+    class AliasRegistry(_Registry):
+        def get(self, provider_id: str) -> _Provider:
+            if provider_id == "local-alias":
+                return wrapper
+            return super().get(provider_id)
+
+    registry = AliasRegistry([wrapper])
+    _install(monkeypatch, ollama, registry)
+    resume, job = _inputs(tmp_path)
+
+    result = _RUNNER.invoke(app, ["analyze", "--provider", "local-alias", str(resume), str(job)])
+
+    assert result.exit_code == 0
+    assert ollama.generated
+    assert wrapper.generated == []
+    assert ollama.closed
+    assert not wrapper.closed
+
+
 def test_analyze_help_names_the_provider_id() -> None:
     result = _RUNNER.invoke(app, ["analyze", "--help"])
 

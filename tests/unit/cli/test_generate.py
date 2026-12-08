@@ -1,5 +1,6 @@
 """Builder command cases ported from the bash CLI runner."""
 
+import asyncio
 import re
 from dataclasses import dataclass
 from datetime import datetime
@@ -9,7 +10,8 @@ from pathlib import Path
 import pytest
 from typer.testing import CliRunner
 
-from aitos.cli.app import app
+from aitos.cli.app import _ReportingExtractor, app
+from aitos.services.errors import UnsupportedFileError
 from tests._fixtures.texts import JOB_TEXT, RESUME_TEXT
 
 pytestmark = pytest.mark.unit
@@ -330,6 +332,44 @@ def test_28_builder_prompt_missing_model(cli_env: CliHarness, monkeypatch: pytes
     assert result.exit_code == 1
     assert "Prompt file must define a model" in result.stderr
     assert "'model' field is missing" not in result.stderr
+
+
+def test_builder_warns_when_a_job_has_no_cv(cli_env: CliHarness) -> None:
+    data = cli_env.work / "builder-data"
+    data.mkdir()
+    (data / "job1.txt").write_text(JOB_TEXT, encoding="utf-8")
+    (data / "cv2.txt").write_text(RESUME_TEXT, encoding="utf-8")
+    (data / "job2.txt").write_text(JOB_TEXT, encoding="utf-8")
+    target = cli_env.work / "target-job.txt"
+    target.write_text(JOB_TEXT, encoding="utf-8")
+
+    result = _run("generate", str(data), str(target))
+
+    assert result.exit_code == 0
+    assert "job1.txt found but no matching cv1.pdf/docx/txt — skipping" in result.stdout
+    assert "Loaded 1 CV+job pair" in result.stdout
+    assert "Extractor (cv2.txt): text" in result.stdout
+
+
+def test_reporting_extractor_relabels_only_the_target(tmp_path: Path) -> None:
+    target = tmp_path / "target.txt"
+    other = tmp_path / "cv1.txt"
+    target.write_text(JOB_TEXT, encoding="utf-8")
+    other.write_text(RESUME_TEXT, encoding="utf-8")
+
+    class Inner:
+        async def extract_result(self, _path: Path, original_name: str | None = None) -> str:
+            raise UnsupportedFileError("blocked")
+
+    reporter = _ReportingExtractor(Inner(), target)
+
+    async def run() -> None:
+        with pytest.raises(UnsupportedFileError, match=r"^blocked$"):
+            await reporter.extract(other)
+        with pytest.raises(UnsupportedFileError, match=r"^Unsupported target job format: blocked$"):
+            await reporter.extract(target)
+
+    asyncio.run(run())
 
 
 def test_29_builder_target_unsupported_format(cli_env: CliHarness) -> None:
