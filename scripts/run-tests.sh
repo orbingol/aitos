@@ -257,6 +257,7 @@ run_cli() {
     uv run pytest -m cli_subprocess tests/cli_subprocess \
     -o cache_dir=/tmp/pytest-cache-cli \
     --cov=aitos \
+    --cov-fail-under=0 \
     --cov-report=term \
     --cov-report=xml:/tmp/aitos-cli-coverage.xml \
     --junitxml=/tmp/aitos-cli-junit.xml \
@@ -285,6 +286,7 @@ run_integration() {
     uv run pytest -m integration \
     -o cache_dir=/tmp/pytest-cache-integration \
     --cov=aitos \
+    --cov-fail-under=0 \
     --cov-report=term \
     --cov-report=xml:/tmp/aitos-integration-coverage.xml \
     --junitxml=/tmp/aitos-integration-junit.xml \

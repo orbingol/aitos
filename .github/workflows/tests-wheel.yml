@@ -100,6 +100,8 @@ jobs:
           export COMPOSE_PROJECT_NAME="aitos-wheel-cli-${version//./}"
           network="${COMPOSE_PROJECT_NAME}_default"
           wheel_name="$(basename dist/aitos-*.whl)"
+          # python3.15 is not published as ghcr.io/astral-sh/uv:python3.15-*.
+          # Match the smoke job: install uv into python:${version}-slim.
           docker run --rm \
             --network "$network" \
             --volume "$PWD:/src:ro" \
@@ -111,8 +113,8 @@ jobs:
             --env OPENAI_COMPAT_URL=http://mock-openai:8000 \
             --env HOME=/tmp \
             --env PYTHONDONTWRITEBYTECODE=1 \
-            "ghcr.io/astral-sh/uv:python${version}-bookworm-slim" \
-            sh -c "uv pip install --system --break-system-packages --no-cache \"/src/dist/${wheel_name}[server]\" pytest pytest-asyncio respx && pytest tests/cli_subprocess -m cli_subprocess -p no:cacheprovider -q --tb=short"
+            "python:${version}-slim" \
+            sh -c "pip install --no-cache-dir uv && uv pip install --system --break-system-packages --no-cache \"/src/dist/${wheel_name}[server]\" pytest pytest-asyncio respx && pytest tests/cli_subprocess -m cli_subprocess -p no:cacheprovider -q --tb=short"
 
       - name: Stop the mock stack
         if: always()

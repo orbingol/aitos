@@ -48,8 +48,10 @@ export function writeResumeFixture() {
 }
 
 export function writeUnsupportedFixture() {
+	// Empty bytes: with Tika enabled, a text-like .bin can still extract. An
+	// empty body fails extraction instead of becoming a stored resume.
 	const file = join(fixtureDirectory(), 'notes.bin');
-	writeFileSync(file, Buffer.from('not a resume'));
+	writeFileSync(file, Buffer.alloc(0));
 	return file;
 }
 
