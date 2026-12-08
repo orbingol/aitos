@@ -189,6 +189,13 @@ describe('report load', () => {
 		expect(getReport).not.toHaveBeenCalled();
 	});
 
+	it('rejects when the report cannot be loaded', async () => {
+		vi.mocked(getReport).mockRejectedValue(new ApiError(404, 'Report not found'));
+		await expect(
+			load({ fetch: vi.fn(), depends: vi.fn(), params: { id: 'missing' } })
+		).rejects.toMatchObject({ status: 404, body: { message: 'Report not found' } });
+	});
+
 	it('keeps the provider id when that provider is not listed', async () => {
 		vi.mocked(getReport).mockResolvedValue(report({ provider: 'other' }));
 		vi.mocked(listProviders).mockResolvedValue({ providers: [ollamaProvider()] });

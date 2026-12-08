@@ -1,3 +1,4 @@
+import { rethrowAsHttpError } from '#lib/api/load';
 import { listProviderModels, listProviders } from '#lib/api/providers';
 import { getReport, type Report } from '#lib/api/report';
 import { invalidateKeys } from '#lib/nav';
@@ -16,9 +17,13 @@ export async function load({
 	if (id === undefined || id.length === 0) {
 		throw new Error('Missing report id');
 	}
-	const report = await getReport(id, fetch);
-	const context = await providerContext(report, fetch);
-	return { report, ...context };
+	try {
+		const report = await getReport(id, fetch);
+		const context = await providerContext(report, fetch);
+		return { report, ...context };
+	} catch (err) {
+		rethrowAsHttpError(err);
+	}
 }
 
 async function providerContext(

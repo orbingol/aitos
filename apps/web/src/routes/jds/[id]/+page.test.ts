@@ -61,14 +61,17 @@ describe('job description detail page', () => {
 
 	it('rejects when the job description cannot be loaded', async () => {
 		const depends = vi.fn();
-		getJD.mockRejectedValue(new ApiError(404, 'Job description not found'));
+		getJD.mockRejectedValue(new ApiError(404, 'Job Description not found'));
 		await expect(
 			load({
 				fetch: vi.fn(),
 				depends,
 				params: { id: 'missing' }
 			} as unknown as Parameters<typeof load>[0])
-		).rejects.toMatchObject({ message: 'Job description not found' });
+		).rejects.toMatchObject({
+			status: 404,
+			body: { message: 'Job Description not found' }
+		});
 		expect(depends).toHaveBeenCalledWith('app:jds');
 	});
 
