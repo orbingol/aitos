@@ -7,6 +7,16 @@ describe('palette', () => {
 		delete document.documentElement.dataset.palette;
 	});
 
+	it('keeps neutral when storage is unavailable', () => {
+		const storage = globalThis.localStorage;
+		Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: undefined });
+		try {
+			expect(readPalette()).toBe('neutral');
+		} finally {
+			Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: storage });
+		}
+	});
+
 	it('keeps neutral when nothing is stored', () => {
 		expect(readPalette()).toBe('neutral');
 	});

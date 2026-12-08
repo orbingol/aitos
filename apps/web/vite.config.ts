@@ -56,8 +56,8 @@ export default defineConfig({
 			include: ['src/lib/**', 'src/routes/**'],
 			exclude: ['src/lib/components/ui/**', 'src/lib/api/schema.d.ts'],
 			thresholds: {
-				lines: 80,
-				branches: 70
+				lines: 85,
+				branches: 80
 			}
 		}
 	}

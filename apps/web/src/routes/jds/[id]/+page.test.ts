@@ -151,4 +151,52 @@ describe('job description detail page', () => {
 		expect((screen.getByLabelText('Job description') as HTMLTextAreaElement).value).toBe(jd.text);
 		expect(updateJD).not.toHaveBeenCalled();
 	});
+
+	it('shows an unparseable created time', () => {
+		render(Page, {
+			props: {
+				params: { id: 'jd-1' },
+				data: { jd: { ...jd, createdAt: 'not-a-date' } }
+			}
+		});
+		expect(document.querySelector('time')?.textContent).toBe('not-a-date');
+	});
+
+	it('toasts an API error and a fallback when save fails', async () => {
+		updateJD.mockRejectedValueOnce(new ApiError(400, 'Title is empty'));
+		render(Page, { props: { params: { id: 'jd-1' }, data: { jd } } });
+		await fireEvent.click(screen.getByRole('button', { name: 'Edit' }));
+		await fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+		await vi.waitFor(() => {
+			expect(toast.error).toHaveBeenCalledWith('Title is empty');
+		});
+
+		cleanup();
+		updateJD.mockRejectedValueOnce(new Error('offline'));
+		render(Page, { props: { params: { id: 'jd-1' }, data: { jd } } });
+		await fireEvent.click(screen.getByRole('button', { name: 'Edit' }));
+		await fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+		await vi.waitFor(() => {
+			expect(toast.error).toHaveBeenCalledWith('Could not save job description');
+		});
+		expect(invalidate).not.toHaveBeenCalled();
+	});
+
+	it('ignores a second save while the first is in flight', async () => {
+		let release: (value: { ok: boolean }) => void = () => {};
+		updateJD.mockImplementation(
+			() =>
+				new Promise((resolve) => {
+					release = resolve;
+				})
+		);
+		render(Page, { props: { params: { id: 'jd-1' }, data: { jd } } });
+		await fireEvent.click(screen.getByRole('button', { name: 'Edit' }));
+		const pending = fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+		expect(await screen.findByText('Saving')).toBeTruthy();
+		await fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+		expect(updateJD).toHaveBeenCalledTimes(1);
+		release({ ok: true });
+		await pending;
+	});
 });

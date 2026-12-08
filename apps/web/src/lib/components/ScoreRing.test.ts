@@ -24,6 +24,19 @@ describe('ScoreRing', () => {
 		expect(screen.getByText(`${score}%`)).toBeTruthy();
 	});
 
+	it('clamps the arc and keeps the label readable on a small ring', () => {
+		render(ScoreRing, { props: { score: 140, size: 20 } });
+		const high = screen.getByRole('img', { name: '140% Excellent' });
+		expect(high.querySelectorAll('circle')[1]?.getAttribute('stroke-dasharray')).toBe('100 100');
+		expect((high.querySelector('span') as HTMLElement).style.fontSize).toBe('11px');
+		cleanup();
+
+		render(ScoreRing, { props: { score: -20, size: 200 } });
+		const low = screen.getByRole('img', { name: '-20% Poor' });
+		expect(low.querySelectorAll('circle')[1]?.getAttribute('stroke-dasharray')).toBe('0 100');
+		expect((low.querySelector('span') as HTMLElement).style.fontSize).toBe('44px');
+	});
+
 	it('uses an 80px ring unless a size is provided', () => {
 		const view = render(ScoreRing, { props: { score: 80 } });
 		const ring = screen.getByRole('img', { name: '80% Excellent' });

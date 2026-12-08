@@ -134,4 +134,38 @@ describe('CV detail page', () => {
 		expect(screen.getByLabelText('CV text')).toBeTruthy();
 		expect(invalidate).not.toHaveBeenCalled();
 	});
+
+	it('toasts a fallback when save fails for another reason', async () => {
+		updateCV.mockRejectedValue(new Error('offline'));
+		render(Page, { props: { params: { id: 'cv-1' }, data: { cv } } });
+		await fireEvent.click(screen.getByRole('button', { name: 'Edit' }));
+		await fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+		await vi.waitFor(() => {
+			expect(toast.error).toHaveBeenCalledWith('Could not save CV');
+		});
+	});
+
+	it('shows an unparseable created time and ignores a second save', async () => {
+		let release: (value: { ok: boolean }) => void = () => {};
+		updateCV.mockImplementation(
+			() =>
+				new Promise((resolve) => {
+					release = resolve;
+				})
+		);
+		render(Page, {
+			props: {
+				params: { id: 'cv-1' },
+				data: { cv: { ...cv, createdAt: 'not-a-date' } }
+			}
+		});
+		expect(document.querySelector('time')?.textContent).toBe('not-a-date');
+		await fireEvent.click(screen.getByRole('button', { name: 'Edit' }));
+		const pending = fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+		expect(await screen.findByText('Saving')).toBeTruthy();
+		await fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+		expect(updateCV).toHaveBeenCalledTimes(1);
+		release({ ok: true });
+		await pending;
+	});
 });

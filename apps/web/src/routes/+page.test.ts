@@ -172,6 +172,26 @@ describe('dashboard page', () => {
 		expect(screen.queryByText('oldest-resume.pdf')).toBeNull();
 	});
 
+	it('keeps a short report id whole', () => {
+		render(Page, {
+			props: {
+				data: {
+					cvs,
+					jds,
+					reports: [
+						report({
+							id: 'short-id',
+							createdAt: '2024-06-02T00:00:00.000Z',
+							score: 80,
+							cvFilename: 'short.pdf'
+						})
+					]
+				}
+			}
+		});
+		expect(screen.getByRole('link', { name: /short\.pdf/ }).textContent).toContain('ID: short-id');
+	});
+
 	it('shows an empty state when there are no reports', () => {
 		render(Page, {
 			props: {

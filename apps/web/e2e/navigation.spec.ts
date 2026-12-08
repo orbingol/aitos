@@ -1,8 +1,9 @@
 import { expect, test } from '@playwright/test';
-import { gotoSection, openApp, sectionNames } from './helpers';
+import { AppPage, sectionNames } from './pages/app';
 
 test('opens each section from the main navigation', async ({ page }) => {
-	await openApp(page);
+	const app = new AppPage(page);
+	await app.open();
 	const nav = page.getByRole('navigation', { name: 'Main' });
 
 	for (const label of sectionNames) {
@@ -10,6 +11,6 @@ test('opens each section from the main navigation', async ({ page }) => {
 	}
 
 	for (const label of sectionNames) {
-		await gotoSection(page, label);
+		await app.gotoSection(label);
 	}
 });

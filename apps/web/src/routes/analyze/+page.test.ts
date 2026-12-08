@@ -150,6 +150,20 @@ async function chooseCvAndJob() {
 	await fireEvent.click(screen.getByRole('radio', { name: 'Researcher' }));
 }
 
+async function chooseModelOption(name: string) {
+	const option = await screen.findByRole('option', { name });
+	const pointer = {
+		pointerId: 1,
+		pointerType: 'mouse',
+		button: 0,
+		clientX: 1,
+		clientY: 1
+	};
+	await fireEvent.pointerDown(option, pointer);
+	await fireEvent.pointerUp(option, pointer);
+	await tick();
+}
+
 describe('analyze load', () => {
 	afterEach(() => {
 		vi.clearAllMocks();
@@ -379,5 +393,76 @@ describe('Start a New Analysis page', () => {
 		expect(submitAnalysis).not.toHaveBeenCalled();
 		expect(screen.getByText('Cloud')).toBeTruthy();
 		expect(screen.getByText('Send this resume to Ollama?')).toBeTruthy();
+	});
+
+	it('switches the selected model and hides an empty provider group', async () => {
+		const empty = provider({ id: 'empty', label: 'Empty provider' });
+		await renderPage(
+			pageData({
+				groups: [
+					{ provider: empty, models: [] },
+					{ provider: ollama, models: [llama, qwen] }
+				]
+			})
+		);
+		expect(summary('Model')).toContain('llama3');
+		await fireEvent.click(screen.getByRole('combobox', { name: 'AI Model' }));
+		expect(screen.queryByText('Empty provider')).toBeNull();
+		await chooseModelOption('qwen');
+		expect(summary('Model')).toContain('qwen');
+	});
+
+	it('keeps the current model when it is still offered and replaces it when it is not', async () => {
+		const view = await renderPage(pageData());
+		await fireEvent.click(screen.getByRole('combobox', { name: 'AI Model' }));
+		await chooseModelOption('qwen');
+		expect(summary('Model')).toContain('qwen');
+
+		await view.rerender({ data: pageData() });
+		await tick();
+		expect(summary('Model')).toContain('qwen');
+
+		await view.rerender({
+			data: pageData({ groups: [{ provider: ollama, models: [llama] }] })
+		});
+		await tick();
+		expect(summary('Model')).toContain('llama3');
+	});
+
+	it('toasts a fallback when analysis fails for another reason', async () => {
+		vi.mocked(submitAnalysis).mockRejectedValue(new Error('socket hang up'));
+		await renderPage(pageData());
+		await chooseCvAndJob();
+		await fireEvent.click(startButton());
+		await vi.waitFor(() => {
+			expect(toast.error).toHaveBeenCalledWith('Analysis failed');
+		});
+		expect(startButton().disabled).toBe(false);
+	});
+
+	it('disables the choices while an analysis is running', async () => {
+		let finish: (value: { reportId: string }) => void = () => {};
+		vi.mocked(submitAnalysis).mockImplementation(
+			() =>
+				new Promise((resolve) => {
+					finish = resolve;
+				})
+		);
+		await renderPage(pageData());
+		await chooseCvAndJob();
+		await fireEvent.click(startButton());
+		expect(
+			(screen.getByRole('radio', { name: 'Grace Hopper.pdf' }) as HTMLInputElement).disabled
+		).toBe(true);
+		expect((screen.getByRole('radio', { name: 'Researcher' }) as HTMLInputElement).disabled).toBe(
+			true
+		);
+		expect((screen.getByRole('combobox', { name: 'AI Model' }) as HTMLButtonElement).disabled).toBe(
+			true
+		);
+		finish({ reportId: 'report-2' });
+		await vi.waitFor(() => {
+			expect(goto).toHaveBeenCalled();
+		});
 	});
 });

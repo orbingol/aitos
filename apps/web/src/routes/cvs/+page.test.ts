@@ -228,4 +228,43 @@ describe('CV list page', () => {
 		await fireEvent.click(await screen.findByRole('button', { name: 'Cancel' }));
 		expect(deleteCV).not.toHaveBeenCalled();
 	});
+
+	it('shows an unparseable created time as the original text', () => {
+		render(Page, {
+			props: {
+				params: {},
+				data: { cvs: [{ ...cvs[0], createdAt: 'not-a-date' }] }
+			}
+		});
+
+		expect(screen.getByRole('link', { name: /ada\.pdf/ }).textContent).toContain('not-a-date');
+	});
+
+	it('toasts when delete fails', async () => {
+		deleteCV.mockRejectedValueOnce(new ApiError(409, 'CV is in use'));
+		render(Page, { props: { params: {}, data: { cvs } } });
+		await fireEvent.click(screen.getByRole('button', { name: 'Delete ada.pdf' }));
+		await fireEvent.click(await screen.findByRole('button', { name: 'Delete' }));
+		await vi.waitFor(() => {
+			expect(toast.error).toHaveBeenCalledWith('CV is in use');
+		});
+
+		cleanup();
+		deleteCV.mockRejectedValueOnce(new Error('offline'));
+		render(Page, { props: { params: {}, data: { cvs } } });
+		await fireEvent.click(screen.getByRole('button', { name: 'Delete grace.docx' }));
+		await fireEvent.click(await screen.findByRole('button', { name: 'Delete' }));
+		await vi.waitFor(() => {
+			expect(toast.error).toHaveBeenCalledWith('Could not delete CV');
+		});
+		expect(invalidate).not.toHaveBeenCalled();
+	});
+
+	it('does not apply a search after the page is gone', async () => {
+		const view = render(Page, { props: { params: {}, data: { cvs } } });
+		vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+		await fireEvent.input(screen.getByLabelText('Search CVs'), { target: { value: 'missing' } });
+		view.unmount();
+		await vi.advanceTimersByTimeAsync(200);
+	});
 });

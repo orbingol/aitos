@@ -1,11 +1,17 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { pathToFileURL } from 'node:url';
 
 const resumeText = 'Jane Candidate Resume';
 
 function pdfLiteral(value) {
 	return `(${value.replaceAll('\\', '\\\\').replaceAll('(', '\\(').replaceAll(')', '\\)')})`;
+}
+
+export function fixtureDirectory() {
+	const directory = join(process.cwd(), 'test-results', 'fixtures');
+	mkdirSync(directory, { recursive: true });
+	return directory;
 }
 
 export function resumePdfBytes(text = resumeText) {
@@ -35,12 +41,19 @@ export function resumePdfBytes(text = resumeText) {
 }
 
 export function writeResumeFixture() {
-	const file = join(dirname(fileURLToPath(import.meta.url)), 'resume.pdf');
+	const file = join(fixtureDirectory(), 'resume.pdf');
 	mkdirSync(dirname(file), { recursive: true });
 	writeFileSync(file, resumePdfBytes());
 	return file;
 }
 
+export function writeUnsupportedFixture() {
+	const file = join(fixtureDirectory(), 'notes.bin');
+	writeFileSync(file, Buffer.from('not a resume'));
+	return file;
+}
+
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
 	writeResumeFixture();
+	writeUnsupportedFixture();
 }
