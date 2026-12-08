@@ -129,6 +129,43 @@ It checks:
 
 It ends with `smoke test passed`. `build-package.yml` builds one wheel, and the `test` job in `.github/workflows/tests-wheel.yml`
 installs that wheel and runs a shorter form of these checks on Python 3.12, 3.13, 3.14, and 3.15.
+The `cli-subprocess` job in that workflow installs the same wheel with the `[server]` extra and runs
+`pytest tests/cli_subprocess -m cli_subprocess` on Python 3.12 and 3.15 only. Those tests call the
+installed `aitos` binary (`AITOS_CLI_SUBPROCESS=binary`) against mock Ollama, mock OpenAI, and Tika
+from `docker-compose.test.yml`. `tests/live` is an opt-in real-Ollama playbook (`pytest --live`) and
+is not part of this job.
+
+Locally, the same suite uses the `cli` service (profile `tools`) when `aitos` is not on `PATH`.
+Start the mock stack, then run pytest inside the backend container on that project's network so
+`aitos` is on `PATH` and the service hostnames resolve. `AITOS_CLI_SUBPROCESS=compose` forces the
+`cli` service from the host instead. Service cases skip when the mock stack is not answering.
+`config`, `db`, unreachable `setup --check`, and `serve` still run against a temporary `AITOS_HOME`.
+
+```bash
+export COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml:docker-compose.test.yml
+export COMPOSE_PROJECT_NAME="aitos-test${AITOS_WORKTREE:+-$AITOS_WORKTREE}"
+mkdir -p .secrets
+umask 077
+printf '%s\n' "aitos-cli-placeholder" > .secrets/ci_openai_compat_api_key
+scripts/container.sh up tika ollama mock-openai
+scripts/container.sh run --rm --no-deps -e AITOS_SKIP_TIKA_WAIT=1 backend \
+  uv run pytest tests/cli_subprocess -m cli_subprocess -q
+```
+
+`.secrets/` is gitignored. `docker-compose.test.yml` names that key file so Compose can parse the project. The suite's own provider key is a different file under the temporary home.
+
+Coverage of those child processes stays off unless `AITOS_CLI_COVERAGE=1`. That writes a config
+with `parallel = true` (the same switch as `coverage run --parallel-mode`) and sets
+`COVERAGE_PROCESS_START`. Data files land in `artifacts/cli-coverage/`. Combine them afterwards.
+This does not change the unit-test `fail_under`.
+
+```bash
+AITOS_CLI_COVERAGE=1 coverage run --parallel-mode -m pytest tests/cli_subprocess -m cli_subprocess
+coverage combine --data-file=.coverage artifacts/cli-coverage
+coverage report
+```
+
+The `coverage` package has to be installed in the same environment as the `aitos` process.
 
 [`scripts/smoke_test_server.sh`](scripts/smoke_test_server.sh) installs the same wheel with the `[server]` extra on `python:3.12-slim`.
 It checks that `aitos db check` reports a missing database without creating the file, that `aitos db create` creates the schema,
