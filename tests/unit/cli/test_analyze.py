@@ -14,8 +14,8 @@ from typer.testing import CliRunner
 
 from aitos.cli.app import app
 from aitos.gateways.tika import TikaClient
-from tests.cli_texts import write_text_pair
-from tests.pdf_fixture import build_resume_pdf
+from tests._fixtures.texts import write_text_pair
+from tests._fixtures.pdf import build_resume_pdf
 
 pytestmark = pytest.mark.unit
 

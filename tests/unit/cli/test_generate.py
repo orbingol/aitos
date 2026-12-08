@@ -10,7 +10,7 @@ import pytest
 from typer.testing import CliRunner
 
 from aitos.cli.app import app
-from tests.cli_texts import JOB_TEXT, RESUME_TEXT
+from tests._fixtures.texts import JOB_TEXT, RESUME_TEXT
 
 pytestmark = pytest.mark.unit
 

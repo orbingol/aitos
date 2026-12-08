@@ -8,7 +8,7 @@ from typer.testing import CliRunner
 
 from aitos.cli.app import app
 from aitos.services.errors import UnknownProviderError
-from tests.cli_texts import JOB_TEXT, RESUME_TEXT, write_text_pair
+from tests._fixtures.texts import JOB_TEXT, RESUME_TEXT, write_text_pair
 
 pytestmark = pytest.mark.unit
 

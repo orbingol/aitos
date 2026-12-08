@@ -20,7 +20,7 @@ from aitos.services.errors import (
     UnsupportedFileError,
 )
 from aitos.services.extractor import ExtractionResult, ExtractorMode, ExtractorService
-from tests.pdf_fixture import build_resume_pdf
+from tests._fixtures.pdf import build_resume_pdf
 
 pytestmark = pytest.mark.unit
 

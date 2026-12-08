@@ -51,6 +51,7 @@ dev = [
     "poethepoet>=0.48",
     "respx>=0.22",
     "ruff>=0.8",
+    "pytest-xdist>=3.8.0",
 ]
 docs = [
     "furo>=2025.12.19",
@@ -110,6 +111,10 @@ addopts = "--strict-markers"
 markers = [
     "unit: tests that do not need Tika or Ollama",
     "integration: tests that call the Tika and Ollama services",
+    "contract: schema and fuzz checks against the OpenAPI contract",
+    "cli_subprocess: tests that run the aitos executable",
+    "system: tests that cross the CLI, the API, and the database",
+    "live: tests that call a real Ollama. Collected only with --live",
 ]
 
 [tool.coverage.run]
@@ -120,6 +125,8 @@ omit = ["aitos/api/schemas/generated.py"]
 [tool.coverage.report]
 show_missing = true
 skip_empty = true
+# Floor of the Phase 0 unit-test baseline (87.83% with branch coverage).
+fail_under = 87
 
 [tool.datamodel-codegen]
 input = "contracts/openapi.yaml"

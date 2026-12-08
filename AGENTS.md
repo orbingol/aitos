@@ -206,7 +206,7 @@ The spec is served at `/api/openapi.json` and `/api/openapi.yaml`.
 - `src/aitos/utilities/` — plain functions
 - `src/aitos/prompts/` holds the YAML prompt templates, shared by the backend and the CLI
 - `src/aitos/cli/` — analyze, generate, config, setup, db, serve
-- `tests/unit/cli/` — CLI unit tests. They write resume and job text from `tests/cli_texts.py`
+- `tests/unit/cli/` — CLI unit tests. They write resume and job text from `tests/_fixtures/texts.py`
 - `.github/workflows/publish-wheel.yml` — wheel and sdist on a published GitHub release
 - `.github/workflows/publish-docs.yml` — `/docs/dev`, `/docs/latest`, and `/docs/vX.Y.Z` on GitHub Pages through a `gh-pages` branch. Older versions are never deleted
 - `.github/workflows/zizmor.yml` — zizmor SARIF upload to the Security tab
@@ -232,7 +232,7 @@ The spec is served at `/api/openapi.json` and `/api/openapi.yaml`.
 
 - Backend unit tests. They include the import-boundaries test: `tests/unit/test_import_boundaries.py` imports the service and gateway
   modules and asserts that FastAPI, SQLAlchemy, Alembic, and Starlette stay out of `sys.modules`.
-  CLI unit tests in `tests/unit/cli/` run with that command. They write resume and job text from `tests/cli_texts.py`.
+  CLI unit tests in `tests/unit/cli/` run with that command. They write resume and job text from `tests/_fixtures/texts.py`.
 
   ```bash
   export COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml

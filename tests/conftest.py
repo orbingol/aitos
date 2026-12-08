@@ -15,15 +15,46 @@ from aitos.app import AitosApplication
 from aitos.config import Settings
 from aitos.db.database import Database
 from aitos.db.models import JobDescription, Report, Resume
+from tests._fixtures.pdf import build_resume_pdf
 from tests.fakes import FakeOllamaGateway
-from tests.pdf_fixture import build_resume_pdf
 
 BACKEND_ROOT = Path(__file__).resolve().parents[1]
 
 
+def _xdist_worker() -> str:
+    """Return the pytest-xdist worker id, or ``master`` when xdist is idle."""
+    return os.environ.get("PYTEST_XDIST_WORKER", "master")
+
+
+def pytest_addoption(parser: pytest.Parser) -> None:
+    """Register ``--live`` so real-Ollama tests stay out of the default run."""
+    parser.addoption(
+        "--live",
+        action="store_true",
+        default=False,
+        help="Collect tests marked live. They call a real Ollama and are not in CI.",
+    )
+
+
+def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item]) -> None:
+    """Drop ``live`` tests unless the run passed ``--live``."""
+    if config.getoption("--live"):
+        return
+    selected: list[pytest.Item] = []
+    deselected: list[pytest.Item] = []
+    for item in items:
+        if item.get_closest_marker("live") is not None:
+            deselected.append(item)
+        else:
+            selected.append(item)
+    if deselected:
+        config.hook.pytest_deselected(items=deselected)
+        items[:] = selected
+
+
 @pytest.fixture(scope="session")
 def migrated_database_url(tmp_path_factory: pytest.TempPathFactory) -> str:
-    database_path = tmp_path_factory.mktemp("db") / "test.db"
+    database_path = tmp_path_factory.mktemp("db") / f"test-{_xdist_worker()}.db"
     url = f"sqlite+aiosqlite:///{database_path}"
     environment = os.environ.copy()
     environment["DATABASE_URL"] = url
