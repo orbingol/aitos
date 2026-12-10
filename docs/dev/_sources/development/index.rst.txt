@@ -56,9 +56,10 @@ ports above.
 Testing
 ~~~~~~~
 
-:doc:`testing` runs ``poe test``, ``test-integration``, ``test-coverage``, and
-``test-stack``. It also covers the frontend checks and the Python 3.12 to 3.15
-matrix.
+:doc:`testing` runs ``poe test``, ``test-cov``, ``test-integration``,
+``test-contract``, ``test-cli``, ``test-system``, ``test-live``,
+``test-coverage``, and ``test-stack``. It also covers coverage gates, the
+frontend checks, and the Python 3.12 to 3.15 matrix.
 
 Linting
 ~~~~~~~

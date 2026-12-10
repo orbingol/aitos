@@ -6,7 +6,7 @@
 <link rel="index" title="Index" href="../genindex.html"><link rel="search" title="Search" href="../search.html"><link rel="next" title="Testing" href="testing.html"><link rel="prev" title="Containers" href="docker.html">
 
     <!-- Generated with Sphinx 9.2.0 and Furo 2025.12.19 -->
-        <title>Git worktrees - AiToS 2.0.3.dev13+gee26e4753</title>
+        <title>Git worktrees - AiToS 2.0.3.dev14+g010323c64</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=d111a655" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
@@ -163,7 +163,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="../index.html"><div class="brand">AiToS 2.0.3.dev13+gee26e4753</div></a>
+      <a href="../index.html"><div class="brand">AiToS 2.0.3.dev14+g010323c64</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -184,7 +184,7 @@
       
       <div class="sidebar-sticky"><a class="sidebar-brand" href="../index.html">
   
-  <span class="sidebar-brand-text">AiToS 2.0.3.dev13+gee26e4753</span>
+  <span class="sidebar-brand-text">AiToS 2.0.3.dev14+g010323c64</span>
   
 </a><form class="sidebar-search-container" method="get" action="../search.html" role="search">
   <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
@@ -417,10 +417,13 @@ empty, so its tags stay <code class="docutils literal notranslate"><span class="
 <p><code class="docutils literal notranslate"><span class="pre">scripts/run-tests.sh</span></code> sets <code class="docutils literal notranslate"><span class="pre">COMPOSE_PROJECT_NAME</span></code> to <code class="docutils literal notranslate"><span class="pre">aitos-test</span></code> or,
 in a worktree, <code class="docutils literal notranslate"><span class="pre">aitos-test-&lt;name&gt;</span></code>. The test set publishes no host ports.
 Readiness checks run inside the containers.</p>
-<p>In a linked worktree, <code class="docutils literal notranslate"><span class="pre">scripts/container.sh</span></code> appends
-<a class="extlink-repo reference external" href="https://github.com/orbingol/aitos/blob/main/docker-compose.worktree.yml">docker-compose.worktree.yml</a>. That file mounts the git common
-directory into <code class="docutils literal notranslate"><span class="pre">lint</span></code> at the same absolute path, so pre-commit can see the
-objects the worktree’s <code class="docutils literal notranslate"><span class="pre">.git</span></code> file points at.</p>
+<p>A linked worktree always gets <a class="extlink-repo reference external" href="https://github.com/orbingol/aitos/blob/main/docker-compose.worktree.yml">docker-compose.worktree.yml</a>. That file
+mounts the git common directory into <code class="docutils literal notranslate"><span class="pre">backend</span></code> and <code class="docutils literal notranslate"><span class="pre">cli</span></code> at the same
+absolute path, so the worktree’s <code class="docutils literal notranslate"><span class="pre">.git</span></code> file resolves. When
+<code class="docutils literal notranslate"><span class="pre">COMPOSE_PROFILES</span></code> contains <code class="docutils literal notranslate"><span class="pre">tools</span></code>, <code class="docutils literal notranslate"><span class="pre">scripts/container.sh</span></code> also appends
+<a class="extlink-repo reference external" href="https://github.com/orbingol/aitos/blob/main/docker-compose.tools.yml">docker-compose.tools.yml</a> and <a class="extlink-repo reference external" href="https://github.com/orbingol/aitos/blob/main/docker-compose.worktree-lint.yml">docker-compose.worktree-lint.yml</a>.
+The lint mount is a separate file because opossum rejects a service that has
+no image, including one whose profile is disabled.</p>
 </section>
 <section id="ollama-models">
 <h2>Ollama models<a class="headerlink" href="#ollama-models" title="Link to this heading">¶</a></h2>
@@ -573,7 +576,7 @@ service is the one that runs git.</p>
       
     </aside>
   </div>
-</div><script src="../_static/documentation_options.js?v=70954486"></script>
+</div><script src="../_static/documentation_options.js?v=5a71a832"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/scripts/furo.js?v=46bd48cc"></script>

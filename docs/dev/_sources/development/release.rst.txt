@@ -88,7 +88,9 @@ The ``build`` job in :repo:`.github/workflows/build-package.yml` runs
 :repo:`.github/workflows/tests-wheel.yml` is called from that workflow. Its
 ``test`` job installs that same wheel with ``docker run`` on
 ``python:3.12-slim``, ``python:3.13-slim``, ``python:3.14-slim``, and
-``python:3.15-slim``. It does not publish the wheel.
+``python:3.15-slim``. Each matrix cell also runs the CLI subprocess suite
+against the mock stack from ``docker-compose.test.yml``. It does not publish
+the wheel.
 
 Publish
 -------

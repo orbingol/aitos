@@ -12,18 +12,43 @@ From source
 .. code-block:: bash
 
    uv run poe test
+   uv run poe test-cov
    uv run poe test-coverage
    uv run poe test-integration
+   uv run poe test-contract
+   uv run poe test-cli
+   uv run poe test-system
+   uv run poe test-live
    uv run poe test-stack
 
-``test`` is ``pytest -m "not integration"``. ``test-coverage`` adds
-``--cov=aitos --cov-report=term-missing``. ``test-integration`` is
-``pytest -m integration``. ``test-stack`` is ``scripts/run-tests.sh``.
+``test`` is ``pytest -m "not integration"``. Prefer ``test-cov`` for the gated
+unit suite: it excludes ``integration``, ``contract``, ``cli_subprocess``,
+``system``, and ``live``, writes coverage, and runs
+:repo:`scripts/check_coverage_floors.py`. ``test-coverage`` is the older
+``not integration`` coverage run without package floors. ``test-integration``
+is ``pytest -m integration``. ``test-contract`` runs Schemathesis
+(``SCHEMATHESIS_PROFILE`` defaults to ``pr``). ``test-cli`` runs CLI unit
+tests and any CLI subprocess tests. ``test-system`` runs the ``system``
+marker and exits 0 when none are collected. ``test-live`` needs
+``pytest --live -m live`` against a real Ollama. ``test-stack`` is
+``scripts/run-tests.sh``.
 
-Markers are strict. ``unit`` tests need no Tika or Ollama. ``integration``
-tests call the Tika and Ollama URLs from the environment. On the host those
-defaults are ``http://localhost:9998`` and ``http://localhost:11434``, so you
-start the dev stack before ``uv run poe test-integration``.
+Markers
+~~~~~~~
+
+Markers are strict (``--strict-markers``):
+
+* ``unit`` — no Tika or Ollama required
+* ``integration`` — calls the Tika and Ollama URLs from the environment
+* ``contract`` — OpenAPI schema and Schemathesis checks
+* ``cli_subprocess`` — runs the ``aitos`` executable
+* ``system`` — crosses the CLI, the API, and the database
+  (``tests/system/``; collect with ``poe test-system``)
+* ``live`` — calls a real Ollama; collected only with ``--live``
+
+On the host the integration defaults are ``http://localhost:9998`` and
+``http://localhost:11434``, so start the dev stack before
+``uv run poe test-integration``.
 
 In a container
 --------------
@@ -37,22 +62,32 @@ gateway, and respx. ``--no-deps`` skips Tika and Ollama.
    COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml \
      scripts/container.sh run --rm --no-deps \
      -e AITOS_SKIP_TIKA_WAIT=1 \
-     backend uv run pytest -m "not integration"
+     backend uv run pytest -n auto \
+     -m "not integration and not contract and not cli_subprocess and not system and not live"
 
-Coverage uses the same shape:
+Coverage uses the same marker as ``poe test-cov`` and the ``backend-unit`` CI
+job:
 
 .. code-block:: bash
 
    COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml \
      scripts/container.sh run --rm --no-deps \
      -e AITOS_SKIP_TIKA_WAIT=1 \
-     backend uv run pytest -m "not integration" \
-     --cov=aitos --cov-report=term-missing
+     backend uv run pytest -n auto \
+     -m "not integration and not contract and not cli_subprocess and not system and not live" \
+     --cov=aitos --cov-report=term-missing \
+     --cov-report=json:/tmp/aitos-unit-coverage.json
+
+Then enforce the package floors (on the host or in the same container):
+
+.. code-block:: bash
+
+   python scripts/check_coverage_floors.py /tmp/aitos-unit-coverage.json
 
 ``tests/unit/test_import_boundaries.py`` runs with the unit tests. It imports
 the service and gateway modules and checks that FastAPI, SQLAlchemy, Alembic,
 and Starlette stay out of ``sys.modules``. CLI tests under ``tests/unit/cli/``
-run here too. They write the resume and job text from ``tests/cli_texts.py``
+run here too. They write the resume and job text from ``tests/_fixtures/texts.py``
 into a temporary directory. ``*.txt`` is gitignored, so those strings are not
 stored as files.
 
@@ -65,6 +100,30 @@ injected (``http://tika:9998`` and ``http://ollama:11434``):
      scripts/container.sh exec backend \
      uv run pytest -m integration
 
+Coverage gates
+--------------
+
+Backend (gated unit suite, branch coverage on):
+
+* Overall ``fail_under = 87`` in ``[tool.coverage.report]`` (Phase 0 baseline
+  was 87.83%; Phase 2 keeps 87 rather than lowering to 85, and adds package
+  floors). Enforced by coverage.py during ``pytest --cov`` and again in the
+  CI ``coverage-report`` job.
+* Package floors in ``[tool.aitos.coverage.package_floors]``, enforced by
+  :repo:`scripts/check_coverage_floors.py`:
+
+  - ``aitos.services``, ``aitos.gateways``, ``aitos.cli`` → 90%
+  - ``aitos.api`` → 85%
+
+* ``src/aitos/api/schemas/generated.py`` stays omitted from the coverage run.
+
+Frontend (Vitest via ``npm run test:coverage``):
+
+* 85% lines and 80% branches on ``apps/web/src/lib`` and
+  ``apps/web/src/routes``
+* Excludes ``apps/web/src/lib/components/ui`` and
+  ``apps/web/src/lib/api/schema.d.ts``
+
 Full stack
 ----------
 
@@ -76,9 +135,18 @@ ports, so the script waits with ``scripts/container.sh exec`` inside the
 backend, the mock Ollama, and the frontend. Host ports 3000, 3001, and
 11434 stay free for a dev stack. See :doc:`worktrees`.
 
+``AITOS_SUITES`` selects which suites run. It is a comma-separated list with
+no spaces. The default is
+``backend,cli,frontend,integration,e2e,system``. CI often
+passes a single suite (``cli``, ``integration``, ``e2e``, or ``system``).
+``PLAYWRIGHT_SHARD``, when set, must look like ``1/3``.
+Set ``AITOS_SKIP_PRODUCTION_SMOKE=1`` to run system parity without the
+isolated production smoke project.
+
 .. code-block:: bash
 
    scripts/run-tests.sh
+   AITOS_SUITES=backend,frontend scripts/run-tests.sh
 
 It layers ``docker-compose.test.yml`` on the dev set as project ``aitos-test``
 (``aitos-test-<name>`` in a worktree). The test set publishes no host ports.
@@ -94,19 +162,23 @@ the backend logs, and the container environment. The key file is removed
 on the way out. :repo:`docker-compose.config.yml` keeps a real key
 commented, so a dev or production ``up`` does not require one.
 
-The script waits for the backend, the mocks, and the frontend, then runs:
+Enabled suites then run:
 
-- ``uv run pytest --cov=aitos`` in the backend, with no marker filter.
-  Integration tests call the mock. One analyzes with provider
-  ``openai-compatible`` and model ``mock-compat`` when
-  ``OPENAI_COMPAT_URL`` is set, and skips that case on the dev stack,
-  where the variable is empty. Unit tests keep their in-process fakes.
-- ``npm run test:coverage`` in the frontend
-- Playwright in the ``e2e`` service (profile ``e2e``)
+* ``backend`` — gated unit marker with ``--cov=aitos``
+* ``cli`` — CLI subprocess tests inside the backend container (when present)
+* ``frontend`` — ``npm run test:coverage``
+* ``integration`` — ``pytest -m integration`` against the mocks
+* ``e2e`` — Playwright in the ``e2e`` service (profile ``e2e``)
+* ``system`` — CLI/API/DB parity against the test stack, then production
+  smoke on project ``aitos-smoke`` (``aitos-smoke-<name>`` in a worktree)
+  with ``docker-compose.yml:docker-compose.test.yml`` (mocks, no host ports)
 
-On the way out it runs ``down -v`` for ``aitos-test`` only
+Run system tests alone with ``AITOS_SUITES=system scripts/run-tests.sh`` or
+``uv run poe test-system`` when the stack is already up.
+
+On the way out the script runs ``down -v`` for ``aitos-test`` only
 (``aitos-test-<name>`` in a worktree). The dev project's
-volumes stay. Coverage XML is copied to ``artifacts/coverage``. The frontend
+volumes stay. Coverage data is copied to ``artifacts/coverage``. The frontend
 HTML report is copied to ``artifacts/frontend``. A failed browser run leaves
 traces in ``artifacts/e2e``.
 
@@ -146,7 +218,7 @@ already.
    COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml \
      scripts/container.sh run --rm --no-deps frontend npm run test:coverage
 
-``test:coverage`` requires 80% lines and 70% branches on ``apps/web/src/lib``
+``test:coverage`` requires 85% lines and 80% branches on ``apps/web/src/lib``
 and ``apps/web/src/routes``. It excludes ``apps/web/src/lib/components/ui``
 and ``apps/web/src/lib/api/schema.d.ts``.
 
@@ -182,3 +254,6 @@ The ``wheel`` job in the same workflow builds the package. That check is
 
    :doc:`api-contract`
       The spec and contract tests you run after a contract edit.
+
+   :doc:`uv-and-poe`
+      Poe task names for the test suites.

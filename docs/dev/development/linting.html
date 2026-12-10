@@ -6,7 +6,7 @@
 <link rel="index" title="Index" href="../genindex.html"><link rel="search" title="Search" href="../search.html"><link rel="next" title="API contract" href="api-contract.html"><link rel="prev" title="Testing" href="testing.html">
 
     <!-- Generated with Sphinx 9.2.0 and Furo 2025.12.19 -->
-        <title>Linting - AiToS 2.0.3.dev13+gee26e4753</title>
+        <title>Linting - AiToS 2.0.3.dev14+g010323c64</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=d111a655" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
@@ -163,7 +163,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="../index.html"><div class="brand">AiToS 2.0.3.dev13+gee26e4753</div></a>
+      <a href="../index.html"><div class="brand">AiToS 2.0.3.dev14+g010323c64</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -184,7 +184,7 @@
       
       <div class="sidebar-sticky"><a class="sidebar-brand" href="../index.html">
   
-  <span class="sidebar-brand-text">AiToS 2.0.3.dev13+gee26e4753</span>
+  <span class="sidebar-brand-text">AiToS 2.0.3.dev14+g010323c64</span>
   
 </a><form class="sidebar-search-container" method="get" action="../search.html" role="search">
   <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
@@ -295,8 +295,10 @@ starts. A second run should be clean, because the hooks may rewrite files.</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nv">COMPOSE_PROFILES</span><span class="o">=</span>tools<span class="w"> </span>scripts/container.sh<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>lint
 </pre></div>
 </div>
-<p>You leave <code class="docutils literal notranslate"><span class="pre">COMPOSE_FILE</span></code> unset. The <code class="docutils literal notranslate"><span class="pre">lint</span></code> service is profile <code class="docutils literal notranslate"><span class="pre">tools</span></code>
-on <code class="docutils literal notranslate"><span class="pre">docker-compose.yml</span></code>, and a normal <code class="docutils literal notranslate"><span class="pre">up</span></code> does not start it. The image
+<p>You leave <code class="docutils literal notranslate"><span class="pre">COMPOSE_FILE</span></code> unset. <code class="docutils literal notranslate"><span class="pre">scripts/container.sh</span></code> appends
+<a class="extlink-repo reference external" href="https://github.com/orbingol/aitos/blob/main/docker-compose.tools.yml">docker-compose.tools.yml</a> when <code class="docutils literal notranslate"><span class="pre">COMPOSE_PROFILES</span></code> contains <code class="docutils literal notranslate"><span class="pre">tools</span></code>.
+The <code class="docutils literal notranslate"><span class="pre">lint</span></code> service is profile <code class="docutils literal notranslate"><span class="pre">tools</span></code> in that file, and a normal <code class="docutils literal notranslate"><span class="pre">up</span></code>
+does not start it. The image
 mounts the repository at <code class="docutils literal notranslate"><span class="pre">/app</span></code> and runs <code class="docutils literal notranslate"><span class="pre">uvx</span> <span class="pre">pre-commit</span> <span class="pre">run</span> <span class="pre">--all-files</span></code>.</p>
 <div class="admonition important">
 <p class="admonition-title">Important</p>
@@ -314,6 +316,9 @@ one that should finish with no changes.</p>
 <li><p>ruff check <code class="docutils literal notranslate"><span class="pre">--fix</span></code> and ruff format on <code class="docutils literal notranslate"><span class="pre">src/</span></code>, <code class="docutils literal notranslate"><span class="pre">tests/</span></code>, and <code class="docutils literal notranslate"><span class="pre">migrations/</span></code></p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">docker</span> <span class="pre">compose</span> <span class="pre">config</span></code>, which skips inside the lint image because that
 image has no Docker CLI (GitHub Actions runs it)</p></li>
+<li><p>hadolint and shellcheck through <code class="docutils literal notranslate"><span class="pre">scripts/pre-commit-docker-lint.sh</span></code>, which
+skips inside the lint image because that image has no container CLI
+(GitHub Actions fails the hook when the CLI is missing)</p></li>
 <li><p>ESLint for <code class="docutils literal notranslate"><span class="pre">apps/web</span></code> through <code class="docutils literal notranslate"><span class="pre">scripts/pre-commit-eslint.sh</span></code></p></li>
 <li><p>zizmor, offline, failing at medium severity and medium confidence or higher</p></li>
 <li><p>zizmor again, with the pedantic persona, on
@@ -326,6 +331,27 @@ revision matches the <code class="docutils literal notranslate"><span class="pre
 <p><a class="extlink-repo reference external" href="https://github.com/orbingol/aitos/blob/main/.github/workflows/pre-commit.yml">.github/workflows/pre-commit.yml</a> runs <code class="docutils literal notranslate"><span class="pre">uvx</span> <span class="pre">pre-commit</span> <span class="pre">run</span> <span class="pre">--all-files</span></code>
 on <code class="docutils literal notranslate"><span class="pre">ubuntu-26.04</span></code>, with Node.js 26 and uv. That is the CI form of the same
 hooks.</p>
+</section>
+<section id="dockerfiles-and-shell-scripts">
+<h2>Dockerfiles and shell scripts<a class="headerlink" href="#dockerfiles-and-shell-scripts" title="Link to this heading">¶</a></h2>
+<p>hadolint and shellcheck are profile <code class="docutils literal notranslate"><span class="pre">tools</span></code> in
+<a class="extlink-repo reference external" href="https://github.com/orbingol/aitos/blob/main/docker-compose.tools.yml">docker-compose.tools.yml</a>. Each image is pinned by digest. The tag is
+a comment on the service. The repository is mounted read-only at <code class="docutils literal notranslate"><span class="pre">/work</span></code>.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nv">COMPOSE_PROFILES</span><span class="o">=</span>tools<span class="w"> </span>scripts/container.sh<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>hadolint
+</pre></div>
+</div>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nv">COMPOSE_PROFILES</span><span class="o">=</span>tools<span class="w"> </span>scripts/container.sh<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>shellcheck
+</pre></div>
+</div>
+<p>hadolint reads <a class="extlink-repo reference external" href="https://github.com/orbingol/aitos/blob/main/.hadolint.yaml">.hadolint.yaml</a>. Its failure threshold is warning, so
+info and style do not fail the run. Put every ignore in that file with a
+reason. shellcheck stays on its default severity. <code class="docutils literal notranslate"><span class="pre">-P</span> <span class="pre">SCRIPTDIR</span> <span class="pre">-x</span></code> follows
+<code class="docutils literal notranslate"><span class="pre">source=</span></code> directives that sit next to the script, which is how
+<code class="docutils literal notranslate"><span class="pre">scripts/lib/worktree-env.sh</span></code> is included.</p>
+<p>hadolint checks <code class="docutils literal notranslate"><span class="pre">docker/Dockerfile.backend</span></code>, <code class="docutils literal notranslate"><span class="pre">docker/Dockerfile.docs</span></code>,
+<code class="docutils literal notranslate"><span class="pre">docker/Dockerfile.lint</span></code>, and <code class="docutils literal notranslate"><span class="pre">docker/Dockerfile.web</span></code>. shellcheck checks
+<code class="docutils literal notranslate"><span class="pre">docker/backend/docker-entrypoint.sh</span></code> and <code class="docutils literal notranslate"><span class="pre">scripts/*.sh</span></code>. A second run
+should be clean.</p>
 </section>
 <section id="ruff-and-the-d-rules">
 <h2>Ruff and the <code class="docutils literal notranslate"><span class="pre">D</span></code> rules<a class="headerlink" href="#ruff-and-the-d-rules" title="Link to this heading">¶</a></h2>
@@ -390,7 +416,7 @@ image. You use Docker or Apple <code class="docutils literal notranslate"><span 
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>docker<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>-v<span class="w"> </span><span class="s2">"</span><span class="nv">$PWD</span><span class="s2">:/repo"</span><span class="w"> </span>-w<span class="w"> </span>/repo<span class="w"> </span>rhysd/actionlint:1.7.12
 </pre></div>
 </div>
-<p>The workflows are <a class="extlink-repo reference external" href="https://github.com/orbingol/aitos/blob/main/.github/workflows/tests-webapp.yml">.github/workflows/tests-webapp.yml</a>,
+<p>The workflows are <a class="extlink-repo reference external" href="https://github.com/orbingol/aitos/blob/main/.github/workflows/tests-app.yml">.github/workflows/tests-app.yml</a>,
 <a class="extlink-repo reference external" href="https://github.com/orbingol/aitos/blob/main/.github/workflows/build-package.yml">.github/workflows/build-package.yml</a>,
 <a class="extlink-repo reference external" href="https://github.com/orbingol/aitos/blob/main/.github/workflows/tests-wheel.yml">.github/workflows/tests-wheel.yml</a>,
 <a class="extlink-repo reference external" href="https://github.com/orbingol/aitos/blob/main/.github/workflows/pre-commit.yml">.github/workflows/pre-commit.yml</a>,
@@ -499,6 +525,7 @@ one-off image. You use Docker or Apple <code class="docutils literal notranslate
             <ul>
 <li><a class="reference internal" href="#">Linting</a><ul>
 <li><a class="reference internal" href="#pre-commit">Pre-commit</a></li>
+<li><a class="reference internal" href="#dockerfiles-and-shell-scripts">Dockerfiles and shell scripts</a></li>
 <li><a class="reference internal" href="#ruff-and-the-d-rules">Ruff and the <code class="docutils literal notranslate"><span class="pre">D</span></code> rules</a></li>
 <li><a class="reference internal" href="#doc8">doc8</a></li>
 <li><a class="reference internal" href="#frontend-and-workflows">Frontend and workflows</a></li>
@@ -514,7 +541,7 @@ one-off image. You use Docker or Apple <code class="docutils literal notranslate
       
     </aside>
   </div>
-</div><script src="../_static/documentation_options.js?v=70954486"></script>
+</div><script src="../_static/documentation_options.js?v=5a71a832"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/scripts/furo.js?v=46bd48cc"></script>

@@ -6,7 +6,7 @@
 <link rel="index" title="Index" href="../genindex.html"><link rel="search" title="Search" href="../search.html"><link rel="next" title="Containers" href="docker.html"><link rel="prev" title="REST API" href="../guide/rest-api.html">
 
     <!-- Generated with Sphinx 9.2.0 and Furo 2025.12.19 -->
-        <title>uv and poe - AiToS 2.0.3.dev13+gee26e4753</title>
+        <title>uv and poe - AiToS 2.0.3.dev14+g010323c64</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=d111a655" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
@@ -163,7 +163,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="../index.html"><div class="brand">AiToS 2.0.3.dev13+gee26e4753</div></a>
+      <a href="../index.html"><div class="brand">AiToS 2.0.3.dev14+g010323c64</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -184,7 +184,7 @@
       
       <div class="sidebar-sticky"><a class="sidebar-brand" href="../index.html">
   
-  <span class="sidebar-brand-text">AiToS 2.0.3.dev13+gee26e4753</span>
+  <span class="sidebar-brand-text">AiToS 2.0.3.dev14+g010323c64</span>
   
 </a><form class="sidebar-search-container" method="get" action="../search.html" role="search">
   <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
@@ -395,10 +395,12 @@ be running. This signs the <code class="docutils literal notranslate"><span clas
 </section>
 <section id="tests-lint-and-the-contract">
 <h3>Tests, lint, and the contract<a class="headerlink" href="#tests-lint-and-the-contract" title="Link to this heading">¶</a></h3>
-<p><code class="docutils literal notranslate"><span class="pre">test</span></code>, <code class="docutils literal notranslate"><span class="pre">test-integration</span></code>, <code class="docutils literal notranslate"><span class="pre">test-coverage</span></code>, and <code class="docutils literal notranslate"><span class="pre">generate-models</span></code>
-run in the environment <code class="docutils literal notranslate"><span class="pre">uv</span> <span class="pre">sync</span></code> created. They do not start a container.
-Agents use the container forms on <a class="reference internal" href="testing.html"><span class="doc">Testing</span></a>, <a class="reference internal" href="linting.html"><span class="doc">Linting</span></a>, and
-<a class="reference internal" href="api-contract.html"><span class="doc">API contract</span></a>.</p>
+<p><code class="docutils literal notranslate"><span class="pre">test</span></code>, <code class="docutils literal notranslate"><span class="pre">test-cov</span></code>, <code class="docutils literal notranslate"><span class="pre">test-integration</span></code>, <code class="docutils literal notranslate"><span class="pre">test-coverage</span></code>,
+<code class="docutils literal notranslate"><span class="pre">test-contract</span></code>, <code class="docutils literal notranslate"><span class="pre">test-cli</span></code>, <code class="docutils literal notranslate"><span class="pre">test-system</span></code>, <code class="docutils literal notranslate"><span class="pre">test-live</span></code>,
+<code class="docutils literal notranslate"><span class="pre">test-stack</span></code>, and <code class="docutils literal notranslate"><span class="pre">generate-models</span></code> run in the environment <code class="docutils literal notranslate"><span class="pre">uv</span> <span class="pre">sync</span></code>
+created. They do not start a container (except <code class="docutils literal notranslate"><span class="pre">test-stack</span></code>, which drives
+Compose). Agents use the container forms on <a class="reference internal" href="testing.html"><span class="doc">Testing</span></a>, <a class="reference internal" href="linting.html"><span class="doc">Linting</span></a>,
+and <a class="reference internal" href="api-contract.html"><span class="doc">API contract</span></a>.</p>
 <div class="table-wrapper colwidths-given docutils container">
 <table class="docutils align-default">
 <colgroup>
@@ -414,20 +416,39 @@ Agents use the container forms on <a class="reference internal" href="testing.ht
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">test</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">pytest</span> <span class="pre">-m</span> <span class="pre">&quot;not</span> <span class="pre">integration&quot;</span></code>.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">test-integration</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">test-cov</span></code></p></td>
+<td><p>Gated unit suite with coverage and
+<a class="extlink-repo reference external" href="https://github.com/orbingol/aitos/blob/main/scripts/check_coverage_floors.py">scripts/check_coverage_floors.py</a> (excludes integration,
+contract, CLI subprocess, system, and live).</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">test-integration</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">pytest</span> <span class="pre">-m</span> <span class="pre">integration</span></code>.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">test-coverage</span></code></p></td>
-<td><p>Unit tests with <code class="docutils literal notranslate"><span class="pre">--cov=aitos</span> <span class="pre">--cov-report=term-missing</span></code>.</p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">test-coverage</span></code></p></td>
+<td><p>Unit tests with <code class="docutils literal notranslate"><span class="pre">--cov=aitos</span> <span class="pre">--cov-report=term-missing</span></code> (no package
+floors; prefer <code class="docutils literal notranslate"><span class="pre">test-cov</span></code>).</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">test-stack</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">scripts/run-tests.sh</span></code>.</p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">test-contract</span></code></p></td>
+<td><p>Schemathesis contract tests (<code class="docutils literal notranslate"><span class="pre">SCHEMATHESIS_PROFILE</span></code>, default
+<code class="docutils literal notranslate"><span class="pre">pr</span></code>).</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">lint</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">test-cli</span></code></p></td>
+<td><p>CLI unit tests and CLI subprocess tests when present.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">test-system</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">pytest</span> <span class="pre">-m</span> <span class="pre">system</span></code> (exits 0 when none are collected).</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">test-live</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">pytest</span> <span class="pre">--live</span> <span class="pre">-m</span> <span class="pre">live</span></code> against a real Ollama.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">test-stack</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">scripts/run-tests.sh</span></code> (honors <code class="docutils literal notranslate"><span class="pre">AITOS_SUITES</span></code>).</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">lint</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">COMPOSE_PROFILES=tools</span> <span class="pre">scripts/container.sh</span> <span class="pre">run</span> <span class="pre">--rm</span> <span class="pre">lint</span></code>.
 The ruff hooks format <code class="docutils literal notranslate"><span class="pre">src/</span></code>, <code class="docutils literal notranslate"><span class="pre">tests/</span></code>, and <code class="docutils literal notranslate"><span class="pre">migrations/</span></code>.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">generate-models</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">generate-models</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">datamodel-codegen</span></code>, using <code class="docutils literal notranslate"><span class="pre">[tool.datamodel-codegen]</span></code>.</p></td>
 </tr>
 </tbody>
@@ -558,7 +579,7 @@ dev docs service is already up. Use one of them, or pass <code class="docutils l
       
     </aside>
   </div>
-</div><script src="../_static/documentation_options.js?v=70954486"></script>
+</div><script src="../_static/documentation_options.js?v=5a71a832"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/scripts/furo.js?v=46bd48cc"></script>

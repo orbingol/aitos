@@ -6,7 +6,7 @@
 <link rel="index" title="Index" href="../genindex.html"><link rel="search" title="Search" href="../search.html"><link rel="next" title="Git worktrees" href="worktrees.html"><link rel="prev" title="uv and poe" href="uv-and-poe.html">
 
     <!-- Generated with Sphinx 9.2.0 and Furo 2025.12.19 -->
-        <title>Containers - AiToS 2.0.3.dev13+gee26e4753</title>
+        <title>Containers - AiToS 2.0.3.dev14+g010323c64</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=d111a655" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
@@ -163,7 +163,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="../index.html"><div class="brand">AiToS 2.0.3.dev13+gee26e4753</div></a>
+      <a href="../index.html"><div class="brand">AiToS 2.0.3.dev14+g010323c64</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -184,7 +184,7 @@
       
       <div class="sidebar-sticky"><a class="sidebar-brand" href="../index.html">
   
-  <span class="sidebar-brand-text">AiToS 2.0.3.dev13+gee26e4753</span>
+  <span class="sidebar-brand-text">AiToS 2.0.3.dev14+g010323c64</span>
   
 </a><form class="sidebar-search-container" method="get" action="../search.html" role="search">
   <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
@@ -334,7 +334,14 @@ selects the files for both runtimes.</p>
 <code class="docutils literal notranslate"><span class="pre">--foreground</span></code> to stay attached. The script also accepts <code class="docutils literal notranslate"><span class="pre">run</span></code>, <code class="docutils literal notranslate"><span class="pre">logs</span></code>,
 <code class="docutils literal notranslate"><span class="pre">ps</span></code>, <code class="docutils literal notranslate"><span class="pre">stop</span></code>, <code class="docutils literal notranslate"><span class="pre">down</span></code>, <code class="docutils literal notranslate"><span class="pre">exec</span></code>, <code class="docutils literal notranslate"><span class="pre">cp</span></code>, <code class="docutils literal notranslate"><span class="pre">config</span></code>, <code class="docutils literal notranslate"><span class="pre">build</span></code>, and
 <code class="docutils literal notranslate"><span class="pre">runtime</span></code>.</p>
-<p>Profiles omit <code class="docutils literal notranslate"><span class="pre">COMPOSE_FILE</span></code>. They read <code class="docutils literal notranslate"><span class="pre">docker-compose.yml</span></code>.</p>
+<p>Profiles omit <code class="docutils literal notranslate"><span class="pre">COMPOSE_FILE</span></code>. <code class="docutils literal notranslate"><span class="pre">cli</span></code> and <code class="docutils literal notranslate"><span class="pre">ollama-init</span></code> are in
+<code class="docutils literal notranslate"><span class="pre">docker-compose.yml</span></code>. When <code class="docutils literal notranslate"><span class="pre">COMPOSE_PROFILES</span></code> contains <code class="docutils literal notranslate"><span class="pre">tools</span></code>,
+<code class="docutils literal notranslate"><span class="pre">scripts/container.sh</span></code> appends <a class="extlink-repo reference external" href="https://github.com/orbingol/aitos/blob/main/docker-compose.tools.yml">docker-compose.tools.yml</a>, which
+holds the <code class="docutils literal notranslate"><span class="pre">lint</span></code> service. A linked worktree always appends
+<a class="extlink-repo reference external" href="https://github.com/orbingol/aitos/blob/main/docker-compose.worktree.yml">docker-compose.worktree.yml</a> (git common dir on <code class="docutils literal notranslate"><span class="pre">backend</span></code> and
+<code class="docutils literal notranslate"><span class="pre">cli</span></code>). With the tools profile it also appends
+<a class="extlink-repo reference external" href="https://github.com/orbingol/aitos/blob/main/docker-compose.worktree-lint.yml">docker-compose.worktree-lint.yml</a>. Dev, test, and production
+commands leave the tools file off.</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nv">COMPOSE_PROFILES</span><span class="o">=</span>tools<span class="w"> </span>scripts/container.sh<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>lint
 <span class="nv">COMPOSE_PROFILES</span><span class="o">=</span>tools<span class="w"> </span>scripts/container.sh<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>cli<span class="w"> </span>analyze<span class="w"> </span>my_cv.docx<span class="w"> </span>job_desc.txt
 <span class="nv">COMPOSE_PROFILES</span><span class="o">=</span>init<span class="w"> </span>scripts/container.sh<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>ollama-init
@@ -458,8 +465,9 @@ See <a class="reference internal" href="database.html"><span class="doc">Databas
 </section>
 <section id="profiles">
 <h2>Profiles<a class="headerlink" href="#profiles" title="Link to this heading">¶</a></h2>
-<p><code class="docutils literal notranslate"><span class="pre">lint</span></code> and <code class="docutils literal notranslate"><span class="pre">cli</span></code> are profile <code class="docutils literal notranslate"><span class="pre">tools</span></code>. <code class="docutils literal notranslate"><span class="pre">ollama-init</span></code> is profile
-<code class="docutils literal notranslate"><span class="pre">init</span></code>. A plain <code class="docutils literal notranslate"><span class="pre">up</span></code> does not start them.</p>
+<p><code class="docutils literal notranslate"><span class="pre">lint</span></code> (in <a class="extlink-repo reference external" href="https://github.com/orbingol/aitos/blob/main/docker-compose.tools.yml">docker-compose.tools.yml</a>) and <code class="docutils literal notranslate"><span class="pre">cli</span></code> are profile
+<code class="docutils literal notranslate"><span class="pre">tools</span></code>. <code class="docutils literal notranslate"><span class="pre">ollama-init</span></code> is profile <code class="docutils literal notranslate"><span class="pre">init</span></code>. A plain <code class="docutils literal notranslate"><span class="pre">up</span></code> does not
+start them.</p>
 <p><code class="docutils literal notranslate"><span class="pre">ollama-init</span></code> pulls each name in <code class="docutils literal notranslate"><span class="pre">OLLAMA_INIT_MODELS</span></code>. When that variable
 is empty, the service pulls <code class="docutils literal notranslate"><span class="pre">gemma4:31b</span></code>. Models land in the <code class="docutils literal notranslate"><span class="pre">ollama</span></code>
 volume (<code class="docutils literal notranslate"><span class="pre">OLLAMA_MODELS_PATH</span></code>, default <code class="docutils literal notranslate"><span class="pre">ollama_data</span></code>).</p>
@@ -573,7 +581,7 @@ the poe tasks that set <code class="docutils literal notranslate"><span class="p
       
     </aside>
   </div>
-</div><script src="../_static/documentation_options.js?v=70954486"></script>
+</div><script src="../_static/documentation_options.js?v=5a71a832"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/scripts/furo.js?v=46bd48cc"></script>

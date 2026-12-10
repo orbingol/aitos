@@ -6,7 +6,7 @@
 <link rel="index" title="Index" href="../genindex.html"><link rel="search" title="Search" href="../search.html"><link rel="next" title="Linting" href="linting.html"><link rel="prev" title="Git worktrees" href="worktrees.html">
 
     <!-- Generated with Sphinx 9.2.0 and Furo 2025.12.19 -->
-        <title>Testing - AiToS 2.0.3.dev13+gee26e4753</title>
+        <title>Testing - AiToS 2.0.3.dev14+g010323c64</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=d111a655" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
@@ -163,7 +163,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="../index.html"><div class="brand">AiToS 2.0.3.dev13+gee26e4753</div></a>
+      <a href="../index.html"><div class="brand">AiToS 2.0.3.dev14+g010323c64</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -184,7 +184,7 @@
       
       <div class="sidebar-sticky"><a class="sidebar-brand" href="../index.html">
   
-  <span class="sidebar-brand-text">AiToS 2.0.3.dev13+gee26e4753</span>
+  <span class="sidebar-brand-text">AiToS 2.0.3.dev14+g010323c64</span>
   
 </a><form class="sidebar-search-container" method="get" action="../search.html" role="search">
   <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
@@ -290,18 +290,43 @@ that group.</p>
 <section id="from-source">
 <h2>From source<a class="headerlink" href="#from-source" title="Link to this heading">¶</a></h2>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>uv<span class="w"> </span>run<span class="w"> </span>poe<span class="w"> </span><span class="nb">test</span>
+uv<span class="w"> </span>run<span class="w"> </span>poe<span class="w"> </span>test-cov
 uv<span class="w"> </span>run<span class="w"> </span>poe<span class="w"> </span>test-coverage
 uv<span class="w"> </span>run<span class="w"> </span>poe<span class="w"> </span>test-integration
+uv<span class="w"> </span>run<span class="w"> </span>poe<span class="w"> </span>test-contract
+uv<span class="w"> </span>run<span class="w"> </span>poe<span class="w"> </span>test-cli
+uv<span class="w"> </span>run<span class="w"> </span>poe<span class="w"> </span>test-system
+uv<span class="w"> </span>run<span class="w"> </span>poe<span class="w"> </span>test-live
 uv<span class="w"> </span>run<span class="w"> </span>poe<span class="w"> </span>test-stack
 </pre></div>
 </div>
-<p><code class="docutils literal notranslate"><span class="pre">test</span></code> is <code class="docutils literal notranslate"><span class="pre">pytest</span> <span class="pre">-m</span> <span class="pre">&quot;not</span> <span class="pre">integration&quot;</span></code>. <code class="docutils literal notranslate"><span class="pre">test-coverage</span></code> adds
-<code class="docutils literal notranslate"><span class="pre">--cov=aitos</span> <span class="pre">--cov-report=term-missing</span></code>. <code class="docutils literal notranslate"><span class="pre">test-integration</span></code> is
-<code class="docutils literal notranslate"><span class="pre">pytest</span> <span class="pre">-m</span> <span class="pre">integration</span></code>. <code class="docutils literal notranslate"><span class="pre">test-stack</span></code> is <code class="docutils literal notranslate"><span class="pre">scripts/run-tests.sh</span></code>.</p>
-<p>Markers are strict. <code class="docutils literal notranslate"><span class="pre">unit</span></code> tests need no Tika or Ollama. <code class="docutils literal notranslate"><span class="pre">integration</span></code>
-tests call the Tika and Ollama URLs from the environment. On the host those
-defaults are <code class="docutils literal notranslate"><span class="pre">http://localhost:9998</span></code> and <code class="docutils literal notranslate"><span class="pre">http://localhost:11434</span></code>, so you
-start the dev stack before <code class="docutils literal notranslate"><span class="pre">uv</span> <span class="pre">run</span> <span class="pre">poe</span> <span class="pre">test-integration</span></code>.</p>
+<p><code class="docutils literal notranslate"><span class="pre">test</span></code> is <code class="docutils literal notranslate"><span class="pre">pytest</span> <span class="pre">-m</span> <span class="pre">&quot;not</span> <span class="pre">integration&quot;</span></code>. Prefer <code class="docutils literal notranslate"><span class="pre">test-cov</span></code> for the gated
+unit suite: it excludes <code class="docutils literal notranslate"><span class="pre">integration</span></code>, <code class="docutils literal notranslate"><span class="pre">contract</span></code>, <code class="docutils literal notranslate"><span class="pre">cli_subprocess</span></code>,
+<code class="docutils literal notranslate"><span class="pre">system</span></code>, and <code class="docutils literal notranslate"><span class="pre">live</span></code>, writes coverage, and runs
+<a class="extlink-repo reference external" href="https://github.com/orbingol/aitos/blob/main/scripts/check_coverage_floors.py">scripts/check_coverage_floors.py</a>. <code class="docutils literal notranslate"><span class="pre">test-coverage</span></code> is the older
+<code class="docutils literal notranslate"><span class="pre">not</span> <span class="pre">integration</span></code> coverage run without package floors. <code class="docutils literal notranslate"><span class="pre">test-integration</span></code>
+is <code class="docutils literal notranslate"><span class="pre">pytest</span> <span class="pre">-m</span> <span class="pre">integration</span></code>. <code class="docutils literal notranslate"><span class="pre">test-contract</span></code> runs Schemathesis
+(<code class="docutils literal notranslate"><span class="pre">SCHEMATHESIS_PROFILE</span></code> defaults to <code class="docutils literal notranslate"><span class="pre">pr</span></code>). <code class="docutils literal notranslate"><span class="pre">test-cli</span></code> runs CLI unit
+tests and any CLI subprocess tests. <code class="docutils literal notranslate"><span class="pre">test-system</span></code> runs the <code class="docutils literal notranslate"><span class="pre">system</span></code>
+marker and exits 0 when none are collected. <code class="docutils literal notranslate"><span class="pre">test-live</span></code> needs
+<code class="docutils literal notranslate"><span class="pre">pytest</span> <span class="pre">--live</span> <span class="pre">-m</span> <span class="pre">live</span></code> against a real Ollama. <code class="docutils literal notranslate"><span class="pre">test-stack</span></code> is
+<code class="docutils literal notranslate"><span class="pre">scripts/run-tests.sh</span></code>.</p>
+<section id="markers">
+<h3>Markers<a class="headerlink" href="#markers" title="Link to this heading">¶</a></h3>
+<p>Markers are strict (<code class="docutils literal notranslate"><span class="pre">--strict-markers</span></code>):</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">unit</span></code> — no Tika or Ollama required</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">integration</span></code> — calls the Tika and Ollama URLs from the environment</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">contract</span></code> — OpenAPI schema and Schemathesis checks</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">cli_subprocess</span></code> — runs the <code class="docutils literal notranslate"><span class="pre">aitos</span></code> executable</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">system</span></code> — crosses the CLI, the API, and the database
+(<code class="docutils literal notranslate"><span class="pre">tests/system/</span></code>; collect with <code class="docutils literal notranslate"><span class="pre">poe</span> <span class="pre">test-system</span></code>)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">live</span></code> — calls a real Ollama; collected only with <code class="docutils literal notranslate"><span class="pre">--live</span></code></p></li>
+</ul>
+<p>On the host the integration defaults are <code class="docutils literal notranslate"><span class="pre">http://localhost:9998</span></code> and
+<code class="docutils literal notranslate"><span class="pre">http://localhost:11434</span></code>, so start the dev stack before
+<code class="docutils literal notranslate"><span class="pre">uv</span> <span class="pre">run</span> <span class="pre">poe</span> <span class="pre">test-integration</span></code>.</p>
+</section>
 </section>
 <section id="in-a-container">
 <h2>In a container<a class="headerlink" href="#in-a-container" title="Link to this heading">¶</a></h2>
@@ -311,21 +336,29 @@ gateway, and respx. <code class="docutils literal notranslate"><span class="pre"
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nv">COMPOSE_FILE</span><span class="o">=</span>docker-compose.yml:docker-compose.dev.yml<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>scripts/container.sh<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>--no-deps<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>-e<span class="w"> </span><span class="nv">AITOS_SKIP_TIKA_WAIT</span><span class="o">=</span><span class="m">1</span><span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>backend<span class="w"> </span>uv<span class="w"> </span>run<span class="w"> </span>pytest<span class="w"> </span>-m<span class="w"> </span><span class="s2">"not integration"</span>
+<span class="w">  </span>backend<span class="w"> </span>uv<span class="w"> </span>run<span class="w"> </span>pytest<span class="w"> </span>-n<span class="w"> </span>auto<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-m<span class="w"> </span><span class="s2">"not integration and not contract and not cli_subprocess and not system and not live"</span>
 </pre></div>
 </div>
-<p>Coverage uses the same shape:</p>
+<p>Coverage uses the same marker as <code class="docutils literal notranslate"><span class="pre">poe</span> <span class="pre">test-cov</span></code> and the <code class="docutils literal notranslate"><span class="pre">backend-unit</span></code> CI
+job:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nv">COMPOSE_FILE</span><span class="o">=</span>docker-compose.yml:docker-compose.dev.yml<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>scripts/container.sh<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>--no-deps<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>-e<span class="w"> </span><span class="nv">AITOS_SKIP_TIKA_WAIT</span><span class="o">=</span><span class="m">1</span><span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>backend<span class="w"> </span>uv<span class="w"> </span>run<span class="w"> </span>pytest<span class="w"> </span>-m<span class="w"> </span><span class="s2">"not integration"</span><span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>--cov<span class="o">=</span>aitos<span class="w"> </span>--cov-report<span class="o">=</span>term-missing
+<span class="w">  </span>backend<span class="w"> </span>uv<span class="w"> </span>run<span class="w"> </span>pytest<span class="w"> </span>-n<span class="w"> </span>auto<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-m<span class="w"> </span><span class="s2">"not integration and not contract and not cli_subprocess and not system and not live"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--cov<span class="o">=</span>aitos<span class="w"> </span>--cov-report<span class="o">=</span>term-missing<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--cov-report<span class="o">=</span>json:/tmp/aitos-unit-coverage.json
+</pre></div>
+</div>
+<p>Then enforce the package floors (on the host or in the same container):</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>scripts/check_coverage_floors.py<span class="w"> </span>/tmp/aitos-unit-coverage.json
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">tests/unit/test_import_boundaries.py</span></code> runs with the unit tests. It imports
 the service and gateway modules and checks that FastAPI, SQLAlchemy, Alembic,
 and Starlette stay out of <code class="docutils literal notranslate"><span class="pre">sys.modules</span></code>. CLI tests under <code class="docutils literal notranslate"><span class="pre">tests/unit/cli/</span></code>
-run here too. They write the resume and job text from <code class="docutils literal notranslate"><span class="pre">tests/cli_texts.py</span></code>
+run here too. They write the resume and job text from <code class="docutils literal notranslate"><span class="pre">tests/_fixtures/texts.py</span></code>
 into a temporary directory. <code class="docutils literal notranslate"><span class="pre">*.txt</span></code> is gitignored, so those strings are not
 stored as files.</p>
 <p>Against a dev stack that is already up, integration tests use the URLs Compose
@@ -336,6 +369,31 @@ injected (<code class="docutils literal notranslate"><span class="pre">http://ti
 </pre></div>
 </div>
 </section>
+<section id="coverage-gates">
+<h2>Coverage gates<a class="headerlink" href="#coverage-gates" title="Link to this heading">¶</a></h2>
+<p>Backend (gated unit suite, branch coverage on):</p>
+<ul class="simple">
+<li><p>Overall <code class="docutils literal notranslate"><span class="pre">fail_under</span> <span class="pre">=</span> <span class="pre">87</span></code> in <code class="docutils literal notranslate"><span class="pre">[tool.coverage.report]</span></code> (Phase 0 baseline
+was 87.83%; Phase 2 keeps 87 rather than lowering to 85, and adds package
+floors). Enforced by coverage.py during <code class="docutils literal notranslate"><span class="pre">pytest</span> <span class="pre">--cov</span></code> and again in the
+CI <code class="docutils literal notranslate"><span class="pre">coverage-report</span></code> job.</p></li>
+<li><p>Package floors in <code class="docutils literal notranslate"><span class="pre">[tool.aitos.coverage.package_floors]</span></code>, enforced by
+<a class="extlink-repo reference external" href="https://github.com/orbingol/aitos/blob/main/scripts/check_coverage_floors.py">scripts/check_coverage_floors.py</a>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">aitos.services</span></code>, <code class="docutils literal notranslate"><span class="pre">aitos.gateways</span></code>, <code class="docutils literal notranslate"><span class="pre">aitos.cli</span></code> → 90%</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">aitos.api</span></code> → 85%</p></li>
+</ul>
+</li>
+<li><p><code class="docutils literal notranslate"><span class="pre">src/aitos/api/schemas/generated.py</span></code> stays omitted from the coverage run.</p></li>
+</ul>
+<p>Frontend (Vitest via <code class="docutils literal notranslate"><span class="pre">npm</span> <span class="pre">run</span> <span class="pre">test:coverage</span></code>):</p>
+<ul class="simple">
+<li><p>85% lines and 80% branches on <code class="docutils literal notranslate"><span class="pre">apps/web/src/lib</span></code> and
+<code class="docutils literal notranslate"><span class="pre">apps/web/src/routes</span></code></p></li>
+<li><p>Excludes <code class="docutils literal notranslate"><span class="pre">apps/web/src/lib/components/ui</span></code> and
+<code class="docutils literal notranslate"><span class="pre">apps/web/src/lib/api/schema.d.ts</span></code></p></li>
+</ul>
+</section>
 <section id="full-stack">
 <h2>Full stack<a class="headerlink" href="#full-stack" title="Link to this heading">¶</a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">scripts/run-tests.sh</span></code> is the agent form of <code class="docutils literal notranslate"><span class="pre">uv</span> <span class="pre">run</span> <span class="pre">poe</span> <span class="pre">test-stack</span></code>. The
@@ -345,7 +403,15 @@ name is <code class="docutils literal notranslate"><span class="pre">aitos-test-
 ports, so the script waits with <code class="docutils literal notranslate"><span class="pre">scripts/container.sh</span> <span class="pre">exec</span></code> inside the
 backend, the mock Ollama, and the frontend. Host ports 3000, 3001, and
 11434 stay free for a dev stack. See <a class="reference internal" href="worktrees.html"><span class="doc">Git worktrees</span></a>.</p>
+<p><code class="docutils literal notranslate"><span class="pre">AITOS_SUITES</span></code> selects which suites run. It is a comma-separated list with
+no spaces. The default is
+<code class="docutils literal notranslate"><span class="pre">backend,cli,frontend,integration,e2e,system</span></code>. CI often
+passes a single suite (<code class="docutils literal notranslate"><span class="pre">cli</span></code>, <code class="docutils literal notranslate"><span class="pre">integration</span></code>, <code class="docutils literal notranslate"><span class="pre">e2e</span></code>, or <code class="docutils literal notranslate"><span class="pre">system</span></code>).
+<code class="docutils literal notranslate"><span class="pre">PLAYWRIGHT_SHARD</span></code>, when set, must look like <code class="docutils literal notranslate"><span class="pre">1/3</span></code>.
+Set <code class="docutils literal notranslate"><span class="pre">AITOS_SKIP_PRODUCTION_SMOKE=1</span></code> to run system parity without the
+isolated production smoke project.</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>scripts/run-tests.sh
+<span class="nv">AITOS_SUITES</span><span class="o">=</span>backend,frontend<span class="w"> </span>scripts/run-tests.sh
 </pre></div>
 </div>
 <p>It layers <code class="docutils literal notranslate"><span class="pre">docker-compose.test.yml</span></code> on the dev set as project <code class="docutils literal notranslate"><span class="pre">aitos-test</span></code>
@@ -361,19 +427,22 @@ script confirms the key is absent from <code class="docutils literal notranslate
 the backend logs, and the container environment. The key file is removed
 on the way out. <a class="extlink-repo reference external" href="https://github.com/orbingol/aitos/blob/main/docker-compose.config.yml">docker-compose.config.yml</a> keeps a real key
 commented, so a dev or production <code class="docutils literal notranslate"><span class="pre">up</span></code> does not require one.</p>
-<p>The script waits for the backend, the mocks, and the frontend, then runs:</p>
+<p>Enabled suites then run:</p>
 <ul class="simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">uv</span> <span class="pre">run</span> <span class="pre">pytest</span> <span class="pre">--cov=aitos</span></code> in the backend, with no marker filter.
-Integration tests call the mock. One analyzes with provider
-<code class="docutils literal notranslate"><span class="pre">openai-compatible</span></code> and model <code class="docutils literal notranslate"><span class="pre">mock-compat</span></code> when
-<code class="docutils literal notranslate"><span class="pre">OPENAI_COMPAT_URL</span></code> is set, and skips that case on the dev stack,
-where the variable is empty. Unit tests keep their in-process fakes.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">npm</span> <span class="pre">run</span> <span class="pre">test:coverage</span></code> in the frontend</p></li>
-<li><p>Playwright in the <code class="docutils literal notranslate"><span class="pre">e2e</span></code> service (profile <code class="docutils literal notranslate"><span class="pre">e2e</span></code>)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">backend</span></code> — gated unit marker with <code class="docutils literal notranslate"><span class="pre">--cov=aitos</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">cli</span></code> — CLI subprocess tests inside the backend container (when present)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">frontend</span></code> — <code class="docutils literal notranslate"><span class="pre">npm</span> <span class="pre">run</span> <span class="pre">test:coverage</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">integration</span></code> — <code class="docutils literal notranslate"><span class="pre">pytest</span> <span class="pre">-m</span> <span class="pre">integration</span></code> against the mocks</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">e2e</span></code> — Playwright in the <code class="docutils literal notranslate"><span class="pre">e2e</span></code> service (profile <code class="docutils literal notranslate"><span class="pre">e2e</span></code>)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">system</span></code> — CLI/API/DB parity against the test stack, then production
+smoke on project <code class="docutils literal notranslate"><span class="pre">aitos-smoke</span></code> (<code class="docutils literal notranslate"><span class="pre">aitos-smoke-&lt;name&gt;</span></code> in a worktree)
+with <code class="docutils literal notranslate"><span class="pre">docker-compose.yml:docker-compose.test.yml</span></code> (mocks, no host ports)</p></li>
 </ul>
-<p>On the way out it runs <code class="docutils literal notranslate"><span class="pre">down</span> <span class="pre">-v</span></code> for <code class="docutils literal notranslate"><span class="pre">aitos-test</span></code> only
+<p>Run system tests alone with <code class="docutils literal notranslate"><span class="pre">AITOS_SUITES=system</span> <span class="pre">scripts/run-tests.sh</span></code> or
+<code class="docutils literal notranslate"><span class="pre">uv</span> <span class="pre">run</span> <span class="pre">poe</span> <span class="pre">test-system</span></code> when the stack is already up.</p>
+<p>On the way out the script runs <code class="docutils literal notranslate"><span class="pre">down</span> <span class="pre">-v</span></code> for <code class="docutils literal notranslate"><span class="pre">aitos-test</span></code> only
 (<code class="docutils literal notranslate"><span class="pre">aitos-test-&lt;name&gt;</span></code> in a worktree). The dev project’s
-volumes stay. Coverage XML is copied to <code class="docutils literal notranslate"><span class="pre">artifacts/coverage</span></code>. The frontend
+volumes stay. Coverage data is copied to <code class="docutils literal notranslate"><span class="pre">artifacts/coverage</span></code>. The frontend
 HTML report is copied to <code class="docutils literal notranslate"><span class="pre">artifacts/frontend</span></code>. A failed browser run leaves
 traces in <code class="docutils literal notranslate"><span class="pre">artifacts/e2e</span></code>.</p>
 <div class="admonition warning">
@@ -406,7 +475,7 @@ already.</p>
 <span class="w">  </span>scripts/container.sh<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>--no-deps<span class="w"> </span>frontend<span class="w"> </span>npm<span class="w"> </span>run<span class="w"> </span>test:coverage
 </pre></div>
 </div>
-<p><code class="docutils literal notranslate"><span class="pre">test:coverage</span></code> requires 80% lines and 70% branches on <code class="docutils literal notranslate"><span class="pre">apps/web/src/lib</span></code>
+<p><code class="docutils literal notranslate"><span class="pre">test:coverage</span></code> requires 85% lines and 80% branches on <code class="docutils literal notranslate"><span class="pre">apps/web/src/lib</span></code>
 and <code class="docutils literal notranslate"><span class="pre">apps/web/src/routes</span></code>. It excludes <code class="docutils literal notranslate"><span class="pre">apps/web/src/lib/components/ui</span></code>
 and <code class="docutils literal notranslate"><span class="pre">apps/web/src/lib/api/schema.d.ts</span></code>.</p>
 </section>
@@ -436,6 +505,8 @@ image is separate from <code class="docutils literal notranslate"><span class="p
 <dt><a class="reference internal" href="docker.html"><span class="doc">Containers</span></a></dt><dd><p>Why the test project is <code class="docutils literal notranslate"><span class="pre">aitos-test</span></code>.</p>
 </dd>
 <dt><a class="reference internal" href="api-contract.html"><span class="doc">API contract</span></a></dt><dd><p>The spec and contract tests you run after a contract edit.</p>
+</dd>
+<dt><a class="reference internal" href="uv-and-poe.html"><span class="doc">uv and poe</span></a></dt><dd><p>Poe task names for the test suites.</p>
 </dd>
 </dl>
 </div>
@@ -498,8 +569,12 @@ image is separate from <code class="docutils literal notranslate"><span class="p
           <div class="toc-tree">
             <ul>
 <li><a class="reference internal" href="#">Testing</a><ul>
-<li><a class="reference internal" href="#from-source">From source</a></li>
+<li><a class="reference internal" href="#from-source">From source</a><ul>
+<li><a class="reference internal" href="#markers">Markers</a></li>
+</ul>
+</li>
 <li><a class="reference internal" href="#in-a-container">In a container</a></li>
+<li><a class="reference internal" href="#coverage-gates">Coverage gates</a></li>
 <li><a class="reference internal" href="#full-stack">Full stack</a></li>
 <li><a class="reference internal" href="#frontend">Frontend</a></li>
 <li><a class="reference internal" href="#python-matrix">Python matrix</a></li>
@@ -514,7 +589,7 @@ image is separate from <code class="docutils literal notranslate"><span class="p
       
     </aside>
   </div>
-</div><script src="../_static/documentation_options.js?v=70954486"></script>
+</div><script src="../_static/documentation_options.js?v=5a71a832"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/scripts/furo.js?v=46bd48cc"></script>

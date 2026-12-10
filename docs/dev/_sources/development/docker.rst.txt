@@ -64,7 +64,14 @@ selects the files for both runtimes.
 ``ps``, ``stop``, ``down``, ``exec``, ``cp``, ``config``, ``build``, and
 ``runtime``.
 
-Profiles omit ``COMPOSE_FILE``. They read ``docker-compose.yml``.
+Profiles omit ``COMPOSE_FILE``. ``cli`` and ``ollama-init`` are in
+``docker-compose.yml``. When ``COMPOSE_PROFILES`` contains ``tools``,
+``scripts/container.sh`` appends :repo:`docker-compose.tools.yml`, which
+holds the ``lint`` service. A linked worktree always appends
+:repo:`docker-compose.worktree.yml` (git common dir on ``backend`` and
+``cli``). With the tools profile it also appends
+:repo:`docker-compose.worktree-lint.yml`. Dev, test, and production
+commands leave the tools file off.
 
 .. code-block:: bash
 
@@ -174,8 +181,9 @@ See :doc:`database`.
 Profiles
 --------
 
-``lint`` and ``cli`` are profile ``tools``. ``ollama-init`` is profile
-``init``. A plain ``up`` does not start them.
+``lint`` (in :repo:`docker-compose.tools.yml`) and ``cli`` are profile
+``tools``. ``ollama-init`` is profile ``init``. A plain ``up`` does not
+start them.
 
 ``ollama-init`` pulls each name in ``OLLAMA_INIT_MODELS``. When that variable
 is empty, the service pulls ``gemma4:31b``. Models land in the ``ollama``
