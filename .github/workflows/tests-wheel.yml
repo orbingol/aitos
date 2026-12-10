@@ -11,11 +11,17 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-26.04
+    timeout-minutes: 40
     strategy:
       fail-fast: false
       matrix:
         python: ["3.12", "3.13", "3.14", "3.15"]
     steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
       - name: Download the wheel
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
@@ -55,3 +61,55 @@ jobs:
               ;;
           esac
           EOF
+
+      # tests/live is opt-in (--live) and is not collected here.
+      - name: Start mock Ollama, mock OpenAI, and Tika
+        env:
+          PYTHON_VERSION: ${{ matrix.python }}
+        run: |
+          set -eu
+          version="${PYTHON_VERSION}"
+          export COMPOSE_PROJECT_NAME="aitos-wheel-cli-${version//./}"
+          export COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml:docker-compose.test.yml
+          mkdir -p .secrets
+          umask 077
+          printf '%s\n' "aitos-wheel-placeholder" > .secrets/ci_openai_compat_api_key
+          chmod 600 .secrets/ci_openai_compat_api_key
+          scripts/container.sh up --build --wait tika ollama mock-openai
+
+      - name: Run the subprocess suite against the wheel
+        env:
+          PYTHON_VERSION: ${{ matrix.python }}
+        run: |
+          set -eu
+          version="${PYTHON_VERSION}"
+          export COMPOSE_PROJECT_NAME="aitos-wheel-cli-${version//./}"
+          network="${COMPOSE_PROJECT_NAME}_default"
+          wheel_name="$(basename dist/aitos-*.whl)"
+          # python3.15 is not published as ghcr.io/astral-sh/uv:python3.15-*.
+          # Match the smoke step: install uv into python:${version}-slim.
+          docker run --rm \
+            --network "$network" \
+            --volume "$PWD:/src:ro" \
+            --workdir /src \
+            --env AITOS_CLI_SUBPROCESS=binary \
+            --env AITOS_SKIP_TIKA_WAIT=1 \
+            --env OLLAMA_URL=http://ollama:11434 \
+            --env TIKA_URL=http://tika:9998 \
+            --env OPENAI_COMPAT_URL=http://mock-openai:8000 \
+            --env HOME=/tmp \
+            --env PYTHONDONTWRITEBYTECODE=1 \
+            "python:${version}-slim" \
+            sh -c "pip install --no-cache-dir uv && uv pip install --system --break-system-packages --no-cache \"/src/dist/${wheel_name}[server]\" pytest pytest-asyncio respx && pytest tests/cli_subprocess -m cli_subprocess -p no:cacheprovider -q --tb=short"
+
+      - name: Stop the mock stack
+        if: always()
+        env:
+          PYTHON_VERSION: ${{ matrix.python }}
+        run: |
+          set -eu
+          version="${PYTHON_VERSION}"
+          export COMPOSE_PROJECT_NAME="aitos-wheel-cli-${version//./}"
+          export COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml:docker-compose.test.yml
+          scripts/container.sh down -v
+          rm -f .secrets/ci_openai_compat_api_key

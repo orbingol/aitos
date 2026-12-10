@@ -2,6 +2,7 @@
 
 import builtins
 import re
+import sqlite3
 from pathlib import Path
 
 import pytest
@@ -145,6 +146,36 @@ def test_serve_refuses_a_missing_database(monkeypatch: pytest.MonkeyPatch, tmp_p
     assert f"Database does not exist at {database}" in result.stderr
     assert "aitos db create" in result.stderr
     assert database.exists() is False
+
+
+def test_serve_without_the_database_package_exits_with_the_install_message(monkeypatch: pytest.MonkeyPatch) -> None:
+    real_import = builtins.__import__
+
+    def blocked(name: str, *args: object, **kwargs: object) -> object:
+        if name == "aitos.cli.database":
+            raise ModuleNotFoundError(name)
+        return real_import(name, *args, **kwargs)
+
+    monkeypatch.setattr(builtins, "__import__", blocked)
+
+    result = _run("serve")
+
+    assert result.exit_code == 1
+    assert result.stderr.strip() == _INSTALL
+
+
+def test_serve_refuses_an_outdated_schema(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    _ready(monkeypatch, tmp_path)
+    database = tmp_path / "aitos.db"
+    with sqlite3.connect(database) as connection:
+        connection.execute("update alembic_version set version_num = '0001_initial'")
+
+    result = _run("serve")
+
+    assert result.exit_code == 1
+    assert "is at 0001_initial" in result.stderr
+    assert "aitos db upgrade" in result.stderr
+    assert "0002_report_provider" in result.stderr
 
 
 def test_serve_help() -> None:

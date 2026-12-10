@@ -55,4 +55,25 @@ describe('compareBy', () => {
 		expect(byDate({ when: early }, { when: same })).toBe(0);
 		expect(byDateDesc({ when: early }, { when: same })).toBe(0);
 	});
+
+	it('treats NaN, mixed types, and unusable dates as ties', () => {
+		const byNumber = compareBy<{ n: number }>('n');
+		expect(byNumber({ n: Number.NaN }, { n: 1 })).toBe(0);
+		expect(byNumber({ n: 1 }, { n: Number.NaN })).toBe(0);
+		expect(byNumber({ n: Number.NaN }, { n: Number.NaN })).toBe(0);
+
+		const byValue = compareBy<{ value: unknown }>('value');
+		expect(byValue({ value: 2 }, { value: '2' })).toBe(0);
+		expect(byValue({ value: '2020-01-01' }, { value: 1 })).toBe(0);
+
+		const invalid = new Date(Number.NaN);
+		const valid = new Date('2020-01-01T00:00:00.000Z');
+		const byDate = compareBy<{ when: Date }>('when');
+		expect(byDate({ when: invalid }, { when: valid })).toBe(0);
+		expect(byDate({ when: valid }, { when: invalid })).toBe(0);
+
+		const byText = compareBy<{ at: string }>('at');
+		expect(byText({ at: '2020-01-01 00:00:00Z' }, { at: '2020-01-01T00:00:00Z' })).toBe(0);
+		expect(byText({ at: '2020-01-01T00:00+00:00' }, { at: '2020-01-01T01:00+01:00' })).toBe(0);
+	});
 });

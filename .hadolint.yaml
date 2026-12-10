@@ -1,0 +1,5 @@
+# Hadolint configuration for the Dockerfiles under docker/.
+# warning: info and style are printed and do not fail the run.
+# Add an ignore only when the Dockerfile cannot change, and write the reason
+# on the line above the rule id.
+failure-threshold: warning

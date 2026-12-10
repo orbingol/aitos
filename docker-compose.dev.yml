@@ -12,6 +12,7 @@ services:
       - ./alembic.ini:/app/alembic.ini
       - ./src/aitos/contracts/openapi.yaml:/app/contracts/openapi.yaml
       - ./tests:/app/tests
+      - ./.git:/app/.git:ro
       - backend_venv:/app/.venv
     environment:
       AITOS_ENV: dev

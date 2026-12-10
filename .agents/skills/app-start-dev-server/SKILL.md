@@ -24,7 +24,8 @@ That set publishes the backend on 3000, the Vite frontend on 3001, the docs serv
 Commands that start the dev stack, including `docs`, keep that prefix.
 Production is `COMPOSE_FILE=docker-compose.yml` and publishes only port 8080.
 `scripts/run-tests.sh` layers `docker-compose.test.yml` on the dev set as project `aitos-test`.
-`lint`, `cli`, and `ollama-init` may omit `COMPOSE_FILE` when they use the production image.
+`cli` and `ollama-init` may omit `COMPOSE_FILE` when they use the production image.
+`COMPOSE_PROFILES=tools` appends `docker-compose.tools.yml`, which holds `lint`.
 The `cli` service is behind the `tools` profile. A normal `up` does not start it. See `app-start-cli-services`.
 The frontend waits until the backend healthcheck passes.
 The frontend service has its own healthcheck on port 3001.

@@ -1,6 +1,7 @@
 # Loaded by scripts/container.sh and scripts/run-tests.sh. Not an executable.
 # aitos_worktree_env <root> exports unset keys from <root>/.env.worktree.
-# In a linked worktree it appends docker-compose.worktree.yml.
+# aitos_compose_append adds one file to COMPOSE_FILE when it is not already listed.
+# In a linked worktree, aitos_worktree_env appends docker-compose.worktree.yml.
 
 # Read KEY=VALUE lines. Export a key only when it is unset. Never eval values.
 aitos_worktree_load_file() {
@@ -18,15 +19,24 @@ aitos_worktree_load_file() {
   done < "$file"
 }
 
-aitos_worktree_append_compose() {
+# Append <file> to COMPOSE_FILE when that name is not already listed.
+aitos_compose_append() {
+  local file="$1"
   local compose="${COMPOSE_FILE:-docker-compose.yml}"
   case ":${compose}:" in
-    *:docker-compose.worktree.yml:*) ;;
+    *:"${file}":*) ;;
     *)
-      COMPOSE_FILE="${compose}:docker-compose.worktree.yml"
+      COMPOSE_FILE="${compose}:${file}"
       export COMPOSE_FILE
       ;;
   esac
+}
+
+# Append the worktree file in a linked worktree. lint in that file is profile
+# tools and only supplies a volume, so commands that omit the tools file still
+# resolve.
+aitos_worktree_append_compose() {
+  aitos_compose_append "docker-compose.worktree.yml"
 }
 
 # Return 0 on the main checkout and on an initialized linked worktree.

@@ -177,6 +177,50 @@ describe('report load', () => {
 			providerLabel: 'ollama'
 		});
 	});
+
+	it('rejects a missing report id', async () => {
+		const depends = vi.fn();
+		await expect(load({ fetch: vi.fn(), depends, params: {} })).rejects.toThrow(
+			'Missing report id'
+		);
+		await expect(load({ fetch: vi.fn(), depends, params: { id: '' } })).rejects.toThrow(
+			'Missing report id'
+		);
+		expect(getReport).not.toHaveBeenCalled();
+	});
+
+	it('rejects when the report cannot be loaded', async () => {
+		vi.mocked(getReport).mockRejectedValue(new ApiError(404, 'Report not found'));
+		await expect(
+			load({ fetch: vi.fn(), depends: vi.fn(), params: { id: 'missing' } })
+		).rejects.toMatchObject({
+			status: 404,
+			body: { status: 404, message: 'Report not found' }
+		});
+	});
+
+	it('keeps the provider id when that provider is not listed', async () => {
+		vi.mocked(getReport).mockResolvedValue(report({ provider: 'other' }));
+		vi.mocked(listProviders).mockResolvedValue({ providers: [ollamaProvider()] });
+		await expect(
+			load({ fetch: vi.fn(), depends: vi.fn(), params: { id: 'report-1' } })
+		).resolves.toMatchObject({ remote: false, providerLabel: 'other' });
+		expect(listProviderModels).not.toHaveBeenCalled();
+	});
+
+	it('stays local when the model list fails or the model is absent', async () => {
+		vi.mocked(getReport).mockResolvedValue(report());
+		vi.mocked(listProviders).mockResolvedValue({ providers: [ollamaProvider()] });
+		vi.mocked(listProviderModels).mockRejectedValue(new ApiError(500, 'models down'));
+		await expect(
+			load({ fetch: vi.fn(), depends: vi.fn(), params: { id: 'report-1' } })
+		).resolves.toMatchObject({ remote: false, providerLabel: 'Ollama' });
+
+		vi.mocked(listProviderModels).mockResolvedValue({ models: [{ name: 'other', remote: true }] });
+		await expect(
+			load({ fetch: vi.fn(), depends: vi.fn(), params: { id: 'report-1' } })
+		).resolves.toMatchObject({ remote: false, providerLabel: 'Ollama' });
+	});
 });
 
 describe('Report page', () => {
@@ -306,5 +350,21 @@ describe('Report page', () => {
 			expect(toast.error).toHaveBeenCalledWith('Database is locked');
 		});
 		expect(goto).not.toHaveBeenCalled();
+	});
+
+	it('toasts a fallback when reanalysis or deletion fails for another reason', async () => {
+		vi.mocked(submitReanalyze).mockRejectedValue(new Error('offline'));
+		await renderReport(report());
+		await fireEvent.click(screen.getByRole('button', { name: 'Reanalyze' }));
+		await vi.waitFor(() => {
+			expect(toast.error).toHaveBeenCalledWith('Reanalysis failed');
+		});
+
+		vi.mocked(deleteReport).mockRejectedValue(new Error('offline'));
+		await fireEvent.click(screen.getByRole('button', { name: 'Delete report' }));
+		await fireEvent.click(await screen.findByRole('button', { name: 'Delete' }));
+		await vi.waitFor(() => {
+			expect(toast.error).toHaveBeenCalledWith('Could not delete the report');
+		});
 	});
 });

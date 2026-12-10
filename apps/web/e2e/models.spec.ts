@@ -1,9 +1,10 @@
 import { expect, test } from '@playwright/test';
-import { gotoSection, openApp } from './helpers';
+import { AppPage } from './pages/app';
 
 test('lists models for Ollama and the OpenAI-compatible provider', async ({ page }) => {
-	await openApp(page);
-	await gotoSection(page, 'Manage AI Models');
+	const app = new AppPage(page);
+	await app.open();
+	await app.gotoSection('Manage AI Models');
 
 	const ollama = page.getByRole('region', { name: 'Ollama' });
 	await expect(ollama.getByRole('heading', { name: 'gemma3:latest', exact: true })).toBeVisible();

@@ -54,7 +54,8 @@ RUN chmod +x /docker-entrypoint.sh \
     && mkdir -p /app/.data \
     && chown -R app:app /app
 
-USER app
+# Numeric ids. The name "app" is created above with uid 1000 and gid 1000.
+USER 1000:1000
 EXPOSE 3000
 ENTRYPOINT ["/docker-entrypoint.sh"]
 CMD ["uv", "run", "--no-default-groups", "aitos", "serve", "--host", "0.0.0.0", "--port", "3000"]

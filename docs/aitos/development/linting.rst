@@ -18,8 +18,10 @@ Pre-commit
 
    COMPOSE_PROFILES=tools scripts/container.sh run --rm lint
 
-You leave ``COMPOSE_FILE`` unset. The ``lint`` service is profile ``tools``
-on ``docker-compose.yml``, and a normal ``up`` does not start it. The image
+You leave ``COMPOSE_FILE`` unset. ``scripts/container.sh`` appends
+:repo:`docker-compose.tools.yml` when ``COMPOSE_PROFILES`` contains ``tools``.
+The ``lint`` service is profile ``tools`` in that file, and a normal ``up``
+does not start it. The image
 mounts the repository at ``/app`` and runs ``uvx pre-commit run --all-files``.
 
 .. important::
@@ -38,6 +40,9 @@ The hooks in ``.pre-commit-config.yaml`` are:
 - ruff check ``--fix`` and ruff format on ``src/``, ``tests/``, and ``migrations/``
 - ``docker compose config``, which skips inside the lint image because that
   image has no Docker CLI (GitHub Actions runs it)
+- hadolint and shellcheck through ``scripts/pre-commit-docker-lint.sh``, which
+  skips inside the lint image because that image has no container CLI
+  (GitHub Actions fails the hook when the CLI is missing)
 - ESLint for ``apps/web`` through ``scripts/pre-commit-eslint.sh``
 - zizmor, offline, failing at medium severity and medium confidence or higher
 - zizmor again, with the pedantic persona, on
@@ -51,6 +56,32 @@ revision matches the ``ruff`` version locked for the ``dev`` group.
 :repo:`.github/workflows/pre-commit.yml` runs ``uvx pre-commit run --all-files``
 on ``ubuntu-26.04``, with Node.js 26 and uv. That is the CI form of the same
 hooks.
+
+Dockerfiles and shell scripts
+-----------------------------
+
+hadolint and shellcheck are profile ``tools`` in
+:repo:`docker-compose.tools.yml`. Each image is pinned by digest. The tag is
+a comment on the service. The repository is mounted read-only at ``/work``.
+
+.. code-block:: bash
+
+   COMPOSE_PROFILES=tools scripts/container.sh run --rm hadolint
+
+.. code-block:: bash
+
+   COMPOSE_PROFILES=tools scripts/container.sh run --rm shellcheck
+
+hadolint reads :repo:`.hadolint.yaml`. Its failure threshold is warning, so
+info and style do not fail the run. Put every ignore in that file with a
+reason. shellcheck stays on its default severity. ``-P SCRIPTDIR -x`` follows
+``source=`` directives that sit next to the script, which is how
+``scripts/lib/worktree-env.sh`` is included.
+
+hadolint checks ``docker/Dockerfile.backend``, ``docker/Dockerfile.docs``,
+``docker/Dockerfile.lint``, and ``docker/Dockerfile.web``. shellcheck checks
+``docker/backend/docker-entrypoint.sh`` and ``scripts/*.sh``. A second run
+should be clean.
 
 Ruff and the ``D`` rules
 ------------------------
@@ -131,7 +162,7 @@ image. You use Docker or Apple ``container``:
 
    docker run --rm -v "$PWD:/repo" -w /repo rhysd/actionlint:1.7.12
 
-The workflows are :repo:`.github/workflows/tests-webapp.yml`,
+The workflows are :repo:`.github/workflows/tests-app.yml`,
 :repo:`.github/workflows/build-package.yml`,
 :repo:`.github/workflows/tests-wheel.yml`,
 :repo:`.github/workflows/pre-commit.yml`,

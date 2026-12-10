@@ -555,4 +555,37 @@ describe('models page', () => {
 		expect(screen.getByRole('heading', { name: 'gemma4:e4b' })).toBeTruthy();
 		expect(invalidate).not.toHaveBeenCalled();
 	});
+
+	it('shows an empty state when no providers are configured', () => {
+		renderPage({ sections: [] });
+		expect(screen.getByRole('heading', { name: 'No providers configured' })).toBeTruthy();
+	});
+
+	it('toasts the fallback when a pull or delete fails without an API message', async () => {
+		pullModel.mockResolvedValueOnce({ success: false, message: '', status: 'error' });
+		renderPage();
+		await setModelName('gemma4:e4b');
+		await fireEvent.click(installButton());
+		await vi.waitFor(() => {
+			expect(toastError).toHaveBeenCalledWith('The model could not be installed.');
+		});
+
+		cleanup();
+		pullModel.mockRejectedValueOnce(new Error(''));
+		renderPage();
+		await setModelName('gemma4:e4b');
+		await fireEvent.click(installButton());
+		await vi.waitFor(() => {
+			expect(toastError).toHaveBeenCalledWith('Something went wrong.');
+		});
+
+		cleanup();
+		deleteModel.mockRejectedValueOnce('offline');
+		renderPage({ models: [installedModel('gemma4:e4b')] });
+		await fireEvent.click(screen.getByRole('button', { name: 'Delete gemma4:e4b' }));
+		await fireEvent.click(screen.getByRole('button', { name: (name) => name === 'Delete' }));
+		await vi.waitFor(() => {
+			expect(toastError).toHaveBeenCalledWith('Something went wrong.');
+		});
+	});
 });

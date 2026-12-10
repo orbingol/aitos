@@ -211,4 +211,115 @@ describe('job description list page', () => {
 		expect(toast.success).toHaveBeenCalledWith('Deleted Platform Engineer');
 		expect(invalidate).toHaveBeenCalledWith('app:jds');
 	});
+
+	it('shows a placeholder preview and an unparseable created time', () => {
+		render(Page, {
+			props: {
+				params: {},
+				data: {
+					jds: [{ ...jds[0], preview: '   ', createdAt: 'not-a-date' }]
+				}
+			}
+		});
+
+		const link = screen.getByRole('link', { name: /Platform Engineer/ });
+		expect(link.textContent).toContain('No preview available');
+		expect(link.textContent).toContain('not-a-date');
+	});
+
+	it('cancels creation and ignores an empty submit', async () => {
+		render(Page, { props: { params: {}, data: { jds: [] } } });
+		await fireEvent.click(screen.getByRole('button', { name: 'Create New JD' }));
+		const dialog = await screen.findByRole('dialog');
+		await fireEvent.input(within(dialog).getByLabelText('Job title'), {
+			target: { value: 'Engineer' }
+		});
+		await fireEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }));
+		await vi.waitFor(() => {
+			expect(screen.queryByRole('dialog')).toBeNull();
+		});
+		expect(createJD).not.toHaveBeenCalled();
+
+		await fireEvent.click(screen.getByRole('button', { name: 'Create New JD' }));
+		const reopened = await screen.findByRole('dialog');
+		expect((within(reopened).getByLabelText('Job title') as HTMLInputElement).value).toBe('');
+		const form = reopened.querySelector('form');
+		expect(form).toBeTruthy();
+		await fireEvent.submit(form as HTMLFormElement);
+		expect(createJD).not.toHaveBeenCalled();
+	});
+
+	it('shows Creating and toasts a non-API failure', async () => {
+		let release: (value: { id: string }) => void = () => {};
+		createJD.mockImplementation(
+			() =>
+				new Promise((resolve) => {
+					release = resolve;
+				})
+		);
+		render(Page, { props: { params: {}, data: { jds: [] } } });
+		await fireEvent.click(screen.getByRole('button', { name: 'Create New JD' }));
+		const dialog = await screen.findByRole('dialog');
+		await fireEvent.input(within(dialog).getByLabelText('Job title'), {
+			target: { value: 'Engineer' }
+		});
+		await fireEvent.input(within(dialog).getByLabelText('Job description'), {
+			target: { value: 'Build things' }
+		});
+		const pending = fireEvent.click(within(dialog).getByRole('button', { name: 'Create JD' }));
+		expect(await within(dialog).findByText('Creating')).toBeTruthy();
+		await fireEvent.submit(dialog.querySelector('form') as HTMLFormElement);
+		expect(createJD).toHaveBeenCalledTimes(1);
+
+		release({ id: 'jd-9' });
+		await pending;
+		await vi.waitFor(() => {
+			expect(screen.queryByRole('dialog')).toBeNull();
+		});
+
+		cleanup();
+		createJD.mockRejectedValue(new Error('offline'));
+		render(Page, { props: { params: {}, data: { jds: [] } } });
+		await fireEvent.click(screen.getByRole('button', { name: 'Create New JD' }));
+		const failed = await screen.findByRole('dialog');
+		await fireEvent.input(within(failed).getByLabelText('Job title'), {
+			target: { value: 'Engineer' }
+		});
+		await fireEvent.input(within(failed).getByLabelText('Job description'), {
+			target: { value: 'Build things' }
+		});
+		await fireEvent.click(within(failed).getByRole('button', { name: 'Create JD' }));
+		await vi.waitFor(() => {
+			expect(toast.error).toHaveBeenCalledWith('Could not create job description');
+		});
+	});
+
+	it('toasts when delete fails and names a blank title by id', async () => {
+		deleteJD.mockRejectedValueOnce(new Error('offline'));
+		render(Page, { props: { params: {}, data: { jds } } });
+		await fireEvent.click(screen.getByRole('button', { name: 'Delete JD abcdef12...' }));
+		await fireEvent.click(await screen.findByRole('button', { name: 'Delete' }));
+		await vi.waitFor(() => {
+			expect(toast.error).toHaveBeenCalledWith('Could not delete job description');
+		});
+
+		cleanup();
+		deleteJD.mockResolvedValue({ ok: true });
+		render(Page, { props: { params: {}, data: { jds } } });
+		await fireEvent.click(screen.getByRole('button', { name: 'Delete JD abcdef12...' }));
+		await fireEvent.click(await screen.findByRole('button', { name: 'Delete' }));
+		await vi.waitFor(() => {
+			expect(toast.success).toHaveBeenCalledWith('Deleted JD abcdef12...');
+		});
+	});
+
+	it('does not apply a search after the page is gone', async () => {
+		const view = render(Page, { props: { params: {}, data: { jds } } });
+		vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+		await fireEvent.input(screen.getByLabelText('Search job descriptions'), {
+			target: { value: 'missing' }
+		});
+		view.unmount();
+		await vi.advanceTimersByTimeAsync(200);
+	});
 });

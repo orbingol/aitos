@@ -12,10 +12,11 @@ import respx
 from pypdf import PdfWriter
 from typer.testing import CliRunner
 
-from aitos.cli.app import app
+from aitos.cli.app import _write_output, app
 from aitos.gateways.tika import TikaClient
-from tests.cli_texts import write_text_pair
-from tests.pdf_fixture import build_resume_pdf
+from aitos.services.errors import AitosError
+from tests._fixtures.pdf import build_resume_pdf
+from tests._fixtures.texts import write_text_pair
 
 pytestmark = pytest.mark.unit
 
@@ -411,6 +412,16 @@ def test_11b_analyzer_empty_extracted_job_description(cli_env: CliHarness) -> No
     assert result.stderr.strip() == "Job description extraction failed: Resulting file is empty"
 
 
+def test_11d_analyzer_failed_resume_pdf_extraction(cli_env: CliHarness) -> None:
+    resume = cli_env.work / "resume_extract_fail.pdf"
+    resume.write_bytes(b"not a pdf")
+
+    result = _run("analyze", str(resume), str(cli_env.job))
+
+    assert result.exit_code == 1
+    assert result.stderr.strip() == "Extraction failed: PDF extraction failed"
+
+
 def test_11c_analyzer_failed_job_description_pdf_extraction(cli_env: CliHarness) -> None:
     job = cli_env.work / "job_extract_fail.pdf"
     job.write_bytes(b"not a pdf")
@@ -453,6 +464,60 @@ def test_14_analyzer_writes_the_report_in_the_working_directory(cli_env: CliHarn
     assert len(reports) == 1
     assert "status" in reports[0].read_text(encoding="utf-8")
     assert f"Output saved to: {reports[0]}" in result.stdout
+
+
+def test_14c_analyzer_reports_a_write_failure(cli_env: CliHarness) -> None:
+    destination = cli_env.work / "missing-dir" / "score.txt"
+
+    result = _run("analyze", "--output", str(destination), str(cli_env.resume), str(cli_env.job))
+
+    assert result.exit_code == 1
+    assert f"Could not write {destination}" in result.stderr
+    assert destination.exists() is False
+
+
+def test_write_output_adds_a_missing_newline(tmp_path: Path) -> None:
+    destination = tmp_path / "report.txt"
+
+    _write_output(destination, "plain")
+    assert destination.read_text(encoding="utf-8") == "plain\n"
+
+    _write_output(destination, "plain\n")
+    assert destination.read_text(encoding="utf-8") == "plain\n"
+
+    with pytest.raises(AitosError, match="Could not write"):
+        _write_output(tmp_path / "missing" / "report.txt", "plain")
+
+
+def test_analyze_tolerates_clients_without_aclose(cli_env: CliHarness, monkeypatch: pytest.MonkeyPatch) -> None:
+    class BareGateway:
+        def __init__(self) -> None:
+            self.generated: list[tuple[str, str]] = []
+
+        async def generate(self, model: str, prompt: str) -> str:
+            self.generated.append((model, prompt))
+            return _MODEL_RESPONSE
+
+    class BareTika:
+        def __init__(self, base_url: str, timeout_ms: int) -> None:
+            self.base_url = base_url
+            self.timeout_ms = timeout_ms
+
+        async def healthy(self) -> bool:
+            return False
+
+        async def extract_text(self, _data: bytes) -> str:
+            raise AssertionError("Tika should not be called")
+
+    gateway = BareGateway()
+    monkeypatch.setattr("aitos.cli.app.build_ollama", lambda _base_url: gateway)
+    monkeypatch.setattr("aitos.cli.app.build_tika_client", BareTika)
+
+    result = _run("analyze", str(cli_env.resume), str(cli_env.job))
+
+    assert result.exit_code == 0
+    assert gateway.generated
+    assert "status" in result.stdout
 
 
 def test_14b_analyzer_output_flag_replaces_the_default_path(cli_env: CliHarness) -> None:

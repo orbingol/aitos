@@ -1,0 +1,821 @@
+name: Test Application
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - 'tests/**'
+      - 'contracts/openapi.yaml'
+      - 'alembic.ini'
+      - 'pyproject.toml'
+      - 'uv.lock'
+      - 'src/aitos/prompts/**'
+      - 'apps/web/**'
+      - 'docker/**'
+      - 'docker-compose.yml'
+      - 'docker-compose.dev.yml'
+      - 'docker-compose.test.yml'
+      - 'docker-compose.tools.yml'
+      - 'docker-compose.worktree.yml'
+      - 'docker-compose.worktree-lint.yml'
+      - 'scripts/run-tests.sh'
+      - 'scripts/container.sh'
+      - 'scripts/check_coverage_floors.py'
+      - '.github/workflows/tests-app.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - 'tests/**'
+      - 'contracts/openapi.yaml'
+      - 'alembic.ini'
+      - 'pyproject.toml'
+      - 'uv.lock'
+      - 'src/aitos/prompts/**'
+      - 'apps/web/**'
+      - 'docker/**'
+      - 'docker-compose.yml'
+      - 'docker-compose.dev.yml'
+      - 'docker-compose.test.yml'
+      - 'docker-compose.tools.yml'
+      - 'docker-compose.worktree.yml'
+      - 'docker-compose.worktree-lint.yml'
+      - 'scripts/run-tests.sh'
+      - 'scripts/container.sh'
+      - 'scripts/check_coverage_floors.py'
+      - '.github/workflows/tests-app.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: test-app-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  api-contract:
+    runs-on: ubuntu-26.04
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - name: Build the backend dev image
+        run: |
+          tag="$(git describe --tags --abbrev=0 2>/dev/null || true)"
+          tag="${tag#v}"
+          docker buildx build \
+            --file docker/Dockerfile.backend \
+            --target dev \
+            --tag aitos-backend:dev \
+            --build-arg "SETUPTOOLS_SCM_PRETEND_VERSION=${tag:-1.0.0}" \
+            --load \
+            --cache-from type=gha,scope=backend-dev \
+            --cache-to type=gha,scope=backend-dev,mode=max \
+            .
+
+      - name: Regenerate models and compare
+        run: |
+          docker run --rm --entrypoint uv \
+            -v "$PWD/src/aitos/contracts/openapi.yaml:/app/contracts/openapi.yaml" \
+            -v "$PWD/src:/app/src" \
+            -w /app \
+            aitos-backend:dev \
+            run datamodel-codegen
+          git diff --exit-code src/aitos/api/schemas/generated.py
+
+      - name: Run the spec and contract tests
+        run: |
+          docker run --rm --entrypoint uv \
+            -e DATABASE_URL=sqlite+aiosqlite:////tmp/contract.db \
+            -v "$PWD/src:/app/src" \
+            -v "$PWD/tests:/app/tests" \
+            -v "$PWD/src/aitos/contracts/openapi.yaml:/app/contracts/openapi.yaml" \
+            -w /app \
+            aitos-backend:dev \
+            run pytest tests/unit/test_openapi_spec.py tests/unit/test_openapi_contract.py
+
+  backend-unit:
+    runs-on: ubuntu-26.04
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - name: Build the backend dev image
+        run: |
+          tag="$(git describe --tags --abbrev=0 2>/dev/null || true)"
+          tag="${tag#v}"
+          docker buildx build \
+            --file docker/Dockerfile.backend \
+            --target dev \
+            --tag aitos-backend:dev \
+            --build-arg "SETUPTOOLS_SCM_PRETEND_VERSION=${tag:-1.0.0}" \
+            --load \
+            --cache-from type=gha,scope=backend-dev \
+            --cache-to type=gha,scope=backend-dev,mode=max \
+            .
+
+      - name: Run unit tests
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts/backend-unit
+          # Same marker as UNIT_MARKER in scripts/run-tests.sh and the test-cov task.
+          docker compose -f docker-compose.yml -f docker-compose.dev.yml run --rm --no-deps \
+            -e AITOS_SKIP_TIKA_WAIT=1 \
+            -e COVERAGE_FILE=/artifacts/unit.coverage \
+            -v "$PWD/artifacts/backend-unit:/artifacts" \
+            backend \
+            uv run pytest -n auto \
+              -m "not integration and not contract and not cli_subprocess and not system and not live" \
+              --cov=aitos \
+              --cov-report=term-missing \
+              --cov-report=xml:/artifacts/coverage.xml \
+              --cov-report=json:/artifacts/coverage.json \
+              --junitxml=/artifacts/junit.xml
+
+      - name: Enforce package coverage floors
+        run: |
+          set -euo pipefail
+          python3 scripts/check_coverage_floors.py artifacts/backend-unit/coverage.json
+
+      - name: Upload unit coverage
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: coverage-backend-unit
+          path: artifacts/backend-unit
+          if-no-files-found: warn
+
+  contract:
+    runs-on: ubuntu-26.04
+    env:
+      # Pull requests use the capped profile. Push to main and workflow_dispatch use full.
+      SCHEMATHESIS_PROFILE: ${{ github.event_name == 'pull_request' && 'pr' || 'full' }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - name: Build the backend dev image
+        run: |
+          tag="$(git describe --tags --abbrev=0 2>/dev/null || true)"
+          tag="${tag#v}"
+          docker buildx build \
+            --file docker/Dockerfile.backend \
+            --target dev \
+            --tag aitos-backend:dev \
+            --build-arg "SETUPTOOLS_SCM_PRETEND_VERSION=${tag:-1.0.0}" \
+            --load \
+            --cache-from type=gha,scope=backend-dev \
+            --cache-to type=gha,scope=backend-dev,mode=max \
+            .
+
+      - name: Print the Schemathesis profile and seed
+        run: |
+          set -euo pipefail
+          if [[ "${SCHEMATHESIS_PROFILE}" == "full" ]]; then
+            seed="$(od -An -N4 -tu4 /dev/urandom | tr -d '[:space:]')"
+          else
+            seed="derandomized"
+          fi
+          echo "SCHEMATHESIS_SEED=${seed}" >> "$GITHUB_ENV"
+          printf '%s\n' "SCHEMATHESIS_PROFILE=${SCHEMATHESIS_PROFILE}" "SCHEMATHESIS_SEED=${seed}"
+          echo "::notice title=Schemathesis::profile=${SCHEMATHESIS_PROFILE} seed=${seed}"
+          {
+            echo "### Schemathesis"
+            echo ""
+            echo "- Profile: \`${SCHEMATHESIS_PROFILE}\`"
+            echo "- Seed: \`${seed}\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Run contract tests
+        # A full-profile failure on main is reported and does not fail the workflow.
+        continue-on-error: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts/contract
+          printf '%s\n' "SCHEMATHESIS_PROFILE=${SCHEMATHESIS_PROFILE}" "SCHEMATHESIS_SEED=${SCHEMATHESIS_SEED}"
+          set +e
+          docker compose -f docker-compose.yml -f docker-compose.dev.yml run --rm --no-deps \
+            -e AITOS_SKIP_TIKA_WAIT=1 \
+            -e SCHEMATHESIS_PROFILE \
+            -e SCHEMATHESIS_SEED \
+            -e HYPOTHESIS_STORAGE_DIRECTORY=/tmp/hypothesis \
+            -v "$PWD/artifacts/contract:/artifacts" \
+            backend \
+            sh -c 'mkdir -p /tmp/hypothesis && exec uv run pytest -m contract -ra --tb=short --junitxml=/artifacts/junit.xml'
+          status=$?
+          set -e
+          printf '%s\n' "SCHEMATHESIS_PROFILE=${SCHEMATHESIS_PROFILE}" "SCHEMATHESIS_SEED=${SCHEMATHESIS_SEED}"
+          if [[ "$status" -eq 5 ]]; then
+            echo "No contract tests collected."
+            exit 0
+          fi
+          exit "$status"
+
+      - name: Upload contract JUnit
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: junit-contract
+          path: artifacts/contract/junit.xml
+          if-no-files-found: warn
+
+  cli-subprocess:
+    runs-on: ubuntu-26.04
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Detect CLI subprocess tests
+        id: detect
+        run: |
+          set -euo pipefail
+          present=false
+          found=""
+          if [[ -d tests/cli_subprocess ]]; then
+            found="$(find tests/cli_subprocess -type f \( -name 'test_*.py' -o -name '*_test.py' \) -print -quit)"
+          fi
+          if [[ -n "$found" ]]; then
+            present=true
+          fi
+          echo "present=${present}" >> "$GITHUB_OUTPUT"
+          printf '%s\n' "CLI subprocess tests present: ${present}"
+
+      - name: Set up Docker Buildx
+        if: steps.detect.outputs.present == 'true'
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - name: Run CLI subprocess tests
+        if: steps.detect.outputs.present == 'true'
+        env:
+          AITOS_SUITES: cli
+        run: ./scripts/run-tests.sh
+
+      - name: Stage CLI artifacts
+        if: always()
+        env:
+          CLI_PRESENT: ${{ steps.detect.outputs.present }}
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts/cli-subprocess
+          printf '%s\n' "${CLI_PRESENT}" > artifacts/cli-subprocess/status.txt
+          if [[ -f artifacts/coverage/cli.coverage ]]; then
+            cp artifacts/coverage/cli.coverage artifacts/cli-subprocess/cli.coverage
+          fi
+          if [[ -f artifacts/junit/cli.xml ]]; then
+            cp artifacts/junit/cli.xml artifacts/cli-subprocess/junit.xml
+          fi
+
+      - name: Upload CLI subprocess artifacts
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: coverage-cli-subprocess
+          path: artifacts/cli-subprocess
+          if-no-files-found: warn
+
+  frontend:
+    runs-on: ubuntu-26.04
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - name: Build the frontend dev image
+        run: |
+          docker buildx build \
+            --file docker/Dockerfile.web \
+            --target dev \
+            --tag aitos-frontend:dev \
+            --load \
+            --cache-from type=gha,scope=frontend-dev \
+            --cache-to type=gha,scope=frontend-dev,mode=max \
+            .
+
+      - name: Check, lint, format, and cover
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts/frontend
+          docker run --rm \
+            --volume "$PWD/apps/web:/app" \
+            --volume /app/node_modules \
+            --volume "$PWD/artifacts/frontend:/artifacts" \
+            --workdir /app \
+            aitos-frontend:dev \
+            sh -c 'if [ ! -x node_modules/.bin/eslint ]; then npm ci; fi && npm run check && npm run lint && npm run format:check && npm run build && npm run test:coverage -- --reporter=default --reporter=junit --outputFile.junit=/artifacts/junit.xml'
+
+      - name: Check generated API types
+        run: |
+          docker run --rm \
+            --volume "$PWD:/repo" \
+            --workdir /repo/apps/web \
+            aitos-frontend:dev \
+            sh -c 'if [ ! -d node_modules ]; then npm ci; fi && npm run gen:api'
+          git diff --exit-code apps/web/src/lib/api/schema.d.ts
+
+      - name: Stage frontend coverage
+        if: always()
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts/frontend
+          printf '%s\n' frontend > artifacts/frontend/status.txt
+          if [[ -d apps/web/coverage ]]; then
+            rm -rf artifacts/frontend/coverage
+            cp -R apps/web/coverage artifacts/frontend/coverage
+          fi
+
+      - name: Upload frontend coverage
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: coverage-frontend
+          path: artifacts/frontend
+          if-no-files-found: warn
+
+  e2e:
+    runs-on: ubuntu-26.04
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
+    env:
+      AITOS_SUITES: e2e
+      PLAYWRIGHT_SHARD: ${{ matrix.shard }}/3
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - name: Prepare the shard directory
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts/e2e
+          printf '%s\n' "$PLAYWRIGHT_SHARD" > artifacts/e2e/shard.txt
+
+      - name: Run Playwright
+        run: ./scripts/run-tests.sh
+
+      - name: Upload Playwright traces
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: playwright-shard-${{ matrix.shard }}
+          path: artifacts/e2e
+          if-no-files-found: warn
+
+  integration:
+    runs-on: ubuntu-26.04
+    env:
+      AITOS_SUITES: integration
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - name: Run integration tests
+        run: ./scripts/run-tests.sh
+
+      - name: Stage integration artifacts
+        if: always()
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts/integration-report
+          printf '%s\n' integration > artifacts/integration-report/status.txt
+          if [[ -f artifacts/coverage/integration.coverage ]]; then
+            cp artifacts/coverage/integration.coverage artifacts/integration-report/integration.coverage
+          fi
+          if [[ -f artifacts/junit/integration.xml ]]; then
+            cp artifacts/junit/integration.xml artifacts/integration-report/junit.xml
+          fi
+
+      - name: Upload integration coverage
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: coverage-integration
+          path: artifacts/integration-report
+          if-no-files-found: warn
+
+  # Runtime image checks stay parallel. coverage-report does not wait on them.
+  backend-image:
+    runs-on: ubuntu-26.04
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Build the runtime image
+        run: |
+          tag="$(git describe --tags --abbrev=0 2>/dev/null || true)"
+          tag="${tag#v}"
+          docker build \
+            --file docker/Dockerfile.backend \
+            --target runtime \
+            --tag aitos-backend:runtime \
+            --build-arg "SETUPTOOLS_SCM_PRETEND_VERSION=${tag:-1.0.0}" \
+            .
+
+  frontend-image:
+    runs-on: ubuntu-26.04
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Build the frontend runtime image
+        run: |
+          docker build \
+            --file docker/Dockerfile.web \
+            --target runtime \
+            --tag aitos-frontend:runtime \
+            .
+
+      - name: Start the runtime image
+        run: |
+          docker run --detach \
+            --name aitos-frontend-runtime \
+            --publish 8080:8080 \
+            --add-host backend:127.0.0.1 \
+            --add-host docs:127.0.0.1 \
+            --env BACKEND_URL=http://backend:3000 \
+            --env DOCS_URL=http://docs:3002 \
+            aitos-frontend:runtime
+
+      - name: Check health and a deep link
+        run: |
+          ready=0
+          attempt=0
+          while [[ "$attempt" -lt 30 ]]; do
+            if curl --fail --silent --show-error http://127.0.0.1:8080/healthz >/dev/null; then
+              ready=1
+              break
+            fi
+            attempt=$((attempt + 1))
+            sleep 1
+          done
+          if [[ "$ready" -ne 1 ]]; then
+            echo "Frontend runtime did not become ready" >&2
+            docker logs aitos-frontend-runtime >&2 || true
+            exit 1
+          fi
+          page="$(curl --fail --silent --show-error --location http://127.0.0.1:8080/reports/x)"
+          grep -qi '<html' <<<"$page"
+
+      - name: Stop the runtime image
+        if: always()
+        run: docker rm --force aitos-frontend-runtime
+
+  coverage-report:
+    needs:
+      - api-contract
+      - backend-unit
+      - contract
+      - cli-subprocess
+      - frontend
+      - e2e
+      - integration
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-26.04
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Download unit coverage
+        continue-on-error: true
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: coverage-backend-unit
+          path: artifacts/incoming/unit
+
+      - name: Download CLI subprocess coverage
+        continue-on-error: true
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: coverage-cli-subprocess
+          path: artifacts/incoming/cli
+
+      - name: Download integration coverage
+        continue-on-error: true
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: coverage-integration
+          path: artifacts/incoming/integration
+
+      - name: Download frontend coverage
+        continue-on-error: true
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: coverage-frontend
+          path: artifacts/incoming/frontend
+
+      - name: Download contract JUnit
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        continue-on-error: true
+        with:
+          name: junit-contract
+          path: artifacts/incoming/contract
+
+      - name: Download Playwright shards
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        continue-on-error: true
+        with:
+          pattern: playwright-shard-*
+          path: artifacts/incoming/playwright
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - name: Build the backend dev image
+        run: |
+          tag="$(git describe --tags --abbrev=0 2>/dev/null || true)"
+          tag="${tag#v}"
+          docker buildx build \
+            --file docker/Dockerfile.backend \
+            --target dev \
+            --tag aitos-backend:dev \
+            --build-arg "SETUPTOOLS_SCM_PRETEND_VERSION=${tag:-1.0.0}" \
+            --load \
+            --cache-from type=gha,scope=backend-dev \
+            --cache-to type=gha,scope=backend-dev,mode=max \
+            .
+
+      - name: Combine coverage data
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts/coverage-report
+          copy_named() {
+            local name=$1
+            local root=$2
+            local found=""
+            if [[ -d "$root" ]]; then
+              found="$(find "$root" -type f -name "$name" -print -quit)"
+            fi
+            if [[ -n "$found" ]]; then
+              cp "$found" "artifacts/coverage-report/${name}"
+            fi
+          }
+          copy_named unit.coverage artifacts/incoming/unit
+          copy_named cli.coverage artifacts/incoming/cli
+          copy_named integration.coverage artifacts/incoming/integration
+          if [[ ! -f artifacts/coverage-report/unit.coverage ]]; then
+            echo "Python unit coverage data is missing."
+            exit 0
+          fi
+          cp artifacts/coverage-report/unit.coverage artifacts/coverage-report/unit.coverage.bak
+          set +e
+          docker run --rm --entrypoint uv \
+            -v "$PWD/pyproject.toml:/app/pyproject.toml:ro" \
+            -v "$PWD/artifacts/coverage-report:/data" \
+            -w /app \
+            aitos-backend:dev \
+            run --no-sync sh -c 'set -eu
+              coverage json --data-file=/data/unit.coverage -o /data/unit.json
+              extra=""
+              if [ -f /data/cli.coverage ]; then
+                extra="$extra /data/cli.coverage"
+              fi
+              if [ -f /data/integration.coverage ]; then
+                extra="$extra /data/integration.coverage"
+              fi
+              if [ -n "$extra" ]; then
+                export COVERAGE_FILE=/data/combined.coverage
+                # Paths have no spaces. combine merges the unit file with the others.
+                # shellcheck disable=SC2086
+                coverage combine --keep /data/unit.coverage $extra
+                coverage json --data-file=/data/combined.coverage -o /data/combined.json
+              fi'
+          docker_status=$?
+          set -e
+          if [[ ! -f artifacts/coverage-report/unit.coverage && -f artifacts/coverage-report/unit.coverage.bak ]]; then
+            cp artifacts/coverage-report/unit.coverage.bak artifacts/coverage-report/unit.coverage
+          fi
+          exit "$docker_status"
+
+      - name: Write the coverage summary
+        if: always()
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          root = Path("artifacts")
+          report_dir = root / "coverage-report"
+          summary_path = Path(os.environ["GITHUB_STEP_SUMMARY"])
+          lines = ["## Coverage", ""]
+
+          def percent(covered, total):
+              if total == 0:
+                  return "n/a"
+              return f"{(100.0 * covered / total):.1f}% ({covered}/{total})"
+
+          def fail_under():
+              for line in Path("pyproject.toml").read_text(encoding="utf-8").splitlines():
+                  stripped = line.strip()
+                  if stripped.startswith("fail_under"):
+                      return stripped.split("=", 1)[1].strip()
+              return "unknown"
+
+          def package_floors():
+              try:
+                  import tomllib
+              except ImportError:
+                  import tomli as tomllib  # type: ignore[no-redef]
+              data = tomllib.loads(Path("pyproject.toml").read_text(encoding="utf-8"))
+              return (
+                  data.get("tool", {})
+                  .get("aitos", {})
+                  .get("coverage", {})
+                  .get("package_floors", {})
+              )
+
+          def package_of(filename):
+              parts = Path(filename).parts
+              if "aitos" not in parts:
+                  return "other"
+              index = parts.index("aitos")
+              if index + 1 < len(parts) and not parts[index + 1].endswith(".py"):
+                  return f"aitos.{parts[index + 1]}"
+              return "aitos"
+
+          unit_json = report_dir / "unit.json"
+          if not unit_json.is_file():
+              lines.append("Python unit coverage data was not produced, so the fail_under gate cannot pass.")
+          else:
+              data = json.loads(unit_json.read_text(encoding="utf-8"))
+              buckets = {}
+              for filename, info in data.get("files", {}).items():
+                  summary = info.get("summary", {})
+                  bucket = buckets.setdefault(package_of(filename), [0, 0, 0, 0])
+                  bucket[0] += int(summary.get("num_statements", 0))
+                  bucket[1] += int(summary.get("covered_lines", 0))
+                  bucket[2] += int(summary.get("num_branches", 0))
+                  bucket[3] += int(summary.get("covered_branches", 0))
+              floors = package_floors()
+              lines.append(
+                  f"Python unit gate: fail_under {fail_under()} (branch coverage, unit data only)."
+              )
+              if floors:
+                  floor_bits = ", ".join(
+                      f"{name}>={value:g}%" for name, value in sorted(floors.items())
+                  )
+                  lines.append(
+                      f"Package floors (scripts/check_coverage_floors.py): {floor_bits}."
+                  )
+              lines.append("")
+              lines.append("| Package | Statements | Branches | Combined | Floor |")
+              lines.append("| --- | ---: | ---: | ---: | ---: |")
+              for package in sorted(buckets):
+                  statements, covered, branches, covered_branches = buckets[package]
+                  total = statements + branches
+                  if total == 0:
+                      combined = "n/a"
+                  else:
+                      combined = f"{(100.0 * (covered + covered_branches) / total):.1f}%"
+                  floor = floors.get(package)
+                  floor_cell = f"{floor:g}%" if floor is not None else "—"
+                  lines.append(
+                      f"| {package} | {percent(covered, statements)} | "
+                      f"{percent(covered_branches, branches)} | {combined} | {floor_cell} |"
+                  )
+              totals = data.get("totals", {})
+              shown = totals.get("percent_covered_display", totals.get("percent_covered", "unknown"))
+              lines.append("")
+              lines.append(f"Unit total reported by coverage.py: {shown}%.")
+
+          combined_json = report_dir / "combined.json"
+          if combined_json.is_file():
+              combined = json.loads(combined_json.read_text(encoding="utf-8"))
+              combined_totals = combined.get("totals", {})
+              shown = combined_totals.get(
+                  "percent_covered_display",
+                  combined_totals.get("percent_covered", "unknown"),
+              )
+              lines.append("")
+              lines.append(
+                  "Combined Python data (unit plus CLI subprocess and integration files) is not gated: "
+                  f"{shown}%."
+              )
+
+          frontend_json = None
+          frontend_root = root / "incoming" / "frontend"
+          if frontend_root.is_dir():
+              found = sorted(frontend_root.rglob("coverage-final.json"))
+              if found:
+                  frontend_json = found[0]
+          lines.append("")
+          if frontend_json is None:
+              lines.append("Frontend coverage artifact was not produced.")
+          else:
+              payload = json.loads(frontend_json.read_text(encoding="utf-8"))
+              statements = covered = branches = covered_branches = 0
+              for info in payload.values():
+                  if not isinstance(info, dict):
+                      continue
+                  statement_hits = info.get("s") or {}
+                  statements += len(statement_hits)
+                  covered += sum(1 for value in statement_hits.values() if value)
+                  for branch_hits in (info.get("b") or {}).values():
+                      branches += len(branch_hits)
+                      covered_branches += sum(1 for value in branch_hits if value)
+              lines.append("| Frontend | Statements | Branches |")
+              lines.append("| --- | ---: | ---: |")
+              lines.append(
+                  f"| apps/web | {percent(covered, statements)} | {percent(covered_branches, branches)} |"
+              )
+
+          text = "\n".join(lines) + "\n"
+          with summary_path.open("a", encoding="utf-8") as handle:
+              handle.write(text)
+          print(text)
+          PY
+
+      - name: Collect JUnit XML
+        if: always()
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts/outgoing/junit
+          if [[ -d artifacts/incoming ]]; then
+            while IFS= read -r file; do
+              relative="${file#artifacts/incoming/}"
+              safe="${relative//\//-}"
+              cp "$file" "artifacts/outgoing/junit/${safe}"
+            done < <(find artifacts/incoming -type f -name 'junit.xml' -print)
+          fi
+
+      - name: Upload JUnit XML
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: junit
+          path: artifacts/outgoing/junit
+          if-no-files-found: warn
+
+      - name: Upload Playwright traces
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: playwright-traces
+          path: artifacts/incoming/playwright
+          if-no-files-found: warn
+
+      - name: Enforce the Python unit coverage gate
+        run: |
+          set -euo pipefail
+          if [[ ! -f artifacts/coverage-report/unit.coverage ]]; then
+            echo "Python unit coverage data is missing, so fail_under was not enforced." >&2
+            exit 1
+          fi
+          docker run --rm --entrypoint uv \
+            -v "$PWD/pyproject.toml:/app/pyproject.toml:ro" \
+            -v "$PWD/artifacts/coverage-report/unit.coverage:/incoming/unit.coverage:ro" \
+            -w /app \
+            aitos-backend:dev \
+            run --no-sync coverage report --data-file=/incoming/unit.coverage
+
+      - name: Enforce package coverage floors
+        run: |
+          set -euo pipefail
+          if [[ -f artifacts/coverage-report/unit.json ]]; then
+            python3 scripts/check_coverage_floors.py artifacts/coverage-report/unit.json
+          elif [[ -f artifacts/incoming/unit/coverage.json ]]; then
+            python3 scripts/check_coverage_floors.py artifacts/incoming/unit/coverage.json
+          else
+            echo "Unit coverage JSON is missing, so package floors were not enforced." >&2
+            exit 1
+          fi

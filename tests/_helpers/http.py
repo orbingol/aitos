@@ -1,0 +1,13 @@
+"""HTTP paths on the AiToS API."""
+
+HEALTH = "/health"
+OPENAPI_JSON = "/api/openapi.json"
+OPENAPI_YAML = "/api/openapi.yaml"
+DOCS = "/api/docs"
+ANALYZE = "/api/analyze"
+CV = "/api/cv"
+JD = "/api/jd"
+REPORT = "/api/report"
+OLLAMA = "/api/ollama"
+PROVIDERS = "/api/providers"
+UPLOADS = "/uploads"

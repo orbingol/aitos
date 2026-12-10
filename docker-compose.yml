@@ -28,6 +28,7 @@ services:
       - backend_data:/app/.data
     environment:
       AITOS_ENV: prod
+      AITOS_SKIP_TIKA_WAIT: ${AITOS_SKIP_TIKA_WAIT:-}
       SETUPTOOLS_SCM_PRETEND_VERSION: ${SETUPTOOLS_SCM_PRETEND_VERSION:-1.0.0}
       DATABASE_URL: sqlite+aiosqlite:////app/.data/aitos.db
       UPLOADS_DIR: /app/.data/uploads
@@ -123,25 +124,6 @@ services:
       timeout: 5s
       retries: 20
 
-  # pre-commit. Kept behind the tools profile so `up` does not start it.
-  # COMPOSE_PROFILES=tools scripts/container.sh run --rm lint
-  lint:
-    profiles: [tools]
-    build:
-      context: .
-      dockerfile: docker/Dockerfile.lint
-    volumes:
-      - .:/app
-      - lint_precommit:/root/.cache/pre-commit
-      - lint_uv:/root/.cache/uv
-      - lint_web_node_modules:/app/apps/web/node_modules
-    command:
-      - sh
-      - -c
-      - |
-        git config --global --add safe.directory /app
-        uvx pre-commit run --all-files
-
   # aitos CLI. Kept behind the tools profile so `up` does not start it.
   cli:
     profiles: [tools]
@@ -159,6 +141,7 @@ services:
     environment:
       TIKA_URL: http://tika:9998
       OLLAMA_URL: ${AITOS_OLLAMA_URL:-http://ollama:11434}
+      AITOS_SKIP_TIKA_WAIT: ${AITOS_SKIP_TIKA_WAIT:-}
     depends_on:
       tika:
         condition: service_healthy
@@ -187,6 +170,3 @@ volumes:
   cli_data:
   ollama_data:
   backend_data:
-  lint_precommit:
-  lint_uv:
-  lint_web_node_modules:

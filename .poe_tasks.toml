@@ -115,6 +115,77 @@ cmd = "pytest -m integration"
 help = "Run the unit tests with coverage."
 cmd = "pytest -m \"not integration\" --cov=aitos --cov-report=term-missing"
 
+[tool.poe.tasks.test-cov]
+help = "Run the gated unit tests with coverage and package floors. Excludes integration, contract, CLI subprocess, system, and live."
+shell = """
+set -euo pipefail
+json_path="${TMPDIR:-/tmp}/aitos-unit-coverage.json"
+pytest -n auto \
+  -m "not integration and not contract and not cli_subprocess and not system and not live" \
+  --cov=aitos --cov-report=term-missing \
+  --cov-report="json:${json_path}"
+python scripts/check_coverage_floors.py "${json_path}"
+"""
+
+[tool.poe.tasks.test-contract]
+help = "Run Schemathesis contract tests. SCHEMATHESIS_PROFILE defaults to pr. full prints a seed. Exits 0 when none are collected."
+shell = """
+SCHEMATHESIS_PROFILE="${SCHEMATHESIS_PROFILE:-pr}"
+export SCHEMATHESIS_PROFILE
+HYPOTHESIS_STORAGE_DIRECTORY="${HYPOTHESIS_STORAGE_DIRECTORY:-${TMPDIR:-/tmp}/aitos-hypothesis}"
+mkdir -p "$HYPOTHESIS_STORAGE_DIRECTORY"
+export HYPOTHESIS_STORAGE_DIRECTORY
+if [ "$SCHEMATHESIS_PROFILE" = "full" ] && [ -z "${SCHEMATHESIS_SEED:-}" ]; then
+  SCHEMATHESIS_SEED=$(od -An -N4 -tu4 /dev/urandom | tr -d '[:space:]')
+  export SCHEMATHESIS_SEED
+fi
+if [ "$SCHEMATHESIS_PROFILE" = "full" ]; then
+  printf '%s\n' "SCHEMATHESIS_PROFILE=${SCHEMATHESIS_PROFILE}" "SCHEMATHESIS_SEED=${SCHEMATHESIS_SEED}"
+else
+  printf '%s\n' "SCHEMATHESIS_PROFILE=${SCHEMATHESIS_PROFILE}" "SCHEMATHESIS_SEED=derandomized"
+fi
+status=0
+pytest -m contract -ra || status=$?
+if [ "$status" -eq 5 ]; then
+  printf '%s\n' "No contract tests collected."
+  exit 0
+fi
+exit "$status"
+"""
+
+[tool.poe.tasks.test-cli]
+help = "Run CLI unit tests and CLI subprocess tests from the environment. Does not start Compose or the tools profile."
+shell = """
+found=""
+if [ -d tests/cli_subprocess ]; then
+  found=$(find tests/cli_subprocess -type f \\( -name 'test_*.py' -o -name '*_test.py' \\) -print -quit)
+fi
+status=0
+pytest -m "not integration" tests/unit/cli || status=$?
+if [ -n "$found" ]; then
+  pytest -m cli_subprocess tests/cli_subprocess || status=$?
+else
+  printf '%s\n' "No CLI subprocess tests; skipped."
+fi
+exit "$status"
+"""
+
+[tool.poe.tasks.test-system]
+help = "Run system tests (CLI, API, and database). Exits 0 when none are collected."
+shell = """
+status=0
+pytest -m system || status=$?
+if [ "$status" -eq 5 ]; then
+  printf '%s\n' "No system tests collected."
+  exit 0
+fi
+exit "$status"
+"""
+
+[tool.poe.tasks.test-live]
+help = "Run live tests against a real Ollama. Collected only with --live."
+cmd = "pytest --live -m live"
+
 [tool.poe.tasks.test-stack]
 help = "Run the containerized test stack, including Playwright."
 cmd = "bash scripts/run-tests.sh"

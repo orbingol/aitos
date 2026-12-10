@@ -1,22 +1,13 @@
-import { expect, test, type Page } from '@playwright/test';
-import { openApp } from './helpers';
-
-function isDark(page: Page): Promise<boolean> {
-	return page.evaluate(() => document.documentElement.classList.contains('dark'));
-}
+import { expect, test } from '@playwright/test';
+import { AppPage } from './pages/app';
 
 test('dark mode persists across reload', async ({ page }) => {
-	await openApp(page);
-	const toggle = page.getByRole('button', { name: 'Toggle color theme' });
-	await expect(toggle).toBeVisible();
-	await expect.poll(() => isDark(page)).toBe(false);
+	const app = new AppPage(page);
+	await app.open();
+	await expect(page.getByRole('button', { name: 'Toggle color theme' })).toBeVisible();
+	await app.setTheme('dark');
 
-	await toggle.click();
-	await expect.poll(() => isDark(page)).toBe(true);
-
-	await page.reload();
-	await expect(
-		page.getByRole('heading', { level: 1, name: 'Dashboard', exact: true })
-	).toBeVisible();
-	await expect.poll(() => isDark(page)).toBe(true);
+	await app.reload();
+	await expect(app.heading('Dashboard')).toBeVisible();
+	await expect.poll(() => app.isDark()).toBe(true);
 });

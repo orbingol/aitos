@@ -1,4 +1,5 @@
-import { cleanup, render, screen } from '@testing-library/svelte';
+import { cleanup, fireEvent, render, screen } from '@testing-library/svelte';
+import { tick } from 'svelte';
 import { createRawSnippet } from 'svelte';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import Layout from './+layout.svelte';
@@ -67,5 +68,21 @@ describe('app layout', () => {
 		expect(screen.getByText('AiToS - AI-assisted resume analysis system')).toBeTruthy();
 		expect(screen.getByRole('combobox', { name: 'Color palette' })).toBeTruthy();
 		expect(screen.getByText('Workspace')).toBeTruthy();
+	});
+
+	it('switches the theme icon when dark mode is toggled', async () => {
+		const children = createRawSnippet(() => ({
+			render: () => '<p>Workspace</p>'
+		}));
+
+		render(Layout, { props: { children, data: {}, params: {} } });
+		const before = document.documentElement.classList.contains('dark');
+		await fireEvent.click(screen.getByRole('button', { name: 'Toggle color theme' }));
+		await tick();
+		expect(document.documentElement.classList.contains('dark')).toBe(!before);
+
+		await fireEvent.click(screen.getByRole('button', { name: 'Toggle color theme' }));
+		await tick();
+		expect(document.documentElement.classList.contains('dark')).toBe(before);
 	});
 });

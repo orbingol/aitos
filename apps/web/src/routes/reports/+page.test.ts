@@ -181,4 +181,23 @@ describe('Analysis Reports page', () => {
 		await tick();
 		expect(screen.getByRole('heading', { name: 'No reports match your filters' })).toBeTruthy();
 	});
+
+	it('shows an unparseable date and returns to descending order', async () => {
+		await renderReports([{ ...reports[0], createdAt: 'not-a-date' }, reports[1], reports[2]]);
+		expect(screen.getByRole('cell', { name: 'not-a-date' })).toBeTruthy();
+		await fireEvent.click(screen.getByRole('button', { name: 'Sort descending' }));
+		expect(screen.getByRole('button', { name: 'Sort ascending' })).toBeTruthy();
+		await fireEvent.click(screen.getByRole('button', { name: 'Sort ascending' }));
+		expect(screen.getByRole('button', { name: 'Sort descending' })).toBeTruthy();
+	});
+
+	it('does not apply a search after the page is gone', async () => {
+		const view = await renderReports(reports);
+		vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+		await fireEvent.input(screen.getByRole('searchbox', { name: 'Search reports' }), {
+			target: { value: 'missing' }
+		});
+		view.unmount();
+		await vi.advanceTimersByTimeAsync(200);
+	});
 });
