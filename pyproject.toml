@@ -108,7 +108,9 @@ asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
 pythonpath = ["."]
 testpaths = ["tests"]
-addopts = "--strict-markers"
+# importlib mode avoids basename/__pycache__ collisions when xdist workers and
+# the parallel cli suite share the bind-mounted tests/ tree.
+addopts = "--strict-markers --import-mode=importlib"
 markers = [
     "unit: tests that do not need Tika or Ollama",
     "integration: tests that call the Tika and Ollama services",
@@ -121,6 +123,7 @@ markers = [
 [tool.coverage.run]
 source = ["aitos"]
 branch = true
+# Match both installed and src-layout paths.
 omit = [
     "*/aitos/api/schemas/generated.py",
     "aitos/api/schemas/generated.py",

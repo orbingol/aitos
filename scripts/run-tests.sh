@@ -7,9 +7,12 @@ set -euo pipefail
 # The test set publishes no host ports. Readiness uses exec.
 #
 # AITOS_SUITES is a comma-separated list with no spaces. The default is
-# backend,cli,frontend,integration,e2e. backend, cli, and frontend run
-# concurrently. Integration and Playwright run after them because they share
-# the stack. CI passes a single suite (cli, integration, or e2e).
+# backend,cli,frontend,integration,e2e,system. backend and frontend run
+# concurrently. cli also execs into the backend container, so it runs after
+# that wave to avoid concurrent-exec races (especially under opossum).
+# Integration, Playwright, and system run after them because they share the
+# stack (system also starts an isolated production smoke project).
+# CI may pass a single suite (cli, integration, e2e, or system).
 # PLAYWRIGHT_SHARD, when set, must look like 1/3 and is passed to Playwright.
 #
 # CLI subprocess tests run inside the backend container, where the aitos
@@ -17,6 +20,11 @@ set -euo pipefail
 # reachable. This script does not enable the tools profile and does not start
 # the compose cli service. Enable COMPOSE_PROFILES=tools only if a test has to
 # invoke that service.
+#
+# The system suite runs CLI/API/DB parity against the test stack, then a
+# production smoke on project aitos-smoke (or aitos-smoke-<worktree>) with
+# docker-compose.yml:docker-compose.test.yml (mocks, no host ports). Probe that
+# stack with exec. Set AITOS_SKIP_PRODUCTION_SMOKE=1 to run parity only.
 
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 
@@ -31,9 +39,9 @@ export COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml:docker-compose.tes
 # .github/workflows/tests-app.yml and with the test-cov poe task.
 UNIT_MARKER="not integration and not contract and not cli_subprocess and not system and not live"
 
-suites="${AITOS_SUITES:-backend,cli,frontend,integration,e2e}"
+suites="${AITOS_SUITES:-backend,cli,frontend,integration,e2e,system}"
 if [[ -z "$suites" ]]; then
-  suites="backend,cli,frontend,integration,e2e"
+  suites="backend,cli,frontend,integration,e2e,system"
 fi
 
 if [[ -n "${PLAYWRIGHT_SHARD:-}" && ! "${PLAYWRIGHT_SHARD}" =~ ^[1-9][0-9]*/[1-9][0-9]*$ ]]; then
@@ -44,7 +52,7 @@ fi
 IFS=',' read -r -a suite_list <<< "$suites"
 for suite_name in "${suite_list[@]}"; do
   case "$suite_name" in
-    backend | cli | frontend | integration | e2e) ;;
+    backend | cli | frontend | integration | e2e | system) ;;
     *)
       echo "Unknown AITOS_SUITES entry: ${suite_name}" >&2
       exit 1
@@ -66,6 +74,8 @@ suite_enabled() {
 provider_key=""
 key_check_files=()
 pids=()
+SMOKE_PROJECT=""
+SMOKE_COMPOSE=""
 
 write_provider_key() {
   mkdir -p .secrets
@@ -76,6 +86,18 @@ write_provider_key() {
   printf '%s\n' "$provider_key" > .secrets/ci_openai_compat_api_key
   umask "$old_umask"
   chmod 600 .secrets/ci_openai_compat_api_key
+}
+
+cleanup_smoke() {
+  if [[ -z "${SMOKE_PROJECT:-}" ]]; then
+    return 0
+  fi
+  echo "Stopping production smoke project ${SMOKE_PROJECT}..."
+  COMPOSE_PROJECT_NAME="$SMOKE_PROJECT" \
+    COMPOSE_FILE="${SMOKE_COMPOSE:-docker-compose.yml:docker-compose.test.yml}" \
+    scripts/container.sh down -v || true
+  SMOKE_PROJECT=""
+  rm -f artifacts/system-smoke.override.yml
 }
 
 cleanup() {
@@ -89,6 +111,7 @@ cleanup() {
   if [[ ${#key_check_files[@]} -gt 0 ]]; then
     rm -f "${key_check_files[@]}"
   fi
+  cleanup_smoke
   COMPOSE_PROFILES=e2e scripts/container.sh down -v
   rm -f .secrets/ci_openai_compat_api_key
 }
@@ -116,7 +139,12 @@ wait_for_service() {
       probe=(python3 -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:11434/api/tags', timeout=2)")
       ;;
     frontend)
-      probe=(node -e "fetch('http://127.0.0.1:3001').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))")
+      # Use --eval= (not -e) so opossum's container.sh run -e KEY=VALUE rewrite
+      # does not steal the flag from node when this probe goes through exec.
+      probe=(
+        node
+        "--eval=fetch('http://127.0.0.1:3001').then((r)=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+      )
       ;;
     *)
       echo "Unknown service: ${name}" >&2
@@ -223,10 +251,15 @@ note_status() {
 
 run_backend() {
   local status=0
-  echo "Running backend unit tests..."
+  # Cap workers: -n auto on small opossum VMs OOMs xdist workers mid-suite.
+  # Override with AITOS_PYTEST_WORKERS (number or auto). CI can leave unset.
+  local workers="${AITOS_PYTEST_WORKERS:-2}"
+  echo "Running backend unit tests (xdist -n ${workers})..."
   scripts/container.sh exec backend \
     env COVERAGE_FILE=/tmp/aitos-unit.coverage \
-    uv run pytest -n auto \
+    PYTHONDONTWRITEBYTECODE=1 \
+    uv run pytest -n "$workers" \
+    --import-mode=importlib \
     -m "$UNIT_MARKER" \
     -o cache_dir=/tmp/pytest-cache-unit \
     --cov=aitos \
@@ -254,7 +287,9 @@ run_cli() {
   echo "The tools profile is not started. The aitos executable on PATH is used."
   scripts/container.sh exec backend \
     env COVERAGE_FILE=/tmp/aitos-cli.coverage \
+    PYTHONDONTWRITEBYTECODE=1 \
     uv run pytest -m cli_subprocess tests/cli_subprocess \
+    --import-mode=importlib \
     -o cache_dir=/tmp/pytest-cache-cli \
     --cov=aitos \
     --cov-fail-under=0 \
@@ -283,7 +318,9 @@ run_integration() {
   echo "Running integration tests..."
   scripts/container.sh exec backend \
     env COVERAGE_FILE=/tmp/aitos-integration.coverage \
+    PYTHONDONTWRITEBYTECODE=1 \
     uv run pytest -m integration \
+    --import-mode=importlib \
     -o cache_dir=/tmp/pytest-cache-integration \
     --cov=aitos \
     --cov-fail-under=0 \
@@ -305,6 +342,142 @@ copy_e2e_artifacts() {
     return 0
   fi
   return 1
+}
+
+wait_for_smoke_service() {
+  local name=$1
+  local attempts=0
+  local -a probe
+  case "$name" in
+    backend)
+      probe=(python3 -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:3000/health', timeout=2)")
+      ;;
+    frontend)
+      probe=(curl -fsS http://127.0.0.1:8080/healthz)
+      ;;
+    *)
+      echo "Unknown smoke service: ${name}" >&2
+      return 1
+      ;;
+  esac
+  echo "Waiting for smoke ${name}..."
+  until COMPOSE_PROJECT_NAME="$SMOKE_PROJECT" COMPOSE_FILE="$SMOKE_COMPOSE" \
+    scripts/container.sh exec "$name" "${probe[@]}" >/dev/null 2>&1 \
+    || [ "$attempts" -ge 90 ]; do
+    attempts=$((attempts + 1))
+    echo "  waiting for smoke ${name} (attempt ${attempts})"
+    sleep 2
+  done
+  if [ "$attempts" -ge 90 ]; then
+    echo "Smoke ${name} did not become ready in time" >&2
+    return 1
+  fi
+}
+
+run_system_parity() {
+  local status=0
+  echo "Running system parity tests in the backend container..."
+  scripts/container.sh exec backend \
+    env COVERAGE_FILE=/tmp/aitos-system.coverage \
+    AITOS_CLI_SUBPROCESS=binary \
+    PYTHONDONTWRITEBYTECODE=1 \
+    uv run pytest -m system tests/system \
+    --import-mode=importlib \
+    --ignore=tests/system/test_production_smoke.py \
+    -o cache_dir=/tmp/pytest-cache-system \
+    --cov=aitos \
+    --cov-fail-under=0 \
+    --cov-report=term \
+    --cov-report=xml:/tmp/aitos-system-coverage.xml \
+    --junitxml=/tmp/aitos-system-junit.xml \
+    || status=$?
+  mkdir -p artifacts/coverage artifacts/junit
+  scripts/container.sh cp backend:/tmp/aitos-system.coverage artifacts/coverage/system.coverage || true
+  scripts/container.sh cp backend:/tmp/aitos-system-coverage.xml artifacts/coverage/system.xml || true
+  scripts/container.sh cp backend:/tmp/aitos-system-junit.xml artifacts/junit/system.xml || true
+  return "$status"
+}
+
+run_production_smoke() {
+  local status=0
+  local override=artifacts/system-smoke.override.yml
+  local run_compose
+
+  if [[ "${AITOS_SKIP_PRODUCTION_SMOKE:-}" == "1" ]]; then
+    echo "Skipping production smoke (AITOS_SKIP_PRODUCTION_SMOKE=1)."
+    return 0
+  fi
+
+  SMOKE_PROJECT="aitos-smoke${AITOS_WORKTREE:+-$AITOS_WORKTREE}"
+  SMOKE_COMPOSE="docker-compose.yml:docker-compose.test.yml"
+  mkdir -p artifacts
+  # Dev image + source mounts for pytest. Named volumes are overridden so the
+  # one-off does not fight the running smoke backend for backend_data (opossum
+  # attaches each named volume to only one container).
+  cat > "$override" <<'EOF'
+services:
+  backend:
+    image: aitos-backend:dev${AITOS_IMAGE_SUFFIX:-}
+    build:
+      target: dev
+    environment:
+      AITOS_ENV: dev
+      AITOS_SMOKE_BASE_URL: http://frontend:8080
+      AITOS_SKIP_TIKA_WAIT: "1"
+    volumes: !override
+      - ./src:/app/src
+      - ./alembic.ini:/app/alembic.ini
+      - ./src/aitos/contracts/openapi.yaml:/app/contracts/openapi.yaml
+      - ./tests:/app/tests
+      - ./.git:/app/.git:ro
+EOF
+  run_compose="${SMOKE_COMPOSE}:${override}"
+
+  echo "Starting production smoke project ${SMOKE_PROJECT} (mocks, no host ports)..."
+  COMPOSE_PROJECT_NAME="$SMOKE_PROJECT" COMPOSE_FILE="$SMOKE_COMPOSE" \
+    scripts/container.sh up --build backend ollama tika mock-openai frontend docs \
+    || status=$?
+
+  if [[ "$status" -eq 0 ]]; then
+    wait_for_smoke_service backend || status=$?
+  fi
+  if [[ "$status" -eq 0 ]]; then
+    wait_for_smoke_service frontend || status=$?
+  fi
+
+  if [[ "$status" -eq 0 ]]; then
+    echo "Running production smoke tests against ${SMOKE_PROJECT}..."
+    COMPOSE_PROJECT_NAME="$SMOKE_PROJECT" COMPOSE_FILE="$run_compose" \
+      scripts/container.sh run --rm --no-deps \
+      -e AITOS_SMOKE_BASE_URL=http://frontend:8080 \
+      -e PYTHONDONTWRITEBYTECODE=1 \
+      backend \
+      uv run pytest -m system tests/system/test_production_smoke.py \
+      --import-mode=importlib \
+      -o cache_dir=/tmp/pytest-cache-smoke \
+      --cov-fail-under=0 \
+      || status=$?
+  fi
+
+  cleanup_smoke
+  return "$status"
+}
+
+run_system() {
+  local found="" status=0 smoke_status=0
+  if [[ -d tests/system ]]; then
+    found="$(find tests/system -type f \( -name 'test_*.py' -o -name '*_test.py' \) -print -quit)"
+  fi
+  if [[ -z "$found" ]]; then
+    echo "No system tests; skipping."
+    return 0
+  fi
+  run_system_parity || status=$?
+  run_production_smoke || smoke_status=$?
+  if [[ "$status" -eq 0 ]]; then
+    status=$smoke_status
+  fi
+  return "$status"
 }
 
 run_e2e() {
@@ -354,12 +527,12 @@ spawn() {
 }
 
 mkdir -p artifacts/coverage artifacts/junit artifacts/frontend artifacts/e2e
+# Drop stale bytecode under the bind-mounted tests/ tree before pytest
+# (xdist workers otherwise race on __pycache__).
+find tests -type d -name '__pycache__' -prune -exec rm -rf {} + 2>/dev/null || true
 spawn_labels=()
 if suite_enabled backend; then
   spawn backend run_backend
-fi
-if suite_enabled cli; then
-  spawn cli run_cli
 fi
 if suite_enabled frontend; then
   spawn frontend run_frontend
@@ -374,6 +547,13 @@ if [[ ${#pids[@]} -gt 0 ]]; then
 fi
 pids=()
 
+# cli shares the backend container with the unit suite; run it after.
+if suite_enabled cli; then
+  code=0
+  run_cli || code=$?
+  note_status cli "$code"
+fi
+
 if suite_enabled integration; then
   code=0
   run_integration || code=$?
@@ -384,6 +564,12 @@ if suite_enabled e2e; then
   code=0
   run_e2e || code=$?
   note_status e2e "$code"
+fi
+
+if suite_enabled system; then
+  code=0
+  run_system || code=$?
+  note_status system "$code"
 fi
 
 echo "Coverage reports are in artifacts/coverage and artifacts/frontend."
