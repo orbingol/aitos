@@ -81,7 +81,5 @@ def smoke_base_url() -> str:
     """Base URL for the production smoke stack, or skip when unset."""
     url = os.environ.get("AITOS_SMOKE_BASE_URL", "").strip().rstrip("/")
     if not url:
-        pytest.skip(
-            "AITOS_SMOKE_BASE_URL is unset; scripts/run-tests.sh sets it for the system suite"
-        )
+        pytest.skip("AITOS_SMOKE_BASE_URL is unset; scripts/run-tests.sh sets it for the system suite")
     return url

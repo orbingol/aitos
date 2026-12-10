@@ -166,9 +166,7 @@ def _multipart(
     chunks: list[bytes] = []
     for field, (filename, content, content_type) in files.items():
         chunks.append(f"--{boundary}\r\n".encode())
-        chunks.append(
-            f'Content-Disposition: form-data; name="{field}"; filename="{filename}"\r\n'.encode()
-        )
+        chunks.append(f'Content-Disposition: form-data; name="{field}"; filename="{filename}"\r\n'.encode())
         chunks.append(f"Content-Type: {content_type}\r\n\r\n".encode())
         chunks.append(content)
         chunks.append(b"\r\n")
