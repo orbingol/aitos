@@ -116,8 +116,16 @@ help = "Run the unit tests with coverage."
 cmd = "pytest -m \"not integration\" --cov=aitos --cov-report=term-missing"
 
 [tool.poe.tasks.test-cov]
-help = "Run the gated unit tests with coverage. Excludes integration, contract, CLI subprocess, system, and live."
-cmd = "pytest -n auto -m \"not integration and not contract and not cli_subprocess and not system and not live\" --cov=aitos --cov-report=term-missing"
+help = "Run the gated unit tests with coverage and package floors. Excludes integration, contract, CLI subprocess, system, and live."
+shell = """
+set -euo pipefail
+json_path="${TMPDIR:-/tmp}/aitos-unit-coverage.json"
+pytest -n auto \
+  -m "not integration and not contract and not cli_subprocess and not system and not live" \
+  --cov=aitos --cov-report=term-missing \
+  --cov-report="json:${json_path}"
+python scripts/check_coverage_floors.py "${json_path}"
+"""
 
 [tool.poe.tasks.test-contract]
 help = "Run Schemathesis contract tests. SCHEMATHESIS_PROFILE defaults to pr. full prints a seed. Exits 0 when none are collected."

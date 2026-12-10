@@ -121,13 +121,27 @@ markers = [
 [tool.coverage.run]
 source = ["aitos"]
 branch = true
-omit = ["aitos/api/schemas/generated.py"]
+omit = [
+    "*/aitos/api/schemas/generated.py",
+    "aitos/api/schemas/generated.py",
+]
 
 [tool.coverage.report]
 show_missing = true
 skip_empty = true
-# Floor of the Phase 0 unit-test baseline (87.83% with branch coverage).
+# Overall unit gate with branch coverage. Phase 0 baseline was 87.83%; Phase 2
+# keeps fail_under = 87 (above the plan's 85 floor) and adds package floors
+# below. Do not lower this while measured unit coverage stays above it.
 fail_under = 87
+
+# Per-package floors for the gated unit suite. coverage.py has no native
+# per-package fail_under; scripts/check_coverage_floors.py enforces these
+# against a coverage JSON report (CI coverage-report job and poe test-cov).
+[tool.aitos.coverage.package_floors]
+"aitos.services" = 90
+"aitos.gateways" = 90
+"aitos.cli" = 90
+"aitos.api" = 85
 
 [tool.datamodel-codegen]
 input = "contracts/openapi.yaml"

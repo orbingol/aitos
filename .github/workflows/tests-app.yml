@@ -21,6 +21,7 @@ on:
       - 'docker-compose.worktree-lint.yml'
       - 'scripts/run-tests.sh'
       - 'scripts/container.sh'
+      - 'scripts/check_coverage_floors.py'
       - '.github/workflows/tests-app.yml'
   pull_request:
     branches: [main]
@@ -42,6 +43,7 @@ on:
       - 'docker-compose.worktree-lint.yml'
       - 'scripts/run-tests.sh'
       - 'scripts/container.sh'
+      - 'scripts/check_coverage_floors.py'
       - '.github/workflows/tests-app.yml'
   workflow_dispatch:
 
@@ -139,7 +141,13 @@ jobs:
               --cov=aitos \
               --cov-report=term-missing \
               --cov-report=xml:/artifacts/coverage.xml \
+              --cov-report=json:/artifacts/coverage.json \
               --junitxml=/artifacts/junit.xml
+
+      - name: Enforce package coverage floors
+        run: |
+          set -euo pipefail
+          python3 scripts/check_coverage_floors.py artifacts/backend-unit/coverage.json
 
       - name: Upload unit coverage
         if: always()
@@ -643,6 +651,19 @@ jobs:
                       return stripped.split("=", 1)[1].strip()
               return "unknown"
 
+          def package_floors():
+              try:
+                  import tomllib
+              except ImportError:
+                  import tomli as tomllib  # type: ignore[no-redef]
+              data = tomllib.loads(Path("pyproject.toml").read_text(encoding="utf-8"))
+              return (
+                  data.get("tool", {})
+                  .get("aitos", {})
+                  .get("coverage", {})
+                  .get("package_floors", {})
+              )
+
           def package_of(filename):
               parts = Path(filename).parts
               if "aitos" not in parts:
@@ -665,16 +686,32 @@ jobs:
                   bucket[1] += int(summary.get("covered_lines", 0))
                   bucket[2] += int(summary.get("num_branches", 0))
                   bucket[3] += int(summary.get("covered_branches", 0))
+              floors = package_floors()
               lines.append(
                   f"Python unit gate: fail_under {fail_under()} (branch coverage, unit data only)."
               )
+              if floors:
+                  floor_bits = ", ".join(
+                      f"{name}>={value:g}%" for name, value in sorted(floors.items())
+                  )
+                  lines.append(
+                      f"Package floors (scripts/check_coverage_floors.py): {floor_bits}."
+                  )
               lines.append("")
-              lines.append("| Package | Statements | Branches |")
-              lines.append("| --- | ---: | ---: |")
+              lines.append("| Package | Statements | Branches | Combined | Floor |")
+              lines.append("| --- | ---: | ---: | ---: | ---: |")
               for package in sorted(buckets):
                   statements, covered, branches, covered_branches = buckets[package]
+                  total = statements + branches
+                  if total == 0:
+                      combined = "n/a"
+                  else:
+                      combined = f"{(100.0 * (covered + covered_branches) / total):.1f}%"
+                  floor = floors.get(package)
+                  floor_cell = f"{floor:g}%" if floor is not None else "—"
                   lines.append(
-                      f"| {package} | {percent(covered, statements)} | {percent(covered_branches, branches)} |"
+                      f"| {package} | {percent(covered, statements)} | "
+                      f"{percent(covered_branches, branches)} | {combined} | {floor_cell} |"
                   )
               totals = data.get("totals", {})
               shown = totals.get("percent_covered_display", totals.get("percent_covered", "unknown"))
@@ -770,3 +807,15 @@ jobs:
             -w /app \
             aitos-backend:dev \
             run --no-sync coverage report --data-file=/incoming/unit.coverage
+
+      - name: Enforce package coverage floors
+        run: |
+          set -euo pipefail
+          if [[ -f artifacts/coverage-report/unit.json ]]; then
+            python3 scripts/check_coverage_floors.py artifacts/coverage-report/unit.json
+          elif [[ -f artifacts/incoming/unit/coverage.json ]]; then
+            python3 scripts/check_coverage_floors.py artifacts/incoming/unit/coverage.json
+          else
+            echo "Unit coverage JSON is missing, so package floors were not enforced." >&2
+            exit 1
+          fi
