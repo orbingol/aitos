@@ -1,23 +1,81 @@
 """Ollama gateway model records include a remote flag."""
 
+from collections.abc import AsyncIterator
 from datetime import UTC, datetime
+from typing import Any
 
 import pytest
 
 from aitos.gateways.llm import ProviderInfo
-from aitos.gateways.ollama import OllamaGateway
+from aitos.gateways.ollama import OllamaGateway, _is_remote_name
 
 pytestmark = pytest.mark.unit
 
 
 class _FakeAsyncClient:
-    """Stand-in whose ``list`` returns the models it was given."""
+    """Stand-in for the Ollama async client used by the gateway."""
 
-    def __init__(self, models: list[object]) -> None:
-        self._models = models
+    def __init__(
+        self,
+        models: list[object] | None = None,
+        *,
+        generate_result: object | None = None,
+        generate_error: Exception | None = None,
+        pull_chunks: list[object] | None = None,
+        pull_awaitable: bool = False,
+        delete_error: Exception | None = None,
+        list_error: Exception | None = None,
+        closer: Any | None = None,
+        inner_closer: Any | None = None,
+    ) -> None:
+        self._models = models or []
+        self._generate_result = generate_result
+        self._generate_error = generate_error
+        self._pull_chunks = pull_chunks or []
+        self._pull_awaitable = pull_awaitable
+        self._delete_error = delete_error
+        self._list_error = list_error
+        self.deleted: list[str] = []
+        self.closed = False
+        if closer is not None:
+            self.aclose = closer
+        if inner_closer is not None:
+            # Attribute assignment keeps the coroutine function unbound so
+            # ``await closer()`` matches the real httpx client API.
+            inner = type("_Inner", (), {})()
+            inner.aclose = inner_closer
+            self._client = inner
 
     async def list(self) -> dict[str, list[object]]:
+        if self._list_error is not None:
+            raise self._list_error
         return {"models": self._models}
+
+    async def generate(self, *, model: str, prompt: str, stream: bool = False) -> object:
+        del model, prompt, stream
+        if self._generate_error is not None:
+            raise self._generate_error
+        return self._generate_result
+
+    def pull(self, name: str, stream: bool = True) -> object:
+        del name, stream
+
+        async def _stream() -> AsyncIterator[object]:
+            for chunk in self._pull_chunks:
+                yield chunk
+
+        if self._pull_awaitable:
+
+            async def _awaitable() -> AsyncIterator[object]:
+                return _stream()
+
+            return _awaitable()
+        return _stream()
+
+    async def delete(self, name: str) -> None:
+        if self._delete_error is not None:
+            raise self._delete_error
+        self.deleted.append(name)
 
 
 class _Model:
@@ -103,3 +161,125 @@ def test_timeout_is_forwarded_when_the_gateway_opens_the_client(
     gateway = OllamaGateway("http://localhost:11434", supplied, timeout=3)
     assert gateway._client is supplied
     assert captured == {}
+
+
+@pytest.mark.asyncio
+async def test_generate_returns_completion_text() -> None:
+    client = _FakeAsyncClient(generate_result={"response": "hello"})
+    gateway = OllamaGateway("http://localhost:11434", client)
+
+    assert await gateway.generate("gemma3", "hi") == "hello"
+
+
+@pytest.mark.asyncio
+async def test_generate_wraps_client_errors() -> None:
+    client = _FakeAsyncClient(generate_error=RuntimeError("down"))
+    gateway = OllamaGateway("http://localhost:11434", client)
+
+    with pytest.raises(RuntimeError, match="Failed to run Ollama model"):
+        await gateway.generate("gemma3", "hi")
+
+
+@pytest.mark.asyncio
+async def test_generate_rejects_an_empty_completion() -> None:
+    client = _FakeAsyncClient(generate_result={"response": ""})
+    gateway = OllamaGateway("http://localhost:11434", client)
+
+    with pytest.raises(RuntimeError, match="No response received from Ollama"):
+        await gateway.generate("gemma3", "hi")
+
+
+@pytest.mark.asyncio
+async def test_pull_returns_the_last_status_line() -> None:
+    client = _FakeAsyncClient(
+        pull_chunks=[
+            {"status": "pulling"},
+            {"status": ""},
+            {"status": "success"},
+        ]
+    )
+    gateway = OllamaGateway("http://localhost:11434", client)
+
+    assert await gateway.pull("gemma3") == "success"
+
+
+@pytest.mark.asyncio
+async def test_pull_awaits_an_awaitable_stream() -> None:
+    client = _FakeAsyncClient(
+        pull_chunks=[{"status": "done"}],
+        pull_awaitable=True,
+    )
+    gateway = OllamaGateway("http://localhost:11434", client)
+
+    assert await gateway.pull("gemma3") == "done"
+
+
+@pytest.mark.asyncio
+async def test_delete_forwards_the_model_name() -> None:
+    client = _FakeAsyncClient()
+    gateway = OllamaGateway("http://localhost:11434", client)
+
+    await gateway.delete("gemma3")
+
+    assert client.deleted == ["gemma3"]
+
+
+@pytest.mark.asyncio
+async def test_healthy_is_true_when_list_models_returns() -> None:
+    gateway = OllamaGateway("http://localhost:11434", _FakeAsyncClient([]))
+
+    assert await gateway.healthy() is True
+
+
+@pytest.mark.asyncio
+async def test_healthy_is_false_when_list_models_raises() -> None:
+    client = _FakeAsyncClient(list_error=RuntimeError("down"))
+    gateway = OllamaGateway("http://localhost:11434", client)
+
+    assert await gateway.healthy() is False
+
+
+@pytest.mark.asyncio
+async def test_aclose_uses_the_client_aclose() -> None:
+    closed: list[str] = []
+
+    async def closer() -> None:
+        closed.append("client")
+
+    gateway = OllamaGateway(
+        "http://localhost:11434",
+        _FakeAsyncClient(closer=closer),
+    )
+
+    await gateway.aclose()
+
+    assert closed == ["client"]
+
+
+@pytest.mark.asyncio
+async def test_aclose_falls_back_to_the_inner_http_client() -> None:
+    closed: list[str] = []
+
+    async def closer() -> None:
+        closed.append("inner")
+
+    gateway = OllamaGateway(
+        "http://localhost:11434",
+        _FakeAsyncClient(inner_closer=closer),
+    )
+
+    await gateway.aclose()
+
+    assert closed == ["inner"]
+
+
+@pytest.mark.asyncio
+async def test_aclose_is_a_no_op_without_closers() -> None:
+    gateway = OllamaGateway("http://localhost:11434", _FakeAsyncClient([]))
+
+    await gateway.aclose()
+
+
+def test_non_string_model_names_are_not_remote() -> None:
+    assert _is_remote_name(None) is False
+    assert _is_remote_name(12) is False
