@@ -103,10 +103,12 @@ variable is unset, the ``cli`` service uses the runtime image.
 Tests, lint, and the contract
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-``test``, ``test-integration``, ``test-coverage``, and ``generate-models``
-run in the environment ``uv sync`` created. They do not start a container.
-Agents use the container forms on :doc:`testing`, :doc:`linting`, and
-:doc:`api-contract`.
+``test``, ``test-cov``, ``test-integration``, ``test-coverage``,
+``test-contract``, ``test-cli``, ``test-system``, ``test-live``,
+``test-stack``, and ``generate-models`` run in the environment ``uv sync``
+created. They do not start a container (except ``test-stack``, which drives
+Compose). Agents use the container forms on :doc:`testing`, :doc:`linting`,
+and :doc:`api-contract`.
 
 .. list-table::
    :header-rows: 1
@@ -116,12 +118,26 @@ Agents use the container forms on :doc:`testing`, :doc:`linting`, and
      - What it runs
    * - ``test``
      - ``pytest -m "not integration"``.
+   * - ``test-cov``
+     - Gated unit suite with coverage and
+       :repo:`scripts/check_coverage_floors.py` (excludes integration,
+       contract, CLI subprocess, system, and live).
    * - ``test-integration``
      - ``pytest -m integration``.
    * - ``test-coverage``
-     - Unit tests with ``--cov=aitos --cov-report=term-missing``.
+     - Unit tests with ``--cov=aitos --cov-report=term-missing`` (no package
+       floors; prefer ``test-cov``).
+   * - ``test-contract``
+     - Schemathesis contract tests (``SCHEMATHESIS_PROFILE``, default
+       ``pr``).
+   * - ``test-cli``
+     - CLI unit tests and CLI subprocess tests when present.
+   * - ``test-system``
+     - ``pytest -m system`` (exits 0 when none are collected).
+   * - ``test-live``
+     - ``pytest --live -m live`` against a real Ollama.
    * - ``test-stack``
-     - ``scripts/run-tests.sh``.
+     - ``scripts/run-tests.sh`` (honors ``AITOS_SUITES``).
    * - ``lint``
      - ``COMPOSE_PROFILES=tools scripts/container.sh run --rm lint``.
        The ruff hooks format ``src/``, ``tests/``, and ``migrations/``.
