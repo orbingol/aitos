@@ -59,7 +59,11 @@ AITOS_HOST_OLLAMA=1 AITOS_OLLAMA_MLX=true \
   scripts/container.sh up --build
 ```
 
-Or `uv run poe up --host-ollama`. That sets `AITOS_HOST_OLLAMA=1` (Compose `ollama` profile off). Pull models on the host (`ollama pull ...`); do not run `setup-ollama`. Ollama settings live in `docker-compose.config.yml`. On opossum, when `AITOS_OLLAMA_URL` is unset, `scripts/container.sh` sets it from the Compose network gateway.
+Or `uv run poe up --host-ollama`. That sets `AITOS_HOST_OLLAMA=1` (Compose
+`ollama` profile off). Pull models on the host (`ollama pull ...`); do not run
+`setup-ollama`. Ollama settings live in `docker-compose.config.yml`. On opossum,
+when `AITOS_OLLAMA_URL` is unset, `scripts/container.sh` sets it from the Compose
+network gateway.
 
 Set `VITE_USE_POLLING=true` when the runtime does not deliver file events, so Vite reloads on edits.
 Compose passes `VITE_USE_POLLING` through.
