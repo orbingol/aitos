@@ -151,7 +151,7 @@ Thumbs.db
 docs/_build/
 
 # Local worktree / editor artifacts (no Compose worktree tooling in-repo)
-/.worktree/
+/.worktrees/
 /aitos.code-workspace
 /.cursorindexingignore
 
