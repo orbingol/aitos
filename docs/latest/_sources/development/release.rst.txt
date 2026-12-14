@@ -109,8 +109,9 @@ artifacts, and skips the upload. The upload step is limited to
 ``github.event_name == 'release'``.
 
 A published release also runs :repo:`.github/workflows/publish-docs.yml`.
-That workflow publishes ``docs/vX.Y.Z`` for the tag and refreshes
-``docs/latest`` from the highest stable version. See :doc:`docs`.
+That workflow builds once, installs the HTML into ``docs/vX.Y.Z`` and
+``docs/dev``, and refreshes ``docs/latest`` from the highest stable version.
+See :doc:`docs`.
 
 A published wheel is what a machine that runs the CLI installs. This checkout
 stays on ``uv run poe`` and the container commands in :doc:`uv-and-poe`.
