@@ -223,7 +223,9 @@ otherwise.
 ``AITOS_COMPOSE_RUNTIME`` must be ``docker`` or ``opossum``. The script exports
 ``SETUPTOOLS_SCM_PRETEND_VERSION`` from the latest git tag when you have not
 set it, because the image build cannot see ``.git``. With no tag, the value
-is ``1.0.0``. A tag ``v1.2.3`` becomes ``1.2.3``.
+is ``1.0.0``. A tag ``v1.2.3`` becomes ``1.2.3``. Compose passes that value
+into the backend package and the frontend build as ``VITE_APP_VERSION``
+(``import.meta.env.VITE_APP_VERSION``).
 
 You can put the dev ``COMPOSE_FILE`` assignment in a ``.env`` file in the
 repository root. A variable you export in the shell wins over that file, and

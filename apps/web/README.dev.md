@@ -49,7 +49,8 @@ FastAPI is the only backend.
 ## Shared components
 
 - **AppSidebar** — navigation from `src/lib/nav.ts`, and the palette control.
-- **AppFooter** — the line at the bottom of each page.
+- **AppFooter** — the line at the bottom of each page, including
+  `import.meta.env.VITE_APP_VERSION` (git tag via Compose/CI).
 - **PaletteSelect** — the base color choice.
 - **ScoreBadge** — label for a score.
 - **ScoreRing** — score shown as a ring.
