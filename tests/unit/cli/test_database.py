@@ -43,10 +43,18 @@ def _plain(text: str) -> str:
 
 
 def _rewind(database: Path, revision: str, *, drop_provider: bool) -> None:
+    """Point alembic_version at ``revision`` and strip later columns when asked.
+
+    ``create_database`` applies head, so a rewind to ``0001_initial`` with
+    ``drop_provider`` also drops ``reports.name`` and
+    ``job_descriptions.description`` from later revisions.
+    """
     with sqlite3.connect(database) as connection:
         connection.execute("update alembic_version set version_num = ?", (revision,))
         if drop_provider:
             connection.execute("alter table reports drop column provider")
+            connection.execute("alter table reports drop column name")
+            connection.execute("alter table job_descriptions drop column description")
 
 
 def test_check_does_not_create_a_missing_database(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
@@ -67,13 +75,13 @@ def test_create_makes_the_schema_and_check_reports_it(monkeypatch: pytest.Monkey
     current = _invoke("db", "check")
 
     assert created.exit_code == 0
-    assert "Database schema is current (0002_report_provider)." in created.stdout
+    assert "Database schema is current (0004_jd_description)." in created.stdout
     assert current.exit_code == 0
     assert current.stdout == created.stdout
     with sqlite3.connect(database) as connection:
         revision = connection.execute("select version_num from alembic_version").fetchone()
         tables = {row[0] for row in connection.execute("select name from sqlite_master where type = 'table'")}
-    assert revision == ("0002_report_provider",)
+    assert revision == ("0004_jd_description",)
     assert {"resumes", "job_descriptions", "reports"} <= tables
 
 
@@ -160,7 +168,7 @@ def test_upgrade_migrates_an_outdated_schema(monkeypatch: pytest.MonkeyPatch, tm
 
     assert stale.exit_code == 1
     assert "is at 0000_old" in stale.stderr
-    assert "expect 0002_report_provider" in stale.stderr
+    assert "expect 0004_jd_description" in stale.stderr
     assert migrated.exit_code == 1
     assert "Database upgrade failed:" in migrated.stderr
     assert "0000_old" in migrated.stderr
@@ -280,13 +288,13 @@ def test_upgrade_applies_a_packaged_revision(monkeypatch: pytest.MonkeyPatch, tm
     again = _invoke("db", "upgrade")
 
     assert migrated.exit_code == 0
-    assert "Database schema is current (0002_report_provider)." in migrated.stdout
+    assert "Database schema is current (0004_jd_description)." in migrated.stdout
     assert again.exit_code == 0
     assert again.stdout == migrated.stdout
     with sqlite3.connect(database) as connection:
         revision = connection.execute("select version_num from alembic_version").fetchone()
         columns = {row[1] for row in connection.execute("pragma table_info(reports)")}
-    assert revision == ("0002_report_provider",)
+    assert revision == ("0004_jd_description",)
     assert "provider" in columns
 
 

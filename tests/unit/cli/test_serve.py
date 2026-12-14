@@ -175,7 +175,7 @@ def test_serve_refuses_an_outdated_schema(monkeypatch: pytest.MonkeyPatch, tmp_p
     assert result.exit_code == 1
     assert "is at 0001_initial" in result.stderr
     assert "aitos db upgrade" in result.stderr
-    assert "0002_report_provider" in result.stderr
+    assert "0004_jd_description" in result.stderr
 
 
 def test_serve_help() -> None:
