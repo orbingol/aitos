@@ -32,8 +32,11 @@ config() {
 }
 
 config -f docker-compose.yml
-config -f docker-compose.yml -f docker-compose.dev.yml
-config -f docker-compose.yml -f docker-compose.dev.yml -f docker-compose.test.yml --profile e2e
+config -f docker-compose.yml --profile ollama
+config -f docker-compose.yml -f docker-compose.dev.yml --profile ollama
+config -f docker-compose.yml -f docker-compose.dev.yml -f docker-compose.test.yml --profile e2e --profile ollama
 config -f docker-compose.yml -f docker-compose.tools.yml --profile tools
-config -f docker-compose.yml -f docker-compose.host-ollama.yml
-config -f docker-compose.yml -f docker-compose.dev.yml -f docker-compose.host-ollama.yml
+# Host Ollama: no ollama profile; URL points at the host.
+config -e AITOS_OLLAMA_URL=http://host.docker.internal:11434 -f docker-compose.yml
+config -e AITOS_OLLAMA_URL=http://host.docker.internal:11434 \
+  -f docker-compose.yml -f docker-compose.dev.yml

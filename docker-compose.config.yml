@@ -2,6 +2,18 @@
 # docker-compose.yml includes it. The test file overrides the URL when the
 # mock OpenAI-compatible server is in the stack.
 #
+# Ollama defaults to the Compose `ollama` service (profile `ollama`).
+# scripts/container.sh enables that profile unless AITOS_HOST_OLLAMA is set.
+# For host Ollama (Apple MLX, etc.):
+#   AITOS_HOST_OLLAMA=1 (or poe --host-ollama) — Compose ollama stays off,
+#   OLLAMA_URL defaults to http://host.docker.internal:11434, and you may set
+#   AITOS_OLLAMA_MLX=true. Pull models on the host; do not run ollama-init.
+# On Apple Container / opossum, container.sh fills AITOS_OLLAMA_URL from the
+# Compose network gateway when unset (opossum ignores host-gateway).
+#
+# OLLAMA_NUM_CTX is passed into the API and CLI (Settings / generate options).
+# OLLAMA_CONTEXT_LENGTH is the Compose Ollama server default window.
+#
 # The API key stays commented. Uncomment it only when the OpenAI-compatible
 # server requires a bearer token. An empty OPENAI_COMPAT_URL leaves that
 # provider off, so no key is required. Compose refuses to start when the
@@ -25,8 +37,22 @@ services:
       OPENAI_COMPAT_REMOTE: "true"
       OPENAI_COMPAT_API_KEY_FILE: ""
       LLM_TIMEOUT_S: "600"
+      OLLAMA_URL: ${AITOS_OLLAMA_URL:-http://ollama:11434}
+      OLLAMA_MLX: ${AITOS_OLLAMA_MLX:-false}
+      # Context window for /api/generate options.num_ctx (product default).
+      OLLAMA_NUM_CTX: ${OLLAMA_NUM_CTX:-16384}
     # secrets:
     #   - openai_compat_api_key
+
+  cli:
+    environment:
+      OLLAMA_URL: ${AITOS_OLLAMA_URL:-http://ollama:11434}
+      OLLAMA_MLX: ${AITOS_OLLAMA_MLX:-false}
+      OLLAMA_NUM_CTX: ${OLLAMA_NUM_CTX:-16384}
+
+  ollama:
+    environment:
+      OLLAMA_CONTEXT_LENGTH: ${OLLAMA_CONTEXT_LENGTH:-16384}
 
 # secrets:
 #   openai_compat_api_key:
