@@ -63,9 +63,10 @@ Both default to port 3002, so run only one.
 ## Publish
 
 `.github/workflows/publish-docs.yml` publishes the guide to GitHub Pages.
-A push to `main` updates `/docs/dev`. A published release adds `/docs/vX.Y.Z`
-and refreshes `/docs/latest`. `workflow_dispatch` takes an optional `tag`
-and rebuilds that tag; an empty tag publishes `dev` from the default branch.
+A push to `main` updates `/docs/dev` only. A published release (or
+`workflow_dispatch` with a tag) builds once and installs that HTML into both
+`/docs/vX.Y.Z` and `/docs/dev`, then refreshes `/docs/latest`. An empty
+dispatch tag publishes `dev` from the default branch.
 The site is a `gh-pages` branch. Older versions stay.
 
 The version in the HTML title comes from setuptools-scm. `docs/conf.py` sets

@@ -96,10 +96,12 @@ Publish
 -------
 
 :repo:`.github/workflows/publish-docs.yml` publishes this guide to GitHub
-Pages. A push to ``main`` publishes ``/docs/dev``. A published release
-publishes ``/docs/vX.Y.Z`` and refreshes ``/docs/latest``. ``workflow_dispatch``
-takes an optional ``tag`` input, such as ``v2.1.0``, and rebuilds that tag.
-An empty ``tag`` publishes ``dev`` from the default branch.
+Pages. A push to ``main`` publishes ``/docs/dev`` only. A published release
+builds once and installs that HTML into both ``/docs/vX.Y.Z`` and
+``/docs/dev``, then refreshes ``/docs/latest``. ``workflow_dispatch``
+takes an optional ``tag`` input, such as ``v2.1.0``, and does the same as a
+release for that tag. An empty ``tag`` publishes ``dev`` from the default
+branch.
 
 The site lives on the ``gh-pages`` branch. Actions deploys a snapshot of that
 branch. Older version directories stay. Nothing in the workflow deletes them.
@@ -110,7 +112,7 @@ branch. Older version directories stay. Nothing in the workflow deletes them.
    /.nojekyll
    /docs/index.html       version picker
    /docs/versions.css
-   /docs/dev/             last build of the default branch
+   /docs/dev/             main tip, or the same tree as the tag on release
    /docs/latest/          copy of the highest stable vX.Y.Z
    /docs/vX.Y.Z/          one directory per tag
 
