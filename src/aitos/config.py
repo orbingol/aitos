@@ -75,6 +75,9 @@ class Settings(BaseSettings):
         ollama_mlx: When true, recommended models use the Apple Silicon tag
             from ``recommended-models.yaml``. Use this only when ``ollama_url``
             points at native Ollama on Apple Silicon.
+        ollama_num_ctx: Context window passed to Ollama ``generate`` as
+            ``options.num_ctx``. ``0`` omits the option so the server default
+            applies. ``OLLAMA_NUM_CTX`` overrides it.
         openai_compat_url: Base URL of an OpenAI-compatible server. Empty
             disables that provider. ``OPENAI_COMPAT_URL`` overrides it.
         openai_compat_label: Name shown for that provider.
@@ -112,6 +115,7 @@ class Settings(BaseSettings):
     tika_timeout_ms: int = 10_000
     ollama_url: str = "http://localhost:11434"
     ollama_mlx: bool = False
+    ollama_num_ctx: int = 16384
     openai_compat_url: str = ""
     openai_compat_label: str = "OpenAI-compatible"
     openai_compat_remote: bool = True

@@ -37,6 +37,7 @@ class _FakeAsyncClient:
         self._list_error = list_error
         self.deleted: list[str] = []
         self.closed = False
+        self.last_generate: dict[str, object] | None = None
         if closer is not None:
             self.aclose = closer
         if inner_closer is not None:
@@ -51,8 +52,20 @@ class _FakeAsyncClient:
             raise self._list_error
         return {"models": self._models}
 
-    async def generate(self, *, model: str, prompt: str, stream: bool = False) -> object:
-        del model, prompt, stream
+    async def generate(
+        self,
+        *,
+        model: str,
+        prompt: str,
+        stream: bool = False,
+        options: dict[str, object] | None = None,
+    ) -> object:
+        self.last_generate = {
+            "model": model,
+            "prompt": prompt,
+            "stream": stream,
+            "options": options,
+        }
         if self._generate_error is not None:
             raise self._generate_error
         return self._generate_result
@@ -170,6 +183,22 @@ async def test_generate_returns_completion_text() -> None:
     gateway = OllamaGateway("http://localhost:11434", client)
 
     assert await gateway.generate("gemma3", "hi") == "hello"
+    assert client.last_generate == {
+        "model": "gemma3",
+        "prompt": "hi",
+        "stream": False,
+        "options": {"num_ctx": 16384},
+    }
+
+
+@pytest.mark.asyncio
+async def test_generate_omits_num_ctx_when_disabled() -> None:
+    client = _FakeAsyncClient(generate_result={"response": "hello"})
+    gateway = OllamaGateway("http://localhost:11434", client, num_ctx=0)
+
+    assert await gateway.generate("gemma3", "hi") == "hello"
+    assert client.last_generate is not None
+    assert client.last_generate["options"] is None
 
 
 @pytest.mark.asyncio

@@ -137,7 +137,10 @@ def build_ollama(base_url: str) -> OllamaGateway:
         base_url: Ollama server URL.
 
     Returns:
-        A gateway aimed at ``base_url``.
+        A gateway aimed at ``base_url``. Callers that need a custom
+        ``num_ctx`` set ``gateway._num_ctx`` after construction (see
+        ``_clients``). Tests often patch this factory with a one-argument
+        stub.
     """
     return OllamaGateway(base_url)
 
@@ -167,7 +170,10 @@ def _clients(
         settings.tika_timeout_ms,
         _extractor_mode(extractor, poppler),
     )
-    return settings, reader, build_ollama(ollama_url or settings.ollama_url)
+    gateway = build_ollama(ollama_url or settings.ollama_url)
+    if isinstance(gateway, OllamaGateway):
+        gateway._num_ctx = settings.ollama_num_ctx
+    return settings, reader, gateway
 
 
 async def _aclose(client: object) -> None:

@@ -54,7 +54,11 @@ class AitosApplication:
     ) -> None:
         self.settings = settings
         self.database = database or Database(settings.database_url)
-        self.ollama = ollama or OllamaGateway(settings.ollama_url, timeout=settings.llm_timeout_s)
+        self.ollama = ollama or OllamaGateway(
+            settings.ollama_url,
+            timeout=settings.llm_timeout_s,
+            num_ctx=settings.ollama_num_ctx,
+        )
         self.tika = tika or TikaClient(settings.tika_url, settings.tika_timeout_ms)
 
     def build(self) -> FastAPI:
