@@ -6,7 +6,7 @@
 <link rel="index" title="Index" href="../genindex.html"><link rel="search" title="Search" href="../search.html"><link rel="next" title="Agent notes" href="agents.html"><link rel="prev" title="Database" href="database.html">
 
     <!-- Generated with Sphinx 9.2.0 and Furo 2025.12.19 -->
-        <title>Build the documentation - AiToS 2.0.3.dev15+g5b73ea8e5</title>
+        <title>Build the documentation - AiToS 3.0.1.dev1+ge430dfd00</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=d111a655" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
@@ -163,7 +163,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="../index.html"><div class="brand">AiToS 2.0.3.dev15+g5b73ea8e5</div></a>
+      <a href="../index.html"><div class="brand">AiToS 3.0.1.dev1+ge430dfd00</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -184,7 +184,7 @@
       
       <div class="sidebar-sticky"><a class="sidebar-brand" href="../index.html">
   
-  <span class="sidebar-brand-text">AiToS 2.0.3.dev15+g5b73ea8e5</span>
+  <span class="sidebar-brand-text">AiToS 3.0.1.dev1+ge430dfd00</span>
   
 </a><form class="sidebar-search-container" method="get" action="../search.html" role="search">
   <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
@@ -359,17 +359,19 @@ dev images. The container form is:</p>
 <section id="publish">
 <h2>Publish<a class="headerlink" href="#publish" title="Link to this heading">¶</a></h2>
 <p><a class="extlink-repo reference external" href="https://github.com/orbingol/aitos/blob/main/.github/workflows/publish-docs.yml">.github/workflows/publish-docs.yml</a> publishes this guide to GitHub
-Pages. A push to <code class="docutils literal notranslate"><span class="pre">main</span></code> publishes <code class="docutils literal notranslate"><span class="pre">/docs/dev</span></code>. A published release
-publishes <code class="docutils literal notranslate"><span class="pre">/docs/vX.Y.Z</span></code> and refreshes <code class="docutils literal notranslate"><span class="pre">/docs/latest</span></code>. <code class="docutils literal notranslate"><span class="pre">workflow_dispatch</span></code>
-takes an optional <code class="docutils literal notranslate"><span class="pre">tag</span></code> input, such as <code class="docutils literal notranslate"><span class="pre">v2.1.0</span></code>, and rebuilds that tag.
-An empty <code class="docutils literal notranslate"><span class="pre">tag</span></code> publishes <code class="docutils literal notranslate"><span class="pre">dev</span></code> from the default branch.</p>
+Pages. A push to <code class="docutils literal notranslate"><span class="pre">main</span></code> publishes <code class="docutils literal notranslate"><span class="pre">/docs/dev</span></code> only. A published release
+builds once and installs that HTML into both <code class="docutils literal notranslate"><span class="pre">/docs/vX.Y.Z</span></code> and
+<code class="docutils literal notranslate"><span class="pre">/docs/dev</span></code>, then refreshes <code class="docutils literal notranslate"><span class="pre">/docs/latest</span></code>. <code class="docutils literal notranslate"><span class="pre">workflow_dispatch</span></code>
+takes an optional <code class="docutils literal notranslate"><span class="pre">tag</span></code> input, such as <code class="docutils literal notranslate"><span class="pre">v2.1.0</span></code>, and does the same as a
+release for that tag. An empty <code class="docutils literal notranslate"><span class="pre">tag</span></code> publishes <code class="docutils literal notranslate"><span class="pre">dev</span></code> from the default
+branch.</p>
 <p>The site lives on the <code class="docutils literal notranslate"><span class="pre">gh-pages</span></code> branch. Actions deploys a snapshot of that
 branch. Older version directories stay. Nothing in the workflow deletes them.</p>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>/index.html            redirects to docs/
 /.nojekyll
 /docs/index.html       version picker
 /docs/versions.css
-/docs/dev/             last build of the default branch
+/docs/dev/             main tip, or the same tree as the tag on release
 /docs/latest/          copy of the highest stable vX.Y.Z
 /docs/vX.Y.Z/          one directory per tag
 </pre></div>
@@ -546,7 +548,7 @@ contract. See <a class="reference internal" href="api-contract.html"><span class
       
     </aside>
   </div>
-</div><script src="../_static/documentation_options.js?v=9ca7d739"></script>
+</div><script src="../_static/documentation_options.js?v=cb397262"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/scripts/furo.js?v=46bd48cc"></script>

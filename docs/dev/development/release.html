@@ -6,7 +6,7 @@
 <link rel="index" title="Index" href="../genindex.html"><link rel="search" title="Search" href="../search.html"><link rel="next" title="aitos" href="../cli/aitos.html"><link rel="prev" title="Agent notes" href="agents.html">
 
     <!-- Generated with Sphinx 9.2.0 and Furo 2025.12.19 -->
-        <title>Release the wheel - AiToS 2.0.3.dev15+g5b73ea8e5</title>
+        <title>Release the wheel - AiToS 3.0.1.dev1+ge430dfd00</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=d111a655" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
@@ -163,7 +163,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="../index.html"><div class="brand">AiToS 2.0.3.dev15+g5b73ea8e5</div></a>
+      <a href="../index.html"><div class="brand">AiToS 3.0.1.dev1+ge430dfd00</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -184,7 +184,7 @@
       
       <div class="sidebar-sticky"><a class="sidebar-brand" href="../index.html">
   
-  <span class="sidebar-brand-text">AiToS 2.0.3.dev15+g5b73ea8e5</span>
+  <span class="sidebar-brand-text">AiToS 3.0.1.dev1+ge430dfd00</span>
   
 </a><form class="sidebar-search-container" method="get" action="../search.html" role="search">
   <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
@@ -377,8 +377,9 @@ job exports that value as <code class="docutils literal notranslate"><span class
 artifacts, and skips the upload. The upload step is limited to
 <code class="docutils literal notranslate"><span class="pre">github.event_name</span> <span class="pre">==</span> <span class="pre">'release'</span></code>.</p>
 <p>A published release also runs <a class="extlink-repo reference external" href="https://github.com/orbingol/aitos/blob/main/.github/workflows/publish-docs.yml">.github/workflows/publish-docs.yml</a>.
-That workflow publishes <code class="docutils literal notranslate"><span class="pre">docs/vX.Y.Z</span></code> for the tag and refreshes
-<code class="docutils literal notranslate"><span class="pre">docs/latest</span></code> from the highest stable version. See <a class="reference internal" href="docs.html"><span class="doc">Build the documentation</span></a>.</p>
+That workflow builds once, installs the HTML into <code class="docutils literal notranslate"><span class="pre">docs/vX.Y.Z</span></code> and
+<code class="docutils literal notranslate"><span class="pre">docs/dev</span></code>, and refreshes <code class="docutils literal notranslate"><span class="pre">docs/latest</span></code> from the highest stable version.
+See <a class="reference internal" href="docs.html"><span class="doc">Build the documentation</span></a>.</p>
 <p>A published wheel is what a machine that runs the CLI installs. This checkout
 stays on <code class="docutils literal notranslate"><span class="pre">uv</span> <span class="pre">run</span> <span class="pre">poe</span></code> and the container commands in <a class="reference internal" href="uv-and-poe.html"><span class="doc">uv and poe</span></a>.</p>
 <div class="admonition seealso">
@@ -464,7 +465,7 @@ for image builds.</p>
       
     </aside>
   </div>
-</div><script src="../_static/documentation_options.js?v=9ca7d739"></script>
+</div><script src="../_static/documentation_options.js?v=cb397262"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/scripts/furo.js?v=46bd48cc"></script>
