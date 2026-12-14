@@ -18,16 +18,18 @@ describe('how to page', () => {
 		expect(
 			screen.getByText('Score a resume against a job with a model that runs on this machine.')
 		).toBeTruthy();
-		expect(screen.getByRole('heading', { name: '1. Upload a CV' })).toBeTruthy();
-		expect(screen.getByRole('heading', { name: '2. Add a job description' })).toBeTruthy();
-		expect(screen.getByRole('heading', { name: '3. Install a local model' })).toBeTruthy();
-		expect(screen.getByRole('heading', { name: '4. Run an analysis' })).toBeTruthy();
+		expect(screen.getByRole('heading', { name: 'Upload a CV' })).toBeTruthy();
+		expect(screen.getByRole('heading', { name: 'Add a job description' })).toBeTruthy();
+		expect(screen.getByRole('heading', { name: 'Install a local model' })).toBeTruthy();
+		expect(screen.getByRole('heading', { name: 'Run an analysis' })).toBeTruthy();
 		expect(screen.getByRole('link', { name: 'Manage CV / Resume' }).getAttribute('href')).toBe(
-			'/cvs'
+			'/manage/cv'
 		);
-		expect(screen.getByRole('link', { name: 'Manage JD' }).getAttribute('href')).toBe('/jds');
+		expect(screen.getByRole('link', { name: 'Manage JD' }).getAttribute('href')).toBe(
+			'/manage/job-description'
+		);
 		expect(screen.getByRole('link', { name: 'Manage AI Models' }).getAttribute('href')).toBe(
-			'/models'
+			'/manage/ai-model'
 		);
 		expect(screen.getByRole('link', { name: 'New Analysis' }).getAttribute('href')).toBe(
 			'/analyze'

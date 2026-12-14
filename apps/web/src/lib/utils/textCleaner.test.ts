@@ -52,6 +52,13 @@ More code blocks
 		expect(cleaned).not.toMatch(/\n{3,}/);
 	});
 
+	it('strips markdown bold markers from human-readable reports', () => {
+		const cleaned = cleanReportText('**Human-Readable Report**\n\n- Parsing clarity: solid');
+
+		expect(cleaned).toBe('Human-Readable Report\n\n- Parsing clarity: solid');
+		expect(cleaned).not.toContain('**');
+	});
+
 	it('returns nullish analysis content unchanged and cleans strings', () => {
 		expect(cleanAnalysisContent(null)).toBeNull();
 		expect(cleanAnalysisContent(undefined)).toBeUndefined();

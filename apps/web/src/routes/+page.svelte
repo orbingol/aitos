@@ -20,6 +20,11 @@
 
 	const successScore = 70;
 
+	const quickActionClass = cn(
+		buttonVariants({ variant: 'outline' }),
+		'w-full justify-start hover:bg-primary hover:text-primary-foreground focus-visible:bg-primary focus-visible:text-primary-foreground dark:hover:bg-primary dark:hover:text-primary-foreground'
+	);
+
 	let {
 		data
 	}: {
@@ -48,10 +53,6 @@
 			.slice(0, 5)
 	);
 
-	function shortId(id: string): string {
-		return id.length <= 8 ? id : `${id.slice(0, 8)}…`;
-	}
-
 	function formatWhen(value: string): string {
 		const date = new Date(value);
 		return `${date.toLocaleDateString()} at ${date.toLocaleTimeString()}`;
@@ -59,7 +60,7 @@
 </script>
 
 {#snippet statCard(
-	href: '/' | '/cvs' | '/jds' | '/reports',
+	href: '/' | '/manage/cv' | '/manage/job-description' | '/reports',
 	label: string,
 	value: string,
 	icon: Component,
@@ -96,8 +97,8 @@
 	<PageHeader title="Dashboard" description="Resumes, roles, and the latest match scores." />
 
 	<section aria-label="Summary" class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-		{@render statCard('/cvs', 'Total CVs', String(data.cvs.length), FileText)}
-		{@render statCard('/jds', 'Job Descriptions', String(data.jds.length), Briefcase)}
+		{@render statCard('/manage/cv', 'Total CVs', String(data.cvs.length), FileText)}
+		{@render statCard('/manage/job-description', 'Job Descriptions', String(data.jds.length), Briefcase)}
 		{@render statCard('/reports', 'Analysis Reports', String(data.reports.length), ChartColumn)}
 		{@render statCard(
 			'/reports',
@@ -115,21 +116,15 @@
 					<h2 id="quick-actions-heading" class="text-base font-medium">Quick actions</h2>
 				</Card.Header>
 				<Card.Content class="gap-2">
-					<a href={resolve('/analyze')} class={cn(buttonVariants(), 'w-full justify-start')}>
+					<a href={resolve('/analyze')} class={quickActionClass}>
 						<Search />
 						New Analysis
 					</a>
-					<a
-						href={resolve('/cvs')}
-						class={cn(buttonVariants({ variant: 'outline' }), 'w-full justify-start')}
-					>
+					<a href={resolve('/manage/cv')} class={quickActionClass}>
 						<Upload />
 						Upload CV
 					</a>
-					<a
-						href={resolve('/jds')}
-						class={cn(buttonVariants({ variant: 'outline' }), 'w-full justify-start')}
-					>
+					<a href={resolve('/manage/job-description')} class={quickActionClass}>
 						<FilePlus />
 						Create Job Description
 					</a>
@@ -160,11 +155,7 @@
 										class="hover:bg-muted/50 focus-visible:ring-ring flex flex-col gap-2 rounded-lg px-3 py-3 transition-colors focus-visible:ring-2 focus-visible:outline-none"
 									>
 										<span class="flex flex-wrap items-center gap-2">
-											<span
-												class="bg-muted text-muted-foreground rounded px-1.5 py-0.5 font-mono text-xs"
-											>
-												ID: {shortId(report.id)}
-											</span>
+											<span class="font-medium">{report.name}</span>
 											<ScoreBadge score={report.score} />
 										</span>
 										<span class="flex flex-col gap-1 text-sm">

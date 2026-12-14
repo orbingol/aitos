@@ -101,14 +101,15 @@ describe('CV list page', () => {
 			screen.getByText('PDF and Word resumes, and the text extracted from them.')
 		).toBeTruthy();
 		expect(screen.getByRole('heading', { name: 'CVs (2)' })).toBeTruthy();
+		expect(screen.getByRole('button', { name: 'Add New CV' })).toBeTruthy();
 		expect(screen.getByLabelText('Upload CV')).toBeTruthy();
 		expect(screen.queryByText('Uploading')).toBeNull();
 
 		const ada = screen.getByRole('link', { name: /ada\.pdf/ });
-		expect(ada.getAttribute('href')).toBe('/cvs/cv-1');
+		expect(ada.getAttribute('href')).toBe('/manage/cv/cv-1');
 		expect(ada.querySelector('time')?.getAttribute('datetime')).toBe('2024-03-01T15:04:00.000Z');
 		expect(screen.getByRole('link', { name: /grace\.docx/ }).getAttribute('href')).toBe(
-			'/cvs/cv-2'
+			'/manage/cv/cv-2'
 		);
 		expect(screen.getByRole('button', { name: 'Delete ada.pdf' })).toBeTruthy();
 		expect(screen.getByRole('button', { name: 'Delete grace.docx' })).toBeTruthy();
@@ -138,7 +139,9 @@ describe('CV list page', () => {
 		const file = new File(['%PDF'], 'ada.pdf', { type: 'application/pdf' });
 		const pending = chooseFile(input, file);
 		expect(await screen.findByText('Uploading')).toBeTruthy();
-		expect(screen.getByText('Upload CV')).toBeTruthy();
+		expect((screen.getByRole('button', { name: 'Add New CV' }) as HTMLButtonElement).disabled).toBe(
+			true
+		);
 		expect((input as HTMLInputElement).disabled).toBe(true);
 		expect(uploadCV).toHaveBeenCalledWith(file);
 		expect(document.querySelector('[data-slot="skeleton"]')).toBeTruthy();
@@ -161,7 +164,9 @@ describe('CV list page', () => {
 		await vi.waitFor(() => {
 			expect(toast.error).toHaveBeenCalledWith('Unsupported file');
 		});
-		expect(screen.getByText('Upload CV')).toBeTruthy();
+		expect((screen.getByRole('button', { name: 'Add New CV' }) as HTMLButtonElement).disabled).toBe(
+			false
+		);
 		expect(screen.queryByText('Uploading')).toBeNull();
 		expect(invalidate).not.toHaveBeenCalled();
 	});

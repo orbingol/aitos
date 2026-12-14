@@ -26,6 +26,7 @@
 	let deleteOpen = $state(false);
 	let deleteTarget = $state<CVListItem | null>(null);
 	let deleting = $state(false);
+	let fileInput = $state<HTMLInputElement | null>(null);
 	let mounted = true;
 
 	const filtered = $derived(data.cvs.filter((cv) => matchesSearch(cv, searchTerm, ['filename'])));
@@ -90,6 +91,11 @@
 		applySearch(value);
 	}
 
+	function openUpload() {
+		if (uploading) return;
+		fileInput?.click();
+	}
+
 	async function onFileChange(event: Event) {
 		const file = selectedFile(event);
 		if (file === null || uploading) return;
@@ -134,31 +140,35 @@
 	<PageHeader
 		title="Manage CVs and Resumes"
 		description="PDF and Word resumes, and the text extracted from them."
-	/>
+	>
+		{#snippet actions()}
+			<input
+				bind:this={fileInput}
+				id="cv-upload"
+				class="sr-only"
+				type="file"
+				accept=".pdf,.docx,.doc"
+				disabled={uploading}
+				aria-label="Upload CV"
+				onchange={onFileChange}
+			/>
+			<Button type="button" onclick={openUpload} disabled={uploading} aria-busy={uploading}>
+				Add New CV
+			</Button>
+		{/snippet}
+	</PageHeader>
 
-	<div class="flex flex-col gap-4 sm:flex-row sm:items-end">
-		<div class="grid shrink-0 gap-2">
-			<label class="grid gap-2 text-sm font-medium">
-				<span>Upload CV</span>
-				<Input
-					type="file"
-					accept=".pdf,.docx,.doc"
-					disabled={uploading}
-					aria-busy={uploading}
-					onchange={onFileChange}
-				/>
-			</label>
-			{#if uploading}
-				<p role="status" class="text-muted-foreground text-sm">Uploading</p>
-				<Skeleton class="h-9 w-full" />
-			{/if}
+	{#if uploading}
+		<div class="grid gap-2">
+			<p role="status" class="text-muted-foreground text-sm">Uploading</p>
+			<Skeleton class="h-9 w-full max-w-md" />
 		</div>
+	{/if}
 
-		<label class="grid w-full max-w-md gap-2 text-sm font-medium">
-			<span>Search CVs</span>
-			<Input type="search" placeholder="Search CVs" value={searchQuery} oninput={onSearchInput} />
-		</label>
-	</div>
+	<label class="grid w-full max-w-md gap-2 text-sm font-medium">
+		<span>Search CVs</span>
+		<Input type="search" placeholder="Search CVs" value={searchQuery} oninput={onSearchInput} />
+	</label>
 
 	<section class="overflow-hidden rounded-xl border">
 		<div class="border-b px-4 py-3">
@@ -184,7 +194,7 @@
 					<li class="flex items-start gap-2 rounded-lg border p-3">
 						<a
 							class="focus-visible:ring-ring min-w-0 flex-1 rounded-md outline-none focus-visible:ring-2"
-							href={resolve('/cvs/[id]', { id: cv.id })}
+							href={resolve('/manage/cv/[id]', { id: cv.id })}
 						>
 							<span class="block font-medium break-all">{cv.filename}</span>
 							<time class="text-muted-foreground mt-1 block text-xs" datetime={cv.createdAt}>
