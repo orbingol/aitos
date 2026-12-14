@@ -67,7 +67,9 @@ A push to `main` updates `/docs/dev` only. A published release (or
 `workflow_dispatch` with a tag) builds once and installs that HTML into both
 `/docs/vX.Y.Z` and `/docs/dev`, then refreshes `/docs/latest`. An empty
 dispatch tag publishes `dev` from the default branch.
-The site is a `gh-pages` branch. Older versions stay.
+The site is a `gh-pages` branch that GitHub Pages serves directly (Deploy
+from a branch). Older versions stay. The workflow does not use
+`actions/deploy-pages`.
 
 The version in the HTML title comes from setuptools-scm. `docs/conf.py` sets
 `html_title` to `AiToS {release}`. A tag build shows `AiToS 2.1.0`. A dev
@@ -78,8 +80,7 @@ Page assets for the version picker live in `docs/_site/`.
 `scripts/build_docs_site.py` renders the index and copies the newest stable
 tag to `docs/latest`.
 
-GitHub Pages source is GitHub Actions. The `github-pages` environment allows
-deploys from `main` and tags matching `v*`.
+GitHub Pages source must be Deploy from a branch → `gh-pages` / `/`.
 
 ## Add a page
 

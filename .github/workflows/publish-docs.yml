@@ -1,4 +1,8 @@
-# Publish versioned Sphinx docs to GitHub Pages.
+# Publish versioned Sphinx docs to the gh-pages branch.
+# GitHub Pages serves that branch directly (Deploy from a branch), so a push
+# to gh-pages is the publish. There is no actions/deploy-pages step: two
+# Actions deploys for the same source commit were leaving the site on the
+# first artifact (merge to main, then a release of that commit).
 # A push to the default branch updates /docs/dev only.
 # A published release (or workflow_dispatch with a tag) builds once and
 # installs that HTML into both /docs/<tag> and /docs/dev, then refreshes
@@ -203,33 +207,3 @@ jobs:
           fi
           auth="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
           git -C site -c "http.extraheader=${auth}" push "https://github.com/${REPO}.git" HEAD:gh-pages
-
-      - name: Export the site without git metadata
-        run: |
-          set -euo pipefail
-          mkdir pages
-          git -C site archive HEAD | tar -x -C pages
-          # Distinct per run so a release deploy after a same-SHA main deploy
-          # cannot collapse into the earlier Pages artifact.
-          printf '%s\n' "${GITHUB_RUN_ID}" > pages/.publish-run
-
-      - name: Upload the Pages artifact
-        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
-        with:
-          path: pages
-          include-hidden-files: true
-
-  deploy:
-    name: Deploy to GitHub Pages
-    needs: publish
-    runs-on: ubuntu-26.04
-    permissions:
-      pages: write # Deploys the Pages artifact.
-      id-token: write # deploy-pages requests an OIDC token.
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
