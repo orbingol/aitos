@@ -52,9 +52,7 @@ class JobDescriptionRepository(BaseRepository[JobDescription]):
         Returns:
             The inserted row, with its id assigned.
         """
-        return await self.add(
-            JobDescription(title=title, content=content, description=description)
-        )
+        return await self.add(JobDescription(title=title, content=content, description=description))
 
     async def update(
         self,
