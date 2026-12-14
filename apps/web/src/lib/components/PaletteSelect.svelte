@@ -1,16 +1,17 @@
 <script lang="ts">
 	import * as Select from '#lib/components/ui/select';
-	import { applyPalette, isPaletteId, palettes, readPalette } from '#lib/theme/palette';
+	import { applyPalette, palettes, parsePaletteChoice, readPalette } from '#lib/theme/palette';
 
 	let value = $state(readPalette());
 
 	const items = palettes.map((palette) => ({ value: palette.id, label: palette.label }));
-	const selected = $derived(palettes.find((palette) => palette.id === value) ?? palettes[0]);
+	const selected = $derived(palettes.find((palette) => palette.id === value)!);
 
 	function choose(next: string | undefined) {
-		if (next === undefined || !isPaletteId(next)) return;
-		value = next;
-		applyPalette(next);
+		const id = parsePaletteChoice(next);
+		if (id === null) return;
+		value = id;
+		applyPalette(id);
 	}
 </script>
 

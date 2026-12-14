@@ -123,6 +123,29 @@ describe('CV list page', () => {
 		expect(screen.queryByRole('link')).toBeNull();
 	});
 
+	it('uploads when the file list only exposes index access', async () => {
+		uploadCV.mockResolvedValue({ id: 'cv-3', filename: 'ada.pdf', preview: 'Ada' });
+		render(Page, { props: { params: {}, data: { cvs } } });
+		const input = screen.getByLabelText('Upload CV');
+		const file = new File(['%PDF'], 'ada.pdf', { type: 'application/pdf' });
+		const files = { 0: file, length: 1 };
+		Object.defineProperty(input, 'files', { configurable: true, value: files });
+		await fireEvent.change(input, { target: { files } });
+
+		await vi.waitFor(() => {
+			expect(uploadCV).toHaveBeenCalledWith(file);
+		});
+		expect(toast.success).toHaveBeenCalledWith('Uploaded ada.pdf');
+	});
+
+	it('skips upload when the file input is empty', async () => {
+		render(Page, { props: { params: {}, data: { cvs } } });
+		const input = screen.getByLabelText('Upload CV');
+		Object.defineProperty(input, 'files', { configurable: true, value: { length: 0 } });
+		await fireEvent.change(input, { target: { files: { length: 0 } } });
+		expect(uploadCV).not.toHaveBeenCalled();
+	});
+
 	it('uploads a chosen file and shows Uploading while the request is pending', async () => {
 		let release: (value: { id: string; filename: string; preview: string }) => void = () => {};
 		uploadCV.mockImplementation(

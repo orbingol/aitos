@@ -1,10 +1,16 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { applyPalette, readPalette } from './palette';
+import { applyPalette, parsePaletteChoice, readPalette } from './palette';
 
 describe('palette', () => {
 	afterEach(() => {
 		localStorage.clear();
 		delete document.documentElement.dataset.palette;
+	});
+
+	it('parses select values into palette ids', () => {
+		expect(parsePaletteChoice(undefined)).toBeNull();
+		expect(parsePaletteChoice('nope')).toBeNull();
+		expect(parsePaletteChoice('mauve')).toBe('mauve');
 	});
 
 	it('keeps neutral when storage is unavailable', () => {

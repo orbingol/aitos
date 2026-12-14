@@ -16,6 +16,12 @@ export function isPaletteId(value: string): value is PaletteId {
 	return palettes.some((palette) => palette.id === value);
 }
 
+/** Narrow a select value to a known palette, or null when cleared/unknown. */
+export function parsePaletteChoice(next: string | undefined): PaletteId | null {
+	if (next === undefined || !isPaletteId(next)) return null;
+	return next;
+}
+
 export function readPalette(): PaletteId {
 	if (typeof localStorage === 'undefined') return 'neutral';
 	const stored = localStorage.getItem(paletteStorageKey);

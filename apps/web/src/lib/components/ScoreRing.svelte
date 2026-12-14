@@ -6,12 +6,13 @@
 	const tone = $derived(scoreTone(score));
 	const styles = $derived(scoreToneClasses[tone]);
 	const progress = $derived(Math.min(100, Math.max(0, score)));
+	const frameStyle = $derived(`width: ${size}px; height: ${size}px`);
+	const valueStyle = $derived(`font-size: ${Math.max(11, Math.round(size * 0.22))}px`);
 </script>
 
 <div
 	class="relative inline-flex items-center justify-center"
-	style:width="{size}px"
-	style:height="{size}px"
+	style={frameStyle}
 	role="img"
 	aria-label={`${score}% ${scoreLabel(score)}`}
 	data-tone={tone}
@@ -30,10 +31,7 @@
 			pathLength="100"
 		/>
 	</svg>
-	<span
-		class="font-semibold tabular-nums {styles.value}"
-		style:font-size="{Math.max(11, Math.round(size * 0.22))}px"
-	>
+	<span class="font-semibold tabular-nums {styles.value}" style={valueStyle}>
 		{score}%
 	</span>
 </div>
