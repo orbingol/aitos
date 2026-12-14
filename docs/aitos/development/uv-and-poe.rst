@@ -171,11 +171,11 @@ Examples:
 .. code-block:: bash
 
    uv run poe up --build
-   uv run poe up --setup --models "gemma4:e4b"
+   uv run poe up --setup --models "gemma4:e2b"
    uv run poe logs backend --follow
    uv run poe down
    uv run poe up --prod
-   uv run poe setup-ollama --models "gemma4:31b"
+   uv run poe setup-ollama --models "gemma4:e2b"
    uv run poe ollama-signin
    uv run poe cli analyze my_cv.docx job_desc.txt
    uv run poe test

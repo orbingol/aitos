@@ -43,14 +43,14 @@ unset, Compose uses the named volume ``cli_data``.
 
 ``my_cv.docx`` and ``job_desc.txt`` are paths inside the mount. The service depends
 on Tika and Ollama, so the first run starts those containers too. For host
-Ollama instead, append :repo:`docker-compose.host-ollama.yml` (or set
-``AITOS_HOST_OLLAMA=1`` with ``scripts/container.sh`` / ``uv run poe cli
---host-ollama``). See :doc:`/guide/prompts-and-models`.
+Ollama instead, set ``AITOS_HOST_OLLAMA=1`` (``scripts/container.sh`` /
+``uv run poe cli --host-ollama``). Settings live in
+:repo:`docker-compose.config.yml`. See :doc:`/guide/prompts-and-models`.
 
 .. important::
 
    Pull a model before the first :doc:`analyze` or :doc:`generate`. The default
-   prompts name ``gemma4:31b``. :doc:`setup` can pull it, and so can:
+   prompts name ``gemma4:e2b``. :doc:`setup` can pull it, and so can:
 
    .. code-block:: bash
 
@@ -58,7 +58,7 @@ Ollama instead, append :repo:`docker-compose.host-ollama.yml` (or set
 
 .. warning::
 
-   ``gemma4:31b`` is about 20 GB.
+   ``gemma4:e2b`` is the small default; larger tags are optional.
 
 From source with uv and poe
 ---------------------------

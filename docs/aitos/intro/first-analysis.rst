@@ -53,7 +53,7 @@ Open **New Analysis** (<http://localhost:8080/analyze>).
 
 Select one resume, one job description, and one installed model. The model
 list is whatever Ollama has pulled. After the default setup that is
-``gemma4:31b``. **Start Analysis** stays disabled until all three are chosen.
+``gemma4:e2b``. **Start Analysis** stays disabled until all three are chosen.
 
 .. important::
 

@@ -89,7 +89,7 @@ first. `--setup` pulls Ollama models after start (optional `--models`). Without
 
 ```bash
 uv run poe setup-ollama
-uv run poe setup-ollama --models "gemma4:e4b"
+uv run poe setup-ollama --models "gemma4:e2b"
 uv run poe ollama-signin
 ```
 
@@ -102,11 +102,11 @@ Keep Tika (and the rest of the stack) in Compose, and use Ollama on the host
 uv run poe up --host-ollama
 # Apple Silicon MLX tags (optional; also set in .env):
 #   export AITOS_OLLAMA_MLX=true
-ollama pull gemma4:e4b-mlx
+ollama pull gemma4:e2b-mlx
 ```
 
 `AITOS_HOST_OLLAMA=1` (set by `--host-ollama`) appends
-`docker-compose.host-ollama.yml`. The API and CLI default to
+`AITOS_HOST_OLLAMA=1`. The API and CLI default to
 `http://host.docker.internal:11434`. Pull models on the host; `--setup` and
 `poe setup-ollama` are skipped or refused in this mode.
 
@@ -114,7 +114,7 @@ CLI against the same setup:
 
 ```bash
 AITOS_CLI_DATA=./.examples/data \
-  uv run poe cli --host-ollama analyze cv1.docx job2.txt --model gemma4:e4b-mlx
+  uv run poe cli --host-ollama analyze cv1.docx job2.txt --model gemma4:e2b-mlx
 ```
 
 `docker-compose.yml` includes `docker-compose.config.yml` for OpenAI-compatible

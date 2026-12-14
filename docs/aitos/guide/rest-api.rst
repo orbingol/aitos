@@ -34,7 +34,7 @@ publishes port 3000. The production stack publishes 8080.
 .. important::
 
    Analysis calls Ollama. Pull a model before ``POST /api/analyze``. The
-   default prompts name ``gemma4:31b``.
+   default prompts name ``gemma4:e2b``.
 
    .. code-block:: bash
 
@@ -42,7 +42,7 @@ publishes port 3000. The production stack publishes 8080.
 
 .. warning::
 
-   ``gemma4:31b`` is about 20 GB. ``POST /api/ollama/pull`` downloads
+   ``gemma4:e2b`` is the small default. ``POST /api/ollama/pull`` downloads
    whatever tag you send, and that can be just as large.
 
 From source with uv and poe
@@ -139,7 +139,7 @@ Ollama has installed.
 .. code-block:: bash
 
    curl -sS -H 'content-type: application/json' \
-     -d '{"cvId":"<cv-id>","jdId":"<jd-id>","model":"gemma4:31b","provider":"ollama"}' \
+     -d '{"cvId":"<cv-id>","jdId":"<jd-id>","model":"gemma4:e2b","provider":"ollama"}' \
      http://localhost:8080/api/analyze
 
 .. code-block:: bash
@@ -155,7 +155,7 @@ The report body includes ``model``, ``provider``, ``jsonReport``, ``humanReport`
 ``{"ok": true}``. ``PUT /api/jd/{id}`` sends ``title`` and ``text`` and
 returns the same object. Reanalyze sends ``{"model":"<tag>","provider":"ollama"}``
 and returns ``{"id":"<report-id>","status":"updated"}``. Pull sends
-``{"name":"gemma4:e4b"}`` and returns ``success``, ``message``, and
+``{"name":"gemma4:e2b"}`` and returns ``success``, ``message``, and
 ``status``. Delete-model sends ``{"name":"<tag>"}`` and returns
 ``success`` and ``message``.
 

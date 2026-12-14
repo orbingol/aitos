@@ -179,24 +179,25 @@ Profiles
 --------
 
 ``lint`` (in :repo:`docker-compose.tools.yml`) and ``cli`` are profile
-``tools``. ``ollama-init`` is profile ``init``. A plain ``up`` does not
-start them.
+``tools``. ``ollama`` is profile ``ollama`` (``scripts/container.sh`` enables
+it unless ``AITOS_HOST_OLLAMA`` is set). ``ollama-init`` is profile ``init``.
+A plain ``docker compose up`` without profiles does not start them.
 
 ``ollama-init`` pulls each name in ``OLLAMA_INIT_MODELS``. When that variable
-is empty, the service pulls ``gemma4:31b``. Models land in the ``ollama``
+is empty, the service pulls ``gemma4:e2b``. Models land in the ``ollama``
 volume (``OLLAMA_MODELS_PATH``, default ``ollama_data``).
 
 .. warning::
 
-   ``gemma4:31b`` is about 20 GB. ``uv run poe down --volumes`` deletes named
+   ``gemma4:e2b`` is the small default pull. ``uv run poe down --volumes`` deletes named
    volumes, including ``backend_data`` (resumes, job descriptions, and reports)
    and ``ollama_data`` (pulled models).
 
 Host Ollama
 -----------
 
-``AITOS_HOST_OLLAMA=1`` makes ``scripts/container.sh`` append
-:repo:`docker-compose.host-ollama.yml`. Compose ``ollama`` stays off; Tika
+``AITOS_HOST_OLLAMA=1`` makes ``scripts/container.sh`` skip profile ``ollama``.
+Compose ``ollama`` stays off; Tika
 and the rest of the stack stay on. The API and ``cli`` default to
 ``http://host.docker.internal:11434``. Poe exposes the same switch as
 ``uv run poe up --host-ollama`` and ``uv run poe cli --host-ollama``.

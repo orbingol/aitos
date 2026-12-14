@@ -97,7 +97,7 @@ That set publishes the backend on 3000, the Vite frontend on 3001, the docs serv
 Commands for the backend, the frontend, and end-to-end tests set `COMPOSE_FILE`.
 `cli` and `ollama-init` may omit it when they use the production image.
 `COMPOSE_PROFILES=tools` makes `scripts/container.sh` append `docker-compose.tools.yml`.
-`AITOS_HOST_OLLAMA=1` (or `uv run poe up --host-ollama` / `cli --host-ollama`) appends `docker-compose.host-ollama.yml`: Compose Ollama stays off, Tika stays on, and the API/CLI use host Ollama (`host.docker.internal`, or the Compose network gateway under opossum when `AITOS_OLLAMA_URL` is unset). Set `AITOS_OLLAMA_MLX=true` for Apple MLX tags.
+`AITOS_HOST_OLLAMA=1` (or `uv run poe up --host-ollama` / `cli --host-ollama`) leaves Compose Ollama (profile `ollama`) off: Tika stays on, and the API/CLI use host Ollama (`host.docker.internal`, or the Compose network gateway under opossum when `AITOS_OLLAMA_URL` is unset). Set `AITOS_OLLAMA_MLX=true` for Apple MLX tags. Ollama URL, MLX, `OLLAMA_NUM_CTX`, and Compose `OLLAMA_CONTEXT_LENGTH` live in `docker-compose.config.yml`.
 That tools file holds the `lint` service. The documented lint command stays `COMPOSE_PROFILES=tools scripts/container.sh run --rm lint`.
 The dev docs service is part of the dev set, so commands that start the dev stack keep the dev prefix.
 Production is `COMPOSE_FILE=docker-compose.yml`, or no `COMPOSE_FILE` at all. It publishes only port 8080.
@@ -175,8 +175,7 @@ The spec is served at `/api/openapi.json` and `/api/openapi.yaml`.
 - `docker-compose.yml` — production base, found without `COMPOSE_FILE`; also `cli` (profile `tools`) and `ollama-init` (profile `init`)
 - `docker-compose.tools.yml` — `lint` service and its volumes (profile `tools`). `scripts/container.sh` appends it when `COMPOSE_PROFILES` contains `tools`
 - `docker-compose.dev.yml` — dev override
-- `docker-compose.host-ollama.yml` — host Ollama (Compose `ollama` off). Appended when `AITOS_HOST_OLLAMA=1`
-- `docker-compose.config.yml` — OpenAI-compatible settings included by `docker-compose.yml`. The API key stays a commented secret
+- `docker-compose.config.yml` — OpenAI-compatible and Ollama settings included by `docker-compose.yml`. Host Ollama is `AITOS_HOST_OLLAMA=1` (no separate compose file). The API key stays a commented secret
 - `docker-compose.test.yml` — mock Ollama, `tests/mock_openai/`, Playwright, and the dummy-key mount `scripts/run-tests.sh` writes. The test set publishes no host ports
 
 ## Verification

@@ -44,7 +44,7 @@ From source with uv and poe
 
 .. important::
 
-   The default builder prompt names ``gemma4:31b``. Pull it before the first
+   The default builder prompt names ``gemma4:e2b``. Pull it before the first
    run. The download is about 20 GB. :doc:`setup` asks before it pulls.
 
 Purpose
@@ -105,7 +105,7 @@ directory is ``/data``, so the file appears on the host under
 Prompt, model, and story
 ------------------------
 
-The default prompt is ``cv-builder-default.yaml``. It names ``gemma4:31b``
+The default prompt is ``cv-builder-default.yaml``. It names ``gemma4:e2b``
 and asks for a plain-text CV that follows your examples, stays inside the
 material you supplied, and avoids tables, columns, and graphics.
 ``--prompt`` and ``--model`` work as they do for :doc:`analyze`: a bare
@@ -120,8 +120,8 @@ id and defaults to ``ollama``. An unknown id exits 1.
 
    aitos generate ./pairs target.txt --story story.txt
    aitos generate ./pairs target.txt --output tailored.txt --extractor local
-   aitos generate ./pairs target.txt --model gemma4:e4b
-   aitos generate ./pairs target.txt --provider ollama --model gemma4:e4b
+   aitos generate ./pairs target.txt --model gemma4:e2b
+   aitos generate ./pairs target.txt --provider ollama --model gemma4:e2b
 
 .. note::
 

@@ -33,18 +33,18 @@ The API, Apache Tika, and Ollama stay on the Compose network.
    model store. The ``ollama-init`` command fills it. A plain ``up`` does not,
    because that service is behind the ``init`` profile.
 
-``ollama-init`` waits until Ollama is healthy, then pulls ``gemma4:31b`` when
+``ollama-init`` waits until Ollama is healthy, then pulls ``gemma4:e2b`` when
 ``OLLAMA_INIT_MODELS`` is unset.
 
 .. warning::
 
-   ``gemma4:31b`` is about 20 GB. The pull needs that much free disk, and the
+   ``gemma4:e2b`` is the small default. Larger tags need more disk, and the
    machine needs enough memory to run a model of that size. A smaller tag from
-   the recommended list, such as ``gemma4:e4b``, is enough to try the app.
+   the default ``gemma4:e2b`` is enough to try the app.
 
 .. code-block:: bash
 
-   OLLAMA_INIT_MODELS="gemma4:e4b" docker compose --profile init run --rm ollama-init
+   docker compose --profile ollama --profile init run --rm ollama-init
 
 Wait until <http://localhost:8080> loads. The first start can take a minute
 while Tika becomes healthy and the API migrates its database.
@@ -117,7 +117,7 @@ images rebuilt:
 
 .. code-block:: bash
 
-   uv run poe setup-ollama --models "gemma4:e4b"
+   uv run poe setup-ollama --models "gemma4:e2b"
 
 Open <http://localhost:8080>. The model-size warning above still applies.
 

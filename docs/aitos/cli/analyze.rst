@@ -41,10 +41,10 @@ with ``uv sync --all-extras``.
 
 .. important::
 
-   The default prompt asks for ``gemma4:31b``. Pull that model, or pass
+   The default prompt asks for ``gemma4:e2b``. Pull that model, or pass
    ``--model`` with a tag you already have, before this command.
    :doc:`setup` and ``docker compose --profile init run --rm ollama-init``
-   both pull. ``gemma4:31b`` is about 20 GB.
+   both pull. ``gemma4:e2b`` is the small default.
 
 Purpose
 -------
@@ -123,7 +123,7 @@ Prompt and model
 
 ``--prompt`` is a file name or a path. The search tries that path, then
 the working directory, then the prompts directory. The packaged default
-is ``cv-analyzer-default.yaml``, which names ``gemma4:31b``.
+is ``cv-analyzer-default.yaml``, which names ``gemma4:e2b``.
 ``AITOS_PROMPTS_DIR`` or ``PROMPTS_DIR`` replaces the packaged directory.
 A missing file prints ``Prompt file not found`` and exits 1.
 
@@ -142,7 +142,7 @@ for an OpenAI-compatible server come from ``aitos.env``. See
    aitos analyze resume.pdf job.txt --text-only
    aitos analyze resume.pdf job.txt --output report.txt
    aitos analyze resume.pdf job.txt --extractor local
-   aitos analyze resume.pdf job.txt --model gemma4:e4b
+   aitos analyze resume.pdf job.txt --model gemma4:e2b
    aitos analyze resume.pdf job.txt --provider ollama --model gemma3:cloud
    aitos analyze resume.pdf job.txt --prompt cv-analyzer-gpt-oss.yaml
 

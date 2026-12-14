@@ -29,32 +29,29 @@ Paths passed to `analyze` are relative to that folder (mounted at `/data`).
 Compose runs Tika and Ollama. Pull a model once, then analyze:
 
 ```bash
-docker compose --profile init run --rm ollama-init
-AITOS_CLI_DATA=./my-files docker compose --profile tools run --rm cli \
+docker compose --profile ollama --profile init run --rm ollama-init
+AITOS_CLI_DATA=./my-files docker compose --profile ollama --profile tools run --rm cli \
   analyze my_cv.docx job_desc.txt
 ```
 
-A smaller first pull:
-
-```bash
-OLLAMA_INIT_MODELS="gemma4:e4b" docker compose --profile init run --rm ollama-init
-```
+`ollama-init` defaults to `gemma4:e2b`. Override with `OLLAMA_INIT_MODELS` if needed.
+Prefer `scripts/container.sh` or `uv run poe` — they enable the `ollama` profile
+unless `AITOS_HOST_OLLAMA=1`.
 
 #### Container Tika + host Ollama
 
 Use Ollama on your machine (including MLX on Apple Silicon) and keep Tika in
-Compose. Append `docker-compose.host-ollama.yml` so Compose Ollama stays off
-and the CLI defaults to `http://host.docker.internal:11434`.
+Compose. Set `AITOS_HOST_OLLAMA=1` so Compose Ollama stays off and the CLI
+defaults to `http://host.docker.internal:11434` (see `docker-compose.config.yml`).
 
 ```bash
 # Host: install Ollama, then pull a model (MLX example on Apple Silicon)
-ollama pull gemma4:e4b-mlx
+ollama pull gemma4:e2b-mlx
 
-AITOS_OLLAMA_MLX=true \
+AITOS_HOST_OLLAMA=1 AITOS_OLLAMA_MLX=true \
   AITOS_CLI_DATA=./my-files \
-  docker compose -f docker-compose.yml -f docker-compose.host-ollama.yml \
-  --profile tools run --rm cli \
-  analyze my_cv.docx job_desc.txt --model gemma4:e4b-mlx
+  docker compose --profile tools run --rm cli \
+  analyze my_cv.docx job_desc.txt --model gemma4:e2b-mlx
 ```
 
 Omit `AITOS_OLLAMA_MLX` when the host daemon is plain Linux Ollama.
@@ -68,7 +65,7 @@ Install the `aitos` wheel (see the documentation), run Tika and optionally
 Ollama in Compose, and point the host CLI at them:
 
 ```bash
-docker compose up -d tika ollama
+docker compose --profile ollama up -d tika ollama
 # aitos.env / environment, for example:
 #   TIKA_URL=http://localhost:9998
 #   OLLAMA_URL=http://localhost:11434
@@ -83,26 +80,21 @@ With host Ollama only, start Tika and set `OLLAMA_URL` to your local daemon
 Make sure port 8080 is free before you start.
 
 ```bash
-docker compose up --build -d
-docker compose --profile init run --rm ollama-init
+docker compose --profile ollama up --build -d
+docker compose --profile ollama --profile init run --rm ollama-init
 ```
 
 When that finishes, open <http://localhost:8080>.
 The API reference is at <http://localhost:8080/api/docs>, and the documentation is at `/docs`.
 Those are the only addresses this stack opens.
 
-The model pull might be large, and the download might take a while.
-A smaller model is enough if you just want to try the app:
-
-```bash
-OLLAMA_INIT_MODELS="gemma4:e4b" docker compose --profile init run --rm ollama-init
-```
+`ollama-init` pulls `gemma4:e2b` by default. Override with `OLLAMA_INIT_MODELS`
+for a larger tag.
 
 To use Ollama on the host instead of the Compose service:
 
 ```bash
-AITOS_OLLAMA_MLX=true docker compose -f docker-compose.yml \
-  -f docker-compose.host-ollama.yml up --build -d
+AITOS_HOST_OLLAMA=1 AITOS_OLLAMA_MLX=true docker compose up --build -d
 ```
 
 Pull models with `ollama pull` on the host. Compose still runs Tika, the API,
