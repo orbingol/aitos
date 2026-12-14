@@ -1,10 +1,10 @@
 """Production compose smoke: SPA, Swagger, docs, and one analysis.
 
 ``scripts/run-tests.sh`` starts an isolated smoke Compose project
-(``aitos-smoke`` / ``aitos-smoke-<worktree>``) with
-``docker-compose.yml:docker-compose.test.yml`` so Ollama and the OpenAI
-gateway are the test mocks, then sets ``AITOS_SMOKE_BASE_URL`` to the
-production nginx frontend on that network (``http://frontend:8080``).
+(``aitos-smoke``) with ``docker-compose.yml:docker-compose.test.yml`` so
+Ollama and the OpenAI gateway are the test mocks, then sets
+``AITOS_SMOKE_BASE_URL`` to the production nginx frontend on that network
+(``http://frontend:8080``).
 """
 
 from __future__ import annotations

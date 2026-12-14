@@ -6,8 +6,7 @@ the same stacks through ``scripts/container.sh``. Production publishes only
 port 8080. The dev stack publishes 3000, 3001, 3002, 9998, and 11434.
 Those host ports are ``AITOS_HTTP_PORT``, ``AITOS_BACKEND_PORT``,
 ``AITOS_FRONTEND_PORT``, ``AITOS_DOCS_PORT``, ``AITOS_TIKA_PORT``, and
-``AITOS_OLLAMA_PORT``. Unset, they stay at the numbers above. A worktree
-sets them in ``.env.worktree``. See :doc:`worktrees`.
+``AITOS_OLLAMA_PORT``. Unset, they stay at the numbers above.
 
 From source
 -----------
@@ -70,11 +69,8 @@ selects the files for both runtimes.
 Profiles omit ``COMPOSE_FILE``. ``cli`` and ``ollama-init`` are in
 ``docker-compose.yml``. When ``COMPOSE_PROFILES`` contains ``tools``,
 ``scripts/container.sh`` appends :repo:`docker-compose.tools.yml`, which
-holds the ``lint`` service. A linked worktree always appends
-:repo:`docker-compose.worktree.yml` (git common dir on ``backend`` and
-``cli``). With the tools profile it also appends
-:repo:`docker-compose.worktree-lint.yml`. Dev, test, and production
-commands leave the tools file off.
+holds the ``lint`` service. Dev, test, and production commands leave the
+tools file off.
 
 .. code-block:: bash
 
@@ -98,11 +94,9 @@ Which file is which
 -------------------
 
 The Compose project name is ``aitos`` in both sets, so you stop one stack
-before you start the other. A worktree sets ``COMPOSE_PROJECT_NAME`` to
-``aitos-<name>`` and can stay up beside the main checkout.
-``scripts/run-tests.sh`` uses a third set and the project name ``aitos-test``
-(``aitos-test-<name>`` in a worktree). The test set publishes no host ports.
-See :doc:`testing` and :doc:`worktrees`.
+before you start the other.
+``scripts/run-tests.sh`` uses a third set and the project name ``aitos-test``.
+The test set publishes no host ports. See :doc:`testing`.
 
 :repo:`docker-compose.yml` includes :repo:`docker-compose.config.yml`.
 That file sets the OpenAI-compatible provider on the backend. The URL

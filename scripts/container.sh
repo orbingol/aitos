@@ -6,17 +6,14 @@
 # Dev: COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml
 # Tests: scripts/run-tests.sh
 # When COMPOSE_PROFILES contains tools, this script appends
-# docker-compose.tools.yml. A linked worktree then appends
-# docker-compose.worktree.yml. Without .env.worktree, every command
-# except runtime exits 1.
+# docker-compose.tools.yml.
 set -euo pipefail
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$root"
 
-# shellcheck source=lib/worktree-env.sh
-source "$root/scripts/lib/worktree-env.sh"
-# Tools file first, then the worktree override, so lint volumes merge in order.
+# shellcheck source=lib/compose-file.sh
+source "$root/scripts/lib/compose-file.sh"
 case ",${COMPOSE_PROFILES:-}," in
   *,tools,*)
     aitos_compose_append "docker-compose.tools.yml"
@@ -28,21 +25,6 @@ case "${AITOS_HOST_OLLAMA:-}" in
     aitos_compose_append "docker-compose.host-ollama.yml"
     ;;
 esac
-if ! aitos_worktree_env "$root"; then
-  if [[ "${1:-}" != "runtime" ]]; then
-    exit 1
-  fi
-fi
-# lint's git mount is a separate file. opossum rejects an imageless lint
-# service even when that service's profile is off, so it cannot live in the
-# worktree file that every command appends.
-if [[ -n "${AITOS_GIT_COMMON_DIR:-}" ]]; then
-  case ",${COMPOSE_PROFILES:-}," in
-    *,tools,*)
-      aitos_compose_append "docker-compose.worktree-lint.yml"
-      ;;
-  esac
-fi
 
 # setuptools-scm reads this when the image cannot see .git. The latest tag wins; 1.0.0 is the default.
 if [[ -z "${SETUPTOOLS_SCM_PRETEND_VERSION:-}" ]]; then

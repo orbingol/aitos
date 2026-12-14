@@ -77,7 +77,7 @@ hadolint reads :repo:`.hadolint.yaml`. Its failure threshold is warning, so
 info and style do not fail the run. Put every ignore in that file with a
 reason. shellcheck stays on its default severity. ``-P SCRIPTDIR -x`` follows
 ``source=`` directives that sit next to the script, which is how
-``scripts/lib/worktree-env.sh`` is included.
+``scripts/lib/compose-file.sh`` is included.
 
 hadolint checks ``docker/Dockerfile.backend``, ``docker/Dockerfile.docs``,
 ``docker/Dockerfile.lint``, and ``docker/Dockerfile.web``. shellcheck checks

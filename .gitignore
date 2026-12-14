@@ -150,7 +150,7 @@ Thumbs.db
 # Sphinx build output
 docs/_build/
 
-# Git worktrees
+# Local worktree / editor artifacts (no Compose worktree tooling in-repo)
 /.worktree/
 /aitos.code-workspace
 /.cursorindexingignore
