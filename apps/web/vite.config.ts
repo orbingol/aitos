@@ -6,6 +6,11 @@ import { defineConfig } from 'vitest/config';
 const port = Number(process.env.FRONTEND_PORT || 3001);
 const backendUrl = process.env.BACKEND_URL || 'http://localhost:3000';
 const usePolling = process.env.VITE_USE_POLLING === 'true';
+// Same pretend version Compose/CI pass for the Python package (git tag without v).
+process.env.VITE_APP_VERSION =
+	process.env.VITE_APP_VERSION?.trim() ||
+	process.env.SETUPTOOLS_SCM_PRETEND_VERSION?.trim() ||
+	'0.0.0.dev0';
 
 const proxy = {
 	'/api': {

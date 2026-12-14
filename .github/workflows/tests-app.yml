@@ -305,10 +305,13 @@ jobs:
 
       - name: Build the frontend dev image
         run: |
+          tag="$(git describe --tags --abbrev=0 2>/dev/null || true)"
+          tag="${tag#v}"
           docker buildx build \
             --file docker/Dockerfile.web \
             --target dev \
             --tag aitos-frontend:dev \
+            --build-arg "SETUPTOOLS_SCM_PRETEND_VERSION=${tag:-1.0.0}" \
             --load \
             --cache-from type=gha,scope=frontend-dev \
             --cache-to type=gha,scope=frontend-dev,mode=max \
@@ -317,8 +320,12 @@ jobs:
       - name: Check, lint, format, and cover
         run: |
           set -euo pipefail
+          tag="$(git describe --tags --abbrev=0 2>/dev/null || true)"
+          tag="${tag#v}"
           mkdir -p artifacts/frontend
           docker run --rm \
+            --env "SETUPTOOLS_SCM_PRETEND_VERSION=${tag:-1.0.0}" \
+            --env "VITE_APP_VERSION=${tag:-1.0.0}" \
             --volume "$PWD/apps/web:/app" \
             --volume /app/node_modules \
             --volume "$PWD/artifacts/frontend:/artifacts" \
@@ -456,10 +463,13 @@ jobs:
 
       - name: Build the frontend runtime image
         run: |
+          tag="$(git describe --tags --abbrev=0 2>/dev/null || true)"
+          tag="${tag#v}"
           docker build \
             --file docker/Dockerfile.web \
             --target runtime \
             --tag aitos-frontend:runtime \
+            --build-arg "SETUPTOOLS_SCM_PRETEND_VERSION=${tag:-1.0.0}" \
             .
 
       - name: Start the runtime image

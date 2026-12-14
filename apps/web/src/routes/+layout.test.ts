@@ -65,7 +65,7 @@ describe('app layout', () => {
 		);
 		expect(screen.getByRole('button', { name: 'Toggle Sidebar' })).toBeTruthy();
 		expect(screen.getByRole('button', { name: 'Toggle color theme' })).toBeTruthy();
-		expect(screen.getByText('AiToS - AI-assisted resume analysis system')).toBeTruthy();
+		expect(screen.getByText(/AiToS - AI-assisted resume analysis system · v/)).toBeTruthy();
 		expect(screen.getByRole('combobox', { name: 'Color palette' })).toBeTruthy();
 		expect(screen.getByText('Workspace')).toBeTruthy();
 	});
