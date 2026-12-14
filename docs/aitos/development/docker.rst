@@ -25,12 +25,15 @@ Dev is the default. Production is ``--prod``.
    uv run poe up --prod --build
    uv run poe down --prod
 
-``up`` is detached. ``--build`` rebuilds images before they start. ``logs``
-takes a service name, and ``--follow`` streams. ``down --volumes`` removes
-named volumes.
+``up`` is detached. ``--build`` rebuilds images before they start.
+``--setup`` pulls models through ``ollama-init`` after start (optional
+``--models``). Without ``--setup``, ``up`` prints the ``setup-ollama``
+hint. ``logs`` takes a service name, and ``--follow`` streams.
+``down --volumes`` removes named volumes.
 
 .. code-block:: bash
 
+   uv run poe up --setup
    uv run poe setup-ollama
    uv run poe cli analyze my_cv.docx job_desc.txt
 

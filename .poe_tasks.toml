@@ -2,7 +2,7 @@
 # See https://poethepoet.natn.io for more information.
 
 [tool.poe.tasks.up]
-help = "Start AiToS (detached). Dev by default; --prod starts nginx on port 8080."
+help = "Start AiToS (detached). Dev by default; --prod starts nginx on port 8080. --setup pulls models after start."
 shell = """
 mode=${prod:+prod}${dev:+dev}
 case "$mode" in
@@ -17,12 +17,28 @@ case "$mode" in
     export COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml
     ;;
 esac
-exec bash scripts/container.sh up ${build:+--build}
+bash scripts/container.sh up ${build:+--build}
+status=$?
+if [ "$status" -eq 0 ]; then
+  if [ -n "${setup:-}" ]; then
+    export COMPOSE_PROFILES=init
+    if [ -n "${models:-}" ]; then
+      export OLLAMA_INIT_MODELS="$models"
+    fi
+    bash scripts/container.sh run --rm ollama-init
+    status=$?
+  else
+    printf '%s\n' 'Pull models with: uv run poe setup-ollama'
+  fi
+fi
+exit "$status"
 """
 args = [
   { name = "dev", options = ["--dev"], type = "boolean", default = false, help = "Start the dev stack (default)." },
   { name = "prod", options = ["--prod"], type = "boolean", default = false, help = "Start the prod stack (nginx on port 8080)." },
   { name = "build", options = ["--build"], type = "boolean", default = false, help = "Rebuild images before starting." },
+  { name = "setup", options = ["--setup"], type = "boolean", default = false, help = "Pull Ollama models after the stack is up." },
+  { name = "models", options = ["--models"], default = "", help = "With --setup, space-separated model names for OLLAMA_INIT_MODELS." },
 ]
 
 [tool.poe.tasks.down]
@@ -190,10 +206,14 @@ cmd = "pytest --live -m live"
 help = "Run the containerized test stack, including Playwright."
 cmd = "bash scripts/run-tests.sh"
 
-[tool.poe.tasks.lint]
+[tool.poe.tasks.pre-commit]
 help = "Run pre-commit in the lint image. The ESLint hook needs Node."
 cmd = "bash scripts/container.sh run --rm lint"
 env = { COMPOSE_PROFILES = "tools" }
+
+[tool.poe.tasks.lint]
+help = "Alias for pre-commit."
+ref = "pre-commit"
 
 [tool.poe.tasks.docs]
 help = "Build the Sphinx HTML into docs/_build/html."
