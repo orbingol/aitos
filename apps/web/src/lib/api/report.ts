@@ -6,6 +6,7 @@ export type ReportListItem = components['schemas']['ReportListItem'];
 export type Report = components['schemas']['Report'];
 export type ReanalyzeResponse = components['schemas']['ReanalyzeResponse'];
 export type OkResponse = components['schemas']['OkResponse'];
+export type ReportUpdateRequest = components['schemas']['ReportUpdateRequest'];
 
 export async function analyzeCV(
 	cvId: string,
@@ -40,6 +41,19 @@ export async function reanalyzeReport(
 	return request<ReanalyzeResponse>(
 		`/report/${encodeURIComponent(id)}/reanalyze`,
 		{ method: 'POST', body: JSON.stringify(body) },
+		fetchFn
+	);
+}
+
+export async function updateReport(
+	id: string,
+	name: string,
+	fetchFn?: FetchFn
+): Promise<OkResponse> {
+	const body: ReportUpdateRequest = { name };
+	return request<OkResponse>(
+		`/report/${encodeURIComponent(id)}`,
+		{ method: 'PUT', body: JSON.stringify(body) },
 		fetchFn
 	);
 }

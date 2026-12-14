@@ -58,6 +58,6 @@ export class AnalyzePage {
 		await expect(this.page).toHaveURL(/\/reports\/[0-9a-f-]{36}$/i, {
 			timeout: analysisTimeoutMs
 		});
-		await expect(this.app.heading('Report')).toBeVisible();
+		await expect(this.page.getByRole('heading', { level: 1, name: /Report/ })).toBeVisible();
 	}
 }

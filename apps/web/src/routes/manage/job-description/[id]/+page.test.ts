@@ -28,6 +28,7 @@ vi.mock('svelte-sonner', () => ({
 const jd = {
 	id: 'jd-1',
 	title: 'Platform Engineer',
+	description: 'Platform work',
 	text: 'Alpha beta gamma',
 	createdAt: '2024-05-06T12:30:00.000Z'
 };
@@ -75,10 +76,11 @@ describe('job description detail page', () => {
 		expect(depends).toHaveBeenCalledWith('app:jds');
 	});
 
-	it('shows the title, saved text, and character and word counts', () => {
+	it('shows the title, description, saved text, and character and word counts', () => {
 		const view = render(Page, { props: { params: { id: 'jd-1' }, data: { jd } } });
 
 		expect(screen.getByRole('heading', { level: 1, name: jd.title })).toBeTruthy();
+		expect(screen.getByText('Platform work')).toBeTruthy();
 		expect(screen.getByRole('region', { name: 'Job description' }).textContent).toBe(jd.text);
 		expect(screen.getByText('Characters').parentElement?.textContent).toContain(
 			String(jd.text.length)
@@ -88,21 +90,22 @@ describe('job description detail page', () => {
 		expect(screen.getByText(jd.id)).toBeTruthy();
 	});
 
-	it('uses a short id when the title is blank and counts empty text as zero words', () => {
+	it('hides an empty description and uses a short id when the title is blank', () => {
 		render(Page, {
 			props: {
 				params: { id: 'jd-1' },
 				data: {
-					jd: { ...jd, title: '   ', text: '' }
+					jd: { ...jd, title: '   ', description: '   ', text: '' }
 				}
 			}
 		});
 		expect(screen.getByRole('heading', { level: 1, name: 'JD jd-1...' })).toBeTruthy();
+		expect(screen.queryByText('Platform work')).toBeNull();
 		expect(screen.getByText('Characters').parentElement?.textContent).toContain('0');
 		expect(screen.getByText('Words').parentElement?.textContent).toContain('0');
 	});
 
-	it('saves the edited title and text without changing the saved counts first', async () => {
+	it('saves the edited title, description, and text without changing the saved counts first', async () => {
 		let release: (value: { ok: boolean }) => void = () => {};
 		updateJD.mockImplementation(
 			() =>
@@ -113,11 +116,14 @@ describe('job description detail page', () => {
 		render(Page, { props: { params: { id: 'jd-1' }, data: { jd } } });
 		await fireEvent.click(screen.getByRole('button', { name: 'Edit' }));
 		const title = screen.getByLabelText('Job title');
-		const description = screen.getByLabelText('Job description');
+		const blurb = screen.getByLabelText('Description (optional)');
+		const description = screen.getByLabelText('Job description', { exact: true });
 		expect((title as HTMLInputElement).value).toBe(jd.title);
+		expect((blurb as HTMLInputElement).value).toBe(jd.description);
 		expect((description as HTMLTextAreaElement).value).toBe(jd.text);
 
 		await fireEvent.input(title, { target: { value: 'Staff Engineer' } });
+		await fireEvent.input(blurb, { target: { value: '  Staff note  ' } });
 		await fireEvent.input(description, { target: { value: 'One' } });
 		expect(screen.getByText('Characters').parentElement?.textContent).toContain(
 			String(jd.text.length)
@@ -127,7 +133,7 @@ describe('job description detail page', () => {
 		const pending = fireEvent.click(screen.getByRole('button', { name: 'Save' }));
 		expect(await screen.findByText('Saving')).toBeTruthy();
 		expect(document.querySelector('[data-slot="skeleton"]')).toBeTruthy();
-		expect(updateJD).toHaveBeenCalledWith(jd.id, 'Staff Engineer', 'One');
+		expect(updateJD).toHaveBeenCalledWith(jd.id, 'Staff Engineer', 'One', 'Staff note');
 
 		release({ ok: true });
 		await pending;
@@ -137,21 +143,32 @@ describe('job description detail page', () => {
 		expect(toast.success).toHaveBeenCalledWith('Job description saved');
 	});
 
-	it('cancel restores the loaded title and text', async () => {
+	it('cancel restores the loaded title, description, and text', async () => {
 		render(Page, { props: { params: { id: 'jd-1' }, data: { jd } } });
 		await fireEvent.click(screen.getByRole('button', { name: 'Edit' }));
 		await fireEvent.input(screen.getByLabelText('Job title'), { target: { value: 'Other' } });
-		await fireEvent.input(screen.getByLabelText('Job description'), { target: { value: 'Nope' } });
+		await fireEvent.input(screen.getByLabelText('Description (optional)'), {
+			target: { value: 'Nope blurb' }
+		});
+		await fireEvent.input(screen.getByLabelText('Job description', { exact: true }), {
+			target: { value: 'Nope' }
+		});
 		await fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
 		await tick();
 
 		expect(screen.queryByLabelText('Job title')).toBeNull();
 		expect(screen.getByRole('heading', { level: 1, name: jd.title })).toBeTruthy();
+		expect(screen.getByText('Platform work')).toBeTruthy();
 		expect(screen.getByRole('region', { name: 'Job description' }).textContent).toBe(jd.text);
 
 		await fireEvent.click(screen.getByRole('button', { name: 'Edit' }));
 		expect((screen.getByLabelText('Job title') as HTMLInputElement).value).toBe(jd.title);
-		expect((screen.getByLabelText('Job description') as HTMLTextAreaElement).value).toBe(jd.text);
+		expect((screen.getByLabelText('Description (optional)') as HTMLInputElement).value).toBe(
+			jd.description
+		);
+		expect(
+			(screen.getByLabelText('Job description', { exact: true }) as HTMLTextAreaElement).value
+		).toBe(jd.text);
 		expect(updateJD).not.toHaveBeenCalled();
 	});
 

@@ -5,7 +5,7 @@ import { toast } from 'svelte-sonner';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiError } from '#lib/api/client';
 import { listProviderModels, listProviders, type Provider } from '#lib/api/providers';
-import { deleteReport, getReport, type Report } from '#lib/api/report';
+import { deleteReport, getReport, updateReport, type Report } from '#lib/api/report';
 import { submitReanalyze } from '../reanalyze';
 import { load } from './+page';
 import ReportPage from './+page.svelte';
@@ -29,6 +29,7 @@ vi.mock('#lib/api/report', () => ({
 	analyzeCV: vi.fn(),
 	listReports: vi.fn(),
 	getReport: vi.fn(),
+	updateReport: vi.fn(),
 	deleteReport: vi.fn()
 }));
 
@@ -51,6 +52,7 @@ vi.mock('svelte-sonner', () => ({
 function report(overrides: Partial<Report> = {}): Report {
 	return {
 		id: 'report-1',
+		name: 'Report 1',
 		model: 'llama3',
 		jsonReport: { overall_score: 82, summary: 'Strong match' },
 		humanReport: 'Great <b>fit</b> for the role.',
@@ -229,6 +231,7 @@ describe('Report page', () => {
 		vi.mocked(invalidate).mockResolvedValue(undefined);
 		vi.mocked(submitReanalyze).mockResolvedValue({ id: 'report-1', status: 'ok' });
 		vi.mocked(deleteReport).mockResolvedValue({ ok: true });
+		vi.mocked(updateReport).mockResolvedValue({ ok: true });
 	});
 
 	afterEach(() => {
@@ -239,13 +242,14 @@ describe('Report page', () => {
 	it('shows the score, both report tabs, and the source documents', async () => {
 		await renderReport(report());
 
-		expect(screen.getByRole('heading', { level: 1, name: 'Report' })).toBeTruthy();
+		expect(screen.getByRole('heading', { level: 1, name: 'Report 1' })).toBeTruthy();
+		expect(screen.getByRole('heading', { name: 'Report name' })).toBeTruthy();
 		expect(screen.getByRole('img', { name: '82% Excellent' })).toBeTruthy();
 		expect(screen.getByText('Excellent')).toBeTruthy();
 		expect(screen.getByRole('tab', { name: 'Human report' })).toBeTruthy();
 		expect(screen.getByRole('tab', { name: 'JSON report' })).toBeTruthy();
 		expect(screen.getByText('Great fit for the role.')).toBeTruthy();
-		expect(screen.getByText('report-1')).toBeTruthy();
+		expect(screen.queryByText('report-1')).toBeNull();
 		expect(screen.getByText('llama3')).toBeTruthy();
 		expect(screen.getByText('ollama')).toBeTruthy();
 		expect(screen.getByText('Ada Lovelace.pdf')).toBeTruthy();
@@ -260,6 +264,38 @@ describe('Report page', () => {
 
 		await fireEvent.click(screen.getByRole('tab', { name: 'JSON report' }));
 		expect(screen.getByRole('tabpanel').textContent).toContain('"overall_score": 82');
+	});
+
+	it('renames the report after confirmation of the draft', async () => {
+		await renderReport(report());
+		await fireEvent.click(screen.getByRole('button', { name: 'Edit name' }));
+		await fireEvent.input(screen.getByLabelText('Name'), {
+			target: { value: 'Staff match' }
+		});
+		await fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+		await vi.waitFor(() => {
+			expect(updateReport).toHaveBeenCalledWith('report-1', 'Staff match');
+		});
+		expect(toast.success).toHaveBeenCalledWith('Report name saved');
+		expect(invalidate).toHaveBeenCalledWith('app:reports');
+	});
+
+	it('toasts when rename fails or the draft is blank', async () => {
+		await renderReport(report());
+		await fireEvent.click(screen.getByRole('button', { name: 'Edit name' }));
+		await fireEvent.input(screen.getByLabelText('Name'), { target: { value: '   ' } });
+		await fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+		expect(updateReport).not.toHaveBeenCalled();
+		expect(toast.error).toHaveBeenCalledWith('Name is required');
+
+		await fireEvent.input(screen.getByLabelText('Name'), {
+			target: { value: 'Kept name' }
+		});
+		vi.mocked(updateReport).mockRejectedValueOnce(new ApiError(500, 'Database is locked'));
+		await fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+		await vi.waitFor(() => {
+			expect(toast.error).toHaveBeenCalledWith('Database is locked');
+		});
 	});
 
 	it('uses only a numeric overall_score', async () => {
