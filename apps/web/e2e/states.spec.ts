@@ -43,14 +43,14 @@ test('shows the error page for a missing CV, job, and report', async ({ page }) 
 	const missing = '00000000-0000-0000-0000-000000000099';
 	const main = page.getByRole('main');
 
-	await page.goto(`/cvs/${missing}`);
+	await page.goto(`/manage/cv/${missing}`);
 	await expect(app.heading('This page failed')).toBeVisible();
 	await expect(main.getByText(/CV not found/i)).toBeVisible();
 	await app.reload();
 	await expect(app.heading('This page failed')).toBeVisible();
 	await expect(main.getByText(/CV not found/i)).toBeVisible();
 
-	await page.goto(`/jds/${missing}`);
+	await page.goto(`/manage/job-description/${missing}`);
 	await expect(app.heading('This page failed')).toBeVisible();
 	await expect(main.getByText(/Job Description not found/i)).toBeVisible();
 

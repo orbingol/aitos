@@ -32,7 +32,7 @@ export class ReportPage {
 		const reportPath = new URL(this.page.url()).pathname;
 		await this.page.goto(reportPath);
 		await expect(this.page).toHaveURL(new RegExp(`${escapePath(reportPath)}$`));
-		await expect(this.app.heading('Report')).toBeVisible();
+		await expect(this.page.getByRole('heading', { level: 1, name: /Report/ })).toBeVisible();
 	}
 
 	async delete(): Promise<void> {

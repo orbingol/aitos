@@ -76,14 +76,14 @@ const grace = {
 const engineer = {
 	id: 'jd-1',
 	title: 'Staff Engineer',
-	preview: 'Systems',
+	description: 'Systems',
 	createdAt: '2024-02-01T00:00:00.000Z'
 };
 
 const researcher = {
 	id: 'jd-2',
 	title: 'Researcher',
-	preview: 'Papers',
+	description: 'Papers',
 	createdAt: '2024-02-02T00:00:00.000Z'
 };
 

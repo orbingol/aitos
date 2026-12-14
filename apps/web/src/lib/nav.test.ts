@@ -3,10 +3,14 @@ import { invalidateKeys, navItems, paths } from './nav';
 
 describe('nav', () => {
 	it('builds detail paths and keeps the sidebar destinations', () => {
-		expect(paths.cv('cv-1')).toBe('/cvs/cv-1');
-		expect(paths.jd('jd-1')).toBe('/jds/jd-1');
+		expect(paths.manage).toBe('/manage');
+		expect(paths.cv('cv-1')).toBe('/manage/cv/cv-1');
+		expect(paths.jd('jd-1')).toBe('/manage/job-description/jd-1');
 		expect(paths.report('report-1')).toBe('/reports/report-1');
 		expect(paths.home).toBe('/');
+		expect(paths.cvs).toBe('/manage/cv');
+		expect(paths.jds).toBe('/manage/job-description');
+		expect(paths.models).toBe('/manage/ai-model');
 		expect(paths.usage).toBe('/usage');
 
 		expect(navItems.map((item) => item.href)).toEqual([

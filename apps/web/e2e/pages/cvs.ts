@@ -29,7 +29,7 @@ export class CvPage {
 
 	async open(filename: string): Promise<void> {
 		await this.page.getByRole('link', { name: filename }).click();
-		await expect(this.page).toHaveURL(/\/cvs\/[0-9a-f-]{36}$/i);
+		await expect(this.page).toHaveURL(/\/manage\/cv\/[0-9a-f-]{36}$/i);
 		await expect(this.app.heading(filename)).toBeVisible();
 	}
 

@@ -26,9 +26,9 @@ const paths: Record<SectionName, string> = {
 	Dashboard: '/',
 	'New Analysis': '/analyze',
 	'Analysis Reports': '/reports',
-	'Manage CV / Resume': '/cvs',
-	'Manage JD': '/jds',
-	'Manage AI Models': '/models',
+	'Manage CV / Resume': '/manage/cv',
+	'Manage JD': '/manage/job-description',
+	'Manage AI Models': '/manage/ai-model',
 	'How to use': '/usage'
 };
 

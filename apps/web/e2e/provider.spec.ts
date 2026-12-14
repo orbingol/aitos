@@ -51,7 +51,7 @@ test('switches the analysis from Ollama to the OpenAI-compatible provider', asyn
 
 	const reportPath = new URL(page.url()).pathname;
 	await page.goto(reportPath);
-	await expect(app.heading('Report')).toBeVisible();
+	await expect(page.getByRole('heading', { level: 1, name: /Report/ })).toBeVisible();
 	await expect(
 		page.getByRole('definition').filter({ hasText: /^openai-compatible$/ })
 	).toBeVisible();
