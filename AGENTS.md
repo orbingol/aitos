@@ -166,7 +166,9 @@ The spec is served at `/api/openapi.json` and `/api/openapi.yaml`.
 - `src/aitos/cli/` — analyze, generate, config, setup, db, serve
 - `tests/unit/cli/` — CLI unit tests. They write resume and job text from `tests/_fixtures/texts.py`
 - `.github/workflows/publish-wheel.yml` — wheel and sdist on a published GitHub release
-- `.github/workflows/publish-docs.yml` — `/docs/dev` on push to main; on release, the same build into `/docs/vX.Y.Z` and `/docs/dev`, plus `/docs/latest`, on GitHub Pages through a `gh-pages` branch. Older versions are never deleted
+- `.github/workflows/publish-docs.yml` — `/docs/dev` on push to main; on release, the same build into
+  `/docs/vX.Y.Z` and `/docs/dev`, plus `/docs/latest`, on GitHub Pages through a `gh-pages` branch.
+  Older versions are never deleted
 - `.github/workflows/zizmor.yml` — zizmor SARIF upload to the Security tab
 - `.github/zizmor.yml` — hash-pin policy for every action
 - `.github/dependabot.yml` — weekly grouped GitHub Actions updates with a 7-day cooldown
@@ -258,7 +260,9 @@ Each matrix cell runs the smoke checks (`aitos --version`, `aitos analyze --help
 CLI subprocess suite against mock Ollama, mock OpenAI, and Tika.
 `app-build-cli-wheel` runs those checks locally, plus a check of the wheel's files, license, and metadata against the source tree.
 `publish-wheel.yml` builds the wheel and sdist with `uv` and uploads the wheel, the sdist, and `SHA256SUMS` with `gh release upload` on a published release.
-`publish-docs.yml` publishes `/docs/dev` on push to main. A release installs one Sphinx build into `/docs/vX.Y.Z` and `/docs/dev`, refreshes `/docs/latest`, and deploys through a `gh-pages` branch. Older versions are never deleted.
+`publish-docs.yml` publishes `/docs/dev` on push to main. A release installs one Sphinx build into
+`/docs/vX.Y.Z` and `/docs/dev`, refreshes `/docs/latest`, and deploys through a `gh-pages` branch.
+Older versions are never deleted.
 `zizmor.yml` runs the online audits and uploads SARIF. It does not fail the workflow on findings.
 `.github/dependabot.yml` opens one grouped pull request a week for the action pins, after a 7-day cooldown.
 `workflow_dispatch` takes a `version` input and does not upload.
