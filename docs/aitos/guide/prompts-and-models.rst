@@ -133,21 +133,24 @@ With Docker
 -----------
 
 Compose does not pass a root ``.env`` value named ``OLLAMA_MLX`` into the
-API. It reads ``AITOS_OLLAMA_URL`` and ``AITOS_OLLAMA_MLX``. Point the API at
-Ollama on the host, and turn the Apple tags on, with:
+API. It reads ``AITOS_OLLAMA_URL`` and ``AITOS_OLLAMA_MLX``.
+
+To keep Tika in Compose and use Ollama on the host (including MLX on Apple
+Silicon), append :repo:`docker-compose.host-ollama.yml`. That file drops the
+API dependency on Compose ``ollama`` and defaults ``OLLAMA_URL`` to
+``http://host.docker.internal:11434``:
 
 .. code-block:: bash
 
-   AITOS_OLLAMA_URL=http://host.docker.internal:11434 \
-     AITOS_OLLAMA_MLX=true \
-     docker compose up -d
+   AITOS_OLLAMA_MLX=true docker compose -f docker-compose.yml \
+     -f docker-compose.host-ollama.yml up -d
 
-Docker Desktop resolves ``host.docker.internal``. If that name does not
-resolve, use an address the container can reach. The bundled ``ollama``
-service can still start, because the API declares a dependency on it. The
-API calls the URL you set.
+Docker Desktop resolves ``host.docker.internal`` (the base compose file also
+sets ``extra_hosts: host.docker.internal:host-gateway``). Pull models on the
+host with ``ollama pull``; do not run ``ollama-init`` in this mode.
 
-Pull a smaller or different tag with the init service:
+When you still want Compose Ollama, leave the host-ollama file off and pull
+with the init service:
 
 .. code-block:: bash
 
@@ -159,16 +162,17 @@ Pull a smaller or different tag with the init service:
 From source with uv and poe
 ---------------------------
 
-The same variables work in front of the poe tasks:
+``uv run poe up --host-ollama`` sets ``AITOS_HOST_OLLAMA=1`` so
+``scripts/container.sh`` appends the host-ollama file. On Apple Container /
+opossum, when ``AITOS_OLLAMA_URL`` is unset, the script fills it from the
+Compose network gateway (opossum ignores ``host-gateway``).
 
 .. code-block:: bash
 
-   AITOS_OLLAMA_URL=http://host.docker.internal:11434 \
-     AITOS_OLLAMA_MLX=true \
-     uv run poe up --prod
-   uv run poe setup-ollama --models "gemma4:e4b"
+   AITOS_OLLAMA_MLX=true uv run poe up --host-ollama
+   ollama pull gemma4:e4b-mlx
 
-``uv run poe setup-ollama`` is the init pull. ``--models`` sets
+``uv run poe setup-ollama`` stays for Compose Ollama only. ``--models`` sets
 ``OLLAMA_INIT_MODELS`` for that run.
 
 .. warning::

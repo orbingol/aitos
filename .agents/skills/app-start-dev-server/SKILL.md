@@ -49,6 +49,18 @@ COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml scripts/container.sh exec
 
 `uv run poe ollama-signin` is the same command. `down -v` deletes `ollama_data` and signs the container out.
 
+### Host Ollama
+
+Keep Tika in Compose and use Ollama on the host (including MLX):
+
+```bash
+AITOS_HOST_OLLAMA=1 AITOS_OLLAMA_MLX=true \
+  COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml \
+  scripts/container.sh up --build
+```
+
+Or `uv run poe up --host-ollama`. That appends `docker-compose.host-ollama.yml` (Compose `ollama` off). Pull models on the host (`ollama pull ...`); do not run `setup-ollama`. On opossum, when `AITOS_OLLAMA_URL` is unset, `scripts/container.sh` sets it from the Compose network gateway.
+
 Set `VITE_USE_POLLING=true` when the runtime does not deliver file events, so Vite reloads on edits.
 Compose passes `VITE_USE_POLLING` through.
 

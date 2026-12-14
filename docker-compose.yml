@@ -4,6 +4,8 @@
 #   dev: COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml
 #     Publishes backend, frontend, docs, tika, and ollama on AITOS_*_PORT
 #     (3000, 3001, 3002, 9998, and 11434).
+#   host Ollama: append docker-compose.host-ollama.yml (AITOS_HOST_OLLAMA=1 /
+#     poe --host-ollama). Compose ollama stays off; Tika stays on.
 #   test: COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml:docker-compose.test.yml
 #     COMPOSE_PROJECT_NAME=aitos-test. Only scripts/run-tests.sh uses this set.
 #     The test set publishes no host ports.
@@ -36,6 +38,10 @@ services:
       OLLAMA_MLX: ${AITOS_OLLAMA_MLX:-false}
       TIKA_URL: http://tika:9998
       TIKA_ENABLE: "true"
+    # Lets AITOS_OLLAMA_URL reach Ollama on the host (Docker Desktop and
+    # runtimes that honor host-gateway). Harmless when using Compose ollama.
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     depends_on:
       ollama:
         condition: service_started
@@ -141,7 +147,10 @@ services:
     environment:
       TIKA_URL: http://tika:9998
       OLLAMA_URL: ${AITOS_OLLAMA_URL:-http://ollama:11434}
+      OLLAMA_MLX: ${AITOS_OLLAMA_MLX:-false}
       AITOS_SKIP_TIKA_WAIT: ${AITOS_SKIP_TIKA_WAIT:-}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     depends_on:
       tika:
         condition: service_healthy

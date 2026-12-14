@@ -198,6 +198,20 @@ volume (``OLLAMA_MODELS_PATH``, default ``ollama_data``).
    volumes, including ``backend_data`` (resumes, job descriptions, and reports)
    and ``ollama_data`` (pulled models).
 
+Host Ollama
+-----------
+
+``AITOS_HOST_OLLAMA=1`` makes ``scripts/container.sh`` append
+:repo:`docker-compose.host-ollama.yml`. Compose ``ollama`` stays off; Tika
+and the rest of the stack stay on. The API and ``cli`` default to
+``http://host.docker.internal:11434``. Poe exposes the same switch as
+``uv run poe up --host-ollama`` and ``uv run poe cli --host-ollama``.
+
+On Apple Container / opossum, ``extra_hosts: host-gateway`` is ignored. When
+``AITOS_OLLAMA_URL`` is unset, ``scripts/container.sh`` sets it from the
+Compose network ``ipv4Gateway`` so containers can reach Ollama on the Mac.
+Pull models on the host; do not run ``setup-ollama`` in this mode.
+
 Opossum
 -------
 

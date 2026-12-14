@@ -22,6 +22,12 @@ case ",${COMPOSE_PROFILES:-}," in
     aitos_compose_append "docker-compose.tools.yml"
     ;;
 esac
+# Host Ollama: skip Compose ollama, point API/CLI at the host daemon.
+case "${AITOS_HOST_OLLAMA:-}" in
+  1 | true | TRUE | yes | YES)
+    aitos_compose_append "docker-compose.host-ollama.yml"
+    ;;
+esac
 if ! aitos_worktree_env "$root"; then
   if [[ "${1:-}" != "runtime" ]]; then
     exit 1
@@ -67,6 +73,9 @@ Both runtimes discover docker-compose.yml (production).
 Dev: COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml
 Tests: scripts/run-tests.sh
 COMPOSE_PROFILES=tools appends docker-compose.tools.yml (the lint service).
+AITOS_HOST_OLLAMA=1 appends docker-compose.host-ollama.yml (Tika in Compose,
+Ollama on the host). On opossum, when AITOS_OLLAMA_URL is unset, the script
+sets it from the Compose network gateway.
 run -e KEY=VALUE works on opossum by exporting KEY. The compose file must reference it.
 EOF
 }
@@ -111,6 +120,38 @@ select_runtime() {
       exit 1
       ;;
   esac
+}
+
+# opossum ignores extra_hosts / host-gateway. When AITOS_OLLAMA_URL is unset,
+# point at the Compose network IPv4 gateway so containers reach host Ollama.
+aitos_host_ollama_url() {
+  case "${AITOS_HOST_OLLAMA:-}" in
+    1 | true | TRUE | yes | YES) ;;
+    *) return 0 ;;
+  esac
+  [[ -z "${AITOS_OLLAMA_URL:-}" ]] || return 0
+  [[ "$RUNTIME" == "opossum" ]] || return 0
+  command -v container >/dev/null 2>&1 || return 0
+  local net_name gw
+  net_name="${COMPOSE_PROJECT_NAME:-aitos}-net"
+  gw="$(
+    container network inspect "$net_name" 2>/dev/null | python3 -c '
+import json, sys
+try:
+    data = json.load(sys.stdin)
+except Exception:
+    raise SystemExit(0)
+items = data if isinstance(data, list) else [data]
+for item in items:
+    gw = (item.get("status") or {}).get("ipv4Gateway") or ""
+    if gw:
+        print(gw)
+        break
+' || true
+  )"
+  if [[ -n "$gw" ]]; then
+    export AITOS_OLLAMA_URL="http://${gw}:11434"
+  fi
 }
 
 cmd_up() {
@@ -191,6 +232,7 @@ main() {
   local cmd="$1"
   shift
   RUNTIME="$(select_runtime)"
+  aitos_host_ollama_url
   case "$cmd" in
     up) cmd_up "$@" ;;
     run | logs | ps | stop | down | exec | cp | config | build) cmd_pass "$cmd" "$@" ;;

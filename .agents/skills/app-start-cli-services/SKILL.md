@@ -11,8 +11,8 @@ From the repository root. Use `scripts/container.sh`. Leave the wheel off the ho
 
 The `cli` service is profile `tools` in `docker-compose.yml`. Entrypoint is `aitos`. Working directory is `/data`.
 The volume is `${AITOS_CLI_DATA:-cli_data}`.
-It sets `TIKA_URL` to `http://tika:9998` and `OLLAMA_URL` from `AITOS_OLLAMA_URL` (default `http://ollama:11434`).
-It depends on Tika (healthy) and Ollama (started). It publishes no ports.
+It sets `TIKA_URL` to `http://tika:9998` and `OLLAMA_URL` / `OLLAMA_MLX` from `AITOS_OLLAMA_URL` / `AITOS_OLLAMA_MLX` (defaults `http://ollama:11434` and `false`).
+It depends on Tika (healthy) and Ollama (started), unless `AITOS_HOST_OLLAMA=1` appends `docker-compose.host-ollama.yml` (Tika only; host Ollama). It publishes no ports.
 Without `COMPOSE_FILE` the image is `aitos-backend:runtime`.
 `COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml` uses `aitos-backend:dev` and mounts `./src`.
 Production still publishes only port 8080.
@@ -58,6 +58,16 @@ COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml COMPOSE_PROFILES=tools sc
 ```
 
 `run` starts Tika and Ollama when they are not already up.
+
+### Host Ollama
+
+```bash
+AITOS_HOST_OLLAMA=1 AITOS_OLLAMA_MLX=true AITOS_CLI_DATA=./my-files \
+  COMPOSE_PROFILES=tools scripts/container.sh run --rm cli \
+  analyze my_cv.docx job_desc.txt --model gemma4:e4b-mlx
+```
+
+Or `uv run poe cli --host-ollama analyze ...`. Pull models on the host. Do not start Compose `ollama`.
 
 ## Prefetch models
 

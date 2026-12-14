@@ -118,11 +118,12 @@ lists them commented out.
 
 .. code-block:: bash
 
-   AITOS_OLLAMA_URL=http://host.docker.internal:11434 \
-     AITOS_OLLAMA_MLX=true \
-     docker compose up -d
+   AITOS_OLLAMA_MLX=true docker compose -f docker-compose.yml \
+     -f docker-compose.host-ollama.yml up -d
 
 ``TIKA_URL`` inside the API container stays ``http://tika:9998``.
+:repo:`docker-compose.host-ollama.yml` skips Compose ``ollama`` and defaults
+``AITOS_OLLAMA_URL`` to ``http://host.docker.internal:11434``.
 
 These Compose variables are not settings fields. They still change what the
 stack does:
@@ -135,9 +136,15 @@ stack does:
      - What it sets
    * - ``AITOS_OLLAMA_URL``
      - Value of ``OLLAMA_URL`` in the API and the ``cli`` service. Default
-       ``http://ollama:11434``.
+       ``http://ollama:11434`` (or ``http://host.docker.internal:11434`` with
+       the host-ollama file).
    * - ``AITOS_OLLAMA_MLX``
-     - Value of ``OLLAMA_MLX`` in the API. Default ``false``.
+     - Value of ``OLLAMA_MLX`` in the API and the ``cli`` service. Default
+       ``false``.
+   * - ``AITOS_HOST_OLLAMA``
+     - When ``1`` / ``true`` / ``yes``, ``scripts/container.sh`` appends
+       :repo:`docker-compose.host-ollama.yml`. Poe ``up --host-ollama`` and
+       ``cli --host-ollama`` set this.
    * - ``AITOS_CLI_DATA``
      - Host directory mounted at ``/data`` for ``cli``. When unset, Compose
        uses the named volume ``cli_data``.
@@ -153,13 +160,12 @@ From source with uv and poe
 ``uv run poe up --prod`` starts that same Compose file, so the table above
 is how you configure it. Put ``AITOS_OLLAMA_URL`` and ``AITOS_OLLAMA_MLX``
 in the environment of the poe command, or in the root ``.env``, the same way
-as the Docker section.
+as the Docker section. Prefer ``--host-ollama`` over hand-rolling the
+compose file list:
 
 .. code-block:: bash
 
-   AITOS_OLLAMA_URL=http://host.docker.internal:11434 \
-     AITOS_OLLAMA_MLX=true \
-     uv run poe up --prod
+   AITOS_OLLAMA_MLX=true uv run poe up --prod --host-ollama
 
 The CLI env file
 ----------------

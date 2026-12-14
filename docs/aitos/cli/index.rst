@@ -42,7 +42,10 @@ unset, Compose uses the named volume ``cli_data``.
    docker compose --profile tools run --rm cli --help
 
 ``my_cv.docx`` and ``job_desc.txt`` are paths inside the mount. The service depends
-on Tika and Ollama, so the first run starts those containers too.
+on Tika and Ollama, so the first run starts those containers too. For host
+Ollama instead, append :repo:`docker-compose.host-ollama.yml` (or set
+``AITOS_HOST_OLLAMA=1`` with ``scripts/container.sh`` / ``uv run poe cli
+--host-ollama``). See :doc:`/guide/prompts-and-models`.
 
 .. important::
 

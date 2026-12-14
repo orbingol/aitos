@@ -68,9 +68,11 @@ When that variable is unset, the ``cli`` service uses the runtime image.
    * - ``up``
      - ``scripts/container.sh up``. ``--build`` rebuilds images.
        ``--prod`` selects the production file. ``--setup`` pulls models.
+       ``--host-ollama`` sets ``AITOS_HOST_OLLAMA=1``.
    * - ``down``
      - ``scripts/container.sh down``. ``--volumes`` removes named volumes.
-       ``--prod`` selects the production file.
+       ``--prod`` selects the production file. ``--host-ollama`` matches
+       a stack started that way.
    * - ``build``
      - Alias of ``container-build``.
    * - ``logs``
@@ -95,9 +97,11 @@ When that variable is unset, the ``cli`` service uses the runtime image.
      - Dev-stack logs. Pass a service name. ``--follow`` streams new lines.
    * - ``container-cli``
      - ``scripts/container.sh run --rm cli``. Extra arguments go to ``aitos``.
+       ``--host-ollama`` uses host Ollama with Compose Tika.
    * - ``setup-ollama``
      - ``scripts/container.sh run --rm ollama-init`` with profile ``init``.
-       ``--models`` sets ``OLLAMA_INIT_MODELS``.
+       ``--models`` sets ``OLLAMA_INIT_MODELS``. Refused when
+       ``AITOS_HOST_OLLAMA`` is set.
    * - ``ollama-signin``
      - ``scripts/container.sh exec ollama ollama signin``. The stack has to
        be running. This signs the ``ollama`` container in to Ollama Cloud.
