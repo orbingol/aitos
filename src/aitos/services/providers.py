@@ -103,12 +103,13 @@ class _OllamaProvider:
 
     Args:
         client: Ollama client already opened for this process.
+        base_url: Ollama server URL shown in the provider list.
 
     Attributes:
         info: Identity and capabilities reported for Ollama.
     """
 
-    def __init__(self, client: OllamaClient) -> None:
+    def __init__(self, client: OllamaClient, *, base_url: str) -> None:
         self._client = client
         self.info = ProviderInfo(
             id="ollama",
@@ -117,6 +118,7 @@ class _OllamaProvider:
             remote=False,
             can_pull=True,
             can_delete=True,
+            base_url=base_url,
         )
 
     async def generate(self, model: str, prompt: str) -> str:
@@ -187,7 +189,7 @@ def build_registry(settings: Settings, ollama: OllamaClient) -> ProviderRegistry
     Returns:
         The registry. Ollama is ``default``.
     """
-    providers: list[LLMProvider] = [_OllamaProvider(ollama)]
+    providers: list[LLMProvider] = [_OllamaProvider(ollama, base_url=settings.ollama_url)]
     if settings.openai_compat_url:
         providers.append(
             OpenAICompatGateway(

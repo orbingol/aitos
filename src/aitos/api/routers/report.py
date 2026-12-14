@@ -1,7 +1,7 @@
 """Report routes.
 
-``/api/report`` lists and reads stored analyses, deletes one, or runs the same
-resume and job again with another model or provider.
+``/api/report`` lists and reads stored analyses, renames one, deletes one, or
+runs the same resume and job again with another model or provider.
 """
 
 from fastapi import Depends
@@ -20,6 +20,7 @@ from aitos.api.schemas.generated import (
     ReportJobDescription,
     ReportListItem,
     ReportResume,
+    ReportUpdateRequest,
 )
 from aitos.container import ServiceContainer
 from aitos.db.models import Report as ReportRow
@@ -27,7 +28,7 @@ from aitos.services.errors import UnknownProviderError
 
 
 class ReportRouter(BaseRouter):
-    """List, read, reanalyze, and delete reports.
+    """List, read, rename, reanalyze, and delete reports.
 
     A report ties one resume to one job description. Reading it returns the
     stored score, the narrative, and the resume and job used to produce them.
@@ -62,6 +63,15 @@ class ReportRouter(BaseRouter):
         )
         self.add(
             "/{id}",
+            self.update_report,
+            methods=["PUT"],
+            response_model=OkResponse,
+            responses=error_responses(400, 404, 500),
+            summary="Update a report name",
+            operation_id="updateReport",
+        )
+        self.add(
+            "/{id}",
             self.delete_report,
             methods=["DELETE"],
             response_model=OkResponse,
@@ -91,7 +101,8 @@ class ReportRouter(BaseRouter):
             container: Services that open the repository.
 
         Returns:
-            Recent reports with the resume filename, job title, and overall score.
+            Recent reports with the name, resume filename, job title, and overall
+            score.
         """
         reports = await container.reports(session).list_recent()
         return [self._list_item(report) for report in reports]
@@ -110,7 +121,8 @@ class ReportRouter(BaseRouter):
             container: Services that open the repository.
 
         Returns:
-            The score, narrative, model, and the related resume and job description.
+            The name, score, narrative, model, and the related resume and job
+            description.
 
         Raises:
             NotFoundError: No report exists for ``id``.
@@ -118,6 +130,7 @@ class ReportRouter(BaseRouter):
         report = await self._require(session, container, id)
         return Report(
             id=report.id,
+            name=report.name,
             model=report.model,
             provider=report.provider,
             json_report=self._presenter.json_object(report.json_report),
@@ -139,6 +152,35 @@ class ReportRouter(BaseRouter):
                 created_at=self._presenter.as_utc(report.job_description.created_at),
             ),
         )
+
+    async def update_report(
+        self,
+        id: str,
+        body: ReportUpdateRequest,
+        session: AsyncSession = Depends(get_session),
+        container: ServiceContainer = Depends(get_container),
+    ) -> OkResponse:
+        """Replace the name of one report.
+
+        Args:
+            id: Report to update.
+            body: Replacement name.
+            session: Database session for the report repository.
+            container: Services that open the repository.
+
+        Returns:
+            Confirmation that the report was updated.
+
+        Raises:
+            BadRequestError: The name is missing or blank.
+            NotFoundError: No report exists for ``id``.
+        """
+        name = body.name.strip()
+        if name == "":
+            raise BadRequestError("name is required")
+        report = await self._require(session, container, id)
+        await container.reports(session).update_name(report, name)
+        return OkResponse(ok=True)
 
     async def delete_report(
         self,
@@ -218,6 +260,7 @@ class ReportRouter(BaseRouter):
         filename = report.resume.filename if report.resume else ""
         return ReportListItem(
             id=report.id,
+            name=report.name,
             model=report.model,
             provider=report.provider,
             created_at=self._presenter.as_utc(report.created_at),

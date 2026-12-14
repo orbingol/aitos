@@ -89,6 +89,10 @@ class JDWriteRequest(APIModel):
     )
     title: str
     text: str
+    description: Annotated[
+        str | None,
+        Field(description='Optional blurb shown in the list. Empty when unset.'),
+    ] = ''
 
 
 class JDCreateResponse(APIModel):
@@ -104,7 +108,7 @@ class JDListItem(APIModel):
     )
     id: str
     title: str
-    preview: str
+    description: str
     created_at: Annotated[AwareDatetime, Field(alias='createdAt')]
 
 
@@ -114,6 +118,7 @@ class JD(APIModel):
     )
     id: str
     title: str
+    description: str
     text: str
     created_at: Annotated[AwareDatetime, Field(alias='createdAt')]
 
@@ -143,6 +148,7 @@ class ReportListItem(APIModel):
         populate_by_name=True,
     )
     id: str
+    name: str
     model: str
     provider: str
     created_at: Annotated[AwareDatetime, Field(alias='createdAt')]
@@ -151,6 +157,13 @@ class ReportListItem(APIModel):
     cv_filename: Annotated[str, Field(alias='cvFilename')]
     jd_title: Annotated[str, Field(alias='jdTitle')]
     score: float
+
+
+class ReportUpdateRequest(APIModel):
+    model_config = ConfigDict(
+        populate_by_name=True,
+    )
+    name: str
 
 
 class ReportResume(APIModel):
@@ -178,6 +191,7 @@ class Report(APIModel):
         populate_by_name=True,
     )
     id: str
+    name: str
     model: str
     provider: str
     json_report: Annotated[dict[str, Any], Field(alias='jsonReport')]
@@ -296,6 +310,13 @@ class Provider(APIModel):
     can_pull: Annotated[bool, Field(alias='canPull')]
     can_delete: Annotated[bool, Field(alias='canDelete')]
     healthy: bool
+    base_url: Annotated[
+        str | None,
+        Field(
+            alias='baseUrl',
+            description='Server origin this provider calls. Never includes an API key.',
+        ),
+    ] = None
 
 
 class ProvidersResponse(APIModel):

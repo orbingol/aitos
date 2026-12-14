@@ -13,19 +13,28 @@ async def test_job_description_requires_title_and_text(client: httpx.AsyncClient
     rejected = await client.post(JD, json={"title": "", "text": "Python"})
     assert rejected.status_code == 400
 
-    created = await client.post(JD, json={"title": "Engineer", "text": "Python and FastAPI"})
+    created = await client.post(
+        JD,
+        json={"title": "Engineer", "text": "Python and FastAPI", "description": "Backend role"},
+    )
     assert created.status_code == 200
     job_id = created.json()["id"]
 
     detail = await client.get(f"{JD}/{job_id}")
     assert detail.json()["title"] == "Engineer"
     assert detail.json()["text"] == "Python and FastAPI"
+    assert detail.json()["description"] == "Backend role"
 
     listed = await client.get(JD)
-    assert listed.json()[0]["preview"].startswith("Python")
+    assert "preview" not in listed.json()[0]
+    assert listed.json()[0]["description"] == "Backend role"
 
-    updated = await client.put(f"{JD}/{job_id}", json={"title": "Lead", "text": "Go"})
+    updated = await client.put(
+        f"{JD}/{job_id}",
+        json={"title": "Lead", "text": "Go", "description": ""},
+    )
     assert updated.json() == {"ok": True}
+    assert (await client.get(f"{JD}/{job_id}")).json()["description"] == ""
     assert (await client.delete(f"{JD}/{job_id}")).status_code == 200
     assert (await client.get(f"{JD}/{job_id}")).status_code == 404
 

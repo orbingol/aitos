@@ -29,6 +29,7 @@ async def test_deleting_a_resume_removes_its_reports(migrated_database_url: str)
             job_description_id=job.id,
         )
         assert report.provider == "ollama"
+        assert report.name == "Report 1"
         await resumes.delete(resume)
         assert await reports.get(report.id) is None
         remaining = await session.get(Report, report.id)
@@ -57,6 +58,25 @@ async def test_report_provider_defaults_to_ollama_until_replaced(migrated_databa
             job_description_id=job.id,
         )
         assert report.provider == "ollama"
+        assert report.name == "Report 1"
+        second = await reports.create(
+            model="gemma3:latest",
+            json_report="{}",
+            human_report="notes",
+            resume_id=resume.id,
+            job_description_id=job.id,
+        )
+        assert second.name == "Report 2"
+        renamed = await reports.update_name(report, "Custom")
+        assert renamed.name == "Custom"
+        third = await reports.create(
+            model="gemma3:latest",
+            json_report="{}",
+            human_report="notes",
+            resume_id=resume.id,
+            job_description_id=job.id,
+        )
+        assert third.name == "Report 3"
         updated = await reports.update_analysis(
             report,
             model="gemma4:26b",
@@ -66,4 +86,5 @@ async def test_report_provider_defaults_to_ollama_until_replaced(migrated_databa
         )
         assert updated.provider == "openai-compatible"
         assert updated.model == "gemma4:26b"
+        assert updated.name == "Custom"
     await database.dispose()

@@ -144,7 +144,8 @@ export interface paths {
         };
         /** Retrieve a report */
         get: operations["getReport"];
-        put?: never;
+        /** Update a report name */
+        put: operations["updateReport"];
         post?: never;
         /** Delete a report */
         delete: operations["deleteReport"];
@@ -363,6 +364,11 @@ export interface components {
         JDWriteRequest: {
             title: string;
             text: string;
+            /**
+             * @description Optional blurb shown in the list. Empty when unset.
+             * @default
+             */
+            description: string;
         };
         JDCreateResponse: {
             id: string;
@@ -370,13 +376,14 @@ export interface components {
         JDListItem: {
             id: string;
             title: string;
-            preview: string;
+            description: string;
             /** Format: date-time */
             createdAt: string;
         };
         JD: {
             id: string;
             title: string;
+            description: string;
             text: string;
             /** Format: date-time */
             createdAt: string;
@@ -396,6 +403,7 @@ export interface components {
         };
         ReportListItem: {
             id: string;
+            name: string;
             model: string;
             provider: string;
             /** Format: date-time */
@@ -405,6 +413,9 @@ export interface components {
             cvFilename: string;
             jdTitle: string;
             score: number;
+        };
+        ReportUpdateRequest: {
+            name: string;
         };
         ReportResume: {
             id: string;
@@ -422,6 +433,7 @@ export interface components {
         };
         Report: {
             id: string;
+            name: string;
             model: string;
             provider: string;
             jsonReport: {
@@ -494,6 +506,8 @@ export interface components {
             canPull: boolean;
             canDelete: boolean;
             healthy: boolean;
+            /** @description Server origin this provider calls. Never includes an API key. */
+            baseUrl?: string;
         };
         ProvidersResponse: {
             providers: components["schemas"]["Provider"][];
@@ -709,7 +723,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Job descriptions newest first, each with a short text preview. */
+            /** @description Job descriptions newest first, each with an optional description. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -860,7 +874,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Reports newest first, with the CV filename, job title, and overall score. */
+            /** @description Reports newest first, with the name, CV filename, job title, and overall score. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -892,6 +906,35 @@ export interface operations {
                     "application/json": components["schemas"]["Report"];
                 };
             };
+            404: components["responses"]["NotFound"];
+            500: components["responses"]["InternalError"];
+        };
+    };
+    updateReport: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["ResourceId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReportUpdateRequest"];
+            };
+        };
+        responses: {
+            /** @description The report name was replaced. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OkResponse"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
             404: components["responses"]["NotFound"];
             500: components["responses"]["InternalError"];
         };

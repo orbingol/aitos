@@ -1,4 +1,4 @@
-"""Provider routes. Responses name the provider and never include a key or a URL."""
+"""Provider routes. Responses name the provider and may include a server URL, never a key."""
 
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
@@ -22,7 +22,7 @@ pytestmark = pytest.mark.unit
 
 
 @pytest.mark.asyncio
-async def test_provider_list_names_ollama_without_its_url(client: httpx.AsyncClient) -> None:
+async def test_provider_list_names_ollama_and_its_url(client: httpx.AsyncClient) -> None:
     response = await client.get(PROVIDERS)
     assert response.status_code == 200
     assert response.json() == {
@@ -35,11 +35,10 @@ async def test_provider_list_names_ollama_without_its_url(client: httpx.AsyncCli
                 "canPull": True,
                 "canDelete": True,
                 "healthy": True,
+                "baseUrl": "http://ollama.test",
             }
         ]
     }
-    assert "http://" not in response.text
-    assert "ollama.test" not in response.text
 
 
 @pytest.mark.asyncio
@@ -202,11 +201,9 @@ async def test_provider_json_hides_secrets_and_optional_failure_keeps_health(
 
     assert listed.status_code == 200
     assert _SECRET not in listed.text
-    assert _OPENAI_URL not in listed.text
-    assert "127.0.0.1" not in listed.text
-    assert "ollama.test" not in listed.text
     providers = listed.json()["providers"]
     assert [item["id"] for item in providers] == ["ollama", "openai-compatible"]
+    assert providers[0]["baseUrl"] == "http://ollama.test"
     compat = providers[1]
     assert compat["label"] == "OpenAI-compatible"
     assert compat["kind"] == "openai-compatible"
@@ -214,6 +211,7 @@ async def test_provider_json_hides_secrets_and_optional_failure_keeps_health(
     assert compat["canPull"] is False
     assert compat["canDelete"] is False
     assert compat["healthy"] is False
+    assert compat["baseUrl"] == "http://127.0.0.1:9/v1"
 
     assert health.status_code == 200
     body = health.json()

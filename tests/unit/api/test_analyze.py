@@ -41,6 +41,7 @@ async def test_analyze_stores_a_report(
     assert listed.json()[0]["provider"] == "ollama"
     assert listed.json()[0]["score"] == 85
     assert listed.json()[0]["cvFilename"] == "resume.pdf"
+    assert listed.json()[0]["name"] == "Report 1"
     assert listed.json()[0]["jdTitle"] == "Engineer"
 
     detail = await client.get(f"{REPORT}/{report_id}")

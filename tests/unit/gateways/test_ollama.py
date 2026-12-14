@@ -99,6 +99,7 @@ def test_info_describes_the_local_daemon() -> None:
         remote=False,
         can_pull=True,
         can_delete=True,
+        base_url="http://localhost:11434",
     )
 
 

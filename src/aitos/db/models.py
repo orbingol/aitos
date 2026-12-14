@@ -48,6 +48,7 @@ class JobDescription(Base):
     Attributes:
         id: Primary key assigned when the row is inserted.
         title: Short label. Empty when the caller did not set one.
+        description: Optional blurb shown in the list. Empty when unset.
         content: Plain text of the job description.
         created_at: When the row was inserted, in UTC.
         reports: Analyses that used this job description. Deleting the job deletes them.
@@ -57,6 +58,7 @@ class JobDescription(Base):
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_new_id)
     title: Mapped[str] = mapped_column(String, nullable=False, default="")
+    description: Mapped[str] = mapped_column(String, nullable=False, default="", server_default=text("''"))
     content: Mapped[str] = mapped_column(Text, nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=_utcnow)
     reports: Mapped[list["Report"]] = relationship(
@@ -70,6 +72,7 @@ class Report(Base):
 
     Attributes:
         id: Primary key assigned when the row is inserted.
+        name: Editable label shown in the UI. New rows get ``Report N``.
         model: Model tag used for the run.
         provider: Provider id that ran the model. Existing rows are ``ollama``.
         json_report: JSON object from the model, stored as text.
@@ -85,6 +88,7 @@ class Report(Base):
     __tablename__ = "reports"
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_new_id)
+    name: Mapped[str] = mapped_column(String, nullable=False, default="", server_default=text("''"))
     model: Mapped[str] = mapped_column(String, nullable=False)
     provider: Mapped[str] = mapped_column(String, nullable=False, default="ollama", server_default=text("'ollama'"))
     json_report: Mapped[str] = mapped_column(Text, nullable=False)

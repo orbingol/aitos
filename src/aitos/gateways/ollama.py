@@ -99,15 +99,6 @@ class OllamaGateway:
             Ignored when ``client`` is passed. Defaults to 600.
     """
 
-    info = ProviderInfo(
-        id="ollama",
-        label="Ollama",
-        kind="ollama",
-        remote=False,
-        can_pull=True,
-        can_delete=True,
-    )
-
     def __init__(
         self,
         base_url: str,
@@ -117,6 +108,15 @@ class OllamaGateway:
     ) -> None:
         self.base_url = base_url
         self._client = client or AsyncClient(host=base_url, timeout=timeout)
+        self.info = ProviderInfo(
+            id="ollama",
+            label="Ollama",
+            kind="ollama",
+            remote=False,
+            can_pull=True,
+            can_delete=True,
+            base_url=base_url,
+        )
 
     async def generate(self, model: str, prompt: str) -> str:
         """Return the completion text for ``prompt`` on ``model``.
