@@ -14,7 +14,10 @@ test('explains the workflow and reloads the same page', async ({ page }) => {
 		'href',
 		'/manage/cv'
 	);
-	await expect(main.getByRole('link', { name: 'Manage JD' })).toHaveAttribute('href', '/manage/job-description');
+	await expect(main.getByRole('link', { name: 'Manage JD' })).toHaveAttribute(
+		'href',
+		'/manage/job-description'
+	);
 	await expect(main.getByRole('link', { name: 'Manage AI Models' })).toHaveAttribute(
 		'href',
 		'/manage/ai-model'
