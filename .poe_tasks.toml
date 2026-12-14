@@ -25,7 +25,7 @@ status=$?
 if [ "$status" -eq 0 ]; then
   if [ -n "${host_ollama:-}" ]; then
     if [ -n "${setup:-}" ]; then
-      printf '%s\n' 'Host Ollama: --setup is skipped. Pull on the host, e.g. ollama pull gemma4:e4b' >&2
+      printf '%s\n' 'Host Ollama: --setup is skipped. Pull on the host, e.g. ollama pull gemma4:e2b' >&2
     else
       printf '%s\n' 'Host Ollama: pull models on the host (ollama pull <tag>). Compose ollama is off.'
     fi
@@ -136,11 +136,26 @@ if [ -n "${host_ollama:-}" ]; then
   export AITOS_HOST_OLLAMA=1
 fi
 export COMPOSE_PROFILES="${COMPOSE_PROFILES:+$COMPOSE_PROFILES,}tools"
+# Poe only accepts known options; forward common aitos flags explicitly.
+# Remaining positionals land in args (for example: analyze resume.docx job.txt).
 # shellcheck disable=SC2086
-exec bash scripts/container.sh run --rm cli ${args}
+set -- ${args}
+if [ -n "${model}" ]; then
+  set -- "$@" --model "${model}"
+fi
+if [ -n "${provider}" ]; then
+  set -- "$@" --provider "${provider}"
+fi
+if [ -n "${prompt}" ]; then
+  set -- "$@" --prompt "${prompt}"
+fi
+exec bash scripts/container.sh run --rm cli "$@"
 """
 args = [
   { name = "host_ollama", options = ["--host-ollama"], type = "boolean", default = false, help = "Use Ollama on the host; keep Tika in Compose. Sets AITOS_HOST_OLLAMA=1." },
+  { name = "model", options = ["--model"], default = "", help = "Forwarded to aitos as --model." },
+  { name = "provider", options = ["--provider"], default = "", help = "Forwarded to aitos as --provider." },
+  { name = "prompt", options = ["--prompt"], default = "", help = "Forwarded to aitos as --prompt." },
   { name = "args", positional = true, multiple = true, default = "", help = "Arguments passed to aitos (for example analyze resume.docx job.txt)." },
 ]
 
