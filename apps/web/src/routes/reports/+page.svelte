@@ -125,10 +125,6 @@
 		}).format(timestamp);
 	}
 
-	function reportHref(id: string): string {
-		return resolve('/reports/[id]', { id });
-	}
-
 	function requestDelete(report: ReportListItem) {
 		deleteTarget = report;
 		deleteOpen = true;
@@ -254,7 +250,7 @@
 						<Table.Cell>
 							<a
 								class="focus-visible:ring-ring rounded-sm font-medium underline-offset-4 hover:underline focus-visible:ring-2"
-								href={reportHref(report.id)}
+								href={resolve('/reports/[id]', { id: report.id })}
 							>
 								{report.name}
 							</a>
@@ -274,7 +270,7 @@
 								<Button
 									variant="outline"
 									size="icon"
-									href={reportHref(report.id)}
+									href={resolve('/reports/[id]', { id: report.id })}
 									aria-label={`View ${report.name}`}
 									title={`View ${report.name}`}
 								>
