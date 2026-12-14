@@ -103,8 +103,8 @@ takes an optional ``tag`` input, such as ``v2.1.0``, and does the same as a
 release for that tag. An empty ``tag`` publishes ``dev`` from the default
 branch.
 
-The site lives on the ``gh-pages`` branch. Actions deploys a snapshot of that
-branch. Older version directories stay. Nothing in the workflow deletes them.
+The site lives on the ``gh-pages`` branch. GitHub Pages serves that branch
+directly. Older version directories stay. Nothing in the workflow deletes them.
 
 .. code-block:: text
 
@@ -129,13 +129,14 @@ them alone. ``docs/latest`` is a copy of the highest stable ``vX.Y.Z``
 directory. With no stable tag, that directory is absent and the picker says
 "No releases yet."
 
-GitHub needs two settings before the first deploy. The workflow does not
-change them:
+GitHub Pages must use Deploy from a branch (not GitHub Actions). The
+workflow only pushes ``gh-pages``; it does not call ``deploy-pages``. Serving
+from the branch avoids a Pages bug where two Actions deploys for the same
+source commit (a merge to ``main``, then a release of that commit) leave the
+site on the first artifact.
 
-- Settings, Pages, Source: GitHub Actions.
-- Settings, Environments, ``github-pages``, Deployment branches and tags:
-  allow ``main`` and the tag pattern ``v*``. A release deploy is rejected
-  without that.
+- Settings, Pages, Build and deployment, Source: Deploy from a branch.
+- Branch: ``gh-pages`` / ``/`` (root).
 
 Tags created before this workflow do not contain ``docs/conf.py``. The first
 ``docs/vX.Y.Z`` and ``docs/latest`` appear with the next release. Until then
