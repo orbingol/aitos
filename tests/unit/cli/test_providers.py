@@ -195,7 +195,7 @@ def test_default_provider_uses_the_patched_ollama_client(tmp_path: Path, monkeyp
 
     assert result.exit_code == 0
     assert ollama.generated
-    assert ollama.generated[0][0] == "gemma4:31b"
+    assert ollama.generated[0][0] == "gemma4:e2b"
     assert "John Doe" in ollama.generated[0][1]
     assert wrapper.generated == []
     assert registry.seen_ollama is ollama
@@ -217,7 +217,7 @@ def test_analyze_provider_uses_that_clients_generate(tmp_path: Path, monkeypatch
     assert result.exit_code == 0
     assert _SECRET not in result.output
     assert ollama.generated == []
-    assert provider.generated[0][0] == "gemma4:31b"
+    assert provider.generated[0][0] == "gemma4:e2b"
     assert "John Doe" in provider.generated[0][1]
     assert provider.closed
     assert ollama.closed
@@ -240,7 +240,7 @@ def test_generate_provider_uses_that_clients_generate(tmp_path: Path, monkeypatc
     assert _SECRET not in result.output
     assert "Loaded 1 CV+job pair" in result.stdout
     assert ollama.generated == []
-    assert provider.generated[0][0] == "gemma4:31b"
+    assert provider.generated[0][0] == "gemma4:e2b"
     assert "John Doe" in provider.generated[0][1]
     assert provider.closed
     assert ollama.closed

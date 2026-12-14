@@ -150,10 +150,10 @@ def test_16_builder_default_prompt(cli_env: CliHarness) -> None:
 
     assert result.exit_code == 0
     assert "Loaded 1 CV+job pair" in result.stdout
-    assert "Generating CV with model: gemma4:31b" in result.stdout
+    assert "Generating CV with model: gemma4:e2b" in result.stdout
     assert "skipping" not in result.stdout
     model, prompt = cli_env.ollama.generated[0]
-    assert model == "gemma4:31b"
+    assert model == "gemma4:e2b"
     assert "John Doe" in prompt
     assert "Extractor (cv1.txt): text" in result.stdout
     assert "Extractor (target-job.txt): text" in result.stdout

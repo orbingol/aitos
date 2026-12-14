@@ -13,6 +13,7 @@ _PROMPTS = Path(__file__).resolve().parents[2] / "src" / "aitos" / "prompts"
 
 def test_catalog_reads_the_shipped_file() -> None:
     names = [item["name"] for item in ModelCatalog(_PROMPTS).recommended()]
+    assert "gemma4:e2b" in names
     assert "gemma4:e4b" in names
     assert "qwen4:35b-a3b" in names
     assert all("mlx" not in name for name in names)
@@ -21,6 +22,7 @@ def test_catalog_reads_the_shipped_file() -> None:
 def test_catalog_swaps_mlx_tags_on_the_shipped_file() -> None:
     names = [item["name"] for item in ModelCatalog(_PROMPTS, mlx=True).recommended()]
     assert "qwen4:35b-a3b-mlx-bf16" in names
+    assert "gemma4:e2b-mlx" in names
     assert "gemma4:e4b-mlx" in names
     assert "qwen4:35b-a3b" not in names
     assert "gpt-oss:20b" in names

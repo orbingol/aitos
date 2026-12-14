@@ -46,7 +46,7 @@ def test_prompt_rereads_a_changed_template(tmp_path: Path) -> None:
 
 
 def test_prompt_builder_renders_the_loaded_template() -> None:
-    built = PromptBuilder(PROMPTS).build("gemma4:31b", "RESUME TEXT", "JOB TEXT")
+    built = PromptBuilder(PROMPTS).build("gemma4:e2b", "RESUME TEXT", "JOB TEXT")
     loaded = load_prompt(PROMPTS / "cv-analyzer-default.yaml")
     assert built == loaded.render(RESUME="RESUME TEXT", JD="JOB TEXT")
 
@@ -55,8 +55,8 @@ def test_load_prompt_reads_the_shipped_analyzer_template() -> None:
     loaded = load_prompt(PROMPTS / "cv-analyzer-default.yaml")
     assert loaded.path == PROMPTS / "cv-analyzer-default.yaml"
     assert loaded.model == "gemma4"
-    assert loaded.tag == "31b"
-    assert loaded.full_model == "gemma4:31b"
+    assert loaded.tag == "e2b"
+    assert loaded.full_model == "gemma4:e2b"
     assert "{{RESUME}}" in loaded.text
     assert "{{JD}}" in loaded.text
 
@@ -109,7 +109,7 @@ def test_render_replaces_each_key() -> None:
     template = PromptTemplate(
         path=Path("cv-builder-default.yaml"),
         model="gemma4",
-        tag="31b",
+        tag="e2b",
         text="{{EXAMPLES}}|{{STORY}}|{{TARGET_JD}}|{{EXAMPLES}}|{{UNUSED}}",
     )
     assert template.render(EXAMPLES="cvs", STORY="story", TARGET_JD="job") == "cvs|story|job|cvs|{{UNUSED}}"
@@ -118,15 +118,15 @@ def test_render_replaces_each_key() -> None:
 @pytest.mark.parametrize(
     ("override", "expected"),
     [
-        (None, "gemma4:31b"),
-        ("", "gemma4:31b"),
+        (None, "gemma4:e2b"),
+        ("", "gemma4:e2b"),
         ("qwen3", "qwen3:latest"),
         ("qwen3:", "qwen3:latest"),
         ("qwen3:35b", "qwen3:35b"),
     ],
 )
 def test_apply_model_override(override: str | None, expected: str) -> None:
-    template = PromptTemplate(path=Path("prompt.yaml"), model="gemma4", tag="31b", text="unused")
+    template = PromptTemplate(path=Path("prompt.yaml"), model="gemma4", tag="e2b", text="unused")
     assert apply_model_override(template, override) == expected
 
 
