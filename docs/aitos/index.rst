@@ -10,7 +10,7 @@ here too.
    :alt: The AiToS dashboard, with resume and job counts and a prompt to run the first analysis.
    :figwidth: 100%
 
-   AiToS dashboard.
+   A quick look at the AiToS dashboard
 
 .. toctree::
    :maxdepth: 2
