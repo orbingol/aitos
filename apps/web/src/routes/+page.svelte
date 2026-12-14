@@ -98,7 +98,12 @@
 
 	<section aria-label="Summary" class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
 		{@render statCard('/manage/cv', 'Total CVs', String(data.cvs.length), FileText)}
-		{@render statCard('/manage/job-description', 'Job Descriptions', String(data.jds.length), Briefcase)}
+		{@render statCard(
+			'/manage/job-description',
+			'Job Descriptions',
+			String(data.jds.length),
+			Briefcase
+		)}
 		{@render statCard('/reports', 'Analysis Reports', String(data.reports.length), ChartColumn)}
 		{@render statCard(
 			'/reports',

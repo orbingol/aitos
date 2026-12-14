@@ -243,7 +243,10 @@
 			<Tabs.Trigger value="human">Human report</Tabs.Trigger>
 			<Tabs.Trigger value="json">JSON report</Tabs.Trigger>
 		</Tabs.List>
-		<Tabs.Content value="human" class="bg-muted/40 max-h-[40rem] overflow-auto rounded-md border p-4">
+		<Tabs.Content
+			value="human"
+			class="bg-muted/40 max-h-[40rem] overflow-auto rounded-md border p-4"
+		>
 			{#if human}
 				<div class="text-sm leading-6 whitespace-pre-wrap">{human}</div>
 			{:else}

@@ -100,9 +100,9 @@
 								{#if typeof paragraph === 'string'}
 									{paragraph}
 								{:else}
-									{paragraph.before}<a href={resolve(paragraph.href)} class={linkClass}
-										>{paragraph.label}</a
-									>{paragraph.after}
+									{paragraph.before}<a href={resolve(paragraph.href)} class={linkClass}>
+										{paragraph.label}
+									</a>{paragraph.after}
 								{/if}
 							</p>
 						{/each}
