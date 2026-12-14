@@ -29,13 +29,17 @@ function onlyCall(calls: FetchCall[]): FetchCall {
 }
 
 describe('jd api', () => {
-	it('createJD posts title and text', async () => {
+	it('createJD posts title, text, and description', async () => {
 		const { fetchFn, calls } = setup();
-		await expect(createJD('Role', 'Description', fetchFn)).resolves.toEqual(responseBody);
+		await expect(createJD('Role', 'Full text', 'Short blurb', fetchFn)).resolves.toEqual(
+			responseBody
+		);
 		const call = onlyCall(calls);
 		expect(call.input).toBe('/api/jd');
 		expect(call.init?.method).toBe('POST');
-		expect(call.init?.body).toBe(JSON.stringify({ title: 'Role', text: 'Description' }));
+		expect(call.init?.body).toBe(
+			JSON.stringify({ title: 'Role', text: 'Full text', description: 'Short blurb' })
+		);
 	});
 
 	it('listJDs gets /api/jd', async () => {
@@ -56,13 +60,17 @@ describe('jd api', () => {
 		expect(call.init?.body).toBeUndefined();
 	});
 
-	it('updateJD puts title and text', async () => {
+	it('updateJD puts title, text, and description', async () => {
 		const { fetchFn, calls } = setup();
-		await expect(updateJD('jd/2', 'Role', 'Description', fetchFn)).resolves.toEqual(responseBody);
+		await expect(updateJD('jd/2', 'Role', 'Full text', 'Short blurb', fetchFn)).resolves.toEqual(
+			responseBody
+		);
 		const call = onlyCall(calls);
 		expect(call.input).toBe('/api/jd/jd%2F2');
 		expect(call.init?.method).toBe('PUT');
-		expect(call.init?.body).toBe(JSON.stringify({ title: 'Role', text: 'Description' }));
+		expect(call.init?.body).toBe(
+			JSON.stringify({ title: 'Role', text: 'Full text', description: 'Short blurb' })
+		);
 	});
 
 	it('deleteJD deletes an encoded id', async () => {

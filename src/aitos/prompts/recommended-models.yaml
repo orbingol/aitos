@@ -1,5 +1,8 @@
 last_update: 2026-12-04
 models:
+  - name: gemma4:e2b
+    alt:
+      - apple: gemma4:e2b-mlx
   - name: gemma4:e4b
     alt:
       - apple: gemma4:e4b-mlx

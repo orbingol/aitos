@@ -5,19 +5,22 @@ test('explains the workflow and reloads the same page', async ({ page }) => {
 	const app = new AppPage(page);
 	await app.openPath('How to use');
 
-	await expect(page.getByRole('heading', { name: '1. Upload a CV' })).toBeVisible();
-	await expect(page.getByRole('heading', { name: '2. Add a job description' })).toBeVisible();
-	await expect(page.getByRole('heading', { name: '3. Install a local model' })).toBeVisible();
-	await expect(page.getByRole('heading', { name: '4. Run an analysis' })).toBeVisible();
+	await expect(page.getByRole('heading', { name: 'Upload a CV' })).toBeVisible();
+	await expect(page.getByRole('heading', { name: 'Add a job description' })).toBeVisible();
+	await expect(page.getByRole('heading', { name: 'Install a local model' })).toBeVisible();
+	await expect(page.getByRole('heading', { name: 'Run an analysis' })).toBeVisible();
 	const main = page.getByRole('main');
 	await expect(main.getByRole('link', { name: 'Manage CV / Resume' })).toHaveAttribute(
 		'href',
-		'/cvs'
+		'/manage/cv'
 	);
-	await expect(main.getByRole('link', { name: 'Manage JD' })).toHaveAttribute('href', '/jds');
+	await expect(main.getByRole('link', { name: 'Manage JD' })).toHaveAttribute(
+		'href',
+		'/manage/job-description'
+	);
 	await expect(main.getByRole('link', { name: 'Manage AI Models' })).toHaveAttribute(
 		'href',
-		'/models'
+		'/manage/ai-model'
 	);
 	await expect(main.getByRole('link', { name: 'New Analysis' })).toHaveAttribute(
 		'href',

@@ -1,7 +1,7 @@
 """Opt-in playbook for a real Ollama. Not collected unless pytest is given ``--live``.
 
-Run it from the worktree after Ollama is up. The dev stack publishes Ollama
-on the port in ``.env.worktree`` (``AITOS_OLLAMA_PORT``). Override that with
+Run it after Ollama is up. The dev stack publishes Ollama on
+``AITOS_OLLAMA_PORT`` (default ``11434``). Override the process URL with
 ``AITOS_LIVE_OLLAMA_URL``. Pick a model with ``AITOS_LIVE_MODEL``; otherwise
 the first installed model whose name does not contain ``cloud`` is used.
 Nothing here is referenced from CI. A closed Ollama skips the cases.
@@ -19,19 +19,13 @@ import urllib.request
 import pytest
 
 from tests._fixtures.texts import JOB_TEXT, RESUME_TEXT, write_text_pair
-from tests.cli_subprocess.support import ROOT, CliUnavailable, Workspace, dev_project_name, resolve_mode
+from tests.cli_subprocess.support import CliUnavailable, Workspace, dev_project_name, resolve_mode
 
 pytestmark = pytest.mark.live
 
 
-def _worktree_port() -> str:
-    path = ROOT / ".env.worktree"
-    if not path.is_file():
-        return "11434"
-    for line in path.read_text(encoding="utf-8").splitlines():
-        if line.startswith("AITOS_OLLAMA_PORT="):
-            return line.split("=", 1)[1].strip() or "11434"
-    return "11434"
+def _ollama_host_port() -> str:
+    return os.environ.get("AITOS_OLLAMA_PORT", "").strip() or "11434"
 
 
 def _tags(url: str) -> list[str]:
@@ -56,15 +50,15 @@ def _reachable(url: str) -> bool:
 def _endpoints() -> tuple[str, str]:
     """Return the URL to probe and the URL the ``aitos`` process should call.
 
-    Compose runs ``aitos`` on the dev project network, so the process uses
-    ``http://ollama:11434``. The probe uses the published worktree port.
+    Compose runs ``aitos`` on the Compose project network, so the process uses
+    ``http://ollama:11434``. The probe uses the published host port.
     ``AITOS_LIVE_OLLAMA_URL`` replaces the process URL. Binary mode uses one
     URL for both, because the test and ``aitos`` share a network namespace.
     """
     override = os.environ.get("AITOS_LIVE_OLLAMA_URL", "").strip().rstrip("/")
     if resolve_mode() == "compose":
-        return f"http://127.0.0.1:{_worktree_port()}", override or "http://ollama:11434"
-    url = override or f"http://127.0.0.1:{_worktree_port()}"
+        return f"http://127.0.0.1:{_ollama_host_port()}", override or "http://ollama:11434"
+    url = override or f"http://127.0.0.1:{_ollama_host_port()}"
     return url, url
 
 

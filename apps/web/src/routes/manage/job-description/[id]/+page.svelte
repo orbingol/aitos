@@ -15,6 +15,7 @@
 
 	let editing = $state(false);
 	let draftTitle = $state('');
+	let draftDescription = $state('');
 	let draftText = $state('');
 	let saving = $state(false);
 
@@ -29,6 +30,7 @@
 	);
 	const characters = $derived(data.jd.text.length);
 	const words = $derived(wordCount(data.jd.text));
+	const hasDescription = $derived(data.jd.description.trim() !== '');
 
 	function formatCreatedAt(iso: string): string {
 		const date = new Date(iso);
@@ -62,6 +64,12 @@
 		draftTitle = value;
 	}
 
+	function onDescriptionInput(event: Event) {
+		const value = controlValue(event);
+		if (value === null) return;
+		draftDescription = value;
+	}
+
 	function onTextInput(event: Event) {
 		const value = controlValue(event);
 		if (value === null) return;
@@ -70,12 +78,14 @@
 
 	function beginEdit() {
 		draftTitle = data.jd.title;
+		draftDescription = data.jd.description;
 		draftText = data.jd.text;
 		editing = true;
 	}
 
 	function cancelEdit() {
 		draftTitle = data.jd.title;
+		draftDescription = data.jd.description;
 		draftText = data.jd.text;
 		editing = false;
 	}
@@ -85,7 +95,7 @@
 		if (saving) return;
 		saving = true;
 		try {
-			await updateJD(data.jd.id, draftTitle, draftText);
+			await updateJD(data.jd.id, draftTitle, draftText, draftDescription.trim());
 			toast.success('Job description saved');
 			await invalidate(invalidateKeys.jds);
 			editing = false;
@@ -105,6 +115,10 @@
 			{/if}
 		{/snippet}
 	</PageHeader>
+
+	{#if !editing && hasDescription}
+		<p class="text-muted-foreground text-sm">{data.jd.description}</p>
+	{/if}
 
 	<dl class="grid gap-3 text-sm sm:grid-cols-2">
 		<div class="flex items-center justify-between gap-3 rounded-lg border px-3 py-2">
@@ -132,6 +146,10 @@
 			<label class="grid gap-2 text-sm font-medium">
 				<span>Job title</span>
 				<Input value={draftTitle} oninput={onTitleInput} disabled={saving} />
+			</label>
+			<label class="grid gap-2 text-sm font-medium">
+				<span>Description (optional)</span>
+				<Input value={draftDescription} oninput={onDescriptionInput} disabled={saving} />
 			</label>
 			<label class="grid gap-2 text-sm font-medium">
 				<span>Job description</span>

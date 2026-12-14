@@ -20,12 +20,13 @@ _RUNNER = CliRunner()
 _SECRET = "sk-test-DoNotPrint-91c4"
 
 # Sorted prompt YAML names (PromptTemplate.full_model), then catalog order.
-# recommended-models.yaml is not a prompt. gemma4:31b is shared by two prompts and the catalog.
+# recommended-models.yaml is not a prompt. gemma4:e2b is shared by two prompts and the catalog.
 _ALL_MODELS = [
-    "gemma4:31b",
+    "gemma4:e2b",
     "gpt-oss:latest",
     "qwen3:latest",
     "gemma4:e4b",
+    "gemma4:31b",
     "qwen3.5:35b",
     "qwen4:35b-a3b",
     "inkling-2-mini:26b-a5b",
@@ -39,6 +40,7 @@ _SETTINGS_ENV = (
     "TIKA_ENABLE",
     "OLLAMA_URL",
     "OLLAMA_MLX",
+    "OLLAMA_NUM_CTX",
     "OPENAI_COMPAT_URL",
     "OPENAI_COMPAT_LABEL",
     "OPENAI_COMPAT_REMOTE",
@@ -127,7 +129,7 @@ def test_check_with_ollama_up_exits_0_without_writing_or_pulling(
     assert f"Config directory: {config_dir()}" in text
     assert f"Data directory: {data_dir()}" in text
     assert "Ollama is reachable" in text
-    assert "gemma4:31b is not installed." in text
+    assert "gemma4:e2b is not installed." in text
     assert "several gigabytes" in text
     assert ollama.healthy_calls == 1
     assert ollama.listed
@@ -201,15 +203,15 @@ def test_yes_writes_env_file_and_pulls_missing_models(
     capsys: pytest.CaptureFixture[str],
 ) -> None:
     _isolate(tmp_path, monkeypatch)
-    ollama, tika = _patch_clients(monkeypatch, ollama_up=True, installed=["gemma4:31b"])
+    ollama, tika = _patch_clients(monkeypatch, ollama_up=True, installed=["gemma4:e2b"])
     _forbid_confirm(monkeypatch)
 
     setup.setup_command(yes=True)
 
     text = _output(capsys)
     assert user_env_file().read_text(encoding="utf-8") == _DEFAULT_ENV
-    assert ollama.pulled == [name for name in _ALL_MODELS if name != "gemma4:31b"]
-    assert "gemma4:31b is installed." in text
+    assert ollama.pulled == [name for name in _ALL_MODELS if name != "gemma4:e2b"]
+    assert "gemma4:e2b is installed." in text
     assert "gpt-oss:latest is not installed." in text
     assert "several gigabytes" in text
     assert ollama.seen_url == "http://localhost:11434"
@@ -224,12 +226,12 @@ def test_model_limits_which_models_are_pulled(
     capsys: pytest.CaptureFixture[str],
 ) -> None:
     _isolate(tmp_path, monkeypatch)
-    ollama, _tika = _patch_clients(monkeypatch, ollama_up=True, installed=["gemma4:31b"])
+    ollama, _tika = _patch_clients(monkeypatch, ollama_up=True, installed=["gemma4:e2b"])
     _forbid_confirm(monkeypatch)
 
     setup.setup_command(
         yes=True,
-        models=["deepseek-r1:14b", "gemma4:31b", "qwen3:latest", "not-a-model"],
+        models=["deepseek-r1:14b", "gemma4:e2b", "qwen3:latest", "not-a-model"],
     )
 
     assert ollama.pulled == ["deepseek-r1:14b", "qwen3:latest"]

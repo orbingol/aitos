@@ -4,7 +4,8 @@
 ``GET /api/providers/{id}/models`` lists the models one provider exposes.
 ``POST /api/providers/{id}/pull`` and ``DELETE /api/providers/{id}/delete``
 install or remove a model when that provider allows it. Responses name the
-provider and its models. They never include a key or a URL.
+provider, an optional server origin, and its models. They never include a
+key.
 """
 
 from typing import Any
@@ -32,7 +33,7 @@ from aitos.services.errors import ProviderOperationError, UnknownProviderError
 class ProvidersRouter(BaseRouter):
     """List configured providers and the models each one exposes.
 
-    The list is safe to show in the browser. It has no endpoint URL and no
+    The list may include each provider's server origin. It never includes an
     API key. An unknown provider id is status 404. Pull or delete on a
     provider that cannot do that operation is status 409.
     """
@@ -104,6 +105,7 @@ class ProvidersRouter(BaseRouter):
                     can_pull=info.can_pull,
                     can_delete=info.can_delete,
                     healthy=await _healthy(provider),
+                    base_url=info.base_url,
                 )
             )
         return ProvidersResponse(providers=providers)

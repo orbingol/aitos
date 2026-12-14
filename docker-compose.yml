@@ -4,12 +4,15 @@
 #   dev: COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml
 #     Publishes backend, frontend, docs, tika, and ollama on AITOS_*_PORT
 #     (3000, 3001, 3002, 9998, and 11434).
+#   host Ollama: AITOS_HOST_OLLAMA=1 (poe --host-ollama). Compose ollama
+#     (profile ollama) stays off; Tika stays on. URL/MLX/context live in
+#     docker-compose.config.yml.
 #   test: COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml:docker-compose.test.yml
 #     COMPOSE_PROJECT_NAME=aitos-test. Only scripts/run-tests.sh uses this set.
 #     The test set publishes no host ports.
 #     That script writes a dummy key before up. docker-compose.test.yml mounts it.
 # Image tags append AITOS_IMAGE_SUFFIX (empty on the main checkout).
-# Tunable provider settings live in docker-compose.config.yml (included below).
+# Tunable provider and Ollama settings live in docker-compose.config.yml.
 include:
   - docker-compose.config.yml
 
@@ -32,13 +35,14 @@ services:
       SETUPTOOLS_SCM_PRETEND_VERSION: ${SETUPTOOLS_SCM_PRETEND_VERSION:-1.0.0}
       DATABASE_URL: sqlite+aiosqlite:////app/.data/aitos.db
       UPLOADS_DIR: /app/.data/uploads
-      OLLAMA_URL: ${AITOS_OLLAMA_URL:-http://ollama:11434}
-      OLLAMA_MLX: ${AITOS_OLLAMA_MLX:-false}
       TIKA_URL: http://tika:9998
       TIKA_ENABLE: "true"
+    # Lets AITOS_OLLAMA_URL reach Ollama on the host (Docker Desktop and
+    # runtimes that honor host-gateway). Harmless when using Compose ollama.
+    # OLLAMA_URL / OLLAMA_MLX / OLLAMA_NUM_CTX come from docker-compose.config.yml.
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     depends_on:
-      ollama:
-        condition: service_started
       tika:
         condition: service_healthy
     healthcheck:
@@ -60,6 +64,8 @@ services:
       context: .
       dockerfile: docker/Dockerfile.web
       target: runtime
+      args:
+        SETUPTOOLS_SCM_PRETEND_VERSION: ${SETUPTOOLS_SCM_PRETEND_VERSION:-1.0.0}
     ports:
       - "${AITOS_HTTP_PORT:-8080}:8080"
     environment:
@@ -114,7 +120,10 @@ services:
       retries: 24
       start_period: 30s
 
+  # Compose Ollama. Profile `ollama` — scripts/container.sh enables it unless
+  # AITOS_HOST_OLLAMA is set. Context defaults live in docker-compose.config.yml.
   ollama:
+    profiles: [ollama]
     image: ollama/ollama:latest
     volumes:
       - ${OLLAMA_MODELS_PATH:-ollama_data}:/root/.ollama
@@ -125,6 +134,7 @@ services:
       retries: 20
 
   # aitos CLI. Kept behind the tools profile so `up` does not start it.
+  # OLLAMA_URL / OLLAMA_MLX / OLLAMA_NUM_CTX come from docker-compose.config.yml.
   cli:
     profiles: [tools]
     image: aitos-backend:runtime${AITOS_IMAGE_SUFFIX:-}
@@ -140,18 +150,20 @@ services:
       - ${AITOS_CLI_DATA:-cli_data}:/data
     environment:
       TIKA_URL: http://tika:9998
-      OLLAMA_URL: ${AITOS_OLLAMA_URL:-http://ollama:11434}
       AITOS_SKIP_TIKA_WAIT: ${AITOS_SKIP_TIKA_WAIT:-}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     depends_on:
       tika:
         condition: service_healthy
-      ollama:
-        condition: service_started
 
   # One-shot model prefetch. Kept behind the init profile so `up` does not start it.
+  # container.sh also enables profile `ollama` unless AITOS_HOST_OLLAMA is set.
   ollama-init:
     image: ollama/ollama:latest
     profiles: [init]
+    # Image ENTRYPOINT is `ollama`; override so a shell loop can pull tags.
+    entrypoint: ["/bin/sh", "-lc"]
     environment:
       - OLLAMA_HOST=http://ollama:11434
       - OLLAMA_INIT_MODELS
@@ -159,12 +171,12 @@ services:
       ollama:
         condition: service_healthy
     command: >
-      sh -lc 'set -e;
-      MODELS="$${OLLAMA_INIT_MODELS:-gemma4:31b}";
+      set -e;
+      MODELS="$${OLLAMA_INIT_MODELS:-gemma4:e2b}";
       for model in $${MODELS}; do
         echo "Pulling model: $${model}";
         ollama pull "$${model}";
-      done'
+      done
 
 volumes:
   cli_data:

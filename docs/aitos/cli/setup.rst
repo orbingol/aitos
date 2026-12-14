@@ -101,7 +101,7 @@ Accept and, after the download, ``Pulled <tag>.``.
 
 .. warning::
 
-   ``gemma4:31b``, the default analyzer and builder tag, is about 20 GB.
+   ``gemma4:e2b``, the default analyzer and builder tag, is the small pull.
    ``--yes`` accepts every missing tag in that list. Pass ``--model`` when
    you want a shorter list.
 
@@ -145,8 +145,8 @@ Tika's result does not change the exit code. :doc:`analyze` and
 .. code-block:: bash
 
    aitos setup --check
-   aitos setup --yes --model gemma4:e4b
-   aitos setup --model gemma4:e4b --model gemma4:31b
+   aitos setup --yes --model gemma4:e2b
+   aitos setup --model gemma4:e2b --model gemma4:31b
 
 .. seealso::
 

@@ -143,7 +143,7 @@ paths:
       summary: List job descriptions
       responses:
         "200":
-          description: Job descriptions newest first, each with a short text preview.
+          description: Job descriptions newest first, each with an optional description.
           content:
             application/json:
               schema:
@@ -263,7 +263,7 @@ paths:
       summary: List reports
       responses:
         "200":
-          description: Reports newest first, with the CV filename, job title, and overall score.
+          description: Reports newest first, with the name, CV filename, job title, and overall score.
           content:
             application/json:
               schema:
@@ -287,6 +287,29 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Report"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "500":
+          $ref: "#/components/responses/InternalError"
+    put:
+      tags: [report]
+      operationId: updateReport
+      summary: Update a report name
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReportUpdateRequest"
+      responses:
+        "200":
+          description: The report name was replaced.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OkResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
         "404":
           $ref: "#/components/responses/NotFound"
         "500":
@@ -622,6 +645,10 @@ components:
           type: string
         text:
           type: string
+        description:
+          type: string
+          default: ""
+          description: Optional blurb shown in the list. Empty when unset.
     JDCreateResponse:
       type: object
       required: [id]
@@ -630,24 +657,26 @@ components:
           type: string
     JDListItem:
       type: object
-      required: [id, title, preview, createdAt]
+      required: [id, title, description, createdAt]
       properties:
         id:
           type: string
         title:
           type: string
-        preview:
+        description:
           type: string
         createdAt:
           type: string
           format: date-time
     JD:
       type: object
-      required: [id, title, text, createdAt]
+      required: [id, title, description, text, createdAt]
       properties:
         id:
           type: string
         title:
+          type: string
+        description:
           type: string
         text:
           type: string
@@ -676,9 +705,21 @@ components:
           type: string
     ReportListItem:
       type: object
-      required: [id, model, provider, createdAt, resumeId, jobDescriptionId, cvFilename, jdTitle, score]
+      required:
+        - id
+        - name
+        - model
+        - provider
+        - createdAt
+        - resumeId
+        - jobDescriptionId
+        - cvFilename
+        - jdTitle
+        - score
       properties:
         id:
+          type: string
+        name:
           type: string
         model:
           type: string
@@ -697,6 +738,12 @@ components:
           type: string
         score:
           type: number
+    ReportUpdateRequest:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
     ReportResume:
       type: object
       required: [id, filename, content, createdAt]
@@ -727,6 +774,7 @@ components:
       type: object
       required:
         - id
+        - name
         - model
         - provider
         - jsonReport
@@ -739,6 +787,8 @@ components:
         - jobDescription
       properties:
         id:
+          type: string
+        name:
           type: string
         model:
           type: string
@@ -873,6 +923,9 @@ components:
           type: boolean
         healthy:
           type: boolean
+        baseUrl:
+          type: string
+          description: Server origin this provider calls. Never includes an API key.
     ProvidersResponse:
       type: object
       required: [providers]

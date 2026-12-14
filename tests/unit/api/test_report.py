@@ -34,6 +34,7 @@ async def test_report_list_read_reanalyze_and_delete(client: httpx.AsyncClient) 
 
     listed = await client.get(REPORT)
     assert listed.json()[0]["id"] == report_id
+    assert listed.json()[0]["name"] == "Report 1"
     assert listed.json()[0]["provider"] == "ollama"
     assert listed.json()[0]["score"] == 85
     assert listed.json()[0]["cvFilename"] == "resume.pdf"
@@ -42,11 +43,18 @@ async def test_report_list_read_reanalyze_and_delete(client: httpx.AsyncClient) 
     detail = await client.get(f"{REPORT}/{report_id}")
     assert detail.status_code == 200
     payload = detail.json()
+    assert payload["name"] == "Report 1"
     assert payload["provider"] == "ollama"
     assert payload["jsonReport"]["overall_score"] == 85
     assert "Parsing clarity" in payload["humanReport"]
     assert payload["resume"]["content"] == "Extracted resume text"
     assert payload["jobDescription"]["title"] == "Engineer"
+
+    renamed = await client.put(f"{REPORT}/{report_id}", json={"name": "Staff match"})
+    assert renamed.status_code == 200
+    assert renamed.json() == {"ok": True}
+    assert (await client.get(f"{REPORT}/{report_id}")).json()["name"] == "Staff match"
+    assert (await client.get(REPORT)).json()[0]["name"] == "Staff match"
 
     again = await client.post(f"{REPORT}/{report_id}/reanalyze", json={"model": "gemma4:26b"})
     assert again.status_code == 200
@@ -54,6 +62,7 @@ async def test_report_list_read_reanalyze_and_delete(client: httpx.AsyncClient) 
     reread = (await client.get(f"{REPORT}/{report_id}")).json()
     assert reread["model"] == "gemma4:26b"
     assert reread["provider"] == "ollama"
+    assert reread["name"] == "Staff match"
 
     assert (await client.delete(f"{REPORT}/{report_id}")).status_code == 200
     assert (await client.get(f"{REPORT}/{report_id}")).status_code == 404
@@ -62,11 +71,17 @@ async def test_report_list_read_reanalyze_and_delete(client: httpx.AsyncClient) 
 @pytest.mark.asyncio
 async def test_missing_report_reads_and_reanalysis_are_not_found(client: httpx.AsyncClient) -> None:
     detail = await client.get(f"{REPORT}/missing")
+    updated = await client.put(f"{REPORT}/missing", json={"name": "Gone"})
+    blank_name = await client.put(f"{REPORT}/missing", json={"name": "  "})
     deleted = await client.delete(f"{REPORT}/missing")
     blank_model = await client.post(f"{REPORT}/missing/reanalyze", json={"model": ""})
     missing = await client.post(f"{REPORT}/missing/reanalyze", json={"model": "gemma3:latest"})
     assert detail.status_code == 404
     assert detail.json()["error"] == "Report not found"
+    assert updated.status_code == 404
+    assert updated.json()["error"] == "Report not found"
+    assert blank_name.status_code == 400
+    assert blank_name.json()["error"] == "name is required"
     assert deleted.status_code == 404
     assert deleted.json()["error"] == "Report not found"
     assert blank_model.status_code == 400

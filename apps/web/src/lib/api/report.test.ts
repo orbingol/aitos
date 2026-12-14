@@ -1,7 +1,14 @@
 import { describe, expect, it } from 'vitest';
 
 import type { FetchFn } from './client';
-import { analyzeCV, listReports, getReport, reanalyzeReport, deleteReport } from './report';
+import {
+	analyzeCV,
+	listReports,
+	getReport,
+	reanalyzeReport,
+	updateReport,
+	deleteReport
+} from './report';
 
 type FetchCall = {
 	input: RequestInfo | URL;
@@ -69,6 +76,15 @@ describe('report api', () => {
 		expect(call.input).toBe('/api/report/re%2F3/reanalyze');
 		expect(call.init?.method).toBe('POST');
 		expect(call.init?.body).toBe(JSON.stringify({ model: 'llama3', provider: 'ollama' }));
+	});
+
+	it('updateReport puts the name', async () => {
+		const { fetchFn, calls } = setup();
+		await expect(updateReport('re/3', 'Staff match', fetchFn)).resolves.toEqual(responseBody);
+		const call = onlyCall(calls);
+		expect(call.input).toBe('/api/report/re%2F3');
+		expect(call.init?.method).toBe('PUT');
+		expect(call.init?.body).toBe(JSON.stringify({ name: 'Staff match' }));
 	});
 
 	it('deleteReport deletes an encoded id', async () => {

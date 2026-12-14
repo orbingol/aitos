@@ -49,6 +49,22 @@ COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml scripts/container.sh exec
 
 `uv run poe ollama-signin` is the same command. `down -v` deletes `ollama_data` and signs the container out.
 
+### Host Ollama
+
+Keep Tika in Compose and use Ollama on the host (including MLX):
+
+```bash
+AITOS_HOST_OLLAMA=1 AITOS_OLLAMA_MLX=true \
+  COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml \
+  scripts/container.sh up --build
+```
+
+Or `uv run poe up --host-ollama`. That sets `AITOS_HOST_OLLAMA=1` (Compose
+`ollama` profile off). Pull models on the host (`ollama pull ...`); do not run
+`setup-ollama`. Ollama settings live in `docker-compose.config.yml`. On opossum,
+when `AITOS_OLLAMA_URL` is unset, `scripts/container.sh` sets it from the Compose
+network gateway.
+
 Set `VITE_USE_POLLING=true` when the runtime does not deliver file events, so Vite reloads on edits.
 Compose passes `VITE_USE_POLLING` through.
 
@@ -57,11 +73,6 @@ Compose passes `VITE_USE_POLLING` through.
 - Docs: <http://localhost:3002>
 - Ollama: <http://localhost:11434>
 - Tika: <http://localhost:9998>
-
-In a git worktree, `scripts/container.sh` reads `.env.worktree`.
-Slot N publishes `3000 + 100N`, `3001 + 100N`, `3002 + 100N`, `9998 + 100N`, and `11434 + 100N`.
-Production uses `8080 + 100N`. Image tags gain `AITOS_IMAGE_SUFFIX`.
-Open the ports from `.env.worktree`, not the slot 0 list above. See `tool-manage-worktrees`.
 
 Logs:
 
@@ -90,7 +101,7 @@ COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml scripts/container.sh down
 COMPOSE_FILE=docker-compose.yml scripts/container.sh up --build
 ```
 
-Everything is on <http://localhost:8080> (the UI, `/api`, `/api/docs`, and the guide at `/docs/`), or on `AITOS_HTTP_PORT` in a worktree. No other port is published.
+Everything is on <http://localhost:8080> (the UI, `/api`, `/api/docs`, and the guide at `/docs/`), or on `AITOS_HTTP_PORT` when that variable is set. No other port is published.
 Pull models with `COMPOSE_FILE=docker-compose.yml scripts/container.sh exec ollama ollama pull <model>`.
 `scripts/container.sh` takes the subcommand first, so set `COMPOSE_FILE` instead of passing `-f`.
 Docker Compose and opossum both honor `COMPOSE_FILE`.

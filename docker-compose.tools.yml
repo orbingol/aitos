@@ -1,5 +1,5 @@
 # Tool services. scripts/container.sh appends this file when COMPOSE_PROFILES
-# contains tools, before docker-compose.worktree.yml.
+# contains tools.
 # None of these services depend on application services.
 # cli and ollama-init stay in docker-compose.yml.
 
@@ -51,11 +51,11 @@ services:
     command:
       - docker/backend/docker-entrypoint.sh
       - scripts/container.sh
+      - scripts/lib/compose-file.sh
       - scripts/pre-commit-compose-config.sh
       - scripts/pre-commit-docker-lint.sh
       - scripts/pre-commit-eslint.sh
       - scripts/run-tests.sh
-      - scripts/worktree.sh
 
 volumes:
   lint_precommit:

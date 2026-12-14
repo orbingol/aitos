@@ -78,11 +78,13 @@ def test_api_report_persists_under_shared_home(
         assert match.get("jdTitle") == "Software Engineer"
         assert match.get("score") == 85
         assert match.get("provider") == "ollama"
+        assert match.get("name") == "Report 1"
 
         status, detail, text = http_json(api.base_url, "GET", f"{REPORT}/{report_id}")
         assert status == 200, text
         assert isinstance(detail, dict)
         assert detail["id"] == report_id
+        assert detail["name"] == "Report 1"
         assert detail["jsonReport"]["overall_score"] == 85
         assert "Parsing clarity" in detail["humanReport"]
         assert detail["resume"]["filename"] == "resume.pdf"

@@ -6,8 +6,7 @@ the same stacks through ``scripts/container.sh``. Production publishes only
 port 8080. The dev stack publishes 3000, 3001, 3002, 9998, and 11434.
 Those host ports are ``AITOS_HTTP_PORT``, ``AITOS_BACKEND_PORT``,
 ``AITOS_FRONTEND_PORT``, ``AITOS_DOCS_PORT``, ``AITOS_TIKA_PORT``, and
-``AITOS_OLLAMA_PORT``. Unset, they stay at the numbers above. A worktree
-sets them in ``.env.worktree``. See :doc:`worktrees`.
+``AITOS_OLLAMA_PORT``. Unset, they stay at the numbers above.
 
 From source
 -----------
@@ -25,12 +24,15 @@ Dev is the default. Production is ``--prod``.
    uv run poe up --prod --build
    uv run poe down --prod
 
-``up`` is detached. ``--build`` rebuilds images before they start. ``logs``
-takes a service name, and ``--follow`` streams. ``down --volumes`` removes
-named volumes.
+``up`` is detached. ``--build`` rebuilds images before they start.
+``--setup`` pulls models through ``ollama-init`` after start (optional
+``--models``). Without ``--setup``, ``up`` prints the ``setup-ollama``
+hint. ``logs`` takes a service name, and ``--follow`` streams.
+``down --volumes`` removes named volumes.
 
 .. code-block:: bash
 
+   uv run poe up --setup
    uv run poe setup-ollama
    uv run poe cli analyze my_cv.docx job_desc.txt
 
@@ -67,11 +69,8 @@ selects the files for both runtimes.
 Profiles omit ``COMPOSE_FILE``. ``cli`` and ``ollama-init`` are in
 ``docker-compose.yml``. When ``COMPOSE_PROFILES`` contains ``tools``,
 ``scripts/container.sh`` appends :repo:`docker-compose.tools.yml`, which
-holds the ``lint`` service. A linked worktree always appends
-:repo:`docker-compose.worktree.yml` (git common dir on ``backend`` and
-``cli``). With the tools profile it also appends
-:repo:`docker-compose.worktree-lint.yml`. Dev, test, and production
-commands leave the tools file off.
+holds the ``lint`` service. Dev, test, and production commands leave the
+tools file off.
 
 .. code-block:: bash
 
@@ -95,11 +94,9 @@ Which file is which
 -------------------
 
 The Compose project name is ``aitos`` in both sets, so you stop one stack
-before you start the other. A worktree sets ``COMPOSE_PROJECT_NAME`` to
-``aitos-<name>`` and can stay up beside the main checkout.
-``scripts/run-tests.sh`` uses a third set and the project name ``aitos-test``
-(``aitos-test-<name>`` in a worktree). The test set publishes no host ports.
-See :doc:`testing` and :doc:`worktrees`.
+before you start the other.
+``scripts/run-tests.sh`` uses a third set and the project name ``aitos-test``.
+The test set publishes no host ports. See :doc:`testing`.
 
 :repo:`docker-compose.yml` includes :repo:`docker-compose.config.yml`.
 That file sets the OpenAI-compatible provider on the backend. The URL
@@ -182,18 +179,33 @@ Profiles
 --------
 
 ``lint`` (in :repo:`docker-compose.tools.yml`) and ``cli`` are profile
-``tools``. ``ollama-init`` is profile ``init``. A plain ``up`` does not
-start them.
+``tools``. ``ollama`` is profile ``ollama`` (``scripts/container.sh`` enables
+it unless ``AITOS_HOST_OLLAMA`` is set). ``ollama-init`` is profile ``init``.
+A plain ``docker compose up`` without profiles does not start them.
 
 ``ollama-init`` pulls each name in ``OLLAMA_INIT_MODELS``. When that variable
-is empty, the service pulls ``gemma4:31b``. Models land in the ``ollama``
+is empty, the service pulls ``gemma4:e2b``. Models land in the ``ollama``
 volume (``OLLAMA_MODELS_PATH``, default ``ollama_data``).
 
 .. warning::
 
-   ``gemma4:31b`` is about 20 GB. ``uv run poe down --volumes`` deletes named
+   ``gemma4:e2b`` is the small default pull. ``uv run poe down --volumes`` deletes named
    volumes, including ``backend_data`` (resumes, job descriptions, and reports)
    and ``ollama_data`` (pulled models).
+
+Host Ollama
+-----------
+
+``AITOS_HOST_OLLAMA=1`` makes ``scripts/container.sh`` skip profile ``ollama``.
+Compose ``ollama`` stays off; Tika
+and the rest of the stack stay on. The API and ``cli`` default to
+``http://host.docker.internal:11434``. Poe exposes the same switch as
+``uv run poe up --host-ollama`` and ``uv run poe cli --host-ollama``.
+
+On Apple Container / opossum, ``extra_hosts: host-gateway`` is ignored. When
+``AITOS_OLLAMA_URL`` is unset, ``scripts/container.sh`` sets it from the
+Compose network ``ipv4Gateway`` so containers can reach Ollama on the Mac.
+Pull models on the host; do not run ``setup-ollama`` in this mode.
 
 Opossum
 -------
@@ -211,7 +223,9 @@ otherwise.
 ``AITOS_COMPOSE_RUNTIME`` must be ``docker`` or ``opossum``. The script exports
 ``SETUPTOOLS_SCM_PRETEND_VERSION`` from the latest git tag when you have not
 set it, because the image build cannot see ``.git``. With no tag, the value
-is ``1.0.0``. A tag ``v1.2.3`` becomes ``1.2.3``.
+is ``1.0.0``. A tag ``v1.2.3`` becomes ``1.2.3``. Compose passes that value
+into the backend package and the frontend build as ``VITE_APP_VERSION``
+(``import.meta.env.VITE_APP_VERSION``).
 
 You can put the dev ``COMPOSE_FILE`` assignment in a ``.env`` file in the
 repository root. A variable you export in the shell wins over that file, and

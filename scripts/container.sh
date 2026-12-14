@@ -6,37 +6,43 @@
 # Dev: COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml
 # Tests: scripts/run-tests.sh
 # When COMPOSE_PROFILES contains tools, this script appends
-# docker-compose.tools.yml. A linked worktree then appends
-# docker-compose.worktree.yml. Without .env.worktree, every command
-# except runtime exits 1.
+# docker-compose.tools.yml.
 set -euo pipefail
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$root"
 
-# shellcheck source=lib/worktree-env.sh
-source "$root/scripts/lib/worktree-env.sh"
-# Tools file first, then the worktree override, so lint volumes merge in order.
+# shellcheck source=lib/compose-file.sh
+source "$root/scripts/lib/compose-file.sh"
 case ",${COMPOSE_PROFILES:-}," in
   *,tools,*)
     aitos_compose_append "docker-compose.tools.yml"
     ;;
 esac
-if ! aitos_worktree_env "$root"; then
-  if [[ "${1:-}" != "runtime" ]]; then
-    exit 1
-  fi
-fi
-# lint's git mount is a separate file. opossum rejects an imageless lint
-# service even when that service's profile is off, so it cannot live in the
-# worktree file that every command appends.
-if [[ -n "${AITOS_GIT_COMMON_DIR:-}" ]]; then
-  case ",${COMPOSE_PROFILES:-}," in
-    *,tools,*)
-      aitos_compose_append "docker-compose.worktree-lint.yml"
+
+# Compose Ollama is profile `ollama` (see docker-compose.yml). Enable it unless
+# the caller asked for host Ollama. Do not default AITOS_OLLAMA_URL here: the
+# runtime is unknown until main() runs, and opossum needs the Compose gateway
+# (host.docker.internal does not resolve). See aitos_host_ollama_url.
+# Ollama URL/MLX/context tunables live in docker-compose.config.yml.
+aitos_compose_ollama_profile() {
+  case "${AITOS_HOST_OLLAMA:-}" in
+    1 | true | TRUE | yes | YES)
+      return 0
       ;;
   esac
-fi
+  case ",${COMPOSE_PROFILES:-}," in
+    *,ollama,*) ;;
+    *)
+      if [[ -n "${COMPOSE_PROFILES:-}" ]]; then
+        export COMPOSE_PROFILES="${COMPOSE_PROFILES},ollama"
+      else
+        export COMPOSE_PROFILES=ollama
+      fi
+      ;;
+  esac
+}
+aitos_compose_ollama_profile
 
 # setuptools-scm reads this when the image cannot see .git. The latest tag wins; 1.0.0 is the default.
 if [[ -z "${SETUPTOOLS_SCM_PRETEND_VERSION:-}" ]]; then
@@ -67,6 +73,10 @@ Both runtimes discover docker-compose.yml (production).
 Dev: COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml
 Tests: scripts/run-tests.sh
 COMPOSE_PROFILES=tools appends docker-compose.tools.yml (the lint service).
+Unless AITOS_HOST_OLLAMA is set, the script adds profile ollama so Compose
+Ollama starts. AITOS_HOST_OLLAMA=1 keeps Compose ollama off and defaults
+AITOS_OLLAMA_URL to host.docker.internal (opossum: Compose network gateway
+when unset). Ollama settings live in docker-compose.config.yml.
 run -e KEY=VALUE works on opossum by exporting KEY. The compose file must reference it.
 EOF
 }
@@ -111,6 +121,60 @@ select_runtime() {
       exit 1
       ;;
   esac
+}
+
+# Default host-Ollama URL once the runtime is known. opossum ignores
+# extra_hosts / host-gateway, so use the Compose network IPv4 gateway.
+# Docker Compose keeps host.docker.internal. A user-set AITOS_OLLAMA_URL wins.
+aitos_host_ollama_url() {
+  case "${AITOS_HOST_OLLAMA:-}" in
+    1 | true | TRUE | yes | YES) ;;
+    *) return 0 ;;
+  esac
+  [[ -z "${AITOS_OLLAMA_URL:-}" ]] || return 0
+  if [[ "$RUNTIME" == "opossum" ]] && command -v container >/dev/null 2>&1; then
+    local net_name gw
+    net_name="${COMPOSE_PROJECT_NAME:-aitos}-net"
+    gw="$(
+      container network inspect "$net_name" 2>/dev/null | python3 -c '
+import json, sys
+try:
+    data = json.load(sys.stdin)
+except Exception:
+    raise SystemExit(0)
+items = data if isinstance(data, list) else [data]
+for item in items:
+    gw = (item.get("status") or {}).get("ipv4Gateway") or ""
+    if gw:
+        print(gw)
+        break
+' || true
+    )"
+    if [[ -n "$gw" ]]; then
+      export AITOS_OLLAMA_URL="http://${gw}:11434"
+      return 0
+    fi
+  fi
+  export AITOS_OLLAMA_URL="http://host.docker.internal:11434"
+}
+
+# After opossum up the network exists; replace a missing or broken default URL
+# and recreate backend so it picks up the gateway.
+aitos_refresh_host_ollama_after_up() {
+  case "${AITOS_HOST_OLLAMA:-}" in
+    1 | true | TRUE | yes | YES) ;;
+    *) return 0 ;;
+  esac
+  [[ "$RUNTIME" == "opossum" ]] || return 0
+  local prev="${AITOS_OLLAMA_URL:-}"
+  unset AITOS_OLLAMA_URL
+  aitos_host_ollama_url
+  if [[ -z "${AITOS_OLLAMA_URL:-}" || "${AITOS_OLLAMA_URL}" == "$prev" ]]; then
+    return 0
+  fi
+  # Recreate API (and frontend so nginx does not keep a stale backend address).
+  # One-off CLI runs inherit AITOS_OLLAMA_URL from this shell on the next invoke.
+  opossum up backend frontend >/dev/null
 }
 
 cmd_up() {
@@ -191,8 +255,12 @@ main() {
   local cmd="$1"
   shift
   RUNTIME="$(select_runtime)"
+  aitos_host_ollama_url
   case "$cmd" in
-    up) cmd_up "$@" ;;
+    up)
+      cmd_up "$@"
+      aitos_refresh_host_ollama_after_up
+      ;;
     run | logs | ps | stop | down | exec | cp | config | build) cmd_pass "$cmd" "$@" ;;
     runtime)
       printf '%s\n' "$RUNTIME"

@@ -26,6 +26,7 @@
 	let searchTerm = $state('');
 	let createOpen = $state(false);
 	let newTitle = $state('');
+	let newDescription = $state('');
 	let newText = $state('');
 	let creating = $state(false);
 	let deleteOpen = $state(false);
@@ -35,7 +36,7 @@
 
 	const canCreate = $derived(newTitle.trim() !== '' && newText.trim() !== '');
 	const filtered = $derived(
-		data.jds.filter((jd) => matchesSearch(jd, searchTerm, ['title', 'preview', 'id']))
+		data.jds.filter((jd) => matchesSearch(jd, searchTerm, ['title', 'description', 'id']))
 	);
 
 	const applySearch = debounce((value: string) => {
@@ -93,6 +94,12 @@
 		newTitle = value;
 	}
 
+	function onDescriptionInput(event: Event) {
+		const value = controlValue(event);
+		if (value === null) return;
+		newDescription = value;
+	}
+
 	function onTextInput(event: Event) {
 		const value = controlValue(event);
 		if (value === null) return;
@@ -106,20 +113,23 @@
 	function cancelCreate() {
 		createOpen = false;
 		newTitle = '';
+		newDescription = '';
 		newText = '';
 	}
 
 	async function submitCreate(event: SubmitEvent) {
 		event.preventDefault();
 		const title = newTitle.trim();
+		const description = newDescription.trim();
 		const text = newText.trim();
 		if (title === '' || text === '' || creating) return;
 		creating = true;
 		try {
-			await createJD(title, text);
+			await createJD(title, text, description);
 			toast.success('Job description created');
 			await invalidate(invalidateKeys.jds);
 			newTitle = '';
+			newDescription = '';
 			newText = '';
 			createOpen = false;
 		} catch (error) {
@@ -155,7 +165,7 @@
 <div class="flex w-full flex-col gap-8">
 	<PageHeader title="Manage Job Descriptions" description="Roles a resume is scored against.">
 		{#snippet actions()}
-			<Button type="button" onclick={openCreate}>Create New JD</Button>
+			<Button type="button" onclick={openCreate}>Add New JD</Button>
 		{/snippet}
 	</PageHeader>
 
@@ -184,7 +194,7 @@
 				<EmptyState
 					icon={SearchIcon}
 					title="No job descriptions match your search"
-					description="Try a different title, preview, or id."
+					description="Try a different title, description, or id."
 				/>
 			{/if}
 		{:else}
@@ -193,12 +203,14 @@
 					<li class="flex items-start gap-2 rounded-lg border p-3">
 						<a
 							class="focus-visible:ring-ring min-w-0 flex-1 rounded-md outline-none focus-visible:ring-2"
-							href={resolve('/jds/[id]', { id: jd.id })}
+							href={resolve('/manage/job-description/[id]', { id: jd.id })}
 						>
 							<span class="block font-medium break-all">{jdLabel(jd)}</span>
-							<span class="text-muted-foreground mt-1 line-clamp-2 block text-sm">
-								{jd.preview.trim() === '' ? 'No preview available' : jd.preview}
-							</span>
+							{#if jd.description.trim() !== ''}
+								<span class="text-muted-foreground mt-1 line-clamp-2 block text-sm">
+									{jd.description}
+								</span>
+							{/if}
 							<time class="text-muted-foreground mt-1 block text-xs" datetime={jd.createdAt}>
 								{formatCreatedAt(jd.createdAt)}
 							</time>
@@ -225,12 +237,18 @@
 	<Dialog.Content class="max-h-[90vh] overflow-y-auto sm:max-w-lg">
 		<form class="grid gap-4" onsubmit={submitCreate}>
 			<Dialog.Header>
-				<Dialog.Title>Create New Job Description</Dialog.Title>
-				<Dialog.Description>Add a title and the job description text.</Dialog.Description>
+				<Dialog.Title>Add New Job Description</Dialog.Title>
+				<Dialog.Description>
+					Add a title, an optional short description, and the job description text.
+				</Dialog.Description>
 			</Dialog.Header>
 			<label class="grid gap-2 text-sm font-medium">
 				<span>Job title</span>
 				<Input value={newTitle} oninput={onTitleInput} disabled={creating} />
+			</label>
+			<label class="grid gap-2 text-sm font-medium">
+				<span>Description (optional)</span>
+				<Input value={newDescription} oninput={onDescriptionInput} disabled={creating} />
 			</label>
 			<label class="grid gap-2 text-sm font-medium">
 				<span>Job description</span>
@@ -244,7 +262,7 @@
 				<Button type="button" variant="outline" onclick={cancelCreate} disabled={creating}>
 					Cancel
 				</Button>
-				<Button type="submit" disabled={!canCreate || creating}>Create JD</Button>
+				<Button type="submit" disabled={!canCreate || creating}>Add JD</Button>
 			</Dialog.Footer>
 		</form>
 	</Dialog.Content>

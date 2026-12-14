@@ -16,19 +16,27 @@ export const invalidateKeys = {
 
 export const paths = {
 	home: '/',
-	cvs: '/cvs',
-	cv: (id: string) => `/cvs/${id}`,
-	jds: '/jds',
-	jd: (id: string) => `/jds/${id}`,
+	manage: '/manage',
+	cvs: '/manage/cv',
+	cv: (id: string) => `/manage/cv/${id}`,
+	jds: '/manage/job-description',
+	jd: (id: string) => `/manage/job-description/${id}`,
 	analyze: '/analyze',
 	reports: '/reports',
 	report: (id: string) => `/reports/${id}`,
-	models: '/models',
+	models: '/manage/ai-model',
 	usage: '/usage'
 } as const;
 
 export type NavItem = {
-	href: '/' | '/cvs' | '/jds' | '/reports' | '/models' | '/analyze' | '/usage';
+	href:
+		| typeof paths.home
+		| typeof paths.cvs
+		| typeof paths.jds
+		| typeof paths.reports
+		| typeof paths.models
+		| typeof paths.analyze
+		| typeof paths.usage;
 	label: string;
 	icon: Component;
 };

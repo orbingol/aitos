@@ -63,6 +63,7 @@ function ollamaProvider(overrides: Partial<Provider> = {}): Provider {
 		canPull: true,
 		canDelete: true,
 		healthy: true,
+		baseUrl: 'http://192.168.68.1:11434',
 		...overrides
 	};
 }
@@ -252,6 +253,9 @@ describe('models page', () => {
 				'Models from each configured provider. Pull and delete appear only when that provider allows them.'
 			)
 		).toBeTruthy();
+		expect(screen.getByText(/Server:/)).toBeTruthy();
+		expect(screen.getByText('http://192.168.68.1:11434')).toBeTruthy();
+		expect(screen.getByRole('heading', { name: 'Install a model' })).toBeTruthy();
 		expect(screen.getByRole('heading', { name: 'Important notes' })).toBeTruthy();
 		expect(
 			screen.getByText('Model installation can take several minutes or more depending on its size.')

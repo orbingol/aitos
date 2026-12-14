@@ -124,6 +124,7 @@ async def test_list_models_maps_ids_and_the_provider_remote_flag(
             remote=remote,
             can_pull=False,
             can_delete=False,
+            base_url=_BASE.rstrip("/"),
         )
 
     assert listed == [

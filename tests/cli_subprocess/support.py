@@ -200,15 +200,12 @@ def resolve_mode() -> str:
 
 def test_project_name() -> str:
     """Return the Compose project ``scripts/run-tests.sh`` uses for this checkout."""
-    worktree = _worktree_value("AITOS_WORKTREE")
-    if worktree:
-        return f"aitos-test-{worktree}"
-    return "aitos-test"
+    return os.environ.get("AITOS_TEST_PROJECT", "").strip() or "aitos-test"
 
 
 def dev_project_name() -> str:
     """Return the dev Compose project for this checkout."""
-    return _worktree_value("COMPOSE_PROJECT_NAME") or "aitos"
+    return os.environ.get("AITOS_DEV_PROJECT", "").strip() or "aitos"
 
 
 def service_status() -> ServiceStatus:
@@ -589,14 +586,3 @@ def _free_port() -> int:
     with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
         sock.bind(("127.0.0.1", 0))
         return int(sock.getsockname()[1])
-
-
-def _worktree_value(key: str) -> str:
-    path = ROOT / ".env.worktree"
-    if not path.is_file():
-        return ""
-    prefix = f"{key}="
-    for line in path.read_text(encoding="utf-8").splitlines():
-        if line.startswith(prefix):
-            return line[len(prefix) :].strip()
-    return ""

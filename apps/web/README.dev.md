@@ -19,15 +19,16 @@ FastAPI is the only backend.
 
 - **`/`** — counts, recent reports, and quick actions.
   `+page.ts` loads the counts and the recent reports.
-- **`/cvs`** — upload a PDF or DOCX, search the list, and delete a resume.
+- **`/manage`** — hub for CV, job description, and AI model management.
+- **`/manage/cv`** — upload a PDF or DOCX, search the list, and delete a resume.
   `+page.ts` loads the CV list.
   The invalidate key is `app:cvs`.
-- **`/cvs/[id]`** — read the extracted text and edit it.
+- **`/manage/cv/[id]`** — read the extracted text and edit it.
   `+page.ts` loads that one CV.
-- **`/jds`** — create a job description from a title and text, search the list, and delete one.
+- **`/manage/job-description`** — create a job description from a title and text, search the list, and delete one.
   `+page.ts` loads the job description list.
   The invalidate key is `app:jds`.
-- **`/jds/[id]`** — view and edit one job description.
+- **`/manage/job-description/[id]`** — view and edit one job description.
   `+page.ts` loads that one job description.
 - **`/analyze`** — choose a resume, a job description, and an installed Ollama model, then run the analysis.
   On success the app goes to `/reports/[id]`.
@@ -38,7 +39,7 @@ FastAPI is the only backend.
 - **`/reports/[id]`** — score, human and JSON report tabs, the resume, and the job description.
   It can re-run that analysis or delete the report.
   `+page.ts` loads that one report.
-- **`/models`** — models installed in Ollama and the recommended set.
+- **`/manage/ai-model`** — models installed in Ollama and the recommended set.
   Pull a model, with polling that can be cancelled, or delete one.
   `+page.ts` loads the installed and recommended models.
   The invalidate key is `app:models`.
@@ -48,7 +49,8 @@ FastAPI is the only backend.
 ## Shared components
 
 - **AppSidebar** — navigation from `src/lib/nav.ts`, and the palette control.
-- **AppFooter** — the line at the bottom of each page.
+- **AppFooter** — the line at the bottom of each page, including
+  `import.meta.env.VITE_APP_VERSION` (git tag via Compose/CI).
 - **PaletteSelect** — the base color choice.
 - **ScoreBadge** — label for a score.
 - **ScoreRing** — score shown as a ring.

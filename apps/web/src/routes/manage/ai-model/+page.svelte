@@ -223,6 +223,13 @@
 					{section.provider.label}
 				</h2>
 
+				{#if section.provider.baseUrl}
+					<p class="text-muted-foreground text-sm">
+						Server:
+						<span class="text-foreground ml-1 font-mono break-all">{section.provider.baseUrl}</span>
+					</p>
+				{/if}
+
 				{#if section.modelsError}
 					<p role="alert" class="text-destructive text-sm">{section.modelsError}</p>
 				{/if}

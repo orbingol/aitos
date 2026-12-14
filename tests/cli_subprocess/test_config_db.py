@@ -59,7 +59,7 @@ def test_db_create_check_and_upgrade(workspace: Workspace) -> None:
     assert missing.returncode == 1, missing.output
     assert "does not exist" in missing.stderr
     assert created.returncode == 0, created.output
-    assert "Database schema is current (0002_report_provider)." in created.stdout
+    assert "Database schema is current (0004_jd_description)." in created.stdout
     assert current.returncode == 0, current.output
     assert current.stdout == created.stdout
     assert upgraded.returncode == 0, upgraded.output
@@ -67,7 +67,7 @@ def test_db_create_check_and_upgrade(workspace: Workspace) -> None:
     with sqlite3.connect(database) as connection:
         revision = connection.execute("select version_num from alembic_version").fetchone()
         tables = {row[0] for row in connection.execute("select name from sqlite_master where type = 'table'")}
-    assert revision == ("0002_report_provider",)
+    assert revision == ("0004_jd_description",)
     assert {"resumes", "job_descriptions", "reports"} <= tables
 
 

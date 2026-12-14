@@ -9,7 +9,9 @@ export function cleanReportText(text: string | null | undefined): string | null 
 		.replace(/`{1,2}/g, '')
 		.replace(/~~~[\s\S]*?~~~/g, '')
 		.replace(/^~~~.*$/gm, '')
-		.replace(/<\/?[^>]+(>|$)/g, '');
+		.replace(/<\/?[^>]+(>|$)/g, '')
+		.replace(/\*\*([^*]+)\*\*/g, '$1')
+		.replace(/__([^_]+)__/g, '$1');
 
 	return collapseBlankLines(withoutMarkup)
 		.replace(/^\s+|\s+$/g, '')

@@ -28,7 +28,9 @@ Read the generated file under `src/aitos/migrations/versions/` before relying on
 The same revisions are packaged with the wheel. `aitos db create` makes a database outside Compose, and `aitos db upgrade` applies a later revision.
 
 `reports.provider` is a non-null string. The server default is `ollama`, so rows from before `0002_report_provider` read as `ollama`.
-A new revision that touches `reports` should keep that column.
+`reports.name` is a non-null string. New rows get `Report N`. `0003_report_name` backfills older rows in creation order.
+`job_descriptions.description` is a non-null string (optional blurb; empty by default). Added in `0004_jd_description`.
+A new revision that touches `reports` should keep both report columns.
 
 ## Reset local data
 

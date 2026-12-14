@@ -3,7 +3,7 @@
 """OpenAPI schema used by the contract tests.
 
 ``HYPOTHESIS_STORAGE_DIRECTORY`` is set before Schemathesis imports Hypothesis,
-so example databases stay out of the worktree.
+so example databases stay out of the checkout.
 """
 
 import os

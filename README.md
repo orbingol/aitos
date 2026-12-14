@@ -15,30 +15,90 @@ It is local-first, with optional cloud providers, and simulates Applicant Tracki
 
 ## Quick Start
 
-Install Docker with the Compose plugin, then open a terminal in this repository.
+Install Docker with the Compose plugin (or Apple Container with
+[opossum](https://suruseas.github.io/opossum/)), then open a terminal in this
+repository.
+
+### CLI
+
+Point `AITOS_CLI_DATA` at the folder that holds your resume and job files.
+Paths passed to `analyze` are relative to that folder (mounted at `/data`).
+
+#### Fully containerized
+
+Compose runs Tika and Ollama. Pull a model once, then analyze:
+
+```bash
+docker compose --profile ollama --profile init run --rm ollama-init
+AITOS_CLI_DATA=./my-files docker compose --profile ollama --profile tools run --rm cli \
+  analyze my_cv.docx job_desc.txt
+```
+
+`ollama-init` defaults to `gemma4:e2b`. Override with `OLLAMA_INIT_MODELS` if needed.
+Prefer `scripts/container.sh` or `uv run poe` — they enable the `ollama` profile
+unless `AITOS_HOST_OLLAMA=1`.
+
+#### Container Tika + host Ollama
+
+Use Ollama on your machine (including MLX on Apple Silicon) and keep Tika in
+Compose. Set `AITOS_HOST_OLLAMA=1` so Compose Ollama stays off and the CLI
+defaults to `http://host.docker.internal:11434` (see `docker-compose.config.yml`).
+
+```bash
+# Host: install Ollama, then pull a model (MLX example on Apple Silicon)
+ollama pull gemma4:e2b-mlx
+
+AITOS_HOST_OLLAMA=1 AITOS_OLLAMA_MLX=true \
+  AITOS_CLI_DATA=./my-files \
+  docker compose --profile tools run --rm cli \
+  analyze my_cv.docx job_desc.txt --model gemma4:e2b-mlx
+```
+
+Omit `AITOS_OLLAMA_MLX` when the host daemon is plain Linux Ollama.
+On Apple Container / opossum, `scripts/container.sh` with `AITOS_HOST_OLLAMA=1`
+fills `AITOS_OLLAMA_URL` from the Compose network gateway when unset (opossum
+does not honor `host.docker.internal`).
+
+#### Host CLI + containers
+
+Install the `aitos` wheel (see the documentation), run Tika and optionally
+Ollama in Compose, and point the host CLI at them:
+
+```bash
+docker compose --profile ollama up -d tika ollama
+# aitos.env / environment, for example:
+#   TIKA_URL=http://localhost:9998
+#   OLLAMA_URL=http://localhost:11434
+aitos analyze ./my_cv.docx ./job_desc.txt
+```
+
+With host Ollama only, start Tika and set `OLLAMA_URL` to your local daemon
+(`http://localhost:11434`).
+
+### Web UI
+
 Make sure port 8080 is free before you start.
 
 ```bash
-docker compose up --build -d
-docker compose --profile init run --rm ollama-init
+docker compose --profile ollama up --build -d
+docker compose --profile ollama --profile init run --rm ollama-init
 ```
 
 When that finishes, open <http://localhost:8080>.
 The API reference is at <http://localhost:8080/api/docs>, and the documentation is at `/docs`.
 Those are the only addresses this stack opens.
 
-The model pull might be large, and the download might take a while.
-A smaller model is enough if you just want to try the app:
+`ollama-init` pulls `gemma4:e2b` by default. Override with `OLLAMA_INIT_MODELS`
+for a larger tag.
+
+To use Ollama on the host instead of the Compose service:
 
 ```bash
-OLLAMA_INIT_MODELS="gemma4:e4b" docker compose --profile init run --rm ollama-init
+AITOS_HOST_OLLAMA=1 AITOS_OLLAMA_MLX=true docker compose up --build -d
 ```
 
-To score a resume from the terminal, point `AITOS_CLI_DATA` at the folder that holds your files:
-
-```bash
-AITOS_CLI_DATA=./my-files docker compose run --rm cli analyze my_cv.docx job_desc.txt
-```
+Pull models with `ollama pull` on the host. Compose still runs Tika, the API,
+and the UI on port 8080.
 
 When you are done, `docker compose down` stops the stack.
 `docker compose down -v` also deletes saved resumes, reports, and models, so use it when you want to start fresh.

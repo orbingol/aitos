@@ -9,9 +9,10 @@ export type OkResponse = components['schemas']['OkResponse'];
 export async function createJD(
 	title: string,
 	text: string,
+	description = '',
 	fetchFn?: FetchFn
 ): Promise<JDCreateResponse> {
-	const body: components['schemas']['JDWriteRequest'] = { title, text };
+	const body: components['schemas']['JDWriteRequest'] = { title, text, description };
 	return request<JDCreateResponse>('/jd', { method: 'POST', body: JSON.stringify(body) }, fetchFn);
 }
 
@@ -27,9 +28,10 @@ export async function updateJD(
 	id: string,
 	title: string,
 	text: string,
+	description = '',
 	fetchFn?: FetchFn
 ): Promise<OkResponse> {
-	const body: components['schemas']['JDWriteRequest'] = { title, text };
+	const body: components['schemas']['JDWriteRequest'] = { title, text, description };
 	return request<OkResponse>(
 		`/jd/${encodeURIComponent(id)}`,
 		{ method: 'PUT', body: JSON.stringify(body) },

@@ -65,6 +65,7 @@ class OpenAICompatGateway:
             remote=remote,
             can_pull=False,
             can_delete=False,
+            base_url=self.base_url,
         )
 
     async def generate(self, model: str, prompt: str) -> str:

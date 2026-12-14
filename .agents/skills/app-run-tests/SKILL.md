@@ -24,7 +24,7 @@ When `OPENAI_COMPAT_URL` is set, one integration test analyzes with provider
 `openai-compatible` and model `mock-compat`. On the dev stack that variable is empty, so the test
 skips.
 `mock_ollama` also lists `gemma3:cloud`.
-It runs as compose project `aitos-test` in the main checkout, and `aitos-test-<name>` when `.env.worktree` sets `AITOS_WORKTREE`.
+It runs as compose project `aitos-test` (or `COMPOSE_PROJECT_NAME` when already set).
 `down -v` leaves the dev volumes alone. The first run takes longer.
 `docker-compose.test.yml` clears published ports on the backend, frontend, docs, Tika, and Ollama, so a dev stack can keep 3000, 3001, and 11434.
 The script waits with `scripts/container.sh exec` (backend `http://127.0.0.1:3000/health`, Ollama `http://127.0.0.1:11434/api/tags`, frontend `http://127.0.0.1:3001`).
@@ -44,7 +44,7 @@ Suites:
 - `integration` — `pytest -m integration` against the mocks
 - `e2e` — Playwright (`e2e` profile)
 - `system` — CLI/API/DB parity (`tests/system/`), then production smoke on
-  `aitos-smoke` / `aitos-smoke-<worktree>` with production compose + test mocks
+  `aitos-smoke` with production compose + test mocks
 
 Traces and screenshots from a failed run are in `artifacts/e2e`.
 

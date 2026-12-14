@@ -97,16 +97,10 @@ class OllamaGateway:
         timeout: How long one request may run, in seconds, when this gateway
             opens the client. Passed through to ``ollama.AsyncClient``.
             Ignored when ``client`` is passed. Defaults to 600.
+        num_ctx: Context window for ``generate`` ``options.num_ctx``. When
+            ``None`` or ``0``, the option is omitted so the server default
+            applies. Defaults to ``16384``.
     """
-
-    info = ProviderInfo(
-        id="ollama",
-        label="Ollama",
-        kind="ollama",
-        remote=False,
-        can_pull=True,
-        can_delete=True,
-    )
 
     def __init__(
         self,
@@ -114,9 +108,20 @@ class OllamaGateway:
         client: AsyncClient | None = None,
         *,
         timeout: float = 600,
+        num_ctx: int | None = 16384,
     ) -> None:
         self.base_url = base_url
         self._client = client or AsyncClient(host=base_url, timeout=timeout)
+        self._num_ctx = num_ctx
+        self.info = ProviderInfo(
+            id="ollama",
+            label="Ollama",
+            kind="ollama",
+            remote=False,
+            can_pull=True,
+            can_delete=True,
+            base_url=base_url,
+        )
 
     async def generate(self, model: str, prompt: str) -> str:
         """Return the completion text for ``prompt`` on ``model``.
@@ -133,8 +138,16 @@ class OllamaGateway:
                 empty.
         """
         logger.info("Running Ollama model %s (%s characters)", model, len(prompt))
+        options: dict[str, Any] = {}
+        if self._num_ctx:
+            options["num_ctx"] = self._num_ctx
         try:
-            data = await self._client.generate(model=model, prompt=prompt, stream=False)
+            data = await self._client.generate(
+                model=model,
+                prompt=prompt,
+                stream=False,
+                **({"options": options} if options else {}),
+            )
         except Exception as exc:
             raise RuntimeError(f"Failed to run Ollama model: {exc}") from exc
         response = _read(data, "response")

@@ -23,6 +23,8 @@ class ProviderInfo:
         remote: True when the provider runs outside this machine.
         can_pull: True when the provider can download a model.
         can_delete: True when the provider can delete a model.
+        base_url: Server origin this provider calls. Never includes an API key.
+            ``None`` when the URL is unknown.
     """
 
     id: str
@@ -31,6 +33,7 @@ class ProviderInfo:
     remote: bool
     can_pull: bool
     can_delete: bool
+    base_url: str | None = None
 
 
 class LLMProvider(Protocol):

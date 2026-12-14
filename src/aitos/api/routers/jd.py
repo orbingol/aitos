@@ -1,7 +1,7 @@
 """Job description routes.
 
-``/api/jd`` stores a title and body text. The other methods list, read, replace,
-or delete that text so a resume can be scored against it.
+``/api/jd`` stores a title, optional blurb, and body text. The other methods
+list, read, replace, or delete that text so a resume can be scored against it.
 """
 
 from fastapi import Depends
@@ -89,14 +89,15 @@ class JDRouter(BaseRouter):
             container: Services that open the repository.
 
         Returns:
-            Recent job descriptions with title, creation time, and a short text preview.
+            Recent job descriptions with title, optional description, and
+            creation time.
         """
         jobs = await container.jobs(session).list_recent()
         return [
             JDListItem(
                 id=job.id,
                 title=job.title,
-                preview=job.content[:200],
+                description=job.description,
                 created_at=self._presenter.as_utc(job.created_at),
             )
             for job in jobs
@@ -111,7 +112,7 @@ class JDRouter(BaseRouter):
         """Store a job description.
 
         Args:
-            body: Title and text to store.
+            body: Title, optional blurb, and text to store.
             session: Database session for the new job row.
             container: Services that open the repository.
 
@@ -122,7 +123,11 @@ class JDRouter(BaseRouter):
             BadRequestError: The text or the title is missing.
         """
         self._require_text(body)
-        job = await container.jobs(session).create(body.title, body.text)
+        job = await container.jobs(session).create(
+            body.title,
+            body.text,
+            description=(body.description or "").strip(),
+        )
         return JDCreateResponse(id=job.id)
 
     async def get_jd(
@@ -139,7 +144,7 @@ class JDRouter(BaseRouter):
             container: Services that open the repository.
 
         Returns:
-            The title, text, and creation time.
+            The title, optional blurb, text, and creation time.
 
         Raises:
             NotFoundError: No job description exists for ``id``.
@@ -150,6 +155,7 @@ class JDRouter(BaseRouter):
         return JD(
             id=job.id,
             title=job.title,
+            description=job.description,
             text=job.content,
             created_at=self._presenter.as_utc(job.created_at),
         )
@@ -161,11 +167,11 @@ class JDRouter(BaseRouter):
         session: AsyncSession = Depends(get_session),
         container: ServiceContainer = Depends(get_container),
     ) -> OkResponse:
-        """Replace the title and text of one job description.
+        """Replace the title, blurb, and text of one job description.
 
         Args:
             id: Job description to update.
-            body: Replacement title and text.
+            body: Replacement title, optional blurb, and text.
             session: Database session for the job repository.
             container: Services that open the repository.
 
@@ -177,7 +183,12 @@ class JDRouter(BaseRouter):
             NotFoundError: No job description exists for ``id``.
         """
         self._require_text(body)
-        updated = await container.jobs(session).update(id, body.title, body.text)
+        updated = await container.jobs(session).update(
+            id,
+            body.title,
+            body.text,
+            description=(body.description or "").strip(),
+        )
         if updated is None:
             raise NotFoundError("Job Description not found")
         return OkResponse(ok=True)

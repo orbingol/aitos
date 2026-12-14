@@ -19,6 +19,10 @@ CMD ["npm", "run", "dev", "--", "--host", "0.0.0.0", "--port", "3001"]
 
 FROM deps AS build
 
+# Same pretend version as the backend image (git tag without the leading v).
+ARG SETUPTOOLS_SCM_PRETEND_VERSION=0.0.0.dev0
+ENV VITE_APP_VERSION=${SETUPTOOLS_SCM_PRETEND_VERSION}
+
 COPY apps/web/ .
 
 RUN npm run build

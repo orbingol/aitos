@@ -32,7 +32,7 @@ def test_empty_database_upgrades_to_head(tmp_path: Path) -> None:
         version = connection.execute("SELECT version_num FROM alembic_version").fetchone()
         columns = {row[1] for row in connection.execute("PRAGMA table_info(reports)")}
     assert {"resumes", "job_descriptions", "reports", "alembic_version"} <= tables
-    assert version == ("0002_report_provider",)
+    assert version == ("0004_jd_description",)
     assert "provider" in columns
 
 

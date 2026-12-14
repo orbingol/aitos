@@ -21,7 +21,7 @@ The path through the sidebar is short:
 Upload a CV
 -----------
 
-Open **Manage CV / Resume** (<http://localhost:8080/cvs>). Under **Upload CV**,
+Open **Manage CV / Resume** (<http://localhost:8080/manage/cv>). Under **Upload CV**,
 choose a PDF or Word file. The file picker accepts ``.pdf``, ``.docx``, and
 ``.doc``.
 
@@ -38,7 +38,7 @@ do that. :doc:`../guide/extraction` describes which reader runs.
 Add a job description
 ---------------------
 
-Open **Manage JD** (<http://localhost:8080/jds>) and choose **Create New JD**.
+Open **Manage JD** (<http://localhost:8080/manage/job-description>) and choose **Create New JD**.
 The dialog asks for **Job title** and **Job description**. Paste the full
 role, then choose **Create JD**.
 
@@ -53,14 +53,14 @@ Open **New Analysis** (<http://localhost:8080/analyze>).
 
 Select one resume, one job description, and one installed model. The model
 list is whatever Ollama has pulled. After the default setup that is
-``gemma4:31b``. **Start Analysis** stays disabled until all three are chosen.
+``gemma4:e2b``. **Start Analysis** stays disabled until all three are chosen.
 
 .. important::
 
    The page says **No models are available** when Ollama has nothing
    installed. Pull one with the ``ollama-init`` step in
    :doc:`getting-started`, or install a tag under **Manage AI Models**
-   (<http://localhost:8080/models>). See :doc:`../guide/prompts-and-models`.
+   (<http://localhost:8080/manage/ai-model>). See :doc:`../guide/prompts-and-models`.
 
 Choose **Start Analysis**. The button reads **Analyzing** while the model
 runs. A large model can take several minutes. Stay on the page. When the run

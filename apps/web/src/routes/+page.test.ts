@@ -42,26 +42,26 @@ const jds: JDListItem[] = [
 	{
 		id: 'jd-1',
 		title: 'Engineer',
-		preview: 'Build',
+		description: 'Build',
 		createdAt: '2024-01-01T00:00:00.000Z'
 	},
 	{
 		id: 'jd-2',
 		title: 'Designer',
-		preview: 'Shape',
+		description: 'Shape',
 		createdAt: '2024-02-01T00:00:00.000Z'
 	},
 	{
 		id: 'jd-3',
 		title: 'Researcher',
-		preview: 'Study',
+		description: 'Study',
 		createdAt: '2024-03-01T00:00:00.000Z'
 	}
 ];
 
 function report(
 	overrides: Partial<ReportListItem> &
-		Pick<ReportListItem, 'id' | 'createdAt' | 'score' | 'cvFilename'>
+		Pick<ReportListItem, 'id' | 'name' | 'createdAt' | 'score' | 'cvFilename'>
 ): ReportListItem {
 	return {
 		model: 'llama3.2',
@@ -76,6 +76,7 @@ function report(
 const reports: ReportListItem[] = [
 	report({
 		id: 'aaaaaaaa-1111-1111-1111-111111111111',
+		name: 'Report 1',
 		createdAt: '2024-01-01T00:00:00.000Z',
 		score: 90,
 		cvFilename: 'oldest-resume.pdf',
@@ -84,6 +85,7 @@ const reports: ReportListItem[] = [
 	}),
 	report({
 		id: 'bbbbbbbb-2222-2222-2222-222222222222',
+		name: 'Report 6',
 		createdAt: '2024-06-01T15:30:00.000Z',
 		score: 71,
 		cvFilename: 'newest-resume.pdf',
@@ -92,24 +94,28 @@ const reports: ReportListItem[] = [
 	}),
 	report({
 		id: 'cccccccc-3333-3333-3333-333333333333',
+		name: 'Report 5',
 		createdAt: '2024-05-01T00:00:00.000Z',
 		score: 70,
 		cvFilename: 'may-resume.pdf'
 	}),
 	report({
 		id: 'dddddddd-4444-4444-4444-444444444444',
+		name: 'Report 4',
 		createdAt: '2024-04-01T00:00:00.000Z',
 		score: 10,
 		cvFilename: 'april-resume.pdf'
 	}),
 	report({
 		id: 'eeeeeeee-5555-5555-5555-555555555555',
+		name: 'Report 3',
 		createdAt: '2024-03-01T00:00:00.000Z',
 		score: 40,
 		cvFilename: 'march-resume.pdf'
 	}),
 	report({
 		id: 'ffffffff-6666-6666-6666-666666666666',
+		name: 'Report 2',
 		createdAt: '2024-02-01T00:00:00.000Z',
 		score: 0,
 		cvFilename: 'february-resume.pdf'
@@ -163,7 +169,7 @@ describe('dashboard page', () => {
 		]);
 
 		const newest = screen.getByRole('link', { name: /newest-resume\.pdf/ });
-		expect(text(newest)).toContain('ID: bbbbbbbb');
+		expect(text(newest)).toContain('Report 6');
 		expect(text(newest)).toContain('71%');
 		expect(text(newest)).toContain('Staff Engineer');
 		expect(text(newest)).toContain('llama3.2');
@@ -172,7 +178,7 @@ describe('dashboard page', () => {
 		expect(screen.queryByText('oldest-resume.pdf')).toBeNull();
 	});
 
-	it('keeps a short report id whole', () => {
+	it('shows the report name on the recent list', () => {
 		render(Page, {
 			props: {
 				data: {
@@ -181,6 +187,7 @@ describe('dashboard page', () => {
 					reports: [
 						report({
 							id: 'short-id',
+							name: 'Custom match',
 							createdAt: '2024-06-02T00:00:00.000Z',
 							score: 80,
 							cvFilename: 'short.pdf'
@@ -189,7 +196,7 @@ describe('dashboard page', () => {
 				}
 			}
 		});
-		expect(screen.getByRole('link', { name: /short\.pdf/ }).textContent).toContain('ID: short-id');
+		expect(screen.getByRole('link', { name: /short\.pdf/ }).textContent).toContain('Custom match');
 	});
 
 	it('shows an empty state when there are no reports', () => {
@@ -217,9 +224,9 @@ describe('dashboard page', () => {
 		expect(screen.getByRole('link', { name: 'New Analysis' }).getAttribute('href')).toBe(
 			'/analyze'
 		);
-		expect(screen.getByRole('link', { name: 'Upload CV' }).getAttribute('href')).toBe('/cvs');
+		expect(screen.getByRole('link', { name: 'Upload CV' }).getAttribute('href')).toBe('/manage/cv');
 		expect(screen.getByRole('link', { name: 'Create Job Description' }).getAttribute('href')).toBe(
-			'/jds'
+			'/manage/job-description'
 		);
 	});
 });

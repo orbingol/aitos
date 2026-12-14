@@ -2,8 +2,7 @@
 set -euo pipefail
 
 # AiToS containerized test runner.
-# Layers docker-compose.test.yml on the dev set as project aitos-test,
-# or aitos-test-<name> when .env.worktree sets AITOS_WORKTREE.
+# Layers docker-compose.test.yml on the dev set as project aitos-test.
 # The test set publishes no host ports. Readiness uses exec.
 #
 # AITOS_SUITES is a comma-separated list with no spaces. The default is
@@ -22,17 +21,13 @@ set -euo pipefail
 # invoke that service.
 #
 # The system suite runs CLI/API/DB parity against the test stack, then a
-# production smoke on project aitos-smoke (or aitos-smoke-<worktree>) with
+# production smoke on project aitos-smoke with
 # docker-compose.yml:docker-compose.test.yml (mocks, no host ports). Probe that
 # stack with exec. Set AITOS_SKIP_PRODUCTION_SMOKE=1 to run parity only.
 
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 
-# shellcheck source=lib/worktree-env.sh
-source "$(dirname "${BASH_SOURCE[0]}")/lib/worktree-env.sh"
-aitos_worktree_env "$(pwd)"
-
-export COMPOSE_PROJECT_NAME="aitos-test${AITOS_WORKTREE:+-$AITOS_WORKTREE}"
+export COMPOSE_PROJECT_NAME="${COMPOSE_PROJECT_NAME:-aitos-test}"
 export COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml:docker-compose.test.yml
 
 # Keep this marker aligned with the backend-unit job in
@@ -408,7 +403,7 @@ run_production_smoke() {
     return 0
   fi
 
-  SMOKE_PROJECT="aitos-smoke${AITOS_WORKTREE:+-$AITOS_WORKTREE}"
+  SMOKE_PROJECT="${AITOS_SMOKE_PROJECT:-aitos-smoke}"
   SMOKE_COMPOSE="docker-compose.yml:docker-compose.test.yml"
   mkdir -p artifacts
   # Dev image + source mounts for pytest. Named volumes are overridden so the

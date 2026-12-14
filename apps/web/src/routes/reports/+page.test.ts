@@ -1,9 +1,20 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/svelte';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/svelte';
 import { tick } from 'svelte';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { ApiError } from '#lib/api/client';
 import { listReports, type ReportListItem } from '#lib/api/report';
 import { load } from './+page';
 import ReportsPage from './+page.svelte';
+
+const { deleteReport, invalidate, toast } = vi.hoisted(() => ({
+	deleteReport: vi.fn(),
+	invalidate: vi.fn(() => Promise.resolve()),
+	toast: { success: vi.fn(), error: vi.fn() }
+}));
+
+vi.mock('$app/navigation', () => ({
+	invalidate
+}));
 
 vi.mock('$app/paths', () => ({
 	resolve: (path: string, params?: Record<string, string>) => {
@@ -15,17 +26,22 @@ vi.mock('$app/paths', () => ({
 	}
 }));
 
+vi.mock('svelte-sonner', () => ({
+	toast
+}));
+
 vi.mock('#lib/api/report', () => ({
 	analyzeCV: vi.fn(),
 	listReports: vi.fn(),
 	getReport: vi.fn(),
 	reanalyzeReport: vi.fn(),
-	deleteReport: vi.fn()
+	deleteReport
 }));
 
 const reports: ReportListItem[] = [
 	{
 		id: 'r1',
+		name: 'Report 1',
 		model: 'alpha',
 		createdAt: '2024-01-01T00:00:00.000Z',
 		resumeId: 'cv-1',
@@ -37,6 +53,7 @@ const reports: ReportListItem[] = [
 	},
 	{
 		id: 'r2',
+		name: 'Report 2',
 		model: 'beta',
 		createdAt: '2024-02-01T00:00:00.000Z',
 		resumeId: 'cv-2',
@@ -48,6 +65,7 @@ const reports: ReportListItem[] = [
 	},
 	{
 		id: 'r3',
+		name: 'Report 3',
 		model: 'alpha',
 		createdAt: '2024-03-01T00:00:00.000Z',
 		resumeId: 'cv-3',
@@ -65,8 +83,16 @@ async function renderReports(items: ReportListItem[]) {
 	return view;
 }
 
-function filenames() {
-	return screen.getAllByRole('link').map((link) => link.textContent?.trim());
+function reportNames() {
+	return screen
+		.getAllByRole('row')
+		.slice(1)
+		.map((row) => {
+			const link = within(row)
+				.getAllByRole('link')
+				.find((item) => item.getAttribute('aria-label') === null);
+			return link?.textContent?.trim();
+		});
 }
 
 async function chooseOption(label: string, value: string, optionName = value) {
@@ -112,6 +138,11 @@ describe('Analysis Reports page', () => {
 		vi.clearAllTimers();
 		vi.useRealTimers();
 		vi.clearAllMocks();
+		deleteReport.mockReset();
+		invalidate.mockReset();
+		invalidate.mockResolvedValue(undefined);
+		toast.success.mockReset();
+		toast.error.mockReset();
 	});
 
 	it('filters rows 150ms after typing in Search reports', async () => {
@@ -121,42 +152,40 @@ describe('Analysis Reports page', () => {
 		const search = screen.getByRole('searchbox', { name: 'Search reports' });
 		await fireEvent.input(search, { target: { value: 'role two' } });
 
-		expect(screen.getByRole('link', { name: 'first.pdf' })).toBeTruthy();
-		expect(screen.getByRole('link', { name: 'second.pdf' })).toBeTruthy();
-		expect(screen.getByRole('link', { name: 'third.pdf' })).toBeTruthy();
+		expect(screen.getByRole('link', { name: 'Report 1' })).toBeTruthy();
+		expect(screen.getByRole('link', { name: 'Report 2' })).toBeTruthy();
+		expect(screen.getByRole('link', { name: 'Report 3' })).toBeTruthy();
 
 		await vi.advanceTimersByTimeAsync(149);
-		expect(screen.getByRole('link', { name: 'third.pdf' })).toBeTruthy();
+		expect(screen.getByRole('link', { name: 'Report 3' })).toBeTruthy();
 
 		await vi.advanceTimersByTimeAsync(1);
 		await tick();
 
-		expect(screen.queryByRole('link', { name: 'first.pdf' })).toBeNull();
-		expect(screen.queryByRole('link', { name: 'third.pdf' })).toBeNull();
-		expect(screen.getByRole('link', { name: 'second.pdf' })).toBeTruthy();
+		expect(screen.queryByRole('link', { name: 'Report 1' })).toBeNull();
+		expect(screen.queryByRole('link', { name: 'Report 3' })).toBeNull();
+		expect(screen.getByRole('link', { name: 'Report 2' })).toBeTruthy();
 	});
 
 	it('reorders by score and keeps tied scores in input order', async () => {
 		await renderReports(reports);
 
-		expect(screen.getByRole('link', { name: 'first.pdf' }).getAttribute('href')).toBe(
-			'/reports/r1'
-		);
-		expect(filenames()).toEqual(['third.pdf', 'second.pdf', 'first.pdf']);
+		expect(screen.getByRole('link', { name: 'Report 1' }).getAttribute('href')).toBe('/reports/r1');
+		expect(reportNames()).toEqual(['Report 3', 'Report 2', 'Report 1']);
 		expect(screen.getByRole('button', { name: 'Sort descending' })).toBeTruthy();
 
 		await chooseOption('Sort by', 'score', 'Score');
-		expect(filenames()).toEqual(['third.pdf', 'first.pdf', 'second.pdf']);
+		expect(reportNames()).toEqual(['Report 3', 'Report 1', 'Report 2']);
 
 		await fireEvent.click(screen.getByRole('button', { name: 'Sort descending' }));
 		expect(screen.getByRole('button', { name: 'Sort ascending' })).toBeTruthy();
-		expect(filenames()).toEqual(['first.pdf', 'second.pdf', 'third.pdf']);
+		expect(reportNames()).toEqual(['Report 1', 'Report 2', 'Report 3']);
 	});
 
 	it('filters by model and shows the empty-filter message', async () => {
 		await renderReports(reports);
 		await chooseOption('Model', 'beta', 'beta');
-		expect(filenames()).toEqual(['second.pdf']);
+		expect(reportNames()).toEqual(['Report 2']);
 
 		cleanup();
 		await renderReports([]);
@@ -199,5 +228,65 @@ describe('Analysis Reports page', () => {
 		});
 		view.unmount();
 		await vi.advanceTimersByTimeAsync(200);
+	});
+
+	it('links New Analysis from the header', async () => {
+		await renderReports(reports);
+		expect(screen.getByRole('link', { name: 'New Analysis' }).getAttribute('href')).toBe(
+			'/analyze'
+		);
+	});
+
+	it('links each row to the report and exposes view and delete actions', async () => {
+		await renderReports(reports);
+
+		expect(screen.getByRole('link', { name: 'Report 1' }).getAttribute('href')).toBe('/reports/r1');
+		expect(screen.getByText('first.pdf')).toBeTruthy();
+		expect(screen.getByRole('link', { name: 'View Report 1' }).getAttribute('href')).toBe(
+			'/reports/r1'
+		);
+		expect(screen.getByRole('button', { name: 'Delete Report 1' })).toBeTruthy();
+		expect(screen.getByRole('button', { name: 'Delete Report 2' })).toBeTruthy();
+	});
+
+	it('asks before deleting a report from the list', async () => {
+		deleteReport.mockResolvedValue({ ok: true });
+		await renderReports(reports);
+
+		await fireEvent.click(screen.getByRole('button', { name: 'Delete Report 1' }));
+		expect(await screen.findByRole('alertdialog')).toBeTruthy();
+		expect(screen.getByRole('heading', { name: 'Delete report' })).toBeTruthy();
+		expect(screen.getByText('Are you sure you want to delete Report 1?')).toBeTruthy();
+
+		await fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+		expect(deleteReport).not.toHaveBeenCalled();
+
+		await fireEvent.click(screen.getByRole('button', { name: 'Delete Report 1' }));
+		await fireEvent.click(await screen.findByRole('button', { name: 'Delete' }));
+		await vi.waitFor(() => {
+			expect(deleteReport).toHaveBeenCalledWith('r1');
+		});
+		expect(toast.success).toHaveBeenCalledWith('Report deleted');
+		expect(invalidate).toHaveBeenCalledWith('app:reports');
+	});
+
+	it('toasts when delete from the list fails', async () => {
+		deleteReport.mockRejectedValueOnce(new ApiError(500, 'Database is locked'));
+		await renderReports(reports);
+		await fireEvent.click(screen.getByRole('button', { name: 'Delete Report 2' }));
+		await fireEvent.click(await screen.findByRole('button', { name: 'Delete' }));
+		await vi.waitFor(() => {
+			expect(toast.error).toHaveBeenCalledWith('Database is locked');
+		});
+
+		cleanup();
+		deleteReport.mockRejectedValueOnce(new Error('offline'));
+		await renderReports(reports);
+		await fireEvent.click(screen.getByRole('button', { name: 'Delete Report 3' }));
+		await fireEvent.click(await screen.findByRole('button', { name: 'Delete' }));
+		await vi.waitFor(() => {
+			expect(toast.error).toHaveBeenCalledWith('Could not delete the report');
+		});
+		expect(invalidate).not.toHaveBeenCalled();
 	});
 });

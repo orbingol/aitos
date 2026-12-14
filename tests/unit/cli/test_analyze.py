@@ -202,7 +202,7 @@ def test_01_analyzer_default_prompt(cli_env: CliHarness) -> None:
     assert "Parsing clarity" in result.stdout
     assert "Resume extractor: text" in result.stdout
     assert "Job description extractor: text" in result.stdout
-    assert cli_env.ollama.generated[0][0] == "gemma4:31b"
+    assert cli_env.ollama.generated[0][0] == "gemma4:e2b"
     assert "John Doe" in cli_env.ollama.generated[0][1]
     assert "Docker" in cli_env.ollama.generated[0][1]
     assert cli_env.ollama_urls == ["http://localhost:11434"]
