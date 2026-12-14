@@ -6,7 +6,7 @@
 <link rel="index" title="Index" href="../genindex.html"><link rel="search" title="Search" href="../search.html"><link rel="next" title="aitos setup" href="setup.html"><link rel="prev" title="aitos analyze" href="analyze.html">
 
     <!-- Generated with Sphinx 9.2.0 and Furo 2025.12.19 -->
-        <title>aitos generate - AiToS 2.0.3.dev14+g010323c64</title>
+        <title>aitos generate - AiToS 2.0.3.dev15+g5b73ea8e5</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=d111a655" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
@@ -163,7 +163,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="../index.html"><div class="brand">AiToS 2.0.3.dev14+g010323c64</div></a>
+      <a href="../index.html"><div class="brand">AiToS 2.0.3.dev15+g5b73ea8e5</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -184,7 +184,7 @@
       
       <div class="sidebar-sticky"><a class="sidebar-brand" href="../index.html">
   
-  <span class="sidebar-brand-text">AiToS 2.0.3.dev14+g010323c64</span>
+  <span class="sidebar-brand-text">AiToS 2.0.3.dev15+g5b73ea8e5</span>
   
 </a><form class="sidebar-search-container" method="get" action="../search.html" role="search">
   <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
@@ -212,7 +212,6 @@
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../development/uv-and-poe.html">uv and poe</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../development/docker.html">Containers</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../development/worktrees.html">Git worktrees</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../development/testing.html">Testing</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../development/linting.html">Linting</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../development/api-contract.html">API contract</a></li>
@@ -315,7 +314,7 @@ uv<span class="w"> </span>run<span class="w"> </span>poe<span class="w"> </span>
 <code class="docutils literal notranslate"><span class="pre">docker</span> <span class="pre">compose</span> <span class="pre">--profile</span> <span class="pre">tools</span> <span class="pre">run</span> <span class="pre">--rm</span> <span class="pre">cli</span></code>.</p>
 <div class="admonition important">
 <p class="admonition-title">Important</p>
-<p>The default builder prompt names <code class="docutils literal notranslate"><span class="pre">gemma4:31b</span></code>. Pull it before the first
+<p>The default builder prompt names <code class="docutils literal notranslate"><span class="pre">gemma4:e2b</span></code>. Pull it before the first
 run. The download is about 20 GB. <a class="reference internal" href="setup.html"><span class="doc">aitos setup</span></a> asks before it pulls.</p>
 </div>
 </section>
@@ -380,7 +379,7 @@ directory is <code class="docutils literal notranslate"><span class="pre">/data<
 </section>
 <section id="prompt-model-and-story">
 <h2>Prompt, model, and story<a class="headerlink" href="#prompt-model-and-story" title="Link to this heading">¶</a></h2>
-<p>The default prompt is <code class="docutils literal notranslate"><span class="pre">cv-builder-default.yaml</span></code>. It names <code class="docutils literal notranslate"><span class="pre">gemma4:31b</span></code>
+<p>The default prompt is <code class="docutils literal notranslate"><span class="pre">cv-builder-default.yaml</span></code>. It names <code class="docutils literal notranslate"><span class="pre">gemma4:e2b</span></code>
 and asks for a plain-text CV that follows your examples, stays inside the
 material you supplied, and avoids tables, columns, and graphics.
 <code class="docutils literal notranslate"><span class="pre">--prompt</span></code> and <code class="docutils literal notranslate"><span class="pre">--model</span></code> work as they do for <a class="reference internal" href="analyze.html"><span class="doc">aitos analyze</span></a>: a bare
@@ -391,8 +390,8 @@ id and defaults to <code class="docutils literal notranslate"><span class="pre">
 <a class="reference internal" href="analyze.html"><span class="doc">aitos analyze</span></a>. <code class="docutils literal notranslate"><span class="pre">--poppler</span></code> forces the local reader.</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>aitos<span class="w"> </span>generate<span class="w"> </span>./pairs<span class="w"> </span>target.txt<span class="w"> </span>--story<span class="w"> </span>story.txt
 aitos<span class="w"> </span>generate<span class="w"> </span>./pairs<span class="w"> </span>target.txt<span class="w"> </span>--output<span class="w"> </span>tailored.txt<span class="w"> </span>--extractor<span class="w"> </span><span class="nb">local</span>
-aitos<span class="w"> </span>generate<span class="w"> </span>./pairs<span class="w"> </span>target.txt<span class="w"> </span>--model<span class="w"> </span>gemma4:e4b
-aitos<span class="w"> </span>generate<span class="w"> </span>./pairs<span class="w"> </span>target.txt<span class="w"> </span>--provider<span class="w"> </span>ollama<span class="w"> </span>--model<span class="w"> </span>gemma4:e4b
+aitos<span class="w"> </span>generate<span class="w"> </span>./pairs<span class="w"> </span>target.txt<span class="w"> </span>--model<span class="w"> </span>gemma4:e2b
+aitos<span class="w"> </span>generate<span class="w"> </span>./pairs<span class="w"> </span>target.txt<span class="w"> </span>--provider<span class="w"> </span>ollama<span class="w"> </span>--model<span class="w"> </span>gemma4:e2b
 </pre></div>
 </div>
 <div class="admonition note">
@@ -482,7 +481,7 @@ renumber <code class="docutils literal notranslate"><span class="pre">job2</span
       
     </aside>
   </div>
-</div><script src="../_static/documentation_options.js?v=5a71a832"></script>
+</div><script src="../_static/documentation_options.js?v=9ca7d739"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/scripts/furo.js?v=46bd48cc"></script>

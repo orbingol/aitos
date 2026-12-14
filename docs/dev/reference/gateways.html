@@ -6,7 +6,7 @@
 <link rel="index" title="Index" href="../genindex.html"><link rel="search" title="Search" href="../search.html"><link rel="next" title="HTTP API" href="api.html"><link rel="prev" title="Services" href="services.html">
 
     <!-- Generated with Sphinx 9.2.0 and Furo 2025.12.19 -->
-        <title>Gateways - AiToS 2.0.3.dev14+g010323c64</title>
+        <title>Gateways - AiToS 2.0.3.dev15+g5b73ea8e5</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=d111a655" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
@@ -163,7 +163,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="../index.html"><div class="brand">AiToS 2.0.3.dev14+g010323c64</div></a>
+      <a href="../index.html"><div class="brand">AiToS 2.0.3.dev15+g5b73ea8e5</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -184,7 +184,7 @@
       
       <div class="sidebar-sticky"><a class="sidebar-brand" href="../index.html">
   
-  <span class="sidebar-brand-text">AiToS 2.0.3.dev14+g010323c64</span>
+  <span class="sidebar-brand-text">AiToS 2.0.3.dev15+g5b73ea8e5</span>
   
 </a><form class="sidebar-search-container" method="get" action="../search.html" role="search">
   <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
@@ -212,7 +212,6 @@
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../development/uv-and-poe.html">uv and poe</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../development/docker.html">Containers</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../development/worktrees.html">Git worktrees</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../development/testing.html">Testing</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../development/linting.html">Linting</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../development/api-contract.html">API contract</a></li>
@@ -381,7 +380,7 @@ provider that can install models also implements <code class="docutils literal n
 provider contract. Neither type imports FastAPI or the database.</p>
 <dl class="py class">
 <dt class="sig sig-object py" id="aitos.gateways.llm.ProviderInfo">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">aitos.gateways.llm.</span></span><span class="sig-name descname"><span class="pre">ProviderInfo</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">id</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">label</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">kind</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">remote</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">can_pull</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">can_delete</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#aitos.gateways.llm.ProviderInfo" title="Link to this definition">¶</a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">aitos.gateways.llm.</span></span><span class="sig-name descname"><span class="pre">ProviderInfo</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">id</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">label</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">kind</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">remote</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">can_pull</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">can_delete</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">base_url</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#aitos.gateways.llm.ProviderInfo" title="Link to this definition">¶</a></dt>
 <dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
 <p>Identity and capabilities of one language-model provider.</p>
 <dl class="field-list simple">
@@ -393,6 +392,8 @@ provider contract. Neither type imports FastAPI or the database.</p>
 <li><p><strong>remote</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a>) – True when the provider runs outside this machine.</p></li>
 <li><p><strong>can_pull</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a>) – True when the provider can download a model.</p></li>
 <li><p><strong>can_delete</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a>) – True when the provider can delete a model.</p></li>
+<li><p><strong>base_url</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em> | </em><em>None</em>) – Server origin this provider calls. Never includes an API key.
+<code class="docutils literal notranslate"><span class="pre">None</span></code> when the URL is unknown.</p></li>
 </ul>
 </dd>
 </dl>
@@ -623,7 +624,7 @@ or ends with <code class="docutils literal notranslate"><span class="pre">-cloud
 
 <dl class="py class">
 <dt class="sig sig-object py" id="aitos.gateways.ollama.OllamaGateway">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">aitos.gateways.ollama.</span></span><span class="sig-name descname"><span class="pre">OllamaGateway</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">base_url</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">client</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">timeout</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">600</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#aitos.gateways.ollama.OllamaGateway" title="Link to this definition">¶</a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">aitos.gateways.ollama.</span></span><span class="sig-name descname"><span class="pre">OllamaGateway</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">base_url</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">client</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">timeout</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">600</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">num_ctx</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">16384</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#aitos.gateways.ollama.OllamaGateway" title="Link to this definition">¶</a></dt>
 <dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
 <p>Wraps <code class="docutils literal notranslate"><span class="pre">ollama.AsyncClient</span></code> and maps its model objects onto the API shape.</p>
 <p>This gateway implements the language-model provider and model-manager
@@ -638,6 +639,9 @@ models. A tag of <code class="docutils literal notranslate"><span class="pre">cl
 <li><p><strong>timeout</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – How long one request may run, in seconds, when this gateway
 opens the client. Passed through to <code class="docutils literal notranslate"><span class="pre">ollama.AsyncClient</span></code>.
 Ignored when <code class="docutils literal notranslate"><span class="pre">client</span></code> is passed. Defaults to 600.</p></li>
+<li><p><strong>num_ctx</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em> | </em><em>None</em>) – Context window for <code class="docutils literal notranslate"><span class="pre">generate</span></code> <code class="docutils literal notranslate"><span class="pre">options.num_ctx</span></code>. When
+<code class="docutils literal notranslate"><span class="pre">None</span></code> or <code class="docutils literal notranslate"><span class="pre">0</span></code>, the option is omitted so the server default
+applies. Defaults to <code class="docutils literal notranslate"><span class="pre">16384</span></code>.</p></li>
 </ul>
 </dd>
 </dl>
@@ -983,7 +987,7 @@ content may be a string or a list of text parts.</p>
       
     </aside>
   </div>
-</div><script src="../_static/documentation_options.js?v=5a71a832"></script>
+</div><script src="../_static/documentation_options.js?v=9ca7d739"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/scripts/furo.js?v=46bd48cc"></script>

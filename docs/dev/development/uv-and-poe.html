@@ -6,7 +6,7 @@
 <link rel="index" title="Index" href="../genindex.html"><link rel="search" title="Search" href="../search.html"><link rel="next" title="Containers" href="docker.html"><link rel="prev" title="REST API" href="../guide/rest-api.html">
 
     <!-- Generated with Sphinx 9.2.0 and Furo 2025.12.19 -->
-        <title>uv and poe - AiToS 2.0.3.dev14+g010323c64</title>
+        <title>uv and poe - AiToS 2.0.3.dev15+g5b73ea8e5</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=d111a655" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
@@ -163,7 +163,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="../index.html"><div class="brand">AiToS 2.0.3.dev14+g010323c64</div></a>
+      <a href="../index.html"><div class="brand">AiToS 2.0.3.dev15+g5b73ea8e5</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -184,7 +184,7 @@
       
       <div class="sidebar-sticky"><a class="sidebar-brand" href="../index.html">
   
-  <span class="sidebar-brand-text">AiToS 2.0.3.dev14+g010323c64</span>
+  <span class="sidebar-brand-text">AiToS 2.0.3.dev15+g5b73ea8e5</span>
   
 </a><form class="sidebar-search-container" method="get" action="../search.html" role="search">
   <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
@@ -212,7 +212,6 @@
 <ul class="current">
 <li class="toctree-l1 current current-page"><a class="current reference internal" href="#">uv and poe</a></li>
 <li class="toctree-l1"><a class="reference internal" href="docker.html">Containers</a></li>
-<li class="toctree-l1"><a class="reference internal" href="worktrees.html">Git worktrees</a></li>
 <li class="toctree-l1"><a class="reference internal" href="testing.html">Testing</a></li>
 <li class="toctree-l1"><a class="reference internal" href="linting.html">Linting</a></li>
 <li class="toctree-l1"><a class="reference internal" href="api-contract.html">API contract</a></li>
@@ -312,8 +311,8 @@ uv<span class="w"> </span>run<span class="w"> </span>poe<span class="w"> </span>
 them in that help.</p>
 <div class="admonition tip">
 <p class="admonition-title">Tip</p>
-<p><code class="docutils literal notranslate"><span class="pre">build</span></code>, <code class="docutils literal notranslate"><span class="pre">logs</span></code>, and <code class="docutils literal notranslate"><span class="pre">cli</span></code> are aliases. You can run the alias or the
-longer task name.</p>
+<p><code class="docutils literal notranslate"><span class="pre">build</span></code>, <code class="docutils literal notranslate"><span class="pre">logs</span></code>, <code class="docutils literal notranslate"><span class="pre">cli</span></code>, and <code class="docutils literal notranslate"><span class="pre">lint</span></code> are aliases. You can run the
+alias or the longer task name (<code class="docutils literal notranslate"><span class="pre">container-*</span></code> or <code class="docutils literal notranslate"><span class="pre">pre-commit</span></code>).</p>
 </div>
 </section>
 <section id="tasks">
@@ -325,8 +324,10 @@ second thing you type.</p>
 <h3>Compose<a class="headerlink" href="#compose" title="Link to this heading">¶</a></h3>
 <p><code class="docutils literal notranslate"><span class="pre">up</span></code> and <code class="docutils literal notranslate"><span class="pre">down</span></code> default to the dev stack. <code class="docutils literal notranslate"><span class="pre">--prod</span></code> switches to
 <code class="docutils literal notranslate"><span class="pre">docker-compose.yml</span></code>. Passing <code class="docutils literal notranslate"><span class="pre">--dev</span></code> and <code class="docutils literal notranslate"><span class="pre">--prod</span></code> together exits with
-an error. <code class="docutils literal notranslate"><span class="pre">container-cli</span></code> leaves <code class="docutils literal notranslate"><span class="pre">COMPOSE_FILE</span></code> unchanged. When that
-variable is unset, the <code class="docutils literal notranslate"><span class="pre">cli</span></code> service uses the runtime image.</p>
+an error. <code class="docutils literal notranslate"><span class="pre">--setup</span></code> on <code class="docutils literal notranslate"><span class="pre">up</span></code> runs <code class="docutils literal notranslate"><span class="pre">ollama-init</span></code> after the stack starts
+(optional <code class="docutils literal notranslate"><span class="pre">--models</span></code>). Without <code class="docutils literal notranslate"><span class="pre">--setup</span></code>, <code class="docutils literal notranslate"><span class="pre">up</span></code> prints the
+<code class="docutils literal notranslate"><span class="pre">setup-ollama</span></code> hint. <code class="docutils literal notranslate"><span class="pre">container-cli</span></code> leaves <code class="docutils literal notranslate"><span class="pre">COMPOSE_FILE</span></code> unchanged.
+When that variable is unset, the <code class="docutils literal notranslate"><span class="pre">cli</span></code> service uses the runtime image.</p>
 <div class="table-wrapper colwidths-given docutils container">
 <table class="docutils align-default">
 <colgroup>
@@ -341,11 +342,13 @@ variable is unset, the <code class="docutils literal notranslate"><span class="p
 <tbody>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">up</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">scripts/container.sh</span> <span class="pre">up</span></code>. <code class="docutils literal notranslate"><span class="pre">--build</span></code> rebuilds images.
-<code class="docutils literal notranslate"><span class="pre">--prod</span></code> selects the production file.</p></td>
+<code class="docutils literal notranslate"><span class="pre">--prod</span></code> selects the production file. <code class="docutils literal notranslate"><span class="pre">--setup</span></code> pulls models.
+<code class="docutils literal notranslate"><span class="pre">--host-ollama</span></code> sets <code class="docutils literal notranslate"><span class="pre">AITOS_HOST_OLLAMA=1</span></code>.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">down</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">scripts/container.sh</span> <span class="pre">down</span></code>. <code class="docutils literal notranslate"><span class="pre">--volumes</span></code> removes named volumes.
-<code class="docutils literal notranslate"><span class="pre">--prod</span></code> selects the production file.</p></td>
+<code class="docutils literal notranslate"><span class="pre">--prod</span></code> selects the production file. <code class="docutils literal notranslate"><span class="pre">--host-ollama</span></code> matches
+a stack started that way.</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">build</span></code></p></td>
 <td><p>Alias of <code class="docutils literal notranslate"><span class="pre">container-build</span></code>.</p></td>
@@ -379,11 +382,13 @@ Optional <code class="docutils literal notranslate"><span class="pre">--volumes<
 <td><p>Dev-stack logs. Pass a service name. <code class="docutils literal notranslate"><span class="pre">--follow</span></code> streams new lines.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">container-cli</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">scripts/container.sh</span> <span class="pre">run</span> <span class="pre">--rm</span> <span class="pre">cli</span></code>. Extra arguments go to <code class="docutils literal notranslate"><span class="pre">aitos</span></code>.</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">scripts/container.sh</span> <span class="pre">run</span> <span class="pre">--rm</span> <span class="pre">cli</span></code>. Extra arguments go to <code class="docutils literal notranslate"><span class="pre">aitos</span></code>.
+<code class="docutils literal notranslate"><span class="pre">--host-ollama</span></code> uses host Ollama with Compose Tika.</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">setup-ollama</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">scripts/container.sh</span> <span class="pre">run</span> <span class="pre">--rm</span> <span class="pre">ollama-init</span></code> with profile <code class="docutils literal notranslate"><span class="pre">init</span></code>.
-<code class="docutils literal notranslate"><span class="pre">--models</span></code> sets <code class="docutils literal notranslate"><span class="pre">OLLAMA_INIT_MODELS</span></code>.</p></td>
+<code class="docutils literal notranslate"><span class="pre">--models</span></code> sets <code class="docutils literal notranslate"><span class="pre">OLLAMA_INIT_MODELS</span></code>. Refused when
+<code class="docutils literal notranslate"><span class="pre">AITOS_HOST_OLLAMA</span></code> is set.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">ollama-signin</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">scripts/container.sh</span> <span class="pre">exec</span> <span class="pre">ollama</span> <span class="pre">ollama</span> <span class="pre">signin</span></code>. The stack has to
@@ -444,11 +449,14 @@ floors; prefer <code class="docutils literal notranslate"><span class="pre">test
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">test-stack</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">scripts/run-tests.sh</span></code> (honors <code class="docutils literal notranslate"><span class="pre">AITOS_SUITES</span></code>).</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">lint</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">pre-commit</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">COMPOSE_PROFILES=tools</span> <span class="pre">scripts/container.sh</span> <span class="pre">run</span> <span class="pre">--rm</span> <span class="pre">lint</span></code>.
 The ruff hooks format <code class="docutils literal notranslate"><span class="pre">src/</span></code>, <code class="docutils literal notranslate"><span class="pre">tests/</span></code>, and <code class="docutils literal notranslate"><span class="pre">migrations/</span></code>.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">generate-models</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">lint</span></code></p></td>
+<td><p>Alias of <code class="docutils literal notranslate"><span class="pre">pre-commit</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">generate-models</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">datamodel-codegen</span></code>, using <code class="docutils literal notranslate"><span class="pre">[tool.datamodel-codegen]</span></code>.</p></td>
 </tr>
 </tbody>
@@ -480,12 +488,15 @@ The ruff hooks format <code class="docutils literal notranslate"><span class="pr
 </div>
 <p>Examples:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>uv<span class="w"> </span>run<span class="w"> </span>poe<span class="w"> </span>up<span class="w"> </span>--build
+uv<span class="w"> </span>run<span class="w"> </span>poe<span class="w"> </span>up<span class="w"> </span>--setup<span class="w"> </span>--models<span class="w"> </span><span class="s2">"gemma4:e2b"</span>
 uv<span class="w"> </span>run<span class="w"> </span>poe<span class="w"> </span>logs<span class="w"> </span>backend<span class="w"> </span>--follow
 uv<span class="w"> </span>run<span class="w"> </span>poe<span class="w"> </span>down
 uv<span class="w"> </span>run<span class="w"> </span>poe<span class="w"> </span>up<span class="w"> </span>--prod
-uv<span class="w"> </span>run<span class="w"> </span>poe<span class="w"> </span>setup-ollama<span class="w"> </span>--models<span class="w"> </span><span class="s2">"gemma4:31b"</span>
+uv<span class="w"> </span>run<span class="w"> </span>poe<span class="w"> </span>setup-ollama<span class="w"> </span>--models<span class="w"> </span><span class="s2">"gemma4:e2b"</span>
 uv<span class="w"> </span>run<span class="w"> </span>poe<span class="w"> </span>ollama-signin
+uv<span class="w"> </span>run<span class="w"> </span>poe<span class="w"> </span>cli<span class="w"> </span>analyze<span class="w"> </span>my_cv.docx<span class="w"> </span>job_desc.txt
 uv<span class="w"> </span>run<span class="w"> </span>poe<span class="w"> </span><span class="nb">test</span>
+uv<span class="w"> </span>run<span class="w"> </span>poe<span class="w"> </span>pre-commit
 uv<span class="w"> </span>run<span class="w"> </span>poe<span class="w"> </span>docs-serve<span class="w"> </span>--port<span class="w"> </span><span class="m">9000</span>
 </pre></div>
 </div>
@@ -579,7 +590,7 @@ dev docs service is already up. Use one of them, or pass <code class="docutils l
       
     </aside>
   </div>
-</div><script src="../_static/documentation_options.js?v=5a71a832"></script>
+</div><script src="../_static/documentation_options.js?v=9ca7d739"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/scripts/furo.js?v=46bd48cc"></script>

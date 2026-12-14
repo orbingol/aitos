@@ -118,11 +118,13 @@ lists them commented out.
 
 .. code-block:: bash
 
-   AITOS_OLLAMA_URL=http://host.docker.internal:11434 \
-     AITOS_OLLAMA_MLX=true \
-     docker compose up -d
+   AITOS_HOST_OLLAMA=1 AITOS_OLLAMA_MLX=true docker compose up -d
 
 ``TIKA_URL`` inside the API container stays ``http://tika:9998``.
+``AITOS_HOST_OLLAMA=1`` skips Compose ``ollama`` (profile ``ollama``) and
+defaults ``AITOS_OLLAMA_URL`` to ``http://host.docker.internal:11434``.
+Ollama URL, MLX, ``OLLAMA_NUM_CTX``, and Compose ``OLLAMA_CONTEXT_LENGTH``
+are edited in :repo:`docker-compose.config.yml`.
 
 These Compose variables are not settings fields. They still change what the
 stack does:
@@ -135,14 +137,25 @@ stack does:
      - What it sets
    * - ``AITOS_OLLAMA_URL``
      - Value of ``OLLAMA_URL`` in the API and the ``cli`` service. Default
-       ``http://ollama:11434``.
+       ``http://ollama:11434`` (or ``http://host.docker.internal:11434`` with
+       ``AITOS_HOST_OLLAMA``).
    * - ``AITOS_OLLAMA_MLX``
-     - Value of ``OLLAMA_MLX`` in the API. Default ``false``.
+     - Value of ``OLLAMA_MLX`` in the API and the ``cli`` service. Default
+       ``false``.
+   * - ``OLLAMA_NUM_CTX``
+     - Context window for Ollama ``generate`` ``options.num_ctx`` (Settings).
+       Default ``16384``. ``0`` omits the option.
+   * - ``OLLAMA_CONTEXT_LENGTH``
+     - Compose Ollama server default context. Default ``16384``.
+   * - ``AITOS_HOST_OLLAMA``
+     - When ``1`` / ``true`` / ``yes``, ``scripts/container.sh`` does not
+       enable profile ``ollama``. Poe ``up --host-ollama`` and
+       ``cli --host-ollama`` set this.
    * - ``AITOS_CLI_DATA``
      - Host directory mounted at ``/data`` for ``cli``. When unset, Compose
        uses the named volume ``cli_data``.
    * - ``OLLAMA_INIT_MODELS``
-     - Space-separated tags for ``ollama-init``. Default ``gemma4:31b``.
+     - Space-separated tags for ``ollama-init``. Default ``gemma4:e2b``.
    * - ``OLLAMA_MODELS_PATH``
      - Host path or named volume mounted at ``/root/.ollama``. Default volume
        ``ollama_data``.
@@ -153,13 +166,12 @@ From source with uv and poe
 ``uv run poe up --prod`` starts that same Compose file, so the table above
 is how you configure it. Put ``AITOS_OLLAMA_URL`` and ``AITOS_OLLAMA_MLX``
 in the environment of the poe command, or in the root ``.env``, the same way
-as the Docker section.
+as the Docker section. Prefer ``--host-ollama`` over editing the compose
+URL by hand:
 
 .. code-block:: bash
 
-   AITOS_OLLAMA_URL=http://host.docker.internal:11434 \
-     AITOS_OLLAMA_MLX=true \
-     uv run poe up --prod
+   AITOS_OLLAMA_MLX=true uv run poe up --prod --host-ollama
 
 The CLI env file
 ----------------

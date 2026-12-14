@@ -6,7 +6,7 @@
 <link rel="index" title="Index" href="../genindex.html"><link rel="search" title="Search" href="../search.html"><link rel="next" title="Data and storage" href="data-and-storage.html"><link rel="prev" title="Prompts and models" href="prompts-and-models.html">
 
     <!-- Generated with Sphinx 9.2.0 and Furo 2025.12.19 -->
-        <title>Configuration - AiToS 2.0.3.dev14+g010323c64</title>
+        <title>Configuration - AiToS 2.0.3.dev15+g5b73ea8e5</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=d111a655" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
@@ -163,7 +163,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="../index.html"><div class="brand">AiToS 2.0.3.dev14+g010323c64</div></a>
+      <a href="../index.html"><div class="brand">AiToS 2.0.3.dev15+g5b73ea8e5</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -184,7 +184,7 @@
       
       <div class="sidebar-sticky"><a class="sidebar-brand" href="../index.html">
   
-  <span class="sidebar-brand-text">AiToS 2.0.3.dev14+g010323c64</span>
+  <span class="sidebar-brand-text">AiToS 2.0.3.dev15+g5b73ea8e5</span>
   
 </a><form class="sidebar-search-container" method="get" action="../search.html" role="search">
   <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
@@ -212,7 +212,6 @@
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../development/uv-and-poe.html">uv and poe</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../development/docker.html">Containers</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../development/worktrees.html">Git worktrees</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../development/testing.html">Testing</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../development/linting.html">Linting</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../development/api-contract.html">API contract</a></li>
@@ -415,12 +414,14 @@ change the API. Set <code class="docutils literal notranslate"><span class="pre"
 <code class="docutils literal notranslate"><span class="pre">OLLAMA_MLX</span></code> and <code class="docutils literal notranslate"><span class="pre">AITOS_OLLAMA_MLX</span></code>. Outside Compose, the
 <code class="docutils literal notranslate"><span class="pre">OPENAI_COMPAT_*</span></code> names in <code class="docutils literal notranslate"><span class="pre">.env</span></code> are settings. <a class="extlink-repo reference external" href="https://github.com/orbingol/aitos/blob/main/.env-example">.env-example</a>
 lists them commented out.</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nv">AITOS_OLLAMA_URL</span><span class="o">=</span>http://host.docker.internal:11434<span class="w"> </span><span class="se">\</span>
-<span class="w">  </span><span class="nv">AITOS_OLLAMA_MLX</span><span class="o">=</span><span class="nb">true</span><span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>docker<span class="w"> </span>compose<span class="w"> </span>up<span class="w"> </span>-d
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nv">AITOS_HOST_OLLAMA</span><span class="o">=</span><span class="m">1</span><span class="w"> </span><span class="nv">AITOS_OLLAMA_MLX</span><span class="o">=</span><span class="nb">true</span><span class="w"> </span>docker<span class="w"> </span>compose<span class="w"> </span>up<span class="w"> </span>-d
 </pre></div>
 </div>
-<p><code class="docutils literal notranslate"><span class="pre">TIKA_URL</span></code> inside the API container stays <code class="docutils literal notranslate"><span class="pre">http://tika:9998</span></code>.</p>
+<p><code class="docutils literal notranslate"><span class="pre">TIKA_URL</span></code> inside the API container stays <code class="docutils literal notranslate"><span class="pre">http://tika:9998</span></code>.
+<code class="docutils literal notranslate"><span class="pre">AITOS_HOST_OLLAMA=1</span></code> skips Compose <code class="docutils literal notranslate"><span class="pre">ollama</span></code> (profile <code class="docutils literal notranslate"><span class="pre">ollama</span></code>) and
+defaults <code class="docutils literal notranslate"><span class="pre">AITOS_OLLAMA_URL</span></code> to <code class="docutils literal notranslate"><span class="pre">http://host.docker.internal:11434</span></code>.
+Ollama URL, MLX, <code class="docutils literal notranslate"><span class="pre">OLLAMA_NUM_CTX</span></code>, and Compose <code class="docutils literal notranslate"><span class="pre">OLLAMA_CONTEXT_LENGTH</span></code>
+are edited in <a class="extlink-repo reference external" href="https://github.com/orbingol/aitos/blob/main/docker-compose.config.yml">docker-compose.config.yml</a>.</p>
 <p>These Compose variables are not settings fields. They still change what the
 stack does:</p>
 <div class="table-wrapper colwidths-given docutils container">
@@ -437,19 +438,33 @@ stack does:</p>
 <tbody>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">AITOS_OLLAMA_URL</span></code></p></td>
 <td><p>Value of <code class="docutils literal notranslate"><span class="pre">OLLAMA_URL</span></code> in the API and the <code class="docutils literal notranslate"><span class="pre">cli</span></code> service. Default
-<code class="docutils literal notranslate"><span class="pre">http://ollama:11434</span></code>.</p></td>
+<code class="docutils literal notranslate"><span class="pre">http://ollama:11434</span></code> (or <code class="docutils literal notranslate"><span class="pre">http://host.docker.internal:11434</span></code> with
+<code class="docutils literal notranslate"><span class="pre">AITOS_HOST_OLLAMA</span></code>).</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">AITOS_OLLAMA_MLX</span></code></p></td>
-<td><p>Value of <code class="docutils literal notranslate"><span class="pre">OLLAMA_MLX</span></code> in the API. Default <code class="docutils literal notranslate"><span class="pre">false</span></code>.</p></td>
+<td><p>Value of <code class="docutils literal notranslate"><span class="pre">OLLAMA_MLX</span></code> in the API and the <code class="docutils literal notranslate"><span class="pre">cli</span></code> service. Default
+<code class="docutils literal notranslate"><span class="pre">false</span></code>.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">AITOS_CLI_DATA</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">OLLAMA_NUM_CTX</span></code></p></td>
+<td><p>Context window for Ollama <code class="docutils literal notranslate"><span class="pre">generate</span></code> <code class="docutils literal notranslate"><span class="pre">options.num_ctx</span></code> (Settings).
+Default <code class="docutils literal notranslate"><span class="pre">16384</span></code>. <code class="docutils literal notranslate"><span class="pre">0</span></code> omits the option.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">OLLAMA_CONTEXT_LENGTH</span></code></p></td>
+<td><p>Compose Ollama server default context. Default <code class="docutils literal notranslate"><span class="pre">16384</span></code>.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">AITOS_HOST_OLLAMA</span></code></p></td>
+<td><p>When <code class="docutils literal notranslate"><span class="pre">1</span></code> / <code class="docutils literal notranslate"><span class="pre">true</span></code> / <code class="docutils literal notranslate"><span class="pre">yes</span></code>, <code class="docutils literal notranslate"><span class="pre">scripts/container.sh</span></code> does not
+enable profile <code class="docutils literal notranslate"><span class="pre">ollama</span></code>. Poe <code class="docutils literal notranslate"><span class="pre">up</span> <span class="pre">--host-ollama</span></code> and
+<code class="docutils literal notranslate"><span class="pre">cli</span> <span class="pre">--host-ollama</span></code> set this.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">AITOS_CLI_DATA</span></code></p></td>
 <td><p>Host directory mounted at <code class="docutils literal notranslate"><span class="pre">/data</span></code> for <code class="docutils literal notranslate"><span class="pre">cli</span></code>. When unset, Compose
 uses the named volume <code class="docutils literal notranslate"><span class="pre">cli_data</span></code>.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">OLLAMA_INIT_MODELS</span></code></p></td>
-<td><p>Space-separated tags for <code class="docutils literal notranslate"><span class="pre">ollama-init</span></code>. Default <code class="docutils literal notranslate"><span class="pre">gemma4:31b</span></code>.</p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">OLLAMA_INIT_MODELS</span></code></p></td>
+<td><p>Space-separated tags for <code class="docutils literal notranslate"><span class="pre">ollama-init</span></code>. Default <code class="docutils literal notranslate"><span class="pre">gemma4:e2b</span></code>.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">OLLAMA_MODELS_PATH</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">OLLAMA_MODELS_PATH</span></code></p></td>
 <td><p>Host path or named volume mounted at <code class="docutils literal notranslate"><span class="pre">/root/.ollama</span></code>. Default volume
 <code class="docutils literal notranslate"><span class="pre">ollama_data</span></code>.</p></td>
 </tr>
@@ -462,10 +477,9 @@ uses the named volume <code class="docutils literal notranslate"><span class="pr
 <p><code class="docutils literal notranslate"><span class="pre">uv</span> <span class="pre">run</span> <span class="pre">poe</span> <span class="pre">up</span> <span class="pre">--prod</span></code> starts that same Compose file, so the table above
 is how you configure it. Put <code class="docutils literal notranslate"><span class="pre">AITOS_OLLAMA_URL</span></code> and <code class="docutils literal notranslate"><span class="pre">AITOS_OLLAMA_MLX</span></code>
 in the environment of the poe command, or in the root <code class="docutils literal notranslate"><span class="pre">.env</span></code>, the same way
-as the Docker section.</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nv">AITOS_OLLAMA_URL</span><span class="o">=</span>http://host.docker.internal:11434<span class="w"> </span><span class="se">\</span>
-<span class="w">  </span><span class="nv">AITOS_OLLAMA_MLX</span><span class="o">=</span><span class="nb">true</span><span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>uv<span class="w"> </span>run<span class="w"> </span>poe<span class="w"> </span>up<span class="w"> </span>--prod
+as the Docker section. Prefer <code class="docutils literal notranslate"><span class="pre">--host-ollama</span></code> over editing the compose
+URL by hand:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nv">AITOS_OLLAMA_MLX</span><span class="o">=</span><span class="nb">true</span><span class="w"> </span>uv<span class="w"> </span>run<span class="w"> </span>poe<span class="w"> </span>up<span class="w"> </span>--prod<span class="w"> </span>--host-ollama
 </pre></div>
 </div>
 </section>
@@ -607,7 +621,7 @@ Cloud models and the key file: <a class="reference internal" href="providers.htm
       
     </aside>
   </div>
-</div><script src="../_static/documentation_options.js?v=5a71a832"></script>
+</div><script src="../_static/documentation_options.js?v=9ca7d739"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/scripts/furo.js?v=46bd48cc"></script>

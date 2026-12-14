@@ -4,12 +4,12 @@ Prompts and models
 You see which YAML file is sent to the model, how ``model`` and ``tag``
 become a name, and how the recommended list changes on Apple Silicon.
 
-The default analyzer prompt names ``gemma4`` and ``31b``. Pull that tag
+The default analyzer prompt names ``gemma4`` and ``e2b``. Pull that tag
 before you rely on it (:doc:`../intro/getting-started`):
 
 .. code-block:: bash
 
-   docker compose --profile init run --rm ollama-init
+   docker compose --profile ollama --profile init run --rm ollama-init
 
 The packaged templates sit next to
 :repo:`src/aitos/prompts/cv-analyzer-default.yaml`. They ship inside the
@@ -18,7 +18,7 @@ wheel as package data. A file looks like this:
 .. code-block:: yaml
 
    model: gemma4
-   tag: 31b
+   tag: e2b
    prompt: |
      Resume text:
      {{RESUME}}
@@ -28,7 +28,7 @@ wheel as package data. A file looks like this:
 
 ``model`` is required. ``tag`` defaults to ``latest`` when it is missing or
 blank. The name sent to Ollama is ``model:tag``, so the file above is
-``gemma4:31b``. ``prompt`` is required and is kept as written, including the
+``gemma4:e2b``. ``prompt`` is required and is kept as written, including the
 trailing newline of the block scalar. ``last_update`` is a stamp for people
 editing the file. The loader ignores it.
 
@@ -40,7 +40,7 @@ Packaged files
 --------------
 
 ``cv-analyzer-default.yaml``
-   Analyzer prompt. ``model`` is ``gemma4``, ``tag`` is ``31b``. This is the
+   Analyzer prompt. ``model`` is ``gemma4``, ``tag`` is ``e2b``. This is the
    CLI default and the web default for every model whose name does not start
    with ``gpt-oss``.
 
@@ -55,7 +55,7 @@ Packaged files
 
 ``cv-builder-default.yaml``
    Builder prompt for ``aitos generate``. ``model`` is ``gemma4``, ``tag`` is
-   ``31b``. Placeholders are ``{{EXAMPLES}}``, ``{{STORY}}``, and
+   ``e2b``. Placeholders are ``{{EXAMPLES}}``, ``{{STORY}}``, and
    ``{{TARGET_JD}}``.
 
 ``recommended-models.yaml``
@@ -82,13 +82,13 @@ the name that is sent to Ollama. A value that already contains a tag is kept.
 A bare name becomes that name plus ``:latest``. Omit ``--model`` to use
 ``model:tag`` from the file.
 
-The next command uses the qwen prompt text and still runs ``gemma4:31b``,
+The next command uses the qwen prompt text and still runs ``gemma4:e2b``,
 which is the tag the default setup pulls:
 
 .. code-block:: bash
 
    docker compose run --rm cli analyze my_cv.docx job_desc.txt \
-     --prompt cv-analyzer-qwen.yaml --model gemma4:31b
+     --prompt cv-analyzer-qwen.yaml --model gemma4:e2b
 
 ``AITOS_PROMPTS_DIR`` (alias ``PROMPTS_DIR``) replaces the packaged directory
 for both the API and the CLI. Leave it empty to keep the files in the
@@ -101,6 +101,7 @@ Recommended models
 offer. Each entry has a ``name``. An optional ``alt`` list can hold an
 ``apple`` tag. The current names are:
 
+- ``gemma4:e2b``, apple ``gemma4:e2b-mlx``
 - ``gemma4:e4b``, apple ``gemma4:e4b-mlx``
 - ``gemma4:31b``, apple ``gemma4:31b-mlx``
 - ``qwen3.5:35b``, apple ``qwen3.5:35b-mlx``
@@ -133,49 +134,51 @@ With Docker
 -----------
 
 Compose does not pass a root ``.env`` value named ``OLLAMA_MLX`` into the
-API. It reads ``AITOS_OLLAMA_URL`` and ``AITOS_OLLAMA_MLX``. Point the API at
-Ollama on the host, and turn the Apple tags on, with:
+API. It reads ``AITOS_OLLAMA_URL`` and ``AITOS_OLLAMA_MLX``.
+
+To keep Tika in Compose and use Ollama on the host (including MLX on Apple
+Silicon), set ``AITOS_HOST_OLLAMA=1``. That skips Compose ``ollama`` and
+defaults ``OLLAMA_URL`` to ``http://host.docker.internal:11434``
+(:repo:`docker-compose.config.yml`):
 
 .. code-block:: bash
 
-   AITOS_OLLAMA_URL=http://host.docker.internal:11434 \
-     AITOS_OLLAMA_MLX=true \
-     docker compose up -d
+   AITOS_HOST_OLLAMA=1 AITOS_OLLAMA_MLX=true docker compose up -d
 
-Docker Desktop resolves ``host.docker.internal``. If that name does not
-resolve, use an address the container can reach. The bundled ``ollama``
-service can still start, because the API declares a dependency on it. The
-API calls the URL you set.
+Docker Desktop resolves ``host.docker.internal`` (the base compose file also
+sets ``extra_hosts: host.docker.internal:host-gateway``). Pull models on the
+host with ``ollama pull``; do not run ``ollama-init`` in this mode.
 
-Pull a smaller or different tag with the init service:
+When you still want Compose Ollama, leave ``AITOS_HOST_OLLAMA`` unset and
+pull with the init service (enable profile ``ollama``):
 
 .. code-block:: bash
 
-   OLLAMA_INIT_MODELS="gemma4:e4b" docker compose --profile init run --rm ollama-init
+   docker compose --profile ollama --profile init run --rm ollama-init
 
 ``OLLAMA_INIT_MODELS`` is a space-separated list. The default is
-``gemma4:31b``.
+``gemma4:e2b``.
 
 From source with uv and poe
 ---------------------------
 
-The same variables work in front of the poe tasks:
+``uv run poe up --host-ollama`` sets ``AITOS_HOST_OLLAMA=1`` so
+``scripts/container.sh`` skips profile ``ollama``. On Apple Container /
+opossum, when ``AITOS_OLLAMA_URL`` is unset, the script fills it from the
+Compose network gateway (opossum ignores ``host-gateway``).
 
 .. code-block:: bash
 
-   AITOS_OLLAMA_URL=http://host.docker.internal:11434 \
-     AITOS_OLLAMA_MLX=true \
-     uv run poe up --prod
-   uv run poe setup-ollama --models "gemma4:e4b"
+   AITOS_OLLAMA_MLX=true uv run poe up --host-ollama
+   ollama pull gemma4:e2b-mlx
 
-``uv run poe setup-ollama`` is the init pull. ``--models`` sets
+``uv run poe setup-ollama`` stays for Compose Ollama only. ``--models`` sets
 ``OLLAMA_INIT_MODELS`` for that run.
 
 .. warning::
 
-   ``gemma4:31b`` is about 20 GB. Several other recommended tags are large
-   as well. Pull one tag you intend to run, and keep enough disk and memory
-   for it.
+   Larger tags such as ``gemma4:31b`` need much more disk and memory.
+   The Compose default is ``gemma4:e2b``. Pull one tag you intend to run.
 
 .. seealso::
 

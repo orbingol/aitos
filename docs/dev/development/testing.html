@@ -3,10 +3,10 @@
   <head><meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
-<link rel="index" title="Index" href="../genindex.html"><link rel="search" title="Search" href="../search.html"><link rel="next" title="Linting" href="linting.html"><link rel="prev" title="Git worktrees" href="worktrees.html">
+<link rel="index" title="Index" href="../genindex.html"><link rel="search" title="Search" href="../search.html"><link rel="next" title="Linting" href="linting.html"><link rel="prev" title="Containers" href="docker.html">
 
     <!-- Generated with Sphinx 9.2.0 and Furo 2025.12.19 -->
-        <title>Testing - AiToS 2.0.3.dev14+g010323c64</title>
+        <title>Testing - AiToS 2.0.3.dev15+g5b73ea8e5</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=d111a655" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
@@ -163,7 +163,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="../index.html"><div class="brand">AiToS 2.0.3.dev14+g010323c64</div></a>
+      <a href="../index.html"><div class="brand">AiToS 2.0.3.dev15+g5b73ea8e5</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -184,7 +184,7 @@
       
       <div class="sidebar-sticky"><a class="sidebar-brand" href="../index.html">
   
-  <span class="sidebar-brand-text">AiToS 2.0.3.dev14+g010323c64</span>
+  <span class="sidebar-brand-text">AiToS 2.0.3.dev15+g5b73ea8e5</span>
   
 </a><form class="sidebar-search-container" method="get" action="../search.html" role="search">
   <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
@@ -212,7 +212,6 @@
 <ul class="current">
 <li class="toctree-l1"><a class="reference internal" href="uv-and-poe.html">uv and poe</a></li>
 <li class="toctree-l1"><a class="reference internal" href="docker.html">Containers</a></li>
-<li class="toctree-l1"><a class="reference internal" href="worktrees.html">Git worktrees</a></li>
 <li class="toctree-l1 current current-page"><a class="current reference internal" href="#">Testing</a></li>
 <li class="toctree-l1"><a class="reference internal" href="linting.html">Linting</a></li>
 <li class="toctree-l1"><a class="reference internal" href="api-contract.html">API contract</a></li>
@@ -397,12 +396,11 @@ CI <code class="docutils literal notranslate"><span class="pre">coverage-report<
 <section id="full-stack">
 <h2>Full stack<a class="headerlink" href="#full-stack" title="Link to this heading">¶</a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">scripts/run-tests.sh</span></code> is the agent form of <code class="docutils literal notranslate"><span class="pre">uv</span> <span class="pre">run</span> <span class="pre">poe</span> <span class="pre">test-stack</span></code>. The
-script exports <code class="docutils literal notranslate"><span class="pre">COMPOSE_FILE</span></code> and <code class="docutils literal notranslate"><span class="pre">COMPOSE_PROJECT_NAME=aitos-test</span></code>,
-replacing any values already in the environment. In a worktree the project
-name is <code class="docutils literal notranslate"><span class="pre">aitos-test-&lt;name&gt;</span></code>. <code class="docutils literal notranslate"><span class="pre">docker-compose.test.yml</span></code> clears published
-ports, so the script waits with <code class="docutils literal notranslate"><span class="pre">scripts/container.sh</span> <span class="pre">exec</span></code> inside the
-backend, the mock Ollama, and the frontend. Host ports 3000, 3001, and
-11434 stay free for a dev stack. See <a class="reference internal" href="worktrees.html"><span class="doc">Git worktrees</span></a>.</p>
+script exports <code class="docutils literal notranslate"><span class="pre">COMPOSE_FILE</span></code> and <code class="docutils literal notranslate"><span class="pre">COMPOSE_PROJECT_NAME=aitos-test</span></code>
+(unless <code class="docutils literal notranslate"><span class="pre">COMPOSE_PROJECT_NAME</span></code> is already set).
+<code class="docutils literal notranslate"><span class="pre">docker-compose.test.yml</span></code> clears published ports, so the script waits with
+<code class="docutils literal notranslate"><span class="pre">scripts/container.sh</span> <span class="pre">exec</span></code> inside the backend, the mock Ollama, and the
+frontend. Host ports 3000, 3001, and 11434 stay free for a dev stack.</p>
 <p><code class="docutils literal notranslate"><span class="pre">AITOS_SUITES</span></code> selects which suites run. It is a comma-separated list with
 no spaces. The default is
 <code class="docutils literal notranslate"><span class="pre">backend,cli,frontend,integration,e2e,system</span></code>. CI often
@@ -414,8 +412,8 @@ isolated production smoke project.</p>
 <span class="nv">AITOS_SUITES</span><span class="o">=</span>backend,frontend<span class="w"> </span>scripts/run-tests.sh
 </pre></div>
 </div>
-<p>It layers <code class="docutils literal notranslate"><span class="pre">docker-compose.test.yml</span></code> on the dev set as project <code class="docutils literal notranslate"><span class="pre">aitos-test</span></code>
-(<code class="docutils literal notranslate"><span class="pre">aitos-test-&lt;name&gt;</span></code> in a worktree). The test set publishes no host ports.
+<p>It layers <code class="docutils literal notranslate"><span class="pre">docker-compose.test.yml</span></code> on the dev set as project <code class="docutils literal notranslate"><span class="pre">aitos-test</span></code>.
+The test set publishes no host ports.
 That file replaces Ollama with the mock in <code class="docutils literal notranslate"><span class="pre">tests/mock_ollama</span></code> and adds
 <code class="docutils literal notranslate"><span class="pre">mock-openai</span></code> from <code class="docutils literal notranslate"><span class="pre">tests/mock_openai</span></code>. The backend’s
 <code class="docutils literal notranslate"><span class="pre">OPENAI_COMPAT_URL</span></code> points at <code class="docutils literal notranslate"><span class="pre">http://mock-openai:8000</span></code>. Before
@@ -435,16 +433,16 @@ commented, so a dev or production <code class="docutils literal notranslate"><sp
 <li><p><code class="docutils literal notranslate"><span class="pre">integration</span></code> — <code class="docutils literal notranslate"><span class="pre">pytest</span> <span class="pre">-m</span> <span class="pre">integration</span></code> against the mocks</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">e2e</span></code> — Playwright in the <code class="docutils literal notranslate"><span class="pre">e2e</span></code> service (profile <code class="docutils literal notranslate"><span class="pre">e2e</span></code>)</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">system</span></code> — CLI/API/DB parity against the test stack, then production
-smoke on project <code class="docutils literal notranslate"><span class="pre">aitos-smoke</span></code> (<code class="docutils literal notranslate"><span class="pre">aitos-smoke-&lt;name&gt;</span></code> in a worktree)
+smoke on project <code class="docutils literal notranslate"><span class="pre">aitos-smoke</span></code>
 with <code class="docutils literal notranslate"><span class="pre">docker-compose.yml:docker-compose.test.yml</span></code> (mocks, no host ports)</p></li>
 </ul>
 <p>Run system tests alone with <code class="docutils literal notranslate"><span class="pre">AITOS_SUITES=system</span> <span class="pre">scripts/run-tests.sh</span></code> or
 <code class="docutils literal notranslate"><span class="pre">uv</span> <span class="pre">run</span> <span class="pre">poe</span> <span class="pre">test-system</span></code> when the stack is already up.</p>
-<p>On the way out the script runs <code class="docutils literal notranslate"><span class="pre">down</span> <span class="pre">-v</span></code> for <code class="docutils literal notranslate"><span class="pre">aitos-test</span></code> only
-(<code class="docutils literal notranslate"><span class="pre">aitos-test-&lt;name&gt;</span></code> in a worktree). The dev project’s
-volumes stay. Coverage data is copied to <code class="docutils literal notranslate"><span class="pre">artifacts/coverage</span></code>. The frontend
-HTML report is copied to <code class="docutils literal notranslate"><span class="pre">artifacts/frontend</span></code>. A failed browser run leaves
-traces in <code class="docutils literal notranslate"><span class="pre">artifacts/e2e</span></code>.</p>
+<p>On the way out the script runs <code class="docutils literal notranslate"><span class="pre">down</span> <span class="pre">-v</span></code> for <code class="docutils literal notranslate"><span class="pre">aitos-test</span></code> only.
+The dev project’s volumes stay. Coverage data is copied to
+<code class="docutils literal notranslate"><span class="pre">artifacts/coverage</span></code>. The frontend HTML report is copied to
+<code class="docutils literal notranslate"><span class="pre">artifacts/frontend</span></code>. A failed browser run leaves traces in
+<code class="docutils literal notranslate"><span class="pre">artifacts/e2e</span></code>.</p>
 <div class="admonition warning">
 <p class="admonition-title">Warning</p>
 <p><code class="docutils literal notranslate"><span class="pre">down</span> <span class="pre">-v</span></code> on project <code class="docutils literal notranslate"><span class="pre">aitos</span></code> deletes the dev database and the Ollama
@@ -527,14 +525,14 @@ image is separate from <code class="docutils literal notranslate"><span class="p
               </div>
               <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
             </a>
-          <a class="prev-page" href="worktrees.html">
+          <a class="prev-page" href="docker.html">
               <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
               <div class="page-info">
                 <div class="context">
                   <span>Previous</span>
                 </div>
                 
-                <div class="title">Git worktrees</div>
+                <div class="title">Containers</div>
                 
               </div>
             </a>
@@ -589,7 +587,7 @@ image is separate from <code class="docutils literal notranslate"><span class="p
       
     </aside>
   </div>
-</div><script src="../_static/documentation_options.js?v=5a71a832"></script>
+</div><script src="../_static/documentation_options.js?v=9ca7d739"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/scripts/furo.js?v=46bd48cc"></script>

@@ -6,7 +6,7 @@
 <link rel="index" title="Index" href="../genindex.html"><link rel="search" title="Search" href="../search.html"><link rel="next" title="API contract" href="api-contract.html"><link rel="prev" title="Testing" href="testing.html">
 
     <!-- Generated with Sphinx 9.2.0 and Furo 2025.12.19 -->
-        <title>Linting - AiToS 2.0.3.dev14+g010323c64</title>
+        <title>Linting - AiToS 2.0.3.dev15+g5b73ea8e5</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=d111a655" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
@@ -163,7 +163,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="../index.html"><div class="brand">AiToS 2.0.3.dev14+g010323c64</div></a>
+      <a href="../index.html"><div class="brand">AiToS 2.0.3.dev15+g5b73ea8e5</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -184,7 +184,7 @@
       
       <div class="sidebar-sticky"><a class="sidebar-brand" href="../index.html">
   
-  <span class="sidebar-brand-text">AiToS 2.0.3.dev14+g010323c64</span>
+  <span class="sidebar-brand-text">AiToS 2.0.3.dev15+g5b73ea8e5</span>
   
 </a><form class="sidebar-search-container" method="get" action="../search.html" role="search">
   <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
@@ -212,7 +212,6 @@
 <ul class="current">
 <li class="toctree-l1"><a class="reference internal" href="uv-and-poe.html">uv and poe</a></li>
 <li class="toctree-l1"><a class="reference internal" href="docker.html">Containers</a></li>
-<li class="toctree-l1"><a class="reference internal" href="worktrees.html">Git worktrees</a></li>
 <li class="toctree-l1"><a class="reference internal" href="testing.html">Testing</a></li>
 <li class="toctree-l1 current current-page"><a class="current reference internal" href="#">Linting</a></li>
 <li class="toctree-l1"><a class="reference internal" href="api-contract.html">API contract</a></li>
@@ -283,13 +282,14 @@
         <article role="main" id="furo-main-content">
           <section id="linting">
 <h1>Linting<a class="headerlink" href="#linting" title="Link to this heading">¶</a></h1>
-<p>You run the hooks with <code class="docutils literal notranslate"><span class="pre">uv</span> <span class="pre">run</span> <span class="pre">poe</span> <span class="pre">lint</span></code> when you work from source. Agents
-run the <code class="docutils literal notranslate"><span class="pre">lint</span></code> service. That service is the same container the poe task
-starts. A second run should be clean, because the hooks may rewrite files.</p>
+<p>You run the hooks with <code class="docutils literal notranslate"><span class="pre">uv</span> <span class="pre">run</span> <span class="pre">poe</span> <span class="pre">pre-commit</span></code> (or the <code class="docutils literal notranslate"><span class="pre">lint</span></code> alias) when
+you work from source. Agents run the <code class="docutils literal notranslate"><span class="pre">lint</span></code> service. That service is the
+same container the poe task starts. A second run should be clean, because
+the hooks may rewrite files.</p>
 <section id="pre-commit">
 <h2>Pre-commit<a class="headerlink" href="#pre-commit" title="Link to this heading">¶</a></h2>
-<p><code class="docutils literal notranslate"><span class="pre">uv</span> <span class="pre">run</span> <span class="pre">poe</span> <span class="pre">lint</span></code> runs every hook.</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>uv<span class="w"> </span>run<span class="w"> </span>poe<span class="w"> </span>lint
+<p><code class="docutils literal notranslate"><span class="pre">uv</span> <span class="pre">run</span> <span class="pre">poe</span> <span class="pre">pre-commit</span></code> runs every hook.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>uv<span class="w"> </span>run<span class="w"> </span>poe<span class="w"> </span>pre-commit
 </pre></div>
 </div>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nv">COMPOSE_PROFILES</span><span class="o">=</span>tools<span class="w"> </span>scripts/container.sh<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>lint
@@ -347,7 +347,7 @@ a comment on the service. The repository is mounted read-only at <code class="do
 info and style do not fail the run. Put every ignore in that file with a
 reason. shellcheck stays on its default severity. <code class="docutils literal notranslate"><span class="pre">-P</span> <span class="pre">SCRIPTDIR</span> <span class="pre">-x</span></code> follows
 <code class="docutils literal notranslate"><span class="pre">source=</span></code> directives that sit next to the script, which is how
-<code class="docutils literal notranslate"><span class="pre">scripts/lib/worktree-env.sh</span></code> is included.</p>
+<code class="docutils literal notranslate"><span class="pre">scripts/lib/compose-file.sh</span></code> is included.</p>
 <p>hadolint checks <code class="docutils literal notranslate"><span class="pre">docker/Dockerfile.backend</span></code>, <code class="docutils literal notranslate"><span class="pre">docker/Dockerfile.docs</span></code>,
 <code class="docutils literal notranslate"><span class="pre">docker/Dockerfile.lint</span></code>, and <code class="docutils literal notranslate"><span class="pre">docker/Dockerfile.web</span></code>. shellcheck checks
 <code class="docutils literal notranslate"><span class="pre">docker/backend/docker-entrypoint.sh</span></code> and <code class="docutils literal notranslate"><span class="pre">scripts/*.sh</span></code>. A second run
@@ -355,7 +355,7 @@ should be clean.</p>
 </section>
 <section id="ruff-and-the-d-rules">
 <h2>Ruff and the <code class="docutils literal notranslate"><span class="pre">D</span></code> rules<a class="headerlink" href="#ruff-and-the-d-rules" title="Link to this heading">¶</a></h2>
-<p><code class="docutils literal notranslate"><span class="pre">uv</span> <span class="pre">run</span> <span class="pre">poe</span> <span class="pre">lint</span></code> formats Python. The ruff hooks run <code class="docutils literal notranslate"><span class="pre">ruff</span> <span class="pre">format</span></code> and
+<p><code class="docutils literal notranslate"><span class="pre">uv</span> <span class="pre">run</span> <span class="pre">poe</span> <span class="pre">pre-commit</span></code> formats Python. The ruff hooks run <code class="docutils literal notranslate"><span class="pre">ruff</span> <span class="pre">format</span></code> and
 <code class="docutils literal notranslate"><span class="pre">ruff</span> <span class="pre">check</span> <span class="pre">--fix</span></code> on <code class="docutils literal notranslate"><span class="pre">src/</span></code>, <code class="docutils literal notranslate"><span class="pre">tests/</span></code>, and <code class="docutils literal notranslate"><span class="pre">migrations/</span></code>.</p>
 <p>Agents run ruff by itself in the dev backend container. The dev file installs
 the <code class="docutils literal notranslate"><span class="pre">dev</span></code> group, which is where ruff lives, and it bind-mounts the tree the
@@ -389,7 +389,7 @@ regenerate that file. You do not hand-edit it. See <a class="reference internal"
 the same as ruff and <code class="docutils literal notranslate"><span class="pre">[tool.doc8]</span></code> in <code class="docutils literal notranslate"><span class="pre">pyproject.toml</span></code>. The pre-commit hook
 passes <code class="docutils literal notranslate"><span class="pre">--max-line-length</span> <span class="pre">180</span></code> and matches <code class="docutils literal notranslate"><span class="pre">.rst</span></code> files under
 <code class="docutils literal notranslate"><span class="pre">docs/aitos/</span></code>.</p>
-<p>A page that fails doc8 fails <code class="docutils literal notranslate"><span class="pre">uv</span> <span class="pre">run</span> <span class="pre">poe</span> <span class="pre">lint</span></code>. You wrap the line. The
+<p>A page that fails doc8 fails <code class="docutils literal notranslate"><span class="pre">uv</span> <span class="pre">run</span> <span class="pre">poe</span> <span class="pre">pre-commit</span></code>. You wrap the line. The
 sample in a <code class="docutils literal notranslate"><span class="pre">..</span> <span class="pre">code-block::</span></code> is the command itself.</p>
 </section>
 <section id="frontend-and-workflows">
@@ -541,7 +541,7 @@ one-off image. You use Docker or Apple <code class="docutils literal notranslate
       
     </aside>
   </div>
-</div><script src="../_static/documentation_options.js?v=5a71a832"></script>
+</div><script src="../_static/documentation_options.js?v=9ca7d739"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/scripts/furo.js?v=46bd48cc"></script>

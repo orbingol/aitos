@@ -6,7 +6,7 @@
 <link rel="index" title="Index" href="../genindex.html"><link rel="search" title="Search" href="../search.html"><link rel="next" title="Database" href="db.html"><link rel="prev" title="Gateways" href="gateways.html">
 
     <!-- Generated with Sphinx 9.2.0 and Furo 2025.12.19 -->
-        <title>HTTP API - AiToS 2.0.3.dev14+g010323c64</title>
+        <title>HTTP API - AiToS 2.0.3.dev15+g5b73ea8e5</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=d111a655" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
@@ -163,7 +163,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="../index.html"><div class="brand">AiToS 2.0.3.dev14+g010323c64</div></a>
+      <a href="../index.html"><div class="brand">AiToS 2.0.3.dev15+g5b73ea8e5</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -184,7 +184,7 @@
       
       <div class="sidebar-sticky"><a class="sidebar-brand" href="../index.html">
   
-  <span class="sidebar-brand-text">AiToS 2.0.3.dev14+g010323c64</span>
+  <span class="sidebar-brand-text">AiToS 2.0.3.dev15+g5b73ea8e5</span>
   
 </a><form class="sidebar-search-container" method="get" action="../search.html" role="search">
   <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
@@ -212,7 +212,6 @@
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../development/uv-and-poe.html">uv and poe</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../development/docker.html">Containers</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../development/worktrees.html">Git worktrees</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../development/testing.html">Testing</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../development/linting.html">Linting</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../development/api-contract.html">API contract</a></li>
@@ -1091,8 +1090,8 @@ maps each configured provider id to a boolean.</p>
 <section id="module-aitos.api.routers.jd">
 <span id="aitos-api-routers-jd"></span><h2><code class="docutils literal notranslate"><span class="pre">aitos.api.routers.jd</span></code><a class="headerlink" href="#module-aitos.api.routers.jd" title="Link to this heading">¶</a></h2>
 <p>Job description routes.</p>
-<p><code class="docutils literal notranslate"><span class="pre">/api/jd</span></code> stores a title and body text. The other methods list, read, replace,
-or delete that text so a resume can be scored against it.</p>
+<p><code class="docutils literal notranslate"><span class="pre">/api/jd</span></code> stores a title, optional blurb, and body text. The other methods
+list, read, replace, or delete that text so a resume can be scored against it.</p>
 <dl class="py class">
 <dt class="sig sig-object py" id="aitos.api.routers.jd.JDRouter">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">aitos.api.routers.jd.</span></span><span class="sig-name descname"><span class="pre">JDRouter</span></span><a class="headerlink" href="#aitos.api.routers.jd.JDRouter" title="Link to this definition">¶</a></dt>
@@ -1124,7 +1123,8 @@ or delete that text so a resume can be scored against it.</p>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>Recent job descriptions with title, creation time, and a short text preview.</p>
+<dd class="field-even"><p>Recent job descriptions with title, optional description, and
+creation time.</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)">list</a>[<em>JDListItem</em>]</p>
@@ -1139,7 +1139,7 @@ or delete that text so a resume can be scored against it.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>body</strong> (<em>JDWriteRequest</em>) – Title and text to store.</p></li>
+<li><p><strong>body</strong> (<em>JDWriteRequest</em>) – Title, optional blurb, and text to store.</p></li>
 <li><p><strong>session</strong> (<a class="reference external" href="https://docs.sqlalchemy.org/en/20/orm/extensions/asyncio.html#sqlalchemy.ext.asyncio.AsyncSession" title="(in SQLAlchemy v2.0)"><em>AsyncSession</em></a>) – Database session for the new job row.</p></li>
 <li><p><strong>container</strong> (<a class="reference internal" href="core.html#aitos.container.ServiceContainer" title="aitos.container.ServiceContainer"><em>ServiceContainer</em></a>) – Services that open the repository.</p></li>
 </ul>
@@ -1169,7 +1169,7 @@ or delete that text so a resume can be scored against it.</p>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>The title, text, and creation time.</p>
+<dd class="field-even"><p>The title, optional blurb, text, and creation time.</p>
 </dd>
 <dt class="field-odd">Raises<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference internal" href="#aitos.api.errors.NotFoundError" title="aitos.api.errors.NotFoundError"><strong>NotFoundError</strong></a> – No job description exists for <code class="docutils literal notranslate"><span class="pre">id</span></code>.</p>
@@ -1183,12 +1183,12 @@ or delete that text so a resume can be scored against it.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="aitos.api.routers.jd.JDRouter.update_jd">
 <span class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">update_jd</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">id</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">body</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">session</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">Depends(dependency=&lt;function</span> <span class="pre">get_session&gt;</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">use_cache</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">scope</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_concurrency</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None)</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">container</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">Depends(dependency=&lt;function</span> <span class="pre">get_container&gt;</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">use_cache</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">scope</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_concurrency</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None)</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#aitos.api.routers.jd.JDRouter.update_jd" title="Link to this definition">¶</a></dt>
-<dd><p>Replace the title and text of one job description.</p>
+<dd><p>Replace the title, blurb, and text of one job description.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>id</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – Job description to update.</p></li>
-<li><p><strong>body</strong> (<em>JDWriteRequest</em>) – Replacement title and text.</p></li>
+<li><p><strong>body</strong> (<em>JDWriteRequest</em>) – Replacement title, optional blurb, and text.</p></li>
 <li><p><strong>session</strong> (<a class="reference external" href="https://docs.sqlalchemy.org/en/20/orm/extensions/asyncio.html#sqlalchemy.ext.asyncio.AsyncSession" title="(in SQLAlchemy v2.0)"><em>AsyncSession</em></a>) – Database session for the job repository.</p></li>
 <li><p><strong>container</strong> (<a class="reference internal" href="core.html#aitos.container.ServiceContainer" title="aitos.container.ServiceContainer"><em>ServiceContainer</em></a>) – Services that open the repository.</p></li>
 </ul>
@@ -1368,13 +1368,14 @@ pull or delete is status 409.</p>
 <code class="docutils literal notranslate"><span class="pre">GET</span> <span class="pre">/api/providers/{id}/models</span></code> lists the models one provider exposes.
 <code class="docutils literal notranslate"><span class="pre">POST</span> <span class="pre">/api/providers/{id}/pull</span></code> and <code class="docutils literal notranslate"><span class="pre">DELETE</span> <span class="pre">/api/providers/{id}/delete</span></code>
 install or remove a model when that provider allows it. Responses name the
-provider and its models. They never include a key or a URL.</p>
+provider, an optional server origin, and its models. They never include a
+key.</p>
 <dl class="py class">
 <dt class="sig sig-object py" id="aitos.api.routers.providers.ProvidersRouter">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">aitos.api.routers.providers.</span></span><span class="sig-name descname"><span class="pre">ProvidersRouter</span></span><a class="headerlink" href="#aitos.api.routers.providers.ProvidersRouter" title="Link to this definition">¶</a></dt>
 <dd><p>Bases: <a class="reference internal" href="#aitos.api.routers.base.BaseRouter" title="aitos.api.routers.base.BaseRouter"><code class="xref py py-class docutils literal notranslate"><span class="pre">BaseRouter</span></code></a></p>
 <p>List configured providers and the models each one exposes.</p>
-<p>The list is safe to show in the browser. It has no endpoint URL and no
+<p>The list may include each provider’s server origin. It never includes an
 API key. An unknown provider id is status 404. Pull or delete on a
 provider that cannot do that operation is status 409.</p>
 <dl class="field-list simple">
@@ -1506,13 +1507,13 @@ reported on each model.</p>
 <section id="module-aitos.api.routers.report">
 <span id="aitos-api-routers-report"></span><h2><code class="docutils literal notranslate"><span class="pre">aitos.api.routers.report</span></code><a class="headerlink" href="#module-aitos.api.routers.report" title="Link to this heading">¶</a></h2>
 <p>Report routes.</p>
-<p><code class="docutils literal notranslate"><span class="pre">/api/report</span></code> lists and reads stored analyses, deletes one, or runs the same
-resume and job again with another model or provider.</p>
+<p><code class="docutils literal notranslate"><span class="pre">/api/report</span></code> lists and reads stored analyses, renames one, deletes one, or
+runs the same resume and job again with another model or provider.</p>
 <dl class="py class">
 <dt class="sig sig-object py" id="aitos.api.routers.report.ReportRouter">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">aitos.api.routers.report.</span></span><span class="sig-name descname"><span class="pre">ReportRouter</span></span><a class="headerlink" href="#aitos.api.routers.report.ReportRouter" title="Link to this definition">¶</a></dt>
 <dd><p>Bases: <a class="reference internal" href="#aitos.api.routers.base.BaseRouter" title="aitos.api.routers.base.BaseRouter"><code class="xref py py-class docutils literal notranslate"><span class="pre">BaseRouter</span></code></a></p>
-<p>List, read, reanalyze, and delete reports.</p>
+<p>List, read, rename, reanalyze, and delete reports.</p>
 <p>A report ties one resume to one job description. Reading it returns the
 stored score, the narrative, and the resume and job used to produce them.</p>
 <dl class="field-list simple">
@@ -1540,7 +1541,8 @@ stored score, the narrative, and the resume and job used to produce them.</p>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>Recent reports with the resume filename, job title, and overall score.</p>
+<dd class="field-even"><p>Recent reports with the name, resume filename, job title, and overall
+score.</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)">list</a>[<em>ReportListItem</em>]</p>
@@ -1561,13 +1563,42 @@ stored score, the narrative, and the resume and job used to produce them.</p>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>The score, narrative, model, and the related resume and job description.</p>
+<dd class="field-even"><p>The name, score, narrative, model, and the related resume and job
+description.</p>
 </dd>
 <dt class="field-odd">Raises<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference internal" href="#aitos.api.errors.NotFoundError" title="aitos.api.errors.NotFoundError"><strong>NotFoundError</strong></a> – No report exists for <code class="docutils literal notranslate"><span class="pre">id</span></code>.</p>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
 <dd class="field-even"><p><em>Report</em></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="aitos.api.routers.report.ReportRouter.update_report">
+<span class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">update_report</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">id</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">body</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">session</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">Depends(dependency=&lt;function</span> <span class="pre">get_session&gt;</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">use_cache</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">scope</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_concurrency</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None)</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">container</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">Depends(dependency=&lt;function</span> <span class="pre">get_container&gt;</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">use_cache</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">scope</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_concurrency</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None)</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#aitos.api.routers.report.ReportRouter.update_report" title="Link to this definition">¶</a></dt>
+<dd><p>Replace the name of one report.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>id</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – Report to update.</p></li>
+<li><p><strong>body</strong> (<em>ReportUpdateRequest</em>) – Replacement name.</p></li>
+<li><p><strong>session</strong> (<a class="reference external" href="https://docs.sqlalchemy.org/en/20/orm/extensions/asyncio.html#sqlalchemy.ext.asyncio.AsyncSession" title="(in SQLAlchemy v2.0)"><em>AsyncSession</em></a>) – Database session for the report repository.</p></li>
+<li><p><strong>container</strong> (<a class="reference internal" href="core.html#aitos.container.ServiceContainer" title="aitos.container.ServiceContainer"><em>ServiceContainer</em></a>) – Services that open the repository.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Confirmation that the report was updated.</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><a class="reference internal" href="#aitos.api.errors.BadRequestError" title="aitos.api.errors.BadRequestError"><strong>BadRequestError</strong></a> – The name is missing or blank.</p></li>
+<li><p><a class="reference internal" href="#aitos.api.errors.NotFoundError" title="aitos.api.errors.NotFoundError"><strong>NotFoundError</strong></a> – No report exists for <code class="docutils literal notranslate"><span class="pre">id</span></code>.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>OkResponse</em></p>
 </dd>
 </dl>
 </dd></dl>
@@ -1842,6 +1873,7 @@ while request and response JSON keeps the camelCase names from the spec.</p>
 <li><a class="reference internal" href="#aitos.api.routers.report.ReportRouter.configure"><code class="docutils literal notranslate"><span class="pre">ReportRouter.configure()</span></code></a></li>
 <li><a class="reference internal" href="#aitos.api.routers.report.ReportRouter.list_reports"><code class="docutils literal notranslate"><span class="pre">ReportRouter.list_reports()</span></code></a></li>
 <li><a class="reference internal" href="#aitos.api.routers.report.ReportRouter.get_report"><code class="docutils literal notranslate"><span class="pre">ReportRouter.get_report()</span></code></a></li>
+<li><a class="reference internal" href="#aitos.api.routers.report.ReportRouter.update_report"><code class="docutils literal notranslate"><span class="pre">ReportRouter.update_report()</span></code></a></li>
 <li><a class="reference internal" href="#aitos.api.routers.report.ReportRouter.delete_report"><code class="docutils literal notranslate"><span class="pre">ReportRouter.delete_report()</span></code></a></li>
 <li><a class="reference internal" href="#aitos.api.routers.report.ReportRouter.reanalyze"><code class="docutils literal notranslate"><span class="pre">ReportRouter.reanalyze()</span></code></a></li>
 </ul>
@@ -1867,7 +1899,7 @@ while request and response JSON keeps the camelCase names from the spec.</p>
       
     </aside>
   </div>
-</div><script src="../_static/documentation_options.js?v=5a71a832"></script>
+</div><script src="../_static/documentation_options.js?v=9ca7d739"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/scripts/furo.js?v=46bd48cc"></script>

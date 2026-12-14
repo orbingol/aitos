@@ -6,7 +6,7 @@
 <link rel="index" title="Index" href="../genindex.html"><link rel="search" title="Search" href="../search.html"><link rel="next" title="CLI quickstart" href="cli-quickstart.html"><link rel="prev" title="Getting started" href="getting-started.html">
 
     <!-- Generated with Sphinx 9.2.0 and Furo 2025.12.19 -->
-        <title>Your first run - AiToS 2.0.3.dev14+g010323c64</title>
+        <title>Your first run - AiToS 2.0.3.dev15+g5b73ea8e5</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=d111a655" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
@@ -163,7 +163,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="../index.html"><div class="brand">AiToS 2.0.3.dev14+g010323c64</div></a>
+      <a href="../index.html"><div class="brand">AiToS 2.0.3.dev15+g5b73ea8e5</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -184,7 +184,7 @@
       
       <div class="sidebar-sticky"><a class="sidebar-brand" href="../index.html">
   
-  <span class="sidebar-brand-text">AiToS 2.0.3.dev14+g010323c64</span>
+  <span class="sidebar-brand-text">AiToS 2.0.3.dev15+g5b73ea8e5</span>
   
 </a><form class="sidebar-search-container" method="get" action="../search.html" role="search">
   <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
@@ -212,7 +212,6 @@
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../development/uv-and-poe.html">uv and poe</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../development/docker.html">Containers</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../development/worktrees.html">Git worktrees</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../development/testing.html">Testing</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../development/linting.html">Linting</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../development/api-contract.html">API contract</a></li>
@@ -300,7 +299,7 @@ and a model is pulled. The screens are the same whether you started with
 </ol>
 <section id="upload-a-cv">
 <h2>Upload a CV<a class="headerlink" href="#upload-a-cv" title="Link to this heading">¶</a></h2>
-<p>Open <strong>Manage CV / Resume</strong> (&lt;<a class="reference external" href="http://localhost:8080/cvs">http://localhost:8080/cvs</a>&gt;). Under <strong>Upload CV</strong>,
+<p>Open <strong>Manage CV / Resume</strong> (&lt;<a class="reference external" href="http://localhost:8080/manage/cv">http://localhost:8080/manage/cv</a>&gt;). Under <strong>Upload CV</strong>,
 choose a PDF or Word file. The file picker accepts <code class="docutils literal notranslate"><span class="pre">.pdf</span></code>, <code class="docutils literal notranslate"><span class="pre">.docx</span></code>, and
 <code class="docutils literal notranslate"><span class="pre">.doc</span></code>.</p>
 <p>AiToS stores the file, extracts the text, and adds a row that keeps the
@@ -313,7 +312,7 @@ do that. <a class="reference internal" href="../guide/extraction.html"><span cla
 </section>
 <section id="add-a-job-description">
 <h2>Add a job description<a class="headerlink" href="#add-a-job-description" title="Link to this heading">¶</a></h2>
-<p>Open <strong>Manage JD</strong> (&lt;<a class="reference external" href="http://localhost:8080/jds">http://localhost:8080/jds</a>&gt;) and choose <strong>Create New JD</strong>.
+<p>Open <strong>Manage JD</strong> (&lt;<a class="reference external" href="http://localhost:8080/manage/job-description">http://localhost:8080/manage/job-description</a>&gt;) and choose <strong>Create New JD</strong>.
 The dialog asks for <strong>Job title</strong> and <strong>Job description</strong>. Paste the full
 role, then choose <strong>Create JD</strong>.</p>
 <p>Both fields are required. The title is what you pick later in the analysis
@@ -325,13 +324,13 @@ want to correct the title or the text. <strong>Save</strong> keeps the edit.</p>
 <p>Open <strong>New Analysis</strong> (&lt;<a class="reference external" href="http://localhost:8080/analyze">http://localhost:8080/analyze</a>&gt;).</p>
 <p>Select one resume, one job description, and one installed model. The model
 list is whatever Ollama has pulled. After the default setup that is
-<code class="docutils literal notranslate"><span class="pre">gemma4:31b</span></code>. <strong>Start Analysis</strong> stays disabled until all three are chosen.</p>
+<code class="docutils literal notranslate"><span class="pre">gemma4:e2b</span></code>. <strong>Start Analysis</strong> stays disabled until all three are chosen.</p>
 <div class="admonition important">
 <p class="admonition-title">Important</p>
 <p>The page says <strong>No models are available</strong> when Ollama has nothing
 installed. Pull one with the <code class="docutils literal notranslate"><span class="pre">ollama-init</span></code> step in
 <a class="reference internal" href="getting-started.html"><span class="doc">Getting started</span></a>, or install a tag under <strong>Manage AI Models</strong>
-(&lt;<a class="reference external" href="http://localhost:8080/models">http://localhost:8080/models</a>&gt;). See <a class="reference internal" href="../guide/prompts-and-models.html"><span class="doc">Prompts and models</span></a>.</p>
+(&lt;<a class="reference external" href="http://localhost:8080/manage/ai-model">http://localhost:8080/manage/ai-model</a>&gt;). See <a class="reference internal" href="../guide/prompts-and-models.html"><span class="doc">Prompts and models</span></a>.</p>
 </div>
 <p>Choose <strong>Start Analysis</strong>. The button reads <strong>Analyzing</strong> while the model
 runs. A large model can take several minutes. Stay on the page. When the run
@@ -474,7 +473,7 @@ Where the report is stored: <a class="reference internal" href="../guide/data-an
       
     </aside>
   </div>
-</div><script src="../_static/documentation_options.js?v=5a71a832"></script>
+</div><script src="../_static/documentation_options.js?v=9ca7d739"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/scripts/furo.js?v=46bd48cc"></script>

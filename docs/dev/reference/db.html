@@ -6,7 +6,7 @@
 <link rel="index" title="Index" href="../genindex.html"><link rel="search" title="Search" href="../search.html"><link rel="next" title="CLI package" href="cli.html"><link rel="prev" title="HTTP API" href="api.html">
 
     <!-- Generated with Sphinx 9.2.0 and Furo 2025.12.19 -->
-        <title>Database - AiToS 2.0.3.dev14+g010323c64</title>
+        <title>Database - AiToS 2.0.3.dev15+g5b73ea8e5</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=d111a655" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
@@ -163,7 +163,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="../index.html"><div class="brand">AiToS 2.0.3.dev14+g010323c64</div></a>
+      <a href="../index.html"><div class="brand">AiToS 2.0.3.dev15+g5b73ea8e5</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -184,7 +184,7 @@
       
       <div class="sidebar-sticky"><a class="sidebar-brand" href="../index.html">
   
-  <span class="sidebar-brand-text">AiToS 2.0.3.dev14+g010323c64</span>
+  <span class="sidebar-brand-text">AiToS 2.0.3.dev15+g5b73ea8e5</span>
   
 </a><form class="sidebar-search-container" method="get" action="../search.html" role="search">
   <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
@@ -212,7 +212,6 @@
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../development/uv-and-poe.html">uv and poe</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../development/docker.html">Containers</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../development/worktrees.html">Git worktrees</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../development/testing.html">Testing</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../development/linting.html">Linting</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../development/api-contract.html">API contract</a></li>
@@ -489,6 +488,17 @@ its reports.</p>
 </dd></dl>
 
 <dl class="py attribute">
+<dt class="sig sig-object py" id="aitos.db.models.JobDescription.description">
+<span class="sig-name descname"><span class="pre">description</span></span><a class="headerlink" href="#aitos.db.models.JobDescription.description" title="Link to this definition">¶</a></dt>
+<dd><p>Optional blurb shown in the list. Empty when unset.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.sqlalchemy.org/en/20/orm/internals.html#sqlalchemy.orm.Mapped" title="(in SQLAlchemy v2.0)">sqlalchemy.orm.base.Mapped</a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a>]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
 <dt class="sig sig-object py" id="aitos.db.models.JobDescription.content">
 <span class="sig-name descname"><span class="pre">content</span></span><a class="headerlink" href="#aitos.db.models.JobDescription.content" title="Link to this definition">¶</a></dt>
 <dd><p>Plain text of the job description.</p>
@@ -532,6 +542,17 @@ its reports.</p>
 <dt class="sig sig-object py" id="aitos.db.models.Report.id">
 <span class="sig-name descname"><span class="pre">id</span></span><a class="headerlink" href="#aitos.db.models.Report.id" title="Link to this definition">¶</a></dt>
 <dd><p>Primary key assigned when the row is inserted.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.sqlalchemy.org/en/20/orm/internals.html#sqlalchemy.orm.Mapped" title="(in SQLAlchemy v2.0)">sqlalchemy.orm.base.Mapped</a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a>]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="aitos.db.models.Report.name">
+<span class="sig-name descname"><span class="pre">name</span></span><a class="headerlink" href="#aitos.db.models.Report.name" title="Link to this definition">¶</a></dt>
+<dd><p>Editable label shown in the UI. New rows get <code class="docutils literal notranslate"><span class="pre">Report</span> <span class="pre">N</span></code>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.sqlalchemy.org/en/20/orm/internals.html#sqlalchemy.orm.Mapped" title="(in SQLAlchemy v2.0)">sqlalchemy.orm.base.Mapped</a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a>]</p>
@@ -828,8 +849,8 @@ report is created.</p>
 <span id="aitos-db-repositories-job-descriptions"></span><h2><code class="docutils literal notranslate"><span class="pre">aitos.db.repositories.job_descriptions</span></code><a class="headerlink" href="#module-aitos.db.repositories.job_descriptions" title="Link to this heading">¶</a></h2>
 <p>Job description persistence.</p>
 <p>The job description routes and the analysis service use
-<code class="docutils literal notranslate"><span class="pre">JobDescriptionRepository</span></code> to store a title and the description text, then
-to load that text when a report is created.</p>
+<code class="docutils literal notranslate"><span class="pre">JobDescriptionRepository</span></code> to store a title, optional blurb, and the
+description text, then to load that text when a report is created.</p>
 <dl class="py class">
 <dt class="sig sig-object py" id="aitos.db.repositories.job_descriptions.JobDescriptionRepository">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">aitos.db.repositories.job_descriptions.</span></span><span class="sig-name descname"><span class="pre">JobDescriptionRepository</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">session</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#aitos.db.repositories.job_descriptions.JobDescriptionRepository" title="Link to this definition">¶</a></dt>
@@ -879,13 +900,14 @@ to load that text when a report is created.</p>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="aitos.db.repositories.job_descriptions.JobDescriptionRepository.create">
-<span class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">create</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">title</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">content</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#aitos.db.repositories.job_descriptions.JobDescriptionRepository.create" title="Link to this definition">¶</a></dt>
+<span class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">create</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">title</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">content</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">description</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">''</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#aitos.db.repositories.job_descriptions.JobDescriptionRepository.create" title="Link to this definition">¶</a></dt>
 <dd><p>Store a job description and return it.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>title</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – Short label. May be empty.</p></li>
 <li><p><strong>content</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – Plain text of the description.</p></li>
+<li><p><strong>description</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – Optional blurb shown in the list. Defaults to empty.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -899,14 +921,15 @@ to load that text when a report is created.</p>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="aitos.db.repositories.job_descriptions.JobDescriptionRepository.update">
-<span class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">update</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">job_id</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">title</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">content</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#aitos.db.repositories.job_descriptions.JobDescriptionRepository.update" title="Link to this definition">¶</a></dt>
-<dd><p>Replace the title and text of one job description.</p>
+<span class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">update</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">job_id</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">title</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">content</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">description</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">''</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#aitos.db.repositories.job_descriptions.JobDescriptionRepository.update" title="Link to this definition">¶</a></dt>
+<dd><p>Replace the title, blurb, and text of one job description.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>job_id</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – Primary key of the job description.</p></li>
 <li><p><strong>title</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – New short label.</p></li>
 <li><p><strong>content</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – New plain text.</p></li>
+<li><p><strong>description</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – New optional blurb. Defaults to empty.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -925,8 +948,8 @@ to load that text when a report is created.</p>
 <span id="aitos-db-repositories-reports"></span><h2><code class="docutils literal notranslate"><span class="pre">aitos.db.repositories.reports</span></code><a class="headerlink" href="#module-aitos.db.repositories.reports" title="Link to this heading">¶</a></h2>
 <p>Report persistence.</p>
 <p>Analysis inserts a <code class="docutils literal notranslate"><span class="pre">Report</span></code> after the model returns. List, read, reanalyze,
-and delete routes load those rows with the resume and job description each
-report points at.</p>
+update, and delete routes load those rows with the resume and job description
+each report points at.</p>
 <dl class="py class">
 <dt class="sig sig-object py" id="aitos.db.repositories.reports.ReportRepository">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">aitos.db.repositories.reports.</span></span><span class="sig-name descname"><span class="pre">ReportRepository</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">session</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#aitos.db.repositories.reports.ReportRepository" title="Link to this definition">¶</a></dt>
@@ -975,8 +998,24 @@ report points at.</p>
 </dd></dl>
 
 <dl class="py method">
+<dt class="sig sig-object py" id="aitos.db.repositories.reports.ReportRepository.next_default_name">
+<span class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">next_default_name</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#aitos.db.repositories.reports.ReportRepository.next_default_name" title="Link to this definition">¶</a></dt>
+<dd><p>Return the next unused <code class="docutils literal notranslate"><span class="pre">Report</span> <span class="pre">N</span></code> label.</p>
+<p>Scans existing names that match <code class="docutils literal notranslate"><span class="pre">Report</span> <span class="pre">&lt;digits&gt;</span></code> and returns one
+past the highest number. Custom names are ignored.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>A label such as <code class="docutils literal notranslate"><span class="pre">Report</span> <span class="pre">1</span></code> or <code class="docutils literal notranslate"><span class="pre">Report</span> <span class="pre">4</span></code>.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
 <dt class="sig sig-object py" id="aitos.db.repositories.reports.ReportRepository.create">
-<span class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">create</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">model</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">json_report</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">human_report</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">resume_id</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">job_description_id</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">provider</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'ollama'</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#aitos.db.repositories.reports.ReportRepository.create" title="Link to this definition">¶</a></dt>
+<span class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">create</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">model</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">json_report</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">human_report</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">resume_id</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">job_description_id</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">provider</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'ollama'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#aitos.db.repositories.reports.ReportRepository.create" title="Link to this definition">¶</a></dt>
 <dd><p>Store one analysis and return it.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -985,12 +1024,35 @@ report points at.</p>
 <li><p><strong>json_report</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – JSON object from the model, encoded as text.</p></li>
 <li><p><strong>human_report</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – Narrative that followed the JSON object.</p></li>
 <li><p><strong>resume_id</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – Resume this report scores. The row must already exist.</p></li>
-<li><p><strong>job_description_id</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – Job description this report scores against. The row must already exist.</p></li>
+<li><p><strong>job_description_id</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – Job description this report scores against. The
+row must already exist.</p></li>
 <li><p><strong>provider</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – Provider id that ran the model. Defaults to <code class="docutils literal notranslate"><span class="pre">ollama</span></code>.</p></li>
+<li><p><strong>name</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em> | </em><em>None</em>) – Label to store. <code class="docutils literal notranslate"><span class="pre">None</span></code> or blank selects the next
+<code class="docutils literal notranslate"><span class="pre">Report</span> <span class="pre">N</span></code> value.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><p>The inserted row, with its id assigned.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="#aitos.db.models.Report" title="aitos.db.models.Report"><em>Report</em></a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="aitos.db.repositories.reports.ReportRepository.update_name">
+<span class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">update_name</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">report</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">name</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#aitos.db.repositories.reports.ReportRepository.update_name" title="Link to this definition">¶</a></dt>
+<dd><p>Replace the label of an existing report.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>report</strong> (<a class="reference internal" href="#aitos.db.models.Report" title="aitos.db.models.Report"><em>Report</em></a>) – Row to rewrite. It must already belong to this session.</p></li>
+<li><p><strong>name</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – New label. Callers should reject blank values first.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The same row after the flush.</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference internal" href="#aitos.db.models.Report" title="aitos.db.models.Report"><em>Report</em></a></p>
@@ -1114,6 +1176,7 @@ report points at.</p>
 <li><a class="reference internal" href="#aitos.db.models.JobDescription"><code class="docutils literal notranslate"><span class="pre">JobDescription</span></code></a><ul>
 <li><a class="reference internal" href="#aitos.db.models.JobDescription.id"><code class="docutils literal notranslate"><span class="pre">JobDescription.id</span></code></a></li>
 <li><a class="reference internal" href="#aitos.db.models.JobDescription.title"><code class="docutils literal notranslate"><span class="pre">JobDescription.title</span></code></a></li>
+<li><a class="reference internal" href="#aitos.db.models.JobDescription.description"><code class="docutils literal notranslate"><span class="pre">JobDescription.description</span></code></a></li>
 <li><a class="reference internal" href="#aitos.db.models.JobDescription.content"><code class="docutils literal notranslate"><span class="pre">JobDescription.content</span></code></a></li>
 <li><a class="reference internal" href="#aitos.db.models.JobDescription.created_at"><code class="docutils literal notranslate"><span class="pre">JobDescription.created_at</span></code></a></li>
 <li><a class="reference internal" href="#aitos.db.models.JobDescription.reports"><code class="docutils literal notranslate"><span class="pre">JobDescription.reports</span></code></a></li>
@@ -1121,6 +1184,7 @@ report points at.</p>
 </li>
 <li><a class="reference internal" href="#aitos.db.models.Report"><code class="docutils literal notranslate"><span class="pre">Report</span></code></a><ul>
 <li><a class="reference internal" href="#aitos.db.models.Report.id"><code class="docutils literal notranslate"><span class="pre">Report.id</span></code></a></li>
+<li><a class="reference internal" href="#aitos.db.models.Report.name"><code class="docutils literal notranslate"><span class="pre">Report.name</span></code></a></li>
 <li><a class="reference internal" href="#aitos.db.models.Report.model"><code class="docutils literal notranslate"><span class="pre">Report.model</span></code></a></li>
 <li><a class="reference internal" href="#aitos.db.models.Report.provider"><code class="docutils literal notranslate"><span class="pre">Report.provider</span></code></a></li>
 <li><a class="reference internal" href="#aitos.db.models.Report.json_report"><code class="docutils literal notranslate"><span class="pre">Report.json_report</span></code></a></li>
@@ -1173,7 +1237,9 @@ report points at.</p>
 <li><a class="reference internal" href="#aitos.db.repositories.reports.ReportRepository.model"><code class="docutils literal notranslate"><span class="pre">ReportRepository.model</span></code></a></li>
 <li><a class="reference internal" href="#aitos.db.repositories.reports.ReportRepository.get"><code class="docutils literal notranslate"><span class="pre">ReportRepository.get()</span></code></a></li>
 <li><a class="reference internal" href="#aitos.db.repositories.reports.ReportRepository.list_recent"><code class="docutils literal notranslate"><span class="pre">ReportRepository.list_recent()</span></code></a></li>
+<li><a class="reference internal" href="#aitos.db.repositories.reports.ReportRepository.next_default_name"><code class="docutils literal notranslate"><span class="pre">ReportRepository.next_default_name()</span></code></a></li>
 <li><a class="reference internal" href="#aitos.db.repositories.reports.ReportRepository.create"><code class="docutils literal notranslate"><span class="pre">ReportRepository.create()</span></code></a></li>
+<li><a class="reference internal" href="#aitos.db.repositories.reports.ReportRepository.update_name"><code class="docutils literal notranslate"><span class="pre">ReportRepository.update_name()</span></code></a></li>
 <li><a class="reference internal" href="#aitos.db.repositories.reports.ReportRepository.update_analysis"><code class="docutils literal notranslate"><span class="pre">ReportRepository.update_analysis()</span></code></a></li>
 </ul>
 </li>
@@ -1190,7 +1256,7 @@ report points at.</p>
       
     </aside>
   </div>
-</div><script src="../_static/documentation_options.js?v=5a71a832"></script>
+</div><script src="../_static/documentation_options.js?v=9ca7d739"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/scripts/furo.js?v=46bd48cc"></script>

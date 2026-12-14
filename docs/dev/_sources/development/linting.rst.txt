@@ -1,18 +1,19 @@
 Linting
 =======
 
-You run the hooks with ``uv run poe lint`` when you work from source. Agents
-run the ``lint`` service. That service is the same container the poe task
-starts. A second run should be clean, because the hooks may rewrite files.
+You run the hooks with ``uv run poe pre-commit`` (or the ``lint`` alias) when
+you work from source. Agents run the ``lint`` service. That service is the
+same container the poe task starts. A second run should be clean, because
+the hooks may rewrite files.
 
 Pre-commit
 ----------
 
-``uv run poe lint`` runs every hook.
+``uv run poe pre-commit`` runs every hook.
 
 .. code-block:: bash
 
-   uv run poe lint
+   uv run poe pre-commit
 
 .. code-block:: bash
 
@@ -76,7 +77,7 @@ hadolint reads :repo:`.hadolint.yaml`. Its failure threshold is warning, so
 info and style do not fail the run. Put every ignore in that file with a
 reason. shellcheck stays on its default severity. ``-P SCRIPTDIR -x`` follows
 ``source=`` directives that sit next to the script, which is how
-``scripts/lib/worktree-env.sh`` is included.
+``scripts/lib/compose-file.sh`` is included.
 
 hadolint checks ``docker/Dockerfile.backend``, ``docker/Dockerfile.docs``,
 ``docker/Dockerfile.lint``, and ``docker/Dockerfile.web``. shellcheck checks
@@ -86,7 +87,7 @@ should be clean.
 Ruff and the ``D`` rules
 ------------------------
 
-``uv run poe lint`` formats Python. The ruff hooks run ``ruff format`` and
+``uv run poe pre-commit`` formats Python. The ruff hooks run ``ruff format`` and
 ``ruff check --fix`` on ``src/``, ``tests/``, and ``migrations/``.
 
 Agents run ruff by itself in the dev backend container. The dev file installs
@@ -127,7 +128,7 @@ the same as ruff and ``[tool.doc8]`` in ``pyproject.toml``. The pre-commit hook
 passes ``--max-line-length 180`` and matches ``.rst`` files under
 ``docs/aitos/``.
 
-A page that fails doc8 fails ``uv run poe lint``. You wrap the line. The
+A page that fails doc8 fails ``uv run poe pre-commit``. You wrap the line. The
 sample in a ``.. code-block::`` is the command itself.
 
 Frontend and workflows

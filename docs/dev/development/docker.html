@@ -3,10 +3,10 @@
   <head><meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
-<link rel="index" title="Index" href="../genindex.html"><link rel="search" title="Search" href="../search.html"><link rel="next" title="Git worktrees" href="worktrees.html"><link rel="prev" title="uv and poe" href="uv-and-poe.html">
+<link rel="index" title="Index" href="../genindex.html"><link rel="search" title="Search" href="../search.html"><link rel="next" title="Testing" href="testing.html"><link rel="prev" title="uv and poe" href="uv-and-poe.html">
 
     <!-- Generated with Sphinx 9.2.0 and Furo 2025.12.19 -->
-        <title>Containers - AiToS 2.0.3.dev14+g010323c64</title>
+        <title>Containers - AiToS 2.0.3.dev15+g5b73ea8e5</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=d111a655" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
@@ -163,7 +163,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="../index.html"><div class="brand">AiToS 2.0.3.dev14+g010323c64</div></a>
+      <a href="../index.html"><div class="brand">AiToS 2.0.3.dev15+g5b73ea8e5</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -184,7 +184,7 @@
       
       <div class="sidebar-sticky"><a class="sidebar-brand" href="../index.html">
   
-  <span class="sidebar-brand-text">AiToS 2.0.3.dev14+g010323c64</span>
+  <span class="sidebar-brand-text">AiToS 2.0.3.dev15+g5b73ea8e5</span>
   
 </a><form class="sidebar-search-container" method="get" action="../search.html" role="search">
   <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
@@ -212,7 +212,6 @@
 <ul class="current">
 <li class="toctree-l1"><a class="reference internal" href="uv-and-poe.html">uv and poe</a></li>
 <li class="toctree-l1 current current-page"><a class="current reference internal" href="#">Containers</a></li>
-<li class="toctree-l1"><a class="reference internal" href="worktrees.html">Git worktrees</a></li>
 <li class="toctree-l1"><a class="reference internal" href="testing.html">Testing</a></li>
 <li class="toctree-l1"><a class="reference internal" href="linting.html">Linting</a></li>
 <li class="toctree-l1"><a class="reference internal" href="api-contract.html">API contract</a></li>
@@ -288,8 +287,7 @@ the same stacks through <code class="docutils literal notranslate"><span class="
 port 8080. The dev stack publishes 3000, 3001, 3002, 9998, and 11434.
 Those host ports are <code class="docutils literal notranslate"><span class="pre">AITOS_HTTP_PORT</span></code>, <code class="docutils literal notranslate"><span class="pre">AITOS_BACKEND_PORT</span></code>,
 <code class="docutils literal notranslate"><span class="pre">AITOS_FRONTEND_PORT</span></code>, <code class="docutils literal notranslate"><span class="pre">AITOS_DOCS_PORT</span></code>, <code class="docutils literal notranslate"><span class="pre">AITOS_TIKA_PORT</span></code>, and
-<code class="docutils literal notranslate"><span class="pre">AITOS_OLLAMA_PORT</span></code>. Unset, they stay at the numbers above. A worktree
-sets them in <code class="docutils literal notranslate"><span class="pre">.env.worktree</span></code>. See <a class="reference internal" href="worktrees.html"><span class="doc">Git worktrees</span></a>.</p>
+<code class="docutils literal notranslate"><span class="pre">AITOS_OLLAMA_PORT</span></code>. Unset, they stay at the numbers above.</p>
 <section id="from-source">
 <h2>From source<a class="headerlink" href="#from-source" title="Link to this heading">¶</a></h2>
 <p>Dev is the default. Production is <code class="docutils literal notranslate"><span class="pre">--prod</span></code>.</p>
@@ -302,10 +300,13 @@ uv<span class="w"> </span>run<span class="w"> </span>poe<span class="w"> </span>
 uv<span class="w"> </span>run<span class="w"> </span>poe<span class="w"> </span>down<span class="w"> </span>--prod
 </pre></div>
 </div>
-<p><code class="docutils literal notranslate"><span class="pre">up</span></code> is detached. <code class="docutils literal notranslate"><span class="pre">--build</span></code> rebuilds images before they start. <code class="docutils literal notranslate"><span class="pre">logs</span></code>
-takes a service name, and <code class="docutils literal notranslate"><span class="pre">--follow</span></code> streams. <code class="docutils literal notranslate"><span class="pre">down</span> <span class="pre">--volumes</span></code> removes
-named volumes.</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>uv<span class="w"> </span>run<span class="w"> </span>poe<span class="w"> </span>setup-ollama
+<p><code class="docutils literal notranslate"><span class="pre">up</span></code> is detached. <code class="docutils literal notranslate"><span class="pre">--build</span></code> rebuilds images before they start.
+<code class="docutils literal notranslate"><span class="pre">--setup</span></code> pulls models through <code class="docutils literal notranslate"><span class="pre">ollama-init</span></code> after start (optional
+<code class="docutils literal notranslate"><span class="pre">--models</span></code>). Without <code class="docutils literal notranslate"><span class="pre">--setup</span></code>, <code class="docutils literal notranslate"><span class="pre">up</span></code> prints the <code class="docutils literal notranslate"><span class="pre">setup-ollama</span></code>
+hint. <code class="docutils literal notranslate"><span class="pre">logs</span></code> takes a service name, and <code class="docutils literal notranslate"><span class="pre">--follow</span></code> streams.
+<code class="docutils literal notranslate"><span class="pre">down</span> <span class="pre">--volumes</span></code> removes named volumes.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>uv<span class="w"> </span>run<span class="w"> </span>poe<span class="w"> </span>up<span class="w"> </span>--setup
+uv<span class="w"> </span>run<span class="w"> </span>poe<span class="w"> </span>setup-ollama
 uv<span class="w"> </span>run<span class="w"> </span>poe<span class="w"> </span>cli<span class="w"> </span>analyze<span class="w"> </span>my_cv.docx<span class="w"> </span>job_desc.txt
 </pre></div>
 </div>
@@ -337,11 +338,8 @@ selects the files for both runtimes.</p>
 <p>Profiles omit <code class="docutils literal notranslate"><span class="pre">COMPOSE_FILE</span></code>. <code class="docutils literal notranslate"><span class="pre">cli</span></code> and <code class="docutils literal notranslate"><span class="pre">ollama-init</span></code> are in
 <code class="docutils literal notranslate"><span class="pre">docker-compose.yml</span></code>. When <code class="docutils literal notranslate"><span class="pre">COMPOSE_PROFILES</span></code> contains <code class="docutils literal notranslate"><span class="pre">tools</span></code>,
 <code class="docutils literal notranslate"><span class="pre">scripts/container.sh</span></code> appends <a class="extlink-repo reference external" href="https://github.com/orbingol/aitos/blob/main/docker-compose.tools.yml">docker-compose.tools.yml</a>, which
-holds the <code class="docutils literal notranslate"><span class="pre">lint</span></code> service. A linked worktree always appends
-<a class="extlink-repo reference external" href="https://github.com/orbingol/aitos/blob/main/docker-compose.worktree.yml">docker-compose.worktree.yml</a> (git common dir on <code class="docutils literal notranslate"><span class="pre">backend</span></code> and
-<code class="docutils literal notranslate"><span class="pre">cli</span></code>). With the tools profile it also appends
-<a class="extlink-repo reference external" href="https://github.com/orbingol/aitos/blob/main/docker-compose.worktree-lint.yml">docker-compose.worktree-lint.yml</a>. Dev, test, and production
-commands leave the tools file off.</p>
+holds the <code class="docutils literal notranslate"><span class="pre">lint</span></code> service. Dev, test, and production commands leave the
+tools file off.</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nv">COMPOSE_PROFILES</span><span class="o">=</span>tools<span class="w"> </span>scripts/container.sh<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>lint
 <span class="nv">COMPOSE_PROFILES</span><span class="o">=</span>tools<span class="w"> </span>scripts/container.sh<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>cli<span class="w"> </span>analyze<span class="w"> </span>my_cv.docx<span class="w"> </span>job_desc.txt
 <span class="nv">COMPOSE_PROFILES</span><span class="o">=</span>init<span class="w"> </span>scripts/container.sh<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>ollama-init
@@ -360,11 +358,9 @@ unset, Compose uses the named volume <code class="docutils literal notranslate">
 <section id="which-file-is-which">
 <h2>Which file is which<a class="headerlink" href="#which-file-is-which" title="Link to this heading">¶</a></h2>
 <p>The Compose project name is <code class="docutils literal notranslate"><span class="pre">aitos</span></code> in both sets, so you stop one stack
-before you start the other. A worktree sets <code class="docutils literal notranslate"><span class="pre">COMPOSE_PROJECT_NAME</span></code> to
-<code class="docutils literal notranslate"><span class="pre">aitos-&lt;name&gt;</span></code> and can stay up beside the main checkout.
-<code class="docutils literal notranslate"><span class="pre">scripts/run-tests.sh</span></code> uses a third set and the project name <code class="docutils literal notranslate"><span class="pre">aitos-test</span></code>
-(<code class="docutils literal notranslate"><span class="pre">aitos-test-&lt;name&gt;</span></code> in a worktree). The test set publishes no host ports.
-See <a class="reference internal" href="testing.html"><span class="doc">Testing</span></a> and <a class="reference internal" href="worktrees.html"><span class="doc">Git worktrees</span></a>.</p>
+before you start the other.
+<code class="docutils literal notranslate"><span class="pre">scripts/run-tests.sh</span></code> uses a third set and the project name <code class="docutils literal notranslate"><span class="pre">aitos-test</span></code>.
+The test set publishes no host ports. See <a class="reference internal" href="testing.html"><span class="doc">Testing</span></a>.</p>
 <p><a class="extlink-repo reference external" href="https://github.com/orbingol/aitos/blob/main/docker-compose.yml">docker-compose.yml</a> includes <a class="extlink-repo reference external" href="https://github.com/orbingol/aitos/blob/main/docker-compose.config.yml">docker-compose.config.yml</a>.
 That file sets the OpenAI-compatible provider on the backend. The URL
 defaults to empty. The API key stays a commented secret. The test file
@@ -466,17 +462,30 @@ See <a class="reference internal" href="database.html"><span class="doc">Databas
 <section id="profiles">
 <h2>Profiles<a class="headerlink" href="#profiles" title="Link to this heading">¶</a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">lint</span></code> (in <a class="extlink-repo reference external" href="https://github.com/orbingol/aitos/blob/main/docker-compose.tools.yml">docker-compose.tools.yml</a>) and <code class="docutils literal notranslate"><span class="pre">cli</span></code> are profile
-<code class="docutils literal notranslate"><span class="pre">tools</span></code>. <code class="docutils literal notranslate"><span class="pre">ollama-init</span></code> is profile <code class="docutils literal notranslate"><span class="pre">init</span></code>. A plain <code class="docutils literal notranslate"><span class="pre">up</span></code> does not
-start them.</p>
+<code class="docutils literal notranslate"><span class="pre">tools</span></code>. <code class="docutils literal notranslate"><span class="pre">ollama</span></code> is profile <code class="docutils literal notranslate"><span class="pre">ollama</span></code> (<code class="docutils literal notranslate"><span class="pre">scripts/container.sh</span></code> enables
+it unless <code class="docutils literal notranslate"><span class="pre">AITOS_HOST_OLLAMA</span></code> is set). <code class="docutils literal notranslate"><span class="pre">ollama-init</span></code> is profile <code class="docutils literal notranslate"><span class="pre">init</span></code>.
+A plain <code class="docutils literal notranslate"><span class="pre">docker</span> <span class="pre">compose</span> <span class="pre">up</span></code> without profiles does not start them.</p>
 <p><code class="docutils literal notranslate"><span class="pre">ollama-init</span></code> pulls each name in <code class="docutils literal notranslate"><span class="pre">OLLAMA_INIT_MODELS</span></code>. When that variable
-is empty, the service pulls <code class="docutils literal notranslate"><span class="pre">gemma4:31b</span></code>. Models land in the <code class="docutils literal notranslate"><span class="pre">ollama</span></code>
+is empty, the service pulls <code class="docutils literal notranslate"><span class="pre">gemma4:e2b</span></code>. Models land in the <code class="docutils literal notranslate"><span class="pre">ollama</span></code>
 volume (<code class="docutils literal notranslate"><span class="pre">OLLAMA_MODELS_PATH</span></code>, default <code class="docutils literal notranslate"><span class="pre">ollama_data</span></code>).</p>
 <div class="admonition warning">
 <p class="admonition-title">Warning</p>
-<p><code class="docutils literal notranslate"><span class="pre">gemma4:31b</span></code> is about 20 GB. <code class="docutils literal notranslate"><span class="pre">uv</span> <span class="pre">run</span> <span class="pre">poe</span> <span class="pre">down</span> <span class="pre">--volumes</span></code> deletes named
+<p><code class="docutils literal notranslate"><span class="pre">gemma4:e2b</span></code> is the small default pull. <code class="docutils literal notranslate"><span class="pre">uv</span> <span class="pre">run</span> <span class="pre">poe</span> <span class="pre">down</span> <span class="pre">--volumes</span></code> deletes named
 volumes, including <code class="docutils literal notranslate"><span class="pre">backend_data</span></code> (resumes, job descriptions, and reports)
 and <code class="docutils literal notranslate"><span class="pre">ollama_data</span></code> (pulled models).</p>
 </div>
+</section>
+<section id="host-ollama">
+<h2>Host Ollama<a class="headerlink" href="#host-ollama" title="Link to this heading">¶</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">AITOS_HOST_OLLAMA=1</span></code> makes <code class="docutils literal notranslate"><span class="pre">scripts/container.sh</span></code> skip profile <code class="docutils literal notranslate"><span class="pre">ollama</span></code>.
+Compose <code class="docutils literal notranslate"><span class="pre">ollama</span></code> stays off; Tika
+and the rest of the stack stay on. The API and <code class="docutils literal notranslate"><span class="pre">cli</span></code> default to
+<code class="docutils literal notranslate"><span class="pre">http://host.docker.internal:11434</span></code>. Poe exposes the same switch as
+<code class="docutils literal notranslate"><span class="pre">uv</span> <span class="pre">run</span> <span class="pre">poe</span> <span class="pre">up</span> <span class="pre">--host-ollama</span></code> and <code class="docutils literal notranslate"><span class="pre">uv</span> <span class="pre">run</span> <span class="pre">poe</span> <span class="pre">cli</span> <span class="pre">--host-ollama</span></code>.</p>
+<p>On Apple Container / opossum, <code class="docutils literal notranslate"><span class="pre">extra_hosts:</span> <span class="pre">host-gateway</span></code> is ignored. When
+<code class="docutils literal notranslate"><span class="pre">AITOS_OLLAMA_URL</span></code> is unset, <code class="docutils literal notranslate"><span class="pre">scripts/container.sh</span></code> sets it from the
+Compose network <code class="docutils literal notranslate"><span class="pre">ipv4Gateway</span></code> so containers can reach Ollama on the Mac.
+Pull models on the host; do not run <code class="docutils literal notranslate"><span class="pre">setup-ollama</span></code> in this mode.</p>
 </section>
 <section id="opossum">
 <h2>Opossum<a class="headerlink" href="#opossum" title="Link to this heading">¶</a></h2>
@@ -491,7 +500,9 @@ otherwise.</p>
 <p><code class="docutils literal notranslate"><span class="pre">AITOS_COMPOSE_RUNTIME</span></code> must be <code class="docutils literal notranslate"><span class="pre">docker</span></code> or <code class="docutils literal notranslate"><span class="pre">opossum</span></code>. The script exports
 <code class="docutils literal notranslate"><span class="pre">SETUPTOOLS_SCM_PRETEND_VERSION</span></code> from the latest git tag when you have not
 set it, because the image build cannot see <code class="docutils literal notranslate"><span class="pre">.git</span></code>. With no tag, the value
-is <code class="docutils literal notranslate"><span class="pre">1.0.0</span></code>. A tag <code class="docutils literal notranslate"><span class="pre">v1.2.3</span></code> becomes <code class="docutils literal notranslate"><span class="pre">1.2.3</span></code>.</p>
+is <code class="docutils literal notranslate"><span class="pre">1.0.0</span></code>. A tag <code class="docutils literal notranslate"><span class="pre">v1.2.3</span></code> becomes <code class="docutils literal notranslate"><span class="pre">1.2.3</span></code>. Compose passes that value
+into the backend package and the frontend build as <code class="docutils literal notranslate"><span class="pre">VITE_APP_VERSION</span></code>
+(<code class="docutils literal notranslate"><span class="pre">import.meta.env.VITE_APP_VERSION</span></code>).</p>
 <p>You can put the dev <code class="docutils literal notranslate"><span class="pre">COMPOSE_FILE</span></code> assignment in a <code class="docutils literal notranslate"><span class="pre">.env</span></code> file in the
 repository root. A variable you export in the shell wins over that file, and
 the poe tasks that set <code class="docutils literal notranslate"><span class="pre">COMPOSE_FILE</span></code> win over both.</p>
@@ -510,12 +521,12 @@ the poe tasks that set <code class="docutils literal notranslate"><span class="p
       <footer>
         
         <div class="related-pages">
-          <a class="next-page" href="worktrees.html">
+          <a class="next-page" href="testing.html">
               <div class="page-info">
                 <div class="context">
                   <span>Next</span>
                 </div>
-                <div class="title">Git worktrees</div>
+                <div class="title">Testing</div>
               </div>
               <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
             </a>
@@ -569,6 +580,7 @@ the poe tasks that set <code class="docutils literal notranslate"><span class="p
 </ul>
 </li>
 <li><a class="reference internal" href="#profiles">Profiles</a></li>
+<li><a class="reference internal" href="#host-ollama">Host Ollama</a></li>
 <li><a class="reference internal" href="#opossum">Opossum</a></li>
 </ul>
 </li>
@@ -581,7 +593,7 @@ the poe tasks that set <code class="docutils literal notranslate"><span class="p
       
     </aside>
   </div>
-</div><script src="../_static/documentation_options.js?v=5a71a832"></script>
+</div><script src="../_static/documentation_options.js?v=9ca7d739"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/scripts/furo.js?v=46bd48cc"></script>

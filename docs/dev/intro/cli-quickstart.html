@@ -6,7 +6,7 @@
 <link rel="index" title="Index" href="../genindex.html"><link rel="search" title="Search" href="../search.html"><link rel="next" title="How it works" href="../guide/how-it-works.html"><link rel="prev" title="Your first run" href="first-analysis.html">
 
     <!-- Generated with Sphinx 9.2.0 and Furo 2025.12.19 -->
-        <title>CLI quickstart - AiToS 2.0.3.dev14+g010323c64</title>
+        <title>CLI quickstart - AiToS 2.0.3.dev15+g5b73ea8e5</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=d111a655" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
@@ -163,7 +163,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="../index.html"><div class="brand">AiToS 2.0.3.dev14+g010323c64</div></a>
+      <a href="../index.html"><div class="brand">AiToS 2.0.3.dev15+g5b73ea8e5</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -184,7 +184,7 @@
       
       <div class="sidebar-sticky"><a class="sidebar-brand" href="../index.html">
   
-  <span class="sidebar-brand-text">AiToS 2.0.3.dev14+g010323c64</span>
+  <span class="sidebar-brand-text">AiToS 2.0.3.dev15+g5b73ea8e5</span>
   
 </a><form class="sidebar-search-container" method="get" action="../search.html" role="search">
   <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
@@ -212,7 +212,6 @@
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../development/uv-and-poe.html">uv and poe</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../development/docker.html">Containers</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../development/worktrees.html">Git worktrees</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../development/testing.html">Testing</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../development/linting.html">Linting</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../development/api-contract.html">API contract</a></li>
@@ -308,7 +307,7 @@ then the written report. <code class="docutils literal notranslate"><span class=
 <code class="docutils literal notranslate"><span class="pre">text</span></code>:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">Resume</span> <span class="n">extractor</span><span class="p">:</span> <span class="n">tika</span>
 <span class="n">Job</span> <span class="n">description</span> <span class="n">extractor</span><span class="p">:</span> <span class="n">text</span>
-<span class="n">Running</span> <span class="n">ATS</span> <span class="n">analysis</span> <span class="k">with</span> <span class="n">model</span><span class="p">:</span> <span class="n">gemma4</span><span class="p">:</span><span class="mi">31</span><span class="n">b</span>
+<span class="n">Running</span> <span class="n">ATS</span> <span class="n">analysis</span> <span class="k">with</span> <span class="n">model</span><span class="p">:</span> <span class="n">gemma4</span><span class="p">:</span><span class="n">e2b</span>
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">--text-only</span></code> skips the JSON and prints the written report:</p>
@@ -316,8 +315,8 @@ then the written report. <code class="docutils literal notranslate"><span class=
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">--model</span></code> selects a tag that is already pulled. A bare name gets <code class="docutils literal notranslate"><span class="pre">:latest</span></code>.
-<code class="docutils literal notranslate"><span class="pre">gemma4:31b</span></code> is the tag in the default prompt.</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>docker<span class="w"> </span>compose<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>cli<span class="w"> </span>analyze<span class="w"> </span>my_cv.docx<span class="w"> </span>job_desc.txt<span class="w"> </span>--model<span class="w"> </span>gemma4:e4b
+<code class="docutils literal notranslate"><span class="pre">gemma4:e2b</span></code> is the tag in the default prompt.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>docker<span class="w"> </span>compose<span class="w"> </span>--profile<span class="w"> </span>ollama<span class="w"> </span>--profile<span class="w"> </span>tools<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>cli<span class="w"> </span>analyze<span class="w"> </span>my_cv.docx<span class="w"> </span>job_desc.txt
 </pre></div>
 </div>
 <p>Other flags you will use immediately:</p>
@@ -437,7 +436,7 @@ Every flag: <a class="reference internal" href="../cli/analyze.html"><span class
       
     </aside>
   </div>
-</div><script src="../_static/documentation_options.js?v=5a71a832"></script>
+</div><script src="../_static/documentation_options.js?v=9ca7d739"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/scripts/furo.js?v=46bd48cc"></script>

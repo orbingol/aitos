@@ -128,12 +128,11 @@ Full stack
 ----------
 
 ``scripts/run-tests.sh`` is the agent form of ``uv run poe test-stack``. The
-script exports ``COMPOSE_FILE`` and ``COMPOSE_PROJECT_NAME=aitos-test``,
-replacing any values already in the environment. In a worktree the project
-name is ``aitos-test-<name>``. ``docker-compose.test.yml`` clears published
-ports, so the script waits with ``scripts/container.sh exec`` inside the
-backend, the mock Ollama, and the frontend. Host ports 3000, 3001, and
-11434 stay free for a dev stack. See :doc:`worktrees`.
+script exports ``COMPOSE_FILE`` and ``COMPOSE_PROJECT_NAME=aitos-test``
+(unless ``COMPOSE_PROJECT_NAME`` is already set).
+``docker-compose.test.yml`` clears published ports, so the script waits with
+``scripts/container.sh exec`` inside the backend, the mock Ollama, and the
+frontend. Host ports 3000, 3001, and 11434 stay free for a dev stack.
 
 ``AITOS_SUITES`` selects which suites run. It is a comma-separated list with
 no spaces. The default is
@@ -148,8 +147,8 @@ isolated production smoke project.
    scripts/run-tests.sh
    AITOS_SUITES=backend,frontend scripts/run-tests.sh
 
-It layers ``docker-compose.test.yml`` on the dev set as project ``aitos-test``
-(``aitos-test-<name>`` in a worktree). The test set publishes no host ports.
+It layers ``docker-compose.test.yml`` on the dev set as project ``aitos-test``.
+The test set publishes no host ports.
 That file replaces Ollama with the mock in ``tests/mock_ollama`` and adds
 ``mock-openai`` from ``tests/mock_openai``. The backend's
 ``OPENAI_COMPAT_URL`` points at ``http://mock-openai:8000``. Before
@@ -170,17 +169,17 @@ Enabled suites then run:
 * ``integration`` — ``pytest -m integration`` against the mocks
 * ``e2e`` — Playwright in the ``e2e`` service (profile ``e2e``)
 * ``system`` — CLI/API/DB parity against the test stack, then production
-  smoke on project ``aitos-smoke`` (``aitos-smoke-<name>`` in a worktree)
+  smoke on project ``aitos-smoke``
   with ``docker-compose.yml:docker-compose.test.yml`` (mocks, no host ports)
 
 Run system tests alone with ``AITOS_SUITES=system scripts/run-tests.sh`` or
 ``uv run poe test-system`` when the stack is already up.
 
-On the way out the script runs ``down -v`` for ``aitos-test`` only
-(``aitos-test-<name>`` in a worktree). The dev project's
-volumes stay. Coverage data is copied to ``artifacts/coverage``. The frontend
-HTML report is copied to ``artifacts/frontend``. A failed browser run leaves
-traces in ``artifacts/e2e``.
+On the way out the script runs ``down -v`` for ``aitos-test`` only.
+The dev project's volumes stay. Coverage data is copied to
+``artifacts/coverage``. The frontend HTML report is copied to
+``artifacts/frontend``. A failed browser run leaves traces in
+``artifacts/e2e``.
 
 .. warning::
 

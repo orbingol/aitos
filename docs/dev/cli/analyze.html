@@ -6,7 +6,7 @@
 <link rel="index" title="Index" href="../genindex.html"><link rel="search" title="Search" href="../search.html"><link rel="next" title="aitos generate" href="generate.html"><link rel="prev" title="aitos" href="aitos.html">
 
     <!-- Generated with Sphinx 9.2.0 and Furo 2025.12.19 -->
-        <title>aitos analyze - AiToS 2.0.3.dev14+g010323c64</title>
+        <title>aitos analyze - AiToS 2.0.3.dev15+g5b73ea8e5</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=d111a655" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
@@ -163,7 +163,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="../index.html"><div class="brand">AiToS 2.0.3.dev14+g010323c64</div></a>
+      <a href="../index.html"><div class="brand">AiToS 2.0.3.dev15+g5b73ea8e5</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -184,7 +184,7 @@
       
       <div class="sidebar-sticky"><a class="sidebar-brand" href="../index.html">
   
-  <span class="sidebar-brand-text">AiToS 2.0.3.dev14+g010323c64</span>
+  <span class="sidebar-brand-text">AiToS 2.0.3.dev15+g5b73ea8e5</span>
   
 </a><form class="sidebar-search-container" method="get" action="../search.html" role="search">
   <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
@@ -212,7 +212,6 @@
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../development/uv-and-poe.html">uv and poe</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../development/docker.html">Containers</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../development/worktrees.html">Git worktrees</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../development/testing.html">Testing</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../development/linting.html">Linting</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../development/api-contract.html">API contract</a></li>
@@ -312,10 +311,10 @@ with <code class="docutils literal notranslate"><span class="pre">uv</span> <spa
 </div>
 <div class="admonition important">
 <p class="admonition-title">Important</p>
-<p>The default prompt asks for <code class="docutils literal notranslate"><span class="pre">gemma4:31b</span></code>. Pull that model, or pass
+<p>The default prompt asks for <code class="docutils literal notranslate"><span class="pre">gemma4:e2b</span></code>. Pull that model, or pass
 <code class="docutils literal notranslate"><span class="pre">--model</span></code> with a tag you already have, before this command.
 <a class="reference internal" href="setup.html"><span class="doc">aitos setup</span></a> and <code class="docutils literal notranslate"><span class="pre">docker</span> <span class="pre">compose</span> <span class="pre">--profile</span> <span class="pre">init</span> <span class="pre">run</span> <span class="pre">--rm</span> <span class="pre">ollama-init</span></code>
-both pull. <code class="docutils literal notranslate"><span class="pre">gemma4:31b</span></code> is about 20 GB.</p>
+both pull. <code class="docutils literal notranslate"><span class="pre">gemma4:e2b</span></code> is the small default.</p>
 </div>
 </section>
 <section id="purpose">
@@ -397,7 +396,7 @@ only.</p>
 <h2>Prompt and model<a class="headerlink" href="#prompt-and-model" title="Link to this heading">¶</a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">--prompt</span></code> is a file name or a path. The search tries that path, then
 the working directory, then the prompts directory. The packaged default
-is <code class="docutils literal notranslate"><span class="pre">cv-analyzer-default.yaml</span></code>, which names <code class="docutils literal notranslate"><span class="pre">gemma4:31b</span></code>.
+is <code class="docutils literal notranslate"><span class="pre">cv-analyzer-default.yaml</span></code>, which names <code class="docutils literal notranslate"><span class="pre">gemma4:e2b</span></code>.
 <code class="docutils literal notranslate"><span class="pre">AITOS_PROMPTS_DIR</span></code> or <code class="docutils literal notranslate"><span class="pre">PROMPTS_DIR</span></code> replaces the packaged directory.
 A missing file prints <code class="docutils literal notranslate"><span class="pre">Prompt</span> <span class="pre">file</span> <span class="pre">not</span> <span class="pre">found</span></code> and exits 1.</p>
 <p><code class="docutils literal notranslate"><span class="pre">--model</span></code> replaces the tag from the prompt. A name with no tag is sent
@@ -411,7 +410,7 @@ for an OpenAI-compatible server come from <code class="docutils literal notransl
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>aitos<span class="w"> </span>analyze<span class="w"> </span>resume.pdf<span class="w"> </span>job.txt<span class="w"> </span>--text-only
 aitos<span class="w"> </span>analyze<span class="w"> </span>resume.pdf<span class="w"> </span>job.txt<span class="w"> </span>--output<span class="w"> </span>report.txt
 aitos<span class="w"> </span>analyze<span class="w"> </span>resume.pdf<span class="w"> </span>job.txt<span class="w"> </span>--extractor<span class="w"> </span><span class="nb">local</span>
-aitos<span class="w"> </span>analyze<span class="w"> </span>resume.pdf<span class="w"> </span>job.txt<span class="w"> </span>--model<span class="w"> </span>gemma4:e4b
+aitos<span class="w"> </span>analyze<span class="w"> </span>resume.pdf<span class="w"> </span>job.txt<span class="w"> </span>--model<span class="w"> </span>gemma4:e2b
 aitos<span class="w"> </span>analyze<span class="w"> </span>resume.pdf<span class="w"> </span>job.txt<span class="w"> </span>--provider<span class="w"> </span>ollama<span class="w"> </span>--model<span class="w"> </span>gemma3:cloud
 aitos<span class="w"> </span>analyze<span class="w"> </span>resume.pdf<span class="w"> </span>job.txt<span class="w"> </span>--prompt<span class="w"> </span>cv-analyzer-gpt-oss.yaml
 </pre></div>
@@ -503,7 +502,7 @@ to the local reader for PDF, DOCX, and TXT. See <a class="reference internal" hr
       
     </aside>
   </div>
-</div><script src="../_static/documentation_options.js?v=5a71a832"></script>
+</div><script src="../_static/documentation_options.js?v=9ca7d739"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/scripts/furo.js?v=46bd48cc"></script>

@@ -36,7 +36,7 @@ then the written report. ``job_desc.txt`` is plain text, so its reader is
 
    Resume extractor: tika
    Job description extractor: text
-   Running ATS analysis with model: gemma4:31b
+   Running ATS analysis with model: gemma4:e2b
 
 ``--text-only`` skips the JSON and prints the written report:
 
@@ -45,11 +45,11 @@ then the written report. ``job_desc.txt`` is plain text, so its reader is
    docker compose run --rm cli analyze my_cv.docx job_desc.txt --text-only
 
 ``--model`` selects a tag that is already pulled. A bare name gets ``:latest``.
-``gemma4:31b`` is the tag in the default prompt.
+``gemma4:e2b`` is the tag in the default prompt.
 
 .. code-block:: bash
 
-   docker compose run --rm cli analyze my_cv.docx job_desc.txt --model gemma4:e4b
+   docker compose --profile ollama --profile tools run --rm cli analyze my_cv.docx job_desc.txt
 
 Other flags you will use immediately:
 

@@ -6,7 +6,7 @@
 <link rel="index" title="Index" href="../genindex.html"><link rel="search" title="Search" href="../search.html"><link rel="next" title="Configuration" href="configuration.html"><link rel="prev" title="Extraction" href="extraction.html">
 
     <!-- Generated with Sphinx 9.2.0 and Furo 2025.12.19 -->
-        <title>Prompts and models - AiToS 2.0.3.dev14+g010323c64</title>
+        <title>Prompts and models - AiToS 2.0.3.dev15+g5b73ea8e5</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=d111a655" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
@@ -163,7 +163,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="../index.html"><div class="brand">AiToS 2.0.3.dev14+g010323c64</div></a>
+      <a href="../index.html"><div class="brand">AiToS 2.0.3.dev15+g5b73ea8e5</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -184,7 +184,7 @@
       
       <div class="sidebar-sticky"><a class="sidebar-brand" href="../index.html">
   
-  <span class="sidebar-brand-text">AiToS 2.0.3.dev14+g010323c64</span>
+  <span class="sidebar-brand-text">AiToS 2.0.3.dev15+g5b73ea8e5</span>
   
 </a><form class="sidebar-search-container" method="get" action="../search.html" role="search">
   <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
@@ -212,7 +212,6 @@
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../development/uv-and-poe.html">uv and poe</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../development/docker.html">Containers</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../development/worktrees.html">Git worktrees</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../development/testing.html">Testing</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../development/linting.html">Linting</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../development/api-contract.html">API contract</a></li>
@@ -285,16 +284,16 @@
 <h1>Prompts and models<a class="headerlink" href="#prompts-and-models" title="Link to this heading">¶</a></h1>
 <p>You see which YAML file is sent to the model, how <code class="docutils literal notranslate"><span class="pre">model</span></code> and <code class="docutils literal notranslate"><span class="pre">tag</span></code>
 become a name, and how the recommended list changes on Apple Silicon.</p>
-<p>The default analyzer prompt names <code class="docutils literal notranslate"><span class="pre">gemma4</span></code> and <code class="docutils literal notranslate"><span class="pre">31b</span></code>. Pull that tag
+<p>The default analyzer prompt names <code class="docutils literal notranslate"><span class="pre">gemma4</span></code> and <code class="docutils literal notranslate"><span class="pre">e2b</span></code>. Pull that tag
 before you rely on it (<a class="reference internal" href="../intro/getting-started.html"><span class="doc">Getting started</span></a>):</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>docker<span class="w"> </span>compose<span class="w"> </span>--profile<span class="w"> </span>init<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>ollama-init
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>docker<span class="w"> </span>compose<span class="w"> </span>--profile<span class="w"> </span>ollama<span class="w"> </span>--profile<span class="w"> </span>init<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>ollama-init
 </pre></div>
 </div>
 <p>The packaged templates sit next to
 <a class="extlink-repo reference external" href="https://github.com/orbingol/aitos/blob/main/src/aitos/prompts/cv-analyzer-default.yaml">src/aitos/prompts/cv-analyzer-default.yaml</a>. They ship inside the
 wheel as package data. A file looks like this:</p>
 <div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">model</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">gemma4</span>
-<span class="nt">tag</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">31b</span>
+<span class="nt">tag</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">e2b</span>
 <span class="nt">prompt</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">|</span>
 <span class="w">  </span><span class="no">Resume text:</span>
 <span class="w">  </span><span class="no">{{RESUME}}</span>
@@ -305,7 +304,7 @@ wheel as package data. A file looks like this:</p>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">model</span></code> is required. <code class="docutils literal notranslate"><span class="pre">tag</span></code> defaults to <code class="docutils literal notranslate"><span class="pre">latest</span></code> when it is missing or
 blank. The name sent to Ollama is <code class="docutils literal notranslate"><span class="pre">model:tag</span></code>, so the file above is
-<code class="docutils literal notranslate"><span class="pre">gemma4:31b</span></code>. <code class="docutils literal notranslate"><span class="pre">prompt</span></code> is required and is kept as written, including the
+<code class="docutils literal notranslate"><span class="pre">gemma4:e2b</span></code>. <code class="docutils literal notranslate"><span class="pre">prompt</span></code> is required and is kept as written, including the
 trailing newline of the block scalar. <code class="docutils literal notranslate"><span class="pre">last_update</span></code> is a stamp for people
 editing the file. The loader ignores it.</p>
 <p><code class="docutils literal notranslate"><span class="pre">{{RESUME}}</span></code> and <code class="docutils literal notranslate"><span class="pre">{{JD}}</span></code> are replaced with the two texts. The builder
@@ -314,7 +313,7 @@ placeholders are left as they are.</p>
 <section id="packaged-files">
 <h2>Packaged files<a class="headerlink" href="#packaged-files" title="Link to this heading">¶</a></h2>
 <dl class="simple">
-<dt><code class="docutils literal notranslate"><span class="pre">cv-analyzer-default.yaml</span></code></dt><dd><p>Analyzer prompt. <code class="docutils literal notranslate"><span class="pre">model</span></code> is <code class="docutils literal notranslate"><span class="pre">gemma4</span></code>, <code class="docutils literal notranslate"><span class="pre">tag</span></code> is <code class="docutils literal notranslate"><span class="pre">31b</span></code>. This is the
+<dt><code class="docutils literal notranslate"><span class="pre">cv-analyzer-default.yaml</span></code></dt><dd><p>Analyzer prompt. <code class="docutils literal notranslate"><span class="pre">model</span></code> is <code class="docutils literal notranslate"><span class="pre">gemma4</span></code>, <code class="docutils literal notranslate"><span class="pre">tag</span></code> is <code class="docutils literal notranslate"><span class="pre">e2b</span></code>. This is the
 CLI default and the web default for every model whose name does not start
 with <code class="docutils literal notranslate"><span class="pre">gpt-oss</span></code>.</p>
 </dd>
@@ -326,7 +325,7 @@ app selects this file when the model name, before any colon, is
 app never selects this file. The CLI uses it when you pass <code class="docutils literal notranslate"><span class="pre">--prompt</span></code>.</p>
 </dd>
 <dt><code class="docutils literal notranslate"><span class="pre">cv-builder-default.yaml</span></code></dt><dd><p>Builder prompt for <code class="docutils literal notranslate"><span class="pre">aitos</span> <span class="pre">generate</span></code>. <code class="docutils literal notranslate"><span class="pre">model</span></code> is <code class="docutils literal notranslate"><span class="pre">gemma4</span></code>, <code class="docutils literal notranslate"><span class="pre">tag</span></code> is
-<code class="docutils literal notranslate"><span class="pre">31b</span></code>. Placeholders are <code class="docutils literal notranslate"><span class="pre">{{EXAMPLES}}</span></code>, <code class="docutils literal notranslate"><span class="pre">{{STORY}}</span></code>, and
+<code class="docutils literal notranslate"><span class="pre">e2b</span></code>. Placeholders are <code class="docutils literal notranslate"><span class="pre">{{EXAMPLES}}</span></code>, <code class="docutils literal notranslate"><span class="pre">{{STORY}}</span></code>, and
 <code class="docutils literal notranslate"><span class="pre">{{TARGET_JD}}</span></code>.</p>
 </dd>
 <dt><code class="docutils literal notranslate"><span class="pre">recommended-models.yaml</span></code></dt><dd><p>The catalog of tags to offer. It is not a prompt. Files that fail to load
@@ -349,10 +348,10 @@ directory, or a file name inside the prompts directory. <code class="docutils li
 the name that is sent to Ollama. A value that already contains a tag is kept.
 A bare name becomes that name plus <code class="docutils literal notranslate"><span class="pre">:latest</span></code>. Omit <code class="docutils literal notranslate"><span class="pre">--model</span></code> to use
 <code class="docutils literal notranslate"><span class="pre">model:tag</span></code> from the file.</p>
-<p>The next command uses the qwen prompt text and still runs <code class="docutils literal notranslate"><span class="pre">gemma4:31b</span></code>,
+<p>The next command uses the qwen prompt text and still runs <code class="docutils literal notranslate"><span class="pre">gemma4:e2b</span></code>,
 which is the tag the default setup pulls:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>docker<span class="w"> </span>compose<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>cli<span class="w"> </span>analyze<span class="w"> </span>my_cv.docx<span class="w"> </span>job_desc.txt<span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>--prompt<span class="w"> </span>cv-analyzer-qwen.yaml<span class="w"> </span>--model<span class="w"> </span>gemma4:31b
+<span class="w">  </span>--prompt<span class="w"> </span>cv-analyzer-qwen.yaml<span class="w"> </span>--model<span class="w"> </span>gemma4:e2b
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">AITOS_PROMPTS_DIR</span></code> (alias <code class="docutils literal notranslate"><span class="pre">PROMPTS_DIR</span></code>) replaces the packaged directory
@@ -365,6 +364,7 @@ package.</p>
 offer. Each entry has a <code class="docutils literal notranslate"><span class="pre">name</span></code>. An optional <code class="docutils literal notranslate"><span class="pre">alt</span></code> list can hold an
 <code class="docutils literal notranslate"><span class="pre">apple</span></code> tag. The current names are:</p>
 <ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">gemma4:e2b</span></code>, apple <code class="docutils literal notranslate"><span class="pre">gemma4:e2b-mlx</span></code></p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">gemma4:e4b</span></code>, apple <code class="docutils literal notranslate"><span class="pre">gemma4:e4b-mlx</span></code></p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">gemma4:31b</span></code>, apple <code class="docutils literal notranslate"><span class="pre">gemma4:31b-mlx</span></code></p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">qwen3.5:35b</span></code>, apple <code class="docutils literal notranslate"><span class="pre">qwen3.5:35b-mlx</span></code></p></li>
@@ -393,40 +393,41 @@ tags do not run in the Linux container this stack ships. The bundled
 <section id="with-docker">
 <h2>With Docker<a class="headerlink" href="#with-docker" title="Link to this heading">¶</a></h2>
 <p>Compose does not pass a root <code class="docutils literal notranslate"><span class="pre">.env</span></code> value named <code class="docutils literal notranslate"><span class="pre">OLLAMA_MLX</span></code> into the
-API. It reads <code class="docutils literal notranslate"><span class="pre">AITOS_OLLAMA_URL</span></code> and <code class="docutils literal notranslate"><span class="pre">AITOS_OLLAMA_MLX</span></code>. Point the API at
-Ollama on the host, and turn the Apple tags on, with:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nv">AITOS_OLLAMA_URL</span><span class="o">=</span>http://host.docker.internal:11434<span class="w"> </span><span class="se">\</span>
-<span class="w">  </span><span class="nv">AITOS_OLLAMA_MLX</span><span class="o">=</span><span class="nb">true</span><span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>docker<span class="w"> </span>compose<span class="w"> </span>up<span class="w"> </span>-d
+API. It reads <code class="docutils literal notranslate"><span class="pre">AITOS_OLLAMA_URL</span></code> and <code class="docutils literal notranslate"><span class="pre">AITOS_OLLAMA_MLX</span></code>.</p>
+<p>To keep Tika in Compose and use Ollama on the host (including MLX on Apple
+Silicon), set <code class="docutils literal notranslate"><span class="pre">AITOS_HOST_OLLAMA=1</span></code>. That skips Compose <code class="docutils literal notranslate"><span class="pre">ollama</span></code> and
+defaults <code class="docutils literal notranslate"><span class="pre">OLLAMA_URL</span></code> to <code class="docutils literal notranslate"><span class="pre">http://host.docker.internal:11434</span></code>
+(<a class="extlink-repo reference external" href="https://github.com/orbingol/aitos/blob/main/docker-compose.config.yml">docker-compose.config.yml</a>):</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nv">AITOS_HOST_OLLAMA</span><span class="o">=</span><span class="m">1</span><span class="w"> </span><span class="nv">AITOS_OLLAMA_MLX</span><span class="o">=</span><span class="nb">true</span><span class="w"> </span>docker<span class="w"> </span>compose<span class="w"> </span>up<span class="w"> </span>-d
 </pre></div>
 </div>
-<p>Docker Desktop resolves <code class="docutils literal notranslate"><span class="pre">host.docker.internal</span></code>. If that name does not
-resolve, use an address the container can reach. The bundled <code class="docutils literal notranslate"><span class="pre">ollama</span></code>
-service can still start, because the API declares a dependency on it. The
-API calls the URL you set.</p>
-<p>Pull a smaller or different tag with the init service:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nv">OLLAMA_INIT_MODELS</span><span class="o">=</span><span class="s2">"gemma4:e4b"</span><span class="w"> </span>docker<span class="w"> </span>compose<span class="w"> </span>--profile<span class="w"> </span>init<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>ollama-init
+<p>Docker Desktop resolves <code class="docutils literal notranslate"><span class="pre">host.docker.internal</span></code> (the base compose file also
+sets <code class="docutils literal notranslate"><span class="pre">extra_hosts:</span> <span class="pre">host.docker.internal:host-gateway</span></code>). Pull models on the
+host with <code class="docutils literal notranslate"><span class="pre">ollama</span> <span class="pre">pull</span></code>; do not run <code class="docutils literal notranslate"><span class="pre">ollama-init</span></code> in this mode.</p>
+<p>When you still want Compose Ollama, leave <code class="docutils literal notranslate"><span class="pre">AITOS_HOST_OLLAMA</span></code> unset and
+pull with the init service (enable profile <code class="docutils literal notranslate"><span class="pre">ollama</span></code>):</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>docker<span class="w"> </span>compose<span class="w"> </span>--profile<span class="w"> </span>ollama<span class="w"> </span>--profile<span class="w"> </span>init<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>ollama-init
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">OLLAMA_INIT_MODELS</span></code> is a space-separated list. The default is
-<code class="docutils literal notranslate"><span class="pre">gemma4:31b</span></code>.</p>
+<code class="docutils literal notranslate"><span class="pre">gemma4:e2b</span></code>.</p>
 </section>
 <section id="from-source-with-uv-and-poe">
 <h2>From source with uv and poe<a class="headerlink" href="#from-source-with-uv-and-poe" title="Link to this heading">¶</a></h2>
-<p>The same variables work in front of the poe tasks:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nv">AITOS_OLLAMA_URL</span><span class="o">=</span>http://host.docker.internal:11434<span class="w"> </span><span class="se">\</span>
-<span class="w">  </span><span class="nv">AITOS_OLLAMA_MLX</span><span class="o">=</span><span class="nb">true</span><span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>uv<span class="w"> </span>run<span class="w"> </span>poe<span class="w"> </span>up<span class="w"> </span>--prod
-uv<span class="w"> </span>run<span class="w"> </span>poe<span class="w"> </span>setup-ollama<span class="w"> </span>--models<span class="w"> </span><span class="s2">"gemma4:e4b"</span>
+<p><code class="docutils literal notranslate"><span class="pre">uv</span> <span class="pre">run</span> <span class="pre">poe</span> <span class="pre">up</span> <span class="pre">--host-ollama</span></code> sets <code class="docutils literal notranslate"><span class="pre">AITOS_HOST_OLLAMA=1</span></code> so
+<code class="docutils literal notranslate"><span class="pre">scripts/container.sh</span></code> skips profile <code class="docutils literal notranslate"><span class="pre">ollama</span></code>. On Apple Container /
+opossum, when <code class="docutils literal notranslate"><span class="pre">AITOS_OLLAMA_URL</span></code> is unset, the script fills it from the
+Compose network gateway (opossum ignores <code class="docutils literal notranslate"><span class="pre">host-gateway</span></code>).</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nv">AITOS_OLLAMA_MLX</span><span class="o">=</span><span class="nb">true</span><span class="w"> </span>uv<span class="w"> </span>run<span class="w"> </span>poe<span class="w"> </span>up<span class="w"> </span>--host-ollama
+ollama<span class="w"> </span>pull<span class="w"> </span>gemma4:e2b-mlx
 </pre></div>
 </div>
-<p><code class="docutils literal notranslate"><span class="pre">uv</span> <span class="pre">run</span> <span class="pre">poe</span> <span class="pre">setup-ollama</span></code> is the init pull. <code class="docutils literal notranslate"><span class="pre">--models</span></code> sets
+<p><code class="docutils literal notranslate"><span class="pre">uv</span> <span class="pre">run</span> <span class="pre">poe</span> <span class="pre">setup-ollama</span></code> stays for Compose Ollama only. <code class="docutils literal notranslate"><span class="pre">--models</span></code> sets
 <code class="docutils literal notranslate"><span class="pre">OLLAMA_INIT_MODELS</span></code> for that run.</p>
 <div class="admonition warning">
 <p class="admonition-title">Warning</p>
-<p><code class="docutils literal notranslate"><span class="pre">gemma4:31b</span></code> is about 20 GB. Several other recommended tags are large
-as well. Pull one tag you intend to run, and keep enough disk and memory
-for it.</p>
+<p>Larger tags such as <code class="docutils literal notranslate"><span class="pre">gemma4:31b</span></code> need much more disk and memory.
+The Compose default is <code class="docutils literal notranslate"><span class="pre">gemma4:e2b</span></code>. Pull one tag you intend to run.</p>
 </div>
 <div class="admonition seealso">
 <p class="admonition-title">See also</p>
@@ -508,7 +509,7 @@ The first pull: <a class="reference internal" href="../intro/getting-started.htm
       
     </aside>
   </div>
-</div><script src="../_static/documentation_options.js?v=5a71a832"></script>
+</div><script src="../_static/documentation_options.js?v=9ca7d739"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/scripts/furo.js?v=46bd48cc"></script>
