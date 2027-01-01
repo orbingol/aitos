@@ -6,7 +6,7 @@
 <link rel="index" title="Index" href="../genindex.html"><link rel="search" title="Search" href="../search.html"><link rel="next" title="Linting" href="linting.html"><link rel="prev" title="Containers" href="docker.html">
 
     <!-- Generated with Sphinx 9.2.0 and Furo 2025.12.19 -->
-        <title>Testing - AiToS 3.0.2</title>
+        <title>Testing - AiToS 3.0.3.dev1+gcec49b430</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=d111a655" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
@@ -163,7 +163,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="../index.html"><div class="brand">AiToS 3.0.2</div></a>
+      <a href="../index.html"><div class="brand">AiToS 3.0.3.dev1+gcec49b430</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -184,7 +184,7 @@
       
       <div class="sidebar-sticky"><a class="sidebar-brand" href="../index.html">
   
-  <span class="sidebar-brand-text">AiToS 3.0.2</span>
+  <span class="sidebar-brand-text">AiToS 3.0.3.dev1+gcec49b430</span>
   
 </a><form class="sidebar-search-container" method="get" action="../search.html" role="search">
   <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
@@ -479,9 +479,9 @@ and <code class="docutils literal notranslate"><span class="pre">apps/web/src/li
 </section>
 <section id="python-matrix">
 <h2>Python matrix<a class="headerlink" href="#python-matrix" title="Link to this heading">¶</a></h2>
-<p><code class="docutils literal notranslate"><span class="pre">requires-python</span></code> is <code class="docutils literal notranslate"><span class="pre">&gt;=3.12</span></code>. Images use 3.12. The <code class="docutils literal notranslate"><span class="pre">build</span></code> job in
+<p><code class="docutils literal notranslate"><span class="pre">requires-python</span></code> is <code class="docutils literal notranslate"><span class="pre">&gt;=3.13</span></code>. Images use 3.13. The <code class="docutils literal notranslate"><span class="pre">build</span></code> job in
 <a class="extlink-repo reference external" href="https://github.com/orbingol/aitos/blob/main/.github/workflows/build-package.yml">.github/workflows/build-package.yml</a> builds one wheel. The <code class="docutils literal notranslate"><span class="pre">test</span></code>
-job installs that wheel and runs the unit tests on 3.12, 3.13, 3.14, and
+job installs that wheel and runs the unit tests on 3.13, 3.14, and
 3.15. For each <code class="docutils literal notranslate"><span class="pre">v</span></code>:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>container<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>-v<span class="w"> </span><span class="s2">"</span><span class="nv">$PWD</span><span class="s2">:/src"</span><span class="w"> </span>-w<span class="w"> </span>/src<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>-e<span class="w"> </span><span class="nv">UV_PROJECT_ENVIRONMENT</span><span class="o">=</span>/tmp/venv<span class="w"> </span><span class="se">\</span>
@@ -493,7 +493,7 @@ job installs that wheel and runs the unit tests on 3.12, 3.13, 3.14, and
 </pre></div>
 </div>
 <p>When that image tag is missing, you use <code class="docutils literal notranslate"><span class="pre">python:$v-slim</span></code> and install uv
-inside the container. The four versions can run in parallel. This one-off
+inside the container. The three versions can run in parallel. This one-off
 image is separate from <code class="docutils literal notranslate"><span class="pre">scripts/container.sh</span></code>.</p>
 <p>The <code class="docutils literal notranslate"><span class="pre">wheel</span></code> job in the same workflow builds the package. That check is
 <a class="reference internal" href="release.html"><span class="doc">Release the wheel</span></a>.</p>
@@ -540,7 +540,7 @@ image is separate from <code class="docutils literal notranslate"><span class="p
         <div class="bottom-of-page">
           <div class="left-details">
             <div class="copyright">
-                Copyright &#169; 2026. Onur R. Bingol
+                Copyright &#169; 2027. Onur R. Bingol
             </div>
             Made with <a href="https://www.sphinx-doc.org/">Sphinx</a> and <a class="muted-link" href="https://pradyunsg.me">@pradyunsg</a>'s
             
@@ -587,7 +587,7 @@ image is separate from <code class="docutils literal notranslate"><span class="p
       
     </aside>
   </div>
-</div><script src="../_static/documentation_options.js?v=3f474186"></script>
+</div><script src="../_static/documentation_options.js?v=96ed8ca4"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/scripts/furo.js?v=46bd48cc"></script>
