@@ -224,9 +224,9 @@ and ``apps/web/src/lib/api/schema.d.ts``.
 Python matrix
 -------------
 
-``requires-python`` is ``>=3.12``. Images use 3.12. The ``build`` job in
+``requires-python`` is ``>=3.13``. Images use 3.13. The ``build`` job in
 :repo:`.github/workflows/build-package.yml` builds one wheel. The ``test``
-job installs that wheel and runs the unit tests on 3.12, 3.13, 3.14, and
+job installs that wheel and runs the unit tests on 3.13, 3.14, and
 3.15. For each ``v``:
 
 .. code-block:: bash
@@ -240,7 +240,7 @@ job installs that wheel and runs the unit tests on 3.12, 3.13, 3.14, and
      pytest -m "not integration" -p no:cacheprovider
 
 When that image tag is missing, you use ``python:$v-slim`` and install uv
-inside the container. The four versions can run in parallel. This one-off
+inside the container. The three versions can run in parallel. This one-off
 image is separate from ``scripts/container.sh``.
 
 The ``wheel`` job in the same workflow builds the package. That check is

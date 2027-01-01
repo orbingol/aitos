@@ -4,7 +4,7 @@ Run from the repository root with the wheel path as the only argument::
 
     python .agents/skills/app-build-cli-wheel/scripts/check_wheel.py dist/aitos-0.0.0-py3-none-any.whl
 
-The script uses the standard library only, so any Python 3.12 image can run it.
+The script uses the standard library only, so any Python 3.13 image can run it.
 It exits 1 and lists every problem when the wheel does not match.
 """
 

@@ -40,7 +40,7 @@ If an `AGENTS.local.md` file exists at the repository root, agents should also r
 
 ## Stack
 
-- Backend: Python 3.12+ (`requires-python >=3.12`; images use 3.12; CI tests 3.12 to 3.15), FastAPI, Pydantic, SQLAlchemy 2, Alembic, uv.
+- Backend: Python 3.13+ (`requires-python >=3.13`; images use 3.13; CI tests 3.13 to 3.15), FastAPI, Pydantic, SQLAlchemy 2, Alembic, uv.
   The OpenAI-compatible gateway is plain `httpx` (`GET /v1/models` and a non-streaming `POST /v1/chat/completions`).
   The published contract is `contracts/openapi.yaml` (OpenAPI 3.2.0).
   Generated models are `src/aitos/api/schemas/generated.py`.
@@ -51,11 +51,11 @@ If an `AGENTS.local.md` file exists at the repository root, agents should also r
   Static single-page app through `@sveltejs/adapter-static`.
   Types are generated from `contracts/openapi.yaml` into `apps/web/src/lib/api/schema.d.ts`.
   JSON stays camelCase.
-- Images: `python:3.12-slim` for the API and the docs image, `node:26-slim` for the frontend dev and build stages,
+- Images: `python:3.13-slim` for the API and the docs image, `node:26-slim` for the frontend dev and build stages,
   and `node:26-bookworm` for the lint image.
   `nginxinc/nginx-unprivileged:1.31-alpine` serves the frontend runtime and the docs runtime.
   `mcr.microsoft.com/playwright:v1.65.2-noble` runs end-to-end tests.
-  Local wheel builds use `ghcr.io/astral-sh/uv:python3.12-bookworm-slim`. GitHub Actions installs uv with the setup-uv action.
+  Local wheel builds use `ghcr.io/astral-sh/uv:python3.13-bookworm-slim`. GitHub Actions installs uv with the setup-uv action.
 - Docs: Sphinx and Furo. Pages are in `docs/aitos/`. The `docs` group holds the Sphinx packages. `poethepoet` is in the `dev` group.
 
 ## Docstrings
@@ -199,8 +199,8 @@ The spec is served at `/api/openapi.json` and `/api/openapi.yaml`.
     backend uv run pytest -m "not integration"
   ```
 
-- Python matrix (V9). For each `v` in 3.12, 3.13, 3.14, and 3.15, run the unit tests in a clean uv image.
-  If that image tag is missing, use `python:$v-slim` and install uv inside the container. The four versions can run in parallel.
+- Python matrix (V9). For each `v` in 3.13, 3.14, and 3.15, run the unit tests in a clean uv image.
+  If that image tag is missing, use `python:$v-slim` and install uv inside the container. The three versions can run in parallel.
 
   ```bash
   container run --rm -v "$PWD:/src" -w /src \
@@ -253,8 +253,8 @@ GitHub Actions: [`.github/workflows/tests-app.yml`](.github/workflows/tests-app.
 [`.github/workflows/publish-docs.yml`](.github/workflows/publish-docs.yml),
 and [`.github/workflows/zizmor.yml`](.github/workflows/zizmor.yml).
 The `build` job in `build-package.yml` builds one wheel with `SETUPTOOLS_SCM_PRETEND_VERSION=0.0.0`.
-The `test` job installs that wheel and runs the unit tests on Python 3.12, 3.13, 3.14, and 3.15.
-`tests-wheel.yml` is called from that workflow. Its `test` job installs the same wheel on `python:3.12-slim`, `python:3.13-slim`, `python:3.14-slim`, and `python:3.15-slim`.
+The `test` job installs that wheel and runs the unit tests on Python 3.13, 3.14, and 3.15.
+`tests-wheel.yml` is called from that workflow. Its `test` job installs the same wheel on `python:3.13-slim`, `python:3.14-slim`, and `python:3.15-slim`.
 Each matrix cell runs the smoke checks (`aitos --version`, `aitos analyze --help`, the prompts resource,
 `import fastapi` failing, and `aitos setup --check` exiting non-zero and mentioning Ollama), then the
 CLI subprocess suite against mock Ollama, mock OpenAI, and Tika.
@@ -270,14 +270,14 @@ Pages serves. Older versions are never deleted.
 ## Skills
 
 - `app-start-dev-server` — start, logs, stop, and rebuild after a lockfile change. The dev set includes the docs service on port 3002
-- `app-run-tests` — `scripts/run-tests.sh`, pytest markers, frontend Vitest, Playwright, and the Python 3.12 to 3.15 matrix
+- `app-run-tests` — `scripts/run-tests.sh`, pytest markers, frontend Vitest, Playwright, and the Python 3.13 to 3.15 matrix
 - `app-run-linter` — pre-commit, ruff `D`, doc8, ESLint, actionlint, zizmor
 - `app-build-docs` — build the Sphinx guide through V11, serve it on port 3002 and at `/docs/`, add a page, and follow the Google docstring rules
 - `app-manage-database` — Alembic upgrade, a new revision, resetting the data volume
-- `app-regenerate-api-models` — edit the OpenAPI 3.2 contract, regenerate Pydantic models for Python 3.12, and run `gen:api`
+- `app-regenerate-api-models` — edit the OpenAPI 3.2 contract, regenerate Pydantic models for Python 3.13, and run `gen:api`
 - `app-start-cli-services` — Tika, Ollama, and the `cli` service for the aitos CLI
 - `app-build-cli-wheel` — build the wheel and sdist in a container, check their files against the source tree and `MANIFEST.in`, and smoke-test the CLI
- on Python 3.12 to 3.15
+ on Python 3.13 to 3.15
 - `app-bump-versions` — uv lock and npm, the `docs` group, `poethepoet` in `dev`, the ruff-pre-commit rev, and where a new dependency goes
 - `app-add-ui-component` — add or update shadcn-svelte components
 - `tool-bump-versions` — action SHAs (including `build-docs.yml`), pre-commit revisions, and image tags, including `docker/Dockerfile.docs`, nginx, and Playwright

@@ -3,7 +3,7 @@ name: tool-bump-versions
 description: >-
   Bumps pinned versions in GitHub Actions workflows, .pre-commit-config.yaml, and Compose image tags.
   Use when updating action SHAs, pre-commit hook revisions, or Dockerfile and Compose base images.
-  Workflows include build-docs.yml. The docs image is python:3.12-slim plus nginxinc/nginx-unprivileged:1.31-alpine.
+  Workflows include build-docs.yml. The docs image is python:3.13-slim plus nginxinc/nginx-unprivileged:1.31-alpine.
   Python and npm bumps belong to app-bump-versions.
 ---
 
@@ -64,17 +64,17 @@ The Tika and Ollama images are in `docker-compose.yml`.
 Confirm the tag exists before writing it.
 
 Base images named in `docker/Dockerfile.backend`, `docker/Dockerfile.web`, `docker/Dockerfile.lint`, and `docker/Dockerfile.docs`
-(`python:3.12-slim`, `node:26-slim`, `node:26-bookworm`, `nginxinc/nginx-unprivileged:1.31-alpine`, `ghcr.io/astral-sh/uv`)
+(`python:3.13-slim`, `node:26-slim`, `node:26-bookworm`, `nginxinc/nginx-unprivileged:1.31-alpine`, `ghcr.io/astral-sh/uv`)
 stay on those tags unless the request names them.
-The docs image is `python:3.12-slim` plus `nginxinc/nginx-unprivileged:1.31-alpine`.
+The docs image is `python:3.13-slim` plus `nginxinc/nginx-unprivileged:1.31-alpine`.
 `docker/Dockerfile.docs` copies uv from `ghcr.io/astral-sh/uv:latest`.
-Local wheel builds use `ghcr.io/astral-sh/uv:python3.12-bookworm-slim` (`app-build-cli-wheel`).
+Local wheel builds use `ghcr.io/astral-sh/uv:python3.13-bookworm-slim` (`app-build-cli-wheel`).
 `publish-wheel.yml` and `publish-docs.yml` install uv with the setup-uv action. Bump that action SHA with the workflow list above.
 
 The Playwright image in `docker-compose.test.yml` (`mcr.microsoft.com/playwright`) follows the `@playwright/test` version.
-`tests/mock_openai/Dockerfile` and `tests/mock_ollama` use `python:3.12-slim`.
+`tests/mock_openai/Dockerfile` and `tests/mock_ollama` use `python:3.13-slim`.
 The test Compose file names the built images `aitos-mock-openai` and `aitos-mock-ollama`.
-Bump that base image with the other `python:3.12-slim` tags.
+Bump that base image with the other `python:3.13-slim` tags.
 The Compose pre-commit hook uses `docker:29.10.1-cli` in `scripts/pre-commit-compose-config.sh`.
 Bump them together with `app-bump-versions`.
 Do not bump one alone.

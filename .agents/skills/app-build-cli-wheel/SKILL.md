@@ -2,7 +2,7 @@
 name: app-build-cli-wheel
 description: >-
   Builds the aitos wheel and sdist locally in a container, checks the wheel's files, license, and metadata and the sdist's files
-  against the source tree, and smoke-tests the installed CLI on Python 3.12 to 3.15. Use when building the wheel locally,
+  against the source tree, and smoke-tests the installed CLI on Python 3.13 to 3.15. Use when building the wheel locally,
   checking what the wheel or sdist contains, editing MANIFEST.in, or testing the CLI from a built wheel.
   Publishing stays in `.github/workflows/publish-wheel.yml`.
 ---
@@ -48,7 +48,7 @@ The command removes old `aitos-*` files in `dist/` first, so the checks never pi
 ```bash
 container run --rm -v "$PWD:/src" -w /src \
   -e SETUPTOOLS_SCM_PRETEND_VERSION=0.0.0 \
-  ghcr.io/astral-sh/uv:python3.12-bookworm-slim \
+  ghcr.io/astral-sh/uv:python3.13-bookworm-slim \
   sh -c 'rm -f dist/aitos-* && uv build --out-dir dist'
 ```
 
@@ -65,7 +65,7 @@ If the uv image tag is missing and `aitos-backend:dev` is built, use `--entrypoi
 [`scripts/check_wheel.py`](scripts/check_wheel.py) compares the wheel with the source tree. It uses the standard library only.
 
 ```bash
-container run --rm -v "$PWD:/src:ro" -w /src python:3.12-slim \
+container run --rm -v "$PWD:/src:ro" -w /src python:3.13-slim \
   python .agents/skills/app-build-cli-wheel/scripts/check_wheel.py dist/aitos-0.0.0-py3-none-any.whl
 ```
 
@@ -85,7 +85,7 @@ It reports file problems first and checks the metadata only when the files are c
 [`scripts/check_sdist.py`](scripts/check_sdist.py) checks the sdist the same way:
 
 ```bash
-container run --rm -v "$PWD:/src:ro" -w /src python:3.12-slim \
+container run --rm -v "$PWD:/src:ro" -w /src python:3.13-slim \
   python .agents/skills/app-build-cli-wheel/scripts/check_sdist.py dist/aitos-0.0.0.tar.gz
 ```
 
@@ -97,7 +97,7 @@ To confirm the bundled tests run, extract the sdist in the uv image and run the 
 ```bash
 container run --rm -v "$PWD/dist:/dist:ro" \
   -e AITOS_SKIP_TIKA_WAIT=1 -e UV_PROJECT_ENVIRONMENT=/tmp/venv -e SETUPTOOLS_SCM_PRETEND_VERSION=0.0.0 \
-  ghcr.io/astral-sh/uv:python3.12-bookworm-slim \
+  ghcr.io/astral-sh/uv:python3.13-bookworm-slim \
   sh -c 'cd /tmp && tar xzf /dist/aitos-0.0.0.tar.gz && cd aitos-0.0.0 &&
     uv run --frozen --extra server --no-group docs pytest -m "not integration" -p no:cacheprovider -q'
 ```
@@ -108,7 +108,7 @@ container run --rm -v "$PWD/dist:/dist:ro" \
 Run it on each supported Python:
 
 ```bash
-for image in python:3.12-slim python:3.13-slim python:3.14-slim python:3.15-slim; do
+for image in python:3.13-slim python:3.14-slim python:3.15-slim; do
   container run --rm -v "$PWD/dist:/dist:ro" \
     -v "$PWD/.agents/skills/app-build-cli-wheel/scripts/smoke_test.sh:/smoke_test.sh:ro" \
     "$image" sh /smoke_test.sh || break
@@ -128,7 +128,7 @@ It checks:
 - `aitos setup --check` exits non-zero and mentions Ollama
 
 It ends with `smoke test passed`. `build-package.yml` builds one wheel, and the `test` job in `.github/workflows/tests-wheel.yml`
-installs that wheel on Python 3.12, 3.13, 3.14, and 3.15. Each matrix cell runs the shorter smoke checks,
+installs that wheel on Python 3.13, 3.14, and 3.15. Each matrix cell runs the shorter smoke checks,
 then installs the same wheel with the `[server]` extra and runs
 `pytest tests/cli_subprocess -m cli_subprocess` against mock Ollama, mock OpenAI, and Tika from
 `docker-compose.test.yml` (`AITOS_CLI_SUBPROCESS=binary`). `tests/live` is an opt-in real-Ollama
@@ -167,14 +167,14 @@ coverage report
 
 The `coverage` package has to be installed in the same environment as the `aitos` process.
 
-[`scripts/smoke_test_server.sh`](scripts/smoke_test_server.sh) installs the same wheel with the `[server]` extra on `python:3.12-slim`.
+[`scripts/smoke_test_server.sh`](scripts/smoke_test_server.sh) installs the same wheel with the `[server]` extra on `python:3.13-slim`.
 It checks that `aitos db check` reports a missing database without creating the file, that `aitos db create` creates the schema,
 and that `aitos serve` answers `/health` with the database up and serves the packaged OpenAPI document.
 
 ```bash
 container run --rm -v "$PWD/dist:/dist:ro" \
   -v "$PWD/.agents/skills/app-build-cli-wheel/scripts/smoke_test_server.sh:/smoke_test_server.sh:ro" \
-  python:3.12-slim sh /smoke_test_server.sh
+  python:3.13-slim sh /smoke_test_server.sh
 ```
 
 ## When a check fails

@@ -9,9 +9,8 @@ description = "AiToS API for resume analysis with local Ollama models"
 readme = "README.project.md"
 license = "MIT"
 license-files = ["LICENSE"]
-requires-python = ">=3.12"
+requires-python = ">=3.13"
 classifiers = [
-    "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
     "Programming Language :: Python :: 3.14",
     "Programming Language :: Python :: 3.15",
@@ -56,7 +55,7 @@ dev = [
 ]
 docs = [
     "furo>=2025.12.19",
-    "sphinx>=9.1",
+    "sphinx>=9.2",
     "sphinx-autobuild>=2025.8.25",
     "sphinx-copybutton>=0.5.2",
     "sphinxcontrib-typer>=0.9.1",
@@ -81,7 +80,7 @@ aitos = ["prompts/*.yaml", "contracts/*.yaml", "migrations/*.mako", "migrations/
 fallback_version = "0.0.0.dev0"
 
 [tool.ruff]
-target-version = "py312"
+target-version = "py313"
 line-length = 180
 src = ["src", "tests"]
 exclude = ["src/aitos/api/schemas/generated.py"]
@@ -157,7 +156,7 @@ schema-version = "3.2"
 output = "src/aitos/api/schemas/generated.py"
 output-model-type = "pydantic_v2.BaseModel"
 snake-case-field = true
-target-python-version = "3.12"
+target-python-version = "3.13"
 use-annotated = true
 allow-population-by-field-name = true
 base-class = "aitos.api.schemas.base.APIModel"
