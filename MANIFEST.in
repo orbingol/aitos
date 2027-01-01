@@ -1,4 +1,4 @@
-include LICENSE README.md README.project.md pyproject.toml uv.lock alembic.ini
+include LICENSE README.md README.project.md pyproject.toml uv.lock
 include contracts/openapi.yaml
 graft src
 graft tests

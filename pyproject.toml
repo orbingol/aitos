@@ -33,7 +33,7 @@ aitos = "aitos.cli.app:main"
 [project.optional-dependencies]
 server = [
     "aiosqlite>=0.20",
-    "alembic>=1.14",
+    "alembic>=1.16",
     "fastapi>=0.115",
     "python-multipart>=0.0.18",
     "sqlalchemy[asyncio]>=2.0.36",
@@ -145,6 +145,10 @@ fail_under = 87
 "aitos.gateways" = 90
 "aitos.cli" = 90
 "aitos.api" = 85
+
+[tool.alembic]
+script_location = "%(here)s/src/aitos/migrations"
+prepend_sys_path = ["src"]
 
 [tool.datamodel-codegen]
 input = "contracts/openapi.yaml"

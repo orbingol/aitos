@@ -17,7 +17,6 @@ ALLOWED_TOP_LEVEL = {
     "PKG-INFO",
     "README.md",
     "README.project.md",
-    "alembic.ini",
     "contracts",
     "pyproject.toml",
     "setup.cfg",
@@ -25,7 +24,7 @@ ALLOWED_TOP_LEVEL = {
     "tests",
     "uv.lock",
 }
-REQUIRED = ["LICENSE", "PKG-INFO", "pyproject.toml", "README.project.md", "contracts/openapi.yaml", "alembic.ini"]
+REQUIRED = ["LICENSE", "PKG-INFO", "pyproject.toml", "README.project.md", "contracts/openapi.yaml"]
 TREES = ["src/aitos", "tests"]
 
 
