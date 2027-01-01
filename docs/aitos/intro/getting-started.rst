@@ -93,7 +93,7 @@ From source with uv and poe
 ---------------------------
 
 This path runs the same production stack. Install `uv <https://docs.astral.sh/uv/>`_,
-then sync the project. You need Python 3.12 or newer. ``uv sync --all-extras``
+then sync the project. You need Python 3.13 or newer. ``uv sync --all-extras``
 installs the project, the server extra, and the dev and docs groups, including
 poe.
 
