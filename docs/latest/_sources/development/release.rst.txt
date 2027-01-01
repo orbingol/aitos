@@ -18,7 +18,7 @@ The local build and the ``wheel`` job use ``0.0.0``.
 
    container run --rm -v "$PWD:/src" -w /src \
      -e SETUPTOOLS_SCM_PRETEND_VERSION=0.0.0 \
-     ghcr.io/astral-sh/uv:python3.12-bookworm-slim \
+     ghcr.io/astral-sh/uv:python3.13-bookworm-slim \
      uv build --out-dir /src/dist
 
 ``uv build`` writes the wheel and the sdist under ``dist/``. The base install
@@ -43,14 +43,14 @@ the UI, and the docs. ``uv build`` stays in the command above.
 Smoke test
 ----------
 
-You repeat the smoke test on Python 3.12, 3.13, 3.14, and 3.15.
+You repeat the smoke test on Python 3.13, 3.14, and 3.15.
 The install happens inside the container. ``aitos setup --check`` is part of
 that script. It is expected to exit non-zero and to mention Ollama, because
 the slim image has no Ollama daemon.
 
 .. code-block:: bash
 
-   container run --rm -v "$PWD/dist:/src/dist:ro" python:3.12-slim sh -s <<'EOF'
+   container run --rm -v "$PWD/dist:/src/dist:ro" python:3.13-slim sh -s <<'EOF'
    set -eu
    pip install /src/dist/aitos-*.whl
    aitos --version
@@ -75,8 +75,8 @@ the slim image has no Ollama daemon.
    esac
    EOF
 
-You run the same script with ``python:3.13-slim``, ``python:3.14-slim``, and
-``python:3.15-slim`` in place of ``python:3.12-slim``. The checks are:
+You run the same script with ``python:3.14-slim`` and
+``python:3.15-slim`` in place of ``python:3.13-slim``. The checks are:
 
 - ``aitos --version`` and ``aitos analyze --help`` succeed
 - ``aitos/prompts/cv-analyzer-default.yaml`` is in the installed package
@@ -87,7 +87,7 @@ The ``build`` job in :repo:`.github/workflows/build-package.yml` runs
 ``uv build`` with ``SETUPTOOLS_SCM_PRETEND_VERSION=0.0.0`` on ``ubuntu-26.04``.
 :repo:`.github/workflows/tests-wheel.yml` is called from that workflow. Its
 ``test`` job installs that same wheel with ``docker run`` on
-``python:3.12-slim``, ``python:3.13-slim``, ``python:3.14-slim``, and
+``python:3.13-slim``, ``python:3.14-slim``, and
 ``python:3.15-slim``. Each matrix cell also runs the CLI subprocess suite
 against the mock stack from ``docker-compose.test.yml``. It does not publish
 the wheel.
