@@ -6,7 +6,7 @@
 <link rel="index" title="Index" href="../genindex.html"><link rel="search" title="Search" href="../search.html"><link rel="next" title="Build the documentation" href="docs.html"><link rel="prev" title="API contract" href="api-contract.html">
 
     <!-- Generated with Sphinx 9.2.0 and Furo 2025.12.19 -->
-        <title>Database - AiToS 3.0.3.dev1+gcec49b430</title>
+        <title>Database - AiToS 3.0.3.dev2+g955381b96</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=d111a655" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
@@ -163,7 +163,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="../index.html"><div class="brand">AiToS 3.0.3.dev1+gcec49b430</div></a>
+      <a href="../index.html"><div class="brand">AiToS 3.0.3.dev2+g955381b96</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -184,7 +184,7 @@
       
       <div class="sidebar-sticky"><a class="sidebar-brand" href="../index.html">
   
-  <span class="sidebar-brand-text">AiToS 3.0.3.dev1+gcec49b430</span>
+  <span class="sidebar-brand-text">AiToS 3.0.3.dev2+g955381b96</span>
   
 </a><form class="sidebar-search-container" method="get" action="../search.html" role="search">
   <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
@@ -313,10 +313,11 @@ The revisions are <code class="docutils literal notranslate"><span class="pre">s
 package. <code class="docutils literal notranslate"><span class="pre">aitos</span> <span class="pre">db</span> <span class="pre">create</span></code> makes a database from an
 installed wheel, and <code class="docutils literal notranslate"><span class="pre">aitos</span> <span class="pre">db</span> <span class="pre">upgrade</span></code> applies a later revision. The container entrypoint still runs
 <code class="docutils literal notranslate"><span class="pre">alembic</span> <span class="pre">upgrade</span> <span class="pre">head</span></code> before <code class="docutils literal notranslate"><span class="pre">aitos</span> <span class="pre">serve</span></code>.</p>
-<p><code class="docutils literal notranslate"><span class="pre">alembic.ini</span></code> sets <code class="docutils literal notranslate"><span class="pre">script_location</span> <span class="pre">=</span> <span class="pre">src/aitos/migrations</span></code> and
-<code class="docutils literal notranslate"><span class="pre">prepend_sys_path</span> <span class="pre">=</span> <span class="pre">src</span></code>. <code class="docutils literal notranslate"><span class="pre">src/aitos/migrations/env.py</span></code> reads <code class="docutils literal notranslate"><span class="pre">Settings</span></code> and
-rewrites the URL to a synchronous driver. It sets <code class="docutils literal notranslate"><span class="pre">render_as_batch=True</span></code> so
-SQLite can rebuild a table when a revision changes columns.</p>
+<p><code class="docutils literal notranslate"><span class="pre">pyproject.toml</span></code> sets <code class="docutils literal notranslate"><span class="pre">[tool.alembic]</span></code> <code class="docutils literal notranslate"><span class="pre">script_location</span></code> to
+<code class="docutils literal notranslate"><span class="pre">src/aitos/migrations</span></code> and <code class="docutils literal notranslate"><span class="pre">prepend_sys_path</span></code> to <code class="docutils literal notranslate"><span class="pre">src</span></code>.
+<code class="docutils literal notranslate"><span class="pre">src/aitos/migrations/env.py</span></code> reads <code class="docutils literal notranslate"><span class="pre">Settings</span></code> and rewrites the URL to a
+synchronous driver. It sets <code class="docutils literal notranslate"><span class="pre">render_as_batch=True</span></code> so SQLite can rebuild a
+table when a revision changes columns. Alembic INFO records go to stderr.</p>
 </section>
 <section id="upgrade">
 <h2>Upgrade<a class="headerlink" href="#upgrade" title="Link to this heading">¶</a></h2>
@@ -456,7 +457,7 @@ you already pulled. See <a class="reference internal" href="docker.html"><span c
       
     </aside>
   </div>
-</div><script src="../_static/documentation_options.js?v=96ed8ca4"></script>
+</div><script src="../_static/documentation_options.js?v=4f7dcf3e"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/scripts/furo.js?v=46bd48cc"></script>
