@@ -50,7 +50,7 @@ Python models
 That runs ``datamodel-codegen``. The flags live in
 ``[tool.datamodel-codegen]`` in ``pyproject.toml``: input ``contracts/openapi.yaml``,
 output ``src/aitos/api/schemas/generated.py``, Pydantic v2, ``snake-case-field``,
-``target-python-version`` ``3.12``, and base class
+``target-python-version`` ``3.13``, and base class
 ``aitos.api.schemas.base.APIModel``.
 
 The dev backend container bind-mounts ``contracts/openapi.yaml`` and ``src/``, so the

@@ -2,7 +2,7 @@
 name: app-run-tests
 description: >-
   Runs the AiToS test stack, backend pytest, frontend Vitest, and Playwright.
-  Use when running tests, coverage, the mock Ollama stack, a single pytest marker, or the Python 3.12 to 3.15 matrix.
+  Use when running tests, coverage, the mock Ollama stack, a single pytest marker, or the Python 3.13 to 3.15 matrix.
   CLI unit tests run with the backend unit tests. The wheel content check and smoke test are app-build-cli-wheel.
 ---
 
@@ -134,10 +134,10 @@ Frontend (Vitest):
 ## Python matrix
 
 GitHub Actions job `build` in `.github/workflows/build-package.yml` builds one wheel.
-The `test` job installs that wheel and runs the same unit tests on Python 3.12, 3.13, 3.14, and 3.15.
+The `test` job installs that wheel and runs the same unit tests on Python 3.13, 3.14, and 3.15.
 It uses `uv run --no-sync pytest -m "not integration"` with `AITOS_SKIP_TIKA_WAIT=1`.
 
-On this machine, for each `v` in 3.12, 3.13, 3.14, and 3.15:
+On this machine, for each `v` in 3.13, 3.14, and 3.15:
 
 ```bash
 container run --rm -v "$PWD:/src" -w /src \
@@ -149,7 +149,7 @@ container run --rm -v "$PWD:/src" -w /src \
   pytest -m "not integration" -p no:cacheprovider
 ```
 
-If that image tag is missing, use `python:$v-slim` and install uv inside the container. The four versions can run in parallel.
+If that image tag is missing, use `python:$v-slim` and install uv inside the container. The three versions can run in parallel.
 
 ## Frontend only
 
