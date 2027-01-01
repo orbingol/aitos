@@ -39,10 +39,11 @@ package. ``aitos db create`` makes a database from an
 installed wheel, and ``aitos db upgrade`` applies a later revision. The container entrypoint still runs
 ``alembic upgrade head`` before ``aitos serve``.
 
-``alembic.ini`` sets ``script_location = src/aitos/migrations`` and
-``prepend_sys_path = src``. ``src/aitos/migrations/env.py`` reads ``Settings`` and
-rewrites the URL to a synchronous driver. It sets ``render_as_batch=True`` so
-SQLite can rebuild a table when a revision changes columns.
+``pyproject.toml`` sets ``[tool.alembic]`` ``script_location`` to
+``src/aitos/migrations`` and ``prepend_sys_path`` to ``src``.
+``src/aitos/migrations/env.py`` reads ``Settings`` and rewrites the URL to a
+synchronous driver. It sets ``render_as_batch=True`` so SQLite can rebuild a
+table when a revision changes columns. Alembic INFO records go to stderr.
 
 Upgrade
 -------

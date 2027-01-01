@@ -421,7 +421,7 @@ services:
       AITOS_SKIP_TIKA_WAIT: "1"
     volumes: !override
       - ./src:/app/src
-      - ./alembic.ini:/app/alembic.ini
+      - ./pyproject.toml:/app/pyproject.toml:ro
       - ./src/aitos/contracts/openapi.yaml:/app/contracts/openapi.yaml
       - ./tests:/app/tests
       - ./.git:/app/.git:ro

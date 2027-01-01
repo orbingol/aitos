@@ -32,7 +32,7 @@ The repository directories `contracts/` and `migrations/` stay out of the wheel.
 ## What the sdist holds
 
 The sdist is the Python package's source, so anyone who rebuilds it can also run its unit tests.
-`MANIFEST.in` lists what goes in: `src/` (including the migrations and the contract), `tests/`, `contracts/openapi.yaml`, `alembic.ini`, `uv.lock`,
+`MANIFEST.in` lists what goes in: `src/` (including the migrations and the contract), `tests/`, `contracts/openapi.yaml`, `uv.lock`,
 `pyproject.toml`, `LICENSE`, `README.md`, and `README.project.md`. setuptools adds `PKG-INFO`, `setup.cfg`, and `MANIFEST.in`.
 It prunes `apps/`, `docs/`, `docker/`, `scripts/`, `.agents/`, `.github/`, `.examples/`, the Compose files, and the root dotfiles.
 
@@ -90,7 +90,7 @@ container run --rm -v "$PWD:/src:ro" -w /src python:3.13-slim \
 ```
 
 It fails when a top-level entry is outside the list in "What the sdist holds", when bytecode is present,
-or when a file under `src/aitos` or `tests`, or `contracts/openapi.yaml`, `alembic.ini`, `LICENSE`, `README.project.md`, or `PKG-INFO` is missing.
+or when a file under `src/aitos` or `tests`, or `contracts/openapi.yaml`, `LICENSE`, `README.project.md`, or `PKG-INFO` is missing.
 
 To confirm the bundled tests run, extract the sdist in the uv image and run the unit tests there:
 

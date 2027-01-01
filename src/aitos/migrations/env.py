@@ -1,6 +1,7 @@
 """Alembic migration environment."""
 
-from logging.config import fileConfig
+import logging
+import sys
 
 from alembic import context
 from sqlalchemy import engine_from_config, pool
@@ -11,9 +12,18 @@ from aitos.db.models import JobDescription, Report, Resume
 
 _ = (JobDescription, Report, Resume)
 
+_LOG_FORMAT = "%(levelname)-5.5s [%(name)s] %(message)s"
+
+
+def _configure_logging() -> None:
+    """Send Alembic INFO records and WARNING records to stderr."""
+    logging.basicConfig(level=logging.WARNING, format=_LOG_FORMAT, stream=sys.stderr)
+    logging.getLogger("sqlalchemy.engine").setLevel(logging.WARNING)
+    logging.getLogger("alembic").setLevel(logging.INFO)
+
+
 config = context.config
-if config.config_file_name is not None:
-    fileConfig(config.config_file_name)
+_configure_logging()
 
 target_metadata = Base.metadata
 database_url = sync_database_url(Settings().database_url)

@@ -9,7 +9,7 @@ services:
       - "${AITOS_BACKEND_PORT:-3000}:3000"
     volumes:
       - ./src:/app/src
-      - ./alembic.ini:/app/alembic.ini
+      - ./pyproject.toml:/app/pyproject.toml:ro
       - ./src/aitos/contracts/openapi.yaml:/app/contracts/openapi.yaml
       - ./tests:/app/tests
       - ./.git:/app/.git:ro
